@@ -3,6 +3,7 @@ import { kb, api } from '../kb.js';
 import { plateSrc } from '../images.js';
 import { getViewer, webglOK, nextFrame } from '../viewerHost.js';
 import { imgFade } from '../motion.js';
+import { isStaleChunk } from '../render.js';
 
 // visit: each render of the page gets a number; async work from an earlier visit (still waiting for a
 // frame or for the 3D code to download) checks it and stops instead of taking over the new page.
@@ -12,6 +13,13 @@ const st = { sp: 'dog', sex: 'male', sel: null, q: '', focus: true, sys: null, p
 const openGroups = new Set();
 // No WebGL: the stage shows the static plate of a system instead of the 3D model.
 let noGL = false;
+
+const LOADING = '<div><span class="spinner"></span>正在生成 3D 模型…</div>';
+// Same guard as the router's: a tab opened before a new version asks for 3D code that no longer
+// exists; reload once to pick up the new version, but never loop on a real outage.
+const RELOAD_KEY = 'va-reloaded';
+const recentReload = () => { try { return Date.now() - Number(sessionStorage.getItem(RELOAD_KEY) || 0) < 60000; } catch { return true; } };
+const markReload = () => { try { sessionStorage.setItem(RELOAD_KEY, String(Date.now())); } catch { /* reload anyway */ } };
 
 const VIEWS = [['left', '左侧'], ['right', '右侧'], ['dorsal', '背侧'], ['ventral', '腹侧'], ['cranial', '头侧'], ['oblique', '斜视']];
 const SPN = { dog: '犬', cat: '猫' }, SEXN = { male: '公', female: '母' };
@@ -202,7 +210,7 @@ export function render(el, r) {
     <section class="atlas-stage plate" aria-label="3D 视图">
       <span class="ticks"></span>
       <div class="viewer-host" id="atlas-host"></div>
-      <div class="stage-loading" id="atlas-loading"><div><span class="spinner"></span>正在生成 3D 模型…</div></div>
+      <div class="stage-loading" id="atlas-loading">${LOADING}</div>
       <div class="stage-top">
         <div class="views glass" role="group" aria-label="视角">${VIEWS.map(([k, n]) => `<button data-view="${k}">${n}</button>`).join('')}</div>
         <div class="switches">
@@ -230,10 +238,20 @@ export function render(el, r) {
   start3D(el, thisVisit);
 }
 
-async function start3D(el, myVisit) {
+async function start3D(el, myVisit, { retried = false } = {}) {
   if (!webglOK()) { noGL = true; el.querySelector('.atlas').classList.add('no-webgl'); showPlate(); return; }
+  const ld = el.querySelector('#atlas-loading');
   await nextFrame();
-  const v = await getViewer();
+  let v;
+  try { v = await getViewer(); } catch (e) {
+    if (!alive || myVisit !== visit || !el.isConnected) return;
+    console.error(e);
+    if (isStaleChunk(e) && !recentReload()) { markReload(); location.reload(); return; }
+    // The 3D code didn't download or WebGL failed to start: say so instead of spinning forever.
+    ld.innerHTML = `<div class="stage-fail" role="alert">${icon('alert')}<span>无法加载 3D 模型</span><button class="btn sm" data-act="retry-3d">重试</button></div>`;
+    if (retried) ld.querySelector('button').focus();
+    return;
+  }
   if (!alive || myVisit !== visit || !el.isConnected) return;
   viewer = v;
   viewer.mount(el.querySelector('#atlas-host'));
@@ -281,6 +299,12 @@ function bindUI() {
     if (t) viewer.setSystemVisible(t.dataset.toggle, !viewer.visible.has(t.dataset.toggle));
     else if (o) viewer.setOnlySystem(o.dataset.only);
     refresh('layers');
+  });
+  el.querySelector('#atlas-loading').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-act="retry-3d"]') || viewer) return;
+    const ld = e.currentTarget;
+    ld.innerHTML = LOADING;
+    start3D(el, visit, { retried: true });
   });
   el.querySelector('#all-on').addEventListener('click', () => { if (!viewer) return; viewer.setDefaultSystems(); refresh('layers'); });
   el.querySelector('.views').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b && viewer) viewer.setView(b.dataset.view); });
