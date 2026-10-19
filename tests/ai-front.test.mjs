@@ -75,3 +75,24 @@ test('模型选择框按平台分组（optgroup），保留选中项并转义名
   assert.ok(html.includes('Qwen&lt;3&gt;'));
   assert.ok(!modelOptions([{ id: 'x', label: 'X' }], 'x').includes('<optgroup'), '没有平台信息时不分组');
 });
+
+test('renderAnswer：列表项里的【模型补充】也放进标注框', () => {
+  const html = renderAnswer('- 正文[[uo]]\n- 【模型补充】补充内容', refs);
+  assert.ok(html.includes('class="ai-extra"') && /ai-extra[\s\S]*补充内容/.test(html), html);
+});
+
+test('ask：请求失败时给中文说明，不显示 server_error 之类的代码', async () => {
+  const cases = [[500, '{"error":"server_error"}'], [403, '{"error":"forbidden_origin"}'], [400, '{"error":"bad_request"}'], [502, '<html>bad gateway</html>']];
+  for (const [status, body] of cases) {
+    globalThis.fetch = async () => new Response(body, { status });
+    await assert.rejects(ask({ messages: [{ role: 'user', content: 'x' }] }, () => {}), (e) => /[一-龥]/.test(e.message) && !/server_error|forbidden_origin|bad_request|HTTP/.test(e.message), `${status}`);
+  }
+});
+
+import { isStaleChunk } from '../src/render.js';
+test('识别“新版本发布后旧页面加载不到模块”的错误', () => {
+  assert.ok(isStaleChunk(new TypeError('Failed to fetch dynamically imported module: https://x/assets/data-abc.js')));
+  assert.ok(isStaleChunk(new TypeError('Importing a module script failed.')));
+  assert.ok(isStaleChunk(new Error("error loading dynamically imported module")));
+  assert.ok(!isStaleChunk(new TypeError('x is undefined')));
+});

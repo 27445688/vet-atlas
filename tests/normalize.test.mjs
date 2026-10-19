@@ -14,3 +14,8 @@ test('terms 拆词、去重、限长', () => {
   assert.equal(terms('a b c d e f g').length, 5);
   assert.equal(terms('x'.repeat(100))[0].length, 32);
 });
+
+test('terms 去掉控制字符（字段分隔符不能被当成搜索词）', () => {
+  assert.deepEqual(terms('\u0001'), []);
+  assert.deepEqual(terms('心\u0001脏'), ['心脏']);
+});

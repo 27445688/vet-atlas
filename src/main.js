@@ -4,7 +4,7 @@ import './styles.css';
 import { icon, PAW, esc, entryHref } from './util.js';
 import { kb, api, boot, ApiError } from './kb.js';
 import { enhance, reducedMotion } from './motion.js';
-import { renderView } from './render.js';
+import { renderView, isStaleChunk } from './render.js';
 import { looksLikeAsk } from './ai/intent.js';
 
 const NAV = [['/anatomy', '3D 解剖'], ['/diseases', '疾病库'], ['/guides', '临床指引'], ['/data', '数据'], ['/reference', '临床速查'], ['/sources', '来源与方法'], ['/ask', '病例助手']];
@@ -115,7 +115,12 @@ async function route() {
   try {
     await boot(); // the index: names, systems, links (once per visit)
     const loader = ROUTES[r.path];
-    try { view = loader ? await loader() : NOT_FOUND; } catch (e) { view = NOT_FOUND; }
+    try { view = loader ? await loader() : NOT_FOUND; } catch (e) {
+      // A tab opened before a new version was published asks for page code that no longer exists:
+      // reload once to pick up the new version (guarded so a real outage can't loop).
+      if (isStaleChunk(e) && !recentReload()) { markReload(); location.reload(); return done(); }
+      view = FAILED;
+    }
     if (token !== navToken) return done();
     setActive(r.path);
     if (current && current.view === view && view.update) { done(); view.update(r); setTitle(view, r, current.data); return; }
@@ -150,6 +155,10 @@ route();
 // ───────── Global search (server side: /api/search) ─────────
 const searchRoot = document.getElementById('search-root');
 const GROUP = { disease: '疾病', structure: '解剖结构', topic: '临床指引', reference: '临床速查' };
+const RELOAD_KEY = 'va-reloaded';
+const recentReload = () => { try { return Date.now() - Number(sessionStorage.getItem(RELOAD_KEY) || 0) < 60000; } catch { return true; } };
+const markReload = () => { try { sessionStorage.setItem(RELOAD_KEY, String(Date.now())); } catch { /* reload anyway */ } };
+
 // 病例助手 keeps its conversation in sessionStorage; offer to go back to it from an empty search.
 const hasSavedChat = () => { try { return !!JSON.parse(sessionStorage.getItem('va-ai'))?.turns?.length; } catch { return false; } };
 function closeSearch() { searchRoot.innerHTML = ''; document.body.style.overflow = ''; }
@@ -165,7 +174,8 @@ function openSearch(initial = '') {
     <div class="sd-foot"><span><kbd>↑</kbd><kbd>↓</kbd>选择</span><span><kbd>Enter</kbd>打开</span><span><kbd>Esc</kbd>关闭</span><span class="sd-hint">支持中英文、缩写与症状，多个词用空格分开</span></div></div></div>`;
   document.body.style.overflow = 'hidden';
   const back = searchRoot.firstElementChild, q = back.querySelector('#sd-q'), res = back.querySelector('#sd-res');
-  let sel = 0, hits = [], seq = 0, timer = 0;
+  let sel = 0, hits = [], seq = 0, timer = 0, shown = null, pendingEnter = false;
+  const open = (h) => go(h.href ?? entryHref(h), h.pending);
   const defaults = () => [...kb.all('reference'), ...kb.all('disease').slice(0, 8)].map((e) => ({ ...e, sub: e.type === 'reference' ? '' : e.en }));
   // The first row hands the text to 病例助手 (#/ask); it is preselected when the text reads like a case or question.
   // The text travels in sessionStorage (not the URL), so only this site can start a question.
@@ -190,9 +200,9 @@ function openSearch(initial = '') {
     }).join('');
     res.querySelector('.sd-item.on')?.scrollIntoView({ block: 'nearest' });
   };
-  const draw = () => {
+  const draw = (now = false) => {
     const text = q.value.trim();
-    if (!text) { paint([...(hasSavedChat() ? [resume] : []), ...defaults()], ''); return; }
+    if (!text) { clearTimeout(timer); ++seq; shown = ''; paint([...(hasSavedChat() ? [resume] : []), ...defaults()], ''); return; }
     const mine = ++seq;
     clearTimeout(timer);
     timer = setTimeout(async () => {
@@ -201,19 +211,26 @@ function openSearch(initial = '') {
         if (mine !== seq) return;
         const items = j.groups.flatMap((g) => g.items);
         if (sel === 0 && items.length && !looksLikeAsk(text)) sel = 1; // a lookup: first entry, not the AI row
+        shown = text;
         paint([aiRow(text), ...items], '');
-      } catch (e) { if (mine === seq) paint([aiRow(text)], ''); }
-    }, 150);
+        if (pendingEnter) { pendingEnter = false; if (hits[sel]) open(hits[sel]); }
+      } catch (e) { if (mine === seq) { shown = text; paint([aiRow(text)], ''); if (pendingEnter) { pendingEnter = false; open(hits[0]); } } }
+    }, now ? 0 : 150);
   };
   q.addEventListener('input', () => { sel = 0; draw(); });
   q.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, hits.length - 1); paint(hits); e.preventDefault(); }
     if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); paint(hits); e.preventDefault(); }
-    if (e.key === 'Enter' && hits[sel]) { e.preventDefault(); go(hits[sel].href ?? entryHref(hits[sel]), hits[sel].pending); }
+    if (e.key === 'Enter' && !e.isComposing) { // Enter while the IME is composing only confirms the characters
+      e.preventDefault();
+      // Results still belong to earlier text (typing or paste within the debounce): search now, then open.
+      if (q.value.trim() !== shown) { pendingEnter = true; draw(true); return; }
+      if (hits[sel]) open(hits[sel]);
+    }
   });
   back.addEventListener('click', (e) => {
     const item = e.target.closest('.sd-item');
-    if (item) { e.preventDefault(); go(item.getAttribute('href'), hits[Number(item.dataset.i)]?.pending); return; }
+    if (item) { e.preventDefault(); const h = hits[Number(item.dataset.i)]; if (h) open(h); else go(item.getAttribute('href')); return; }
     if (e.target === back) { closeSearch(); prevFocus?.focus?.(); }
   });
   q.value = initial;

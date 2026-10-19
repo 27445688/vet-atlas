@@ -31,7 +31,7 @@ const modelLabel = (id) => cfg?.models?.find((m) => m.id === id)?.label ?? id;
 function refCard(r, sp) {
   return `<a class="ask-ref" href="${entryHref(r, sp)}">
     <span class="t">${esc(r.name)}</span>
-    <span class="m">${(r.species ?? []).map(spBadge).join('')}${urgencyBadge(r.urgency)}${r.type !== 'disease' ? `<span class="badge">${r.type === 'structure' ? '解剖结构' : '临床速查'}</span>` : ''}</span>
+    <span class="m">${(r.species ?? []).map(spBadge).join('')}${urgencyBadge(r.urgency)}${r.type !== 'disease' ? `<span class="badge">${{ structure: '解剖结构', topic: '临床指引', reference: '临床速查' }[r.type] ?? ''}</span>` : ''}</span>
     ${r.summary ? `<span class="s">${esc(stripMarkup(r.summary))}</span>` : ''}</a>`;
 }
 
@@ -166,7 +166,10 @@ export function render(el, r, config) {
     submit(qBox.value);
   });
   qBox.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); root.querySelector('#ask-form').requestSubmit(); }
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      if (state.turns.at(-1)?.status !== 'streaming') root.querySelector('#ask-form').requestSubmit(); // only the button stops an answer
+    }
   });
   root.querySelector('#ask-model')?.addEventListener('change', (e) => { state.model = e.target.value; write(state); });
   root.querySelector('#ask-think')?.addEventListener('change', (e) => { state.think = e.target.checked; write(state); });

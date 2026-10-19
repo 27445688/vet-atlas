@@ -18,5 +18,7 @@ export function render(el, r, { items }) {
         <p>${esc(stripMarkup(t.summary))}</p>
         <div class="meta">${t.species.map(spBadge).join('')}${(t.scenario || []).map((s) => `<span class="badge">${esc(s)}</span>`).join('')}${reviewBadge(t.review)}</div>
       </a>`).join('')}</div></section>`).join('')}
+    ${items.length ? '' : `<div class="card page-empty" data-reveal><h2>临床指引正在编写</h2><p>按接诊、检查、操作、急诊等场景整理的指引还在审核中。现在可以先用疾病库、病例助手和临床速查。</p>
+      <div class="actions"><a class="btn primary sm" href="#/diseases">疾病库</a><a class="btn sm" href="#/ask">病例助手</a><a class="btn sm" href="#/reference">临床速查</a></div></div>`}
   </div>${footer()}`;
 }

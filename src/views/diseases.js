@@ -11,7 +11,8 @@ const PAGE = 24; // cards rendered per step; more load as the user nears the end
 let root = null, DISEASES = [], current = [], shown = PAGE, io = null;
 const hay = new WeakMap(); // disease → normalized searchable text (same rules as the server search)
 const textOf = (d) => {
-  if (!hay.has(d)) hay.set(d, normalize([d.name, d.en, ...(d.aliases || []), d.summary, ...(d.signs || [])].join('\u0001')));
+  // Readable text only: citation markers ([@msd]) must not make "msd" match every disease.
+  if (!hay.has(d)) hay.set(d, normalize([d.name, d.en, ...(d.aliases || []), d.summary, ...(d.signs || [])].map((t) => stripMarkup(t ?? '', (id) => kb.get(id)?.name)).join('\u0001')));
   return hay.get(d);
 };
 

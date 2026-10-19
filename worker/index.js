@@ -23,7 +23,12 @@ async function api(request, env, ctx) {
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
-    if (pathname.startsWith('/api/ai/')) return handleAi(request, env, { waitUntil: (p) => ctx.waitUntil?.(p) }); // streamed, never cached
+    if (pathname.startsWith('/api/ai/')) { // streamed, never cached
+      try { return await handleAi(request, env, { waitUntil: (p) => ctx.waitUntil?.(p) }); } catch (e) {
+        console.error('ai_error', e?.name ?? 'unknown');
+        return new Response(JSON.stringify({ error: 'server_error' }), { status: 500, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+      }
+    }
     if (pathname.startsWith('/api/')) return api(request, env, ctx);
     if (pathname.startsWith('/video/')) return serveRange(request, env.ASSETS);
     return env.ASSETS.fetch(request);

@@ -159,3 +159,9 @@ test('一句很长的中文病例描述不触发 D1 的 LIKE 长度限制，仍�
   assert.ok(ids.slice(0, 3).includes('gdv'), ids.join());
   assert.equal((await (await raw('/api/search?q=gdv', strict)).json()).groups[0].items[0].id, 'gdv');
 });
+
+test('列表类型只认已知的几种（__proto__ 之类返回 404）；控制字符不会匹配所有条目', async () => {
+  for (const t of ['__proto__', 'constructor', 'toString']) assert.equal((await raw(`/api/list/${t}`)).status, 404, t);
+  const j = await get('/api/search?q=%01');
+  assert.deepEqual(j.groups, []);
+});

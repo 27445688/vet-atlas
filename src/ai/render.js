@@ -4,7 +4,7 @@
 // a line starting with 【模型补充】 sits in a labelled box: model knowledge, not checked by the site.
 import { renderText } from '../kb/text.js';
 
-const EXTRA = /^\s*(?:#{1,6}\s*)?(?:\*\*)?【模型补充】(?:\*\*)?[:：]?\s*/;
+const EXTRA = /^\s*(?:[-*•]\s*)?(?:#{1,6}\s*)?(?:\*\*)?【模型补充】(?:\*\*)?[:：]?\s*/; // also as a list item
 // Emergencies are marked with an icon and words, never colour alone (DESIGN.md).
 const ALERT = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.5"/></svg>';
 

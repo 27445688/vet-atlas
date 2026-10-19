@@ -18,6 +18,9 @@ export function parseSSE(chunk, carry = '') {
   return { events, carry: rest };
 }
 
+// Readable text for failures the server didn't explain (never raw codes like server_error).
+const STATUS_TEXT = { 400: '请求格式不对，请刷新页面后再试。', 403: '请在本站页面里提问。', 404: 'AI 接口不存在，请刷新页面。', 429: '提问太频繁，请稍等片刻再试。', 503: 'AI 暂未开通。' };
+
 let config = null;
 export function aiConfig() {
   config ||= fetch('/api/ai/config', { headers: { accept: 'application/json' } })
@@ -37,9 +40,9 @@ export async function ask({ messages, model, think, signal }, onEvent) {
     throw new ApiError(0, '网络连接失败');
   }
   if (!res.ok) {
-    let msg = `HTTP ${res.status}`;
-    try { const j = await res.json(); msg = j.message || j.error || msg; } catch { /* not JSON */ }
-    throw new ApiError(res.status, msg);
+    let msg = '';
+    try { msg = (await res.json()).message ?? ''; } catch { /* not JSON */ }
+    throw new ApiError(res.status, msg || STATUS_TEXT[res.status] || (res.status >= 500 ? 'AI 服务暂时不可用，请稍后再试。' : '这次请求没有成功，请刷新页面后再试。'));
   }
   const reader = res.body.getReader(), dec = new TextDecoder();
   let carry = '';

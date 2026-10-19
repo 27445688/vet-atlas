@@ -832,3 +832,8 @@ sup.cite a:hover { color: #fff; }
 }
 .ai-answer h4.urgent { color: var(--critical); display: flex; align-items: center; gap: 6px; }
 .ai-answer h4.urgent .ic { width: 16px; height: 16px; }
+.ask-q p, .ai-answer { overflow-wrap: anywhere; }
+.page-empty { padding: 28px; margin-bottom: var(--s-8); }
+.page-empty h2 { font-size: 18px; font-weight: 500; margin-bottom: 8px; }
+.page-empty p { color: var(--ink-2); max-width: 40em; }
+.page-empty .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }

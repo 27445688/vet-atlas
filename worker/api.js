@@ -70,7 +70,7 @@ async function entry(db, id) {
 }
 
 async function list(db, type) {
-  if (!CARD[type]) return notFound();
+  if (!Object.hasOwn(CARD, type)) return notFound(); // not __proto__, constructor …
   const rows = await all(db, `SELECT ${ENTRY_COLS} FROM entries WHERE type = ? ORDER BY ord`, type);
   return json({ items: rows.map((r) => CARD[type](fullEntry(r))) });
 }

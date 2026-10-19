@@ -95,10 +95,10 @@ export function render(el, r, data) {
     const a = e.target.closest('[data-to]'); if (!a) return;
     e.preventDefault();
     history.replaceState(null, '', `#/reference?to=${a.dataset.to}`);
-    el.querySelector('#' + a.dataset.to)?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById(a.dataset.to)?.scrollIntoView({ behavior: 'smooth' });
   });
   const to = r.params.get('to');
-  if (to) requestAnimationFrame(() => el.querySelector('#' + to)?.scrollIntoView());
+  if (to) requestAnimationFrame(() => document.getElementById(to)?.scrollIntoView()); // any ?to= text is safe here
   // highlight the section currently in view
   const links = [...el.querySelectorAll('.toc a')];
   spy?.disconnect();

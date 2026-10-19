@@ -165,3 +165,12 @@ test('config：每个模型带上所属平台，便于按平台分组显示', as
   assert.equal(groupOf('gemini/gemini-4-argon'), 'Gemini · Google');
   assert.equal(groupOf('deepseek/deepseek-flash'), 'DeepSeek');
 });
+
+test('Worker：AI 接口内部出错时返回 JSON 500，而不是 Cloudflare 的错误页', async () => {
+  const broken = { prepare() { throw new Error('d1 down'); } };
+  const orig = console.error; console.error = () => {};
+  try {
+    const r = await worker.fetch(post(ask('猫尿少')), { DB: broken, AI_MOCK: '1', AI_MOCK_DELAY: '0' }, { waitUntil() {} });
+    assert.equal(r.status, 500); assert.deepEqual(await r.json(), { error: 'server_error' });
+  } finally { console.error = orig; }
+});
