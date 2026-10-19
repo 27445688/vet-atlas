@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildAnimal } from './animal.js';
+import { fitDistance } from './fit.js';
 
 export const SYSTEMS = ['integument', 'skeletal', 'muscular', 'nervous', 'respiratory', 'cardiovascular', 'digestive', 'lymphatic', 'urinary', 'reproductive', 'endocrine', 'sensory'];
 export const DEFAULT_HIDDEN = ['muscular'];
@@ -255,8 +256,7 @@ export class AnatomyViewer {
   setView(name, animate = true) {
     const dir = new THREE.Vector3(...(VIEWS[name] || VIEWS.oblique)).normalize();
     const c = this.center ? this.center.clone() : new THREE.Vector3(-0.05, 0.6, 0);
-    const size = this.bounds ? this.bounds.getSize(new THREE.Vector3()).length() : 2.4;
-    const dist = size * (this.camera.aspect < 0.9 ? 2.35 : 1.55);
+    const dist = this.bounds ? fitDistance(this.bounds, c, dir, this.camera.fov, this.camera.aspect) : 2.4 * 1.55;
     this._flyTo(c, c.clone().addScaledVector(dir, dist), animate);
   }
 
