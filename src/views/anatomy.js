@@ -192,9 +192,11 @@ export function render(el, r) {
         <div class="tool"><label for="cut">剖切<select id="cut-mode" aria-label="剖切方向"><option value="none">关闭</option><option value="sagittal">矢状面</option><option value="transverse">横断面</option><option value="dorsal">背侧面</option></select></label><input type="range" id="cut" min="-100" max="100" value="0" disabled></div>
         <div class="tool"><label for="skin">皮肤轮廓<span id="skin-v">100%</span></label><input type="range" id="skin" min="0" max="100" value="100"></div>
         <div class="tool-sep"></div>
-        <button class="tbtn" id="focus" title="聚焦：选中时淡化其他结构" aria-pressed="${st.focus}">${icon('focus')}</button>
-        <button class="tbtn" id="spin" title="自动旋转" aria-pressed="false">${icon('rotate')}</button>
-        <button class="tbtn" id="reset" title="重置视角与工具" aria-pressed="false">${icon('reset')}</button>
+        <div class="tbtns">
+          <button class="tbtn" id="focus" title="聚焦：选中时淡化其他结构" aria-label="聚焦" aria-pressed="${st.focus}">${icon('focus')}</button>
+          <button class="tbtn" id="spin" title="自动旋转" aria-label="自动旋转" aria-pressed="false">${icon('rotate')}</button>
+          <button class="tbtn" id="reset" title="重置视角与工具" aria-label="重置视角与工具" aria-pressed="false">${icon('reset')}</button>
+        </div>
       </div>
     </section>
     <aside class="atlas-panel" id="panel" aria-live="polite"></aside>
