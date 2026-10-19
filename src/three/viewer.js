@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { buildAnimal } from './animal.js';
 import { fitDistance } from './fit.js';
 import { explodeOffset, restBounds, cutPlane, meshCutPlane } from './layout.js';
+import { TapTracker, pickCandidates, skinAlpha } from './input.js';
 
 export const SYSTEMS = ['integument', 'skeletal', 'muscular', 'nervous', 'respiratory', 'cardiovascular', 'digestive', 'lymphatic', 'urinary', 'reproductive', 'endocrine', 'sensory'];
 export const DEFAULT_HIDDEN = ['muscular'];
@@ -323,7 +324,7 @@ export class AnatomyViewer {
 
   _applySkin() {
     for (const m of this.meshes) if (m.userData.kind === 'skin') {
-      m.material.uniforms.opacity.value = this.skinOpacity * (this._isDim(m.userData) ? 0.22 : 1) * (1 - this.explode * 0.85);
+      m.material.uniforms.opacity.value = skinAlpha(this.skinOpacity, this._isDim(m.userData), this.explode);
     }
   }
 
@@ -346,22 +347,22 @@ export class AnatomyViewer {
   // ---- interaction ----
   _bindEvents() {
     const el = this.renderer.domElement;
-    let down = null;
+    // Taps select; drags, pinches and right/middle-button pans only move the camera.
+    const taps = new TapTracker();
     el.addEventListener('pointerdown', (e) => {
       if (!this.interactive) return;
-      down = { x: e.clientX, y: e.clientY };
+      taps.down(e);
       if (this.controls.autoRotate) this.setAutoRotate(false);
     });
     el.addEventListener('pointerup', (e) => {
-      if (!down || !this.interactive) return;
-      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
-      down = null;
-      if (moved > 6) return;
+      if (!taps.up(e) || !this.interactive) return;
       const hit = this._pick(e);
       if (hit) this.select(hit.object.userData.id, { point: hit.point, mesh: hit.object });
       else this.select(null);
     });
+    el.addEventListener('pointercancel', (e) => taps.cancel(e));
     el.addEventListener('pointermove', (e) => {
+      taps.move(e);
       if (!this.interactive || e.pointerType !== 'mouse' || e.buttons) return;
       this._pendingHover = e;
       if (!this._hoverRaf) this._hoverRaf = requestAnimationFrame(() => { this._hoverRaf = 0; this._doHover(this._pendingHover); });
@@ -375,15 +376,14 @@ export class AnatomyViewer {
     this.pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     this.ray.setFromCamera(this.pointer, this.camera);
     const kept = (hits) => (this.clip.mode === 'none' ? hits : hits.filter((h) => h.object.userData.clipPlane.distanceToPoint(h.point) >= 0));
-    const solid = this.meshes.filter((m) => m.visible && m.userData.kind !== 'skin');
-    // When focusing on a structure, faded neighbours must not steal the click.
-    if (this.selected && this.focusMode) {
-      const own = kept(this.ray.intersectObjects(solid.filter((m) => !this._isDim(m.userData)), false));
-      if (own.length) return own[0];
+    // When focusing on a structure, faded neighbours must not steal the click; a faded-out skin takes none.
+    const lists = pickCandidates(this.meshes, { focusing: !!this.selected && this.focusMode, isDim: (ud) => this._isDim(ud) });
+    for (const list of lists) {
+      if (!list.length) continue;
+      const hit = kept(this.ray.intersectObjects(list, false))[0];
+      if (hit) return hit;
     }
-    const hits = kept(this.ray.intersectObjects(solid, false));
-    if (hits.length) return hits[0];
-    return kept(this.ray.intersectObjects(this.meshes.filter((m) => m.visible && m.userData.kind === 'skin'), false))[0] || null;
+    return null;
   }
 
   _doHover(e) {
