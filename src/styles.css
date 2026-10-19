@@ -566,11 +566,11 @@ video.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: 
 .nf p { color: var(--ink-2); margin: var(--s-4) 0 var(--s-6); }
 
 /* Search dialog */
-.sd-back { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: flex-start; padding: 14vh 16px 16px; animation: fadeIn var(--d) var(--ease); }
+.sd-back { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: flex-start; padding: 14vh 16px 16px; animation: fadeIn var(--d) var(--ease); }
 .sd { width: min(640px, 100%); border-radius: 28px; overflow: hidden; background: rgba(16, 16, 16, 0.9); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.08), var(--e-3); animation: popIn var(--d-slow) var(--ease); }
 .sd .search-field input { border-radius: 0; height: 60px; font-size: 17px; padding-left: 52px; box-shadow: inset 0 -1px 0 var(--line); background: transparent; }
 .sd .search-field > svg { left: 20px; top: 21px; }
-.sd-res { max-height: 56vh; overflow-y: auto; padding: 8px; }
+.sd-res { max-height: 56vh; overflow-y: auto; overscroll-behavior: contain; padding: 8px; }
 .sd-grp { font-size: 11px; color: var(--faint); padding: 12px 12px 4px; letter-spacing: 0.22em; text-transform: uppercase; }
 .sd-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; color: var(--ink-2); font-size: 15px; }
 .sd-item small { color: var(--faint); margin-left: auto; font-size: 12px; }
