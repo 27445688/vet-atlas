@@ -1,0 +1,30 @@
+id: dystocia
+name: 难产
+en: Dystocia
+system: reproductive
+species: [ dog, cat ]
+urgency: emergency
+order: 840
+aliases: [ 生不出来, 分娩困难, 剖宫产, 剖腹产 ]
+structures: [ uterus ]
+figure: { structures: [ uterus ] }
+summary: 分娩无法正常进行，可由母体因素（宫缩无力、产道狭窄）或胎儿因素（过大、胎位异常、死胎）引起；短头品种犬常需计划性剖宫产。[@msd]
+risk: 短头品种（英国斗牛犬、法国斗牛犬）；小型犬单胎过大；母体年龄大、肥胖；胎儿过多或过少。[@msd]
+signs:
+  - 强烈宫缩 30–60 分钟以上仍未产出胎儿[@msd]
+  - 两胎之间间隔超过 2–4 小时且仍有胎儿[@msd]
+  - 出现绿色或黑色阴道分泌物却没有胎儿产出[@msd]
+  - 母体虚弱、发抖、休克[@msd]
+dx:
+  - 腹部触诊、阴道指检[@msd]
+  - X 线片确定胎儿数量和大小[@msd]
+  - 超声评估胎儿心率：犬胎儿心率持续低于 180 次/分钟提示窘迫，低于 150 次/分钟情况严重[@msd]
+tx:
+  - 无梗阻且胎儿状况良好时，可在严密监测下药物助产（具体药物与剂量按处方集）[@msd]
+  - 有梗阻、胎儿窘迫或药物无效时剖宫产[@msd]
+prognosis: 及时处理时母体预后良好；延误会增加胎儿死亡和子宫破裂的风险。[@msd]
+tips:
+  - 让主人记录：开始用力的时间、每只出生的时间、胎膜是否完整[@msd]
+diff: 猫难产比犬少，短头品种（如波斯猫）风险较高。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

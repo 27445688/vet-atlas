@@ -1,0 +1,31 @@
+id: chronicEnteropathy
+name: 慢性肠病
+en: Chronic enteropathy (including IBD)
+system: digestive
+species: [ dog, cat ]
+urgency: routine
+order: 710
+aliases: [ 慢性腹泻, IBD, 炎症性肠病, 食物反应性肠病, 慢性呕吐, 蛋白丢失性肠病 ]
+structures: [ smallIntestine, colon ]
+figure: { structures: [ smallIntestine, colon ] }
+summary: 胃肠道症状持续 3 周以上，排除寄生虫、感染、肿瘤和肠外疾病后，按治疗反应分为食物反应性、抗菌药反应性和免疫抑制剂反应性等类型；炎症性肠病通常指需要免疫抑制治疗的类型。[@ettinger][@msd]
+risk: 任何年龄均可发病；德国牧羊犬、拳师犬等品种有特定类型。[@ettinger]
+signs:
+  - 慢性或间歇性腹泻、呕吐[@msd]
+  - 体重下降、食欲改变[@msd]
+  - 严重者出现低白蛋白、腹水（蛋白丢失性肠病）[@msd]
+dx:
+  - 先排除其他原因：粪检和驱虫、血常规生化、钴胺素与叶酸、胰腺功能、犬的艾迪生病筛查、腹部超声[@ettinger]
+  - 依次做饮食试验（水解蛋白或新型蛋白日粮）[@ettinger]
+  - 饮食无效或有低蛋白等警示表现时，内镜或手术活检[@ettinger]
+tx:
+  - 饮食治疗是第一步，许多病例对饮食调整有反应[@ettinger]
+  - 钴胺素缺乏时补充[@ettinger]
+  - 饮食无效且活检确诊后，再考虑免疫抑制治疗（具体药物与剂量按处方集）[@ettinger]
+prognosis: 食物反应性肠病预后好；蛋白丢失性肠病预后谨慎。[@ettinger]
+tips:
+  - 血清钴胺素低是重要线索，缺乏时要补充[@ettinger]
+  - 不要一上来就用皮质类固醇，会掩盖淋巴瘤等诊断[@ettinger]
+diff: 猫的慢性肠病需要与小细胞淋巴瘤鉴别，常需活检和免疫组化。[@ettinger]
+sources: [ ettinger, msd ]
+review: { status: pending, by: null, date: null }

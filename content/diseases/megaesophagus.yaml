@@ -1,0 +1,29 @@
+id: megaesophagus
+name: 巨食道症
+en: Megaesophagus
+system: digestive
+species: [ dog, cat ]
+urgency: urgent
+order: 740
+aliases: [ 巨食管, 食道扩张, 反流, 吐食 ]
+structures: [ esophagus, lungs ]
+figure: { structures: [ esophagus ] }
+summary: 食道弥漫性扩张、蠕动减弱，食物积在食道内并被动反流。可为先天性（多在幼犬断奶后发现），也可后天继发于重症肌无力、甲状腺功能减退、艾迪生病等。[@msd]
+risk: 先天性：德国牧羊犬、大丹犬、爱尔兰赛特等；后天性：中年大型犬。[@msd]
+signs:
+  - 反流：进食后不久不费力地流出未消化的食物，常呈管状（区别于呕吐）[@msd]
+  - 体重下降[@msd]
+  - 吸入性肺炎：咳嗽、发热、呼吸急促[@msd]
+dx:
+  - 胸部 X 线片显示扩张的食道；造影有误吸风险，需谨慎[@msd]
+  - 筛查后天病因：乙酰胆碱受体抗体（重症肌无力）、甲状腺和肾上腺功能[@msd]
+tx:
+  - 直立喂食：用高位食盆或专用椅，进食后保持直立 10–15 分钟[@msd]
+  - 调整食物形态（肉丸或糊状，因犬而异）[@msd]
+  - 治疗原发病和吸入性肺炎[@msd]
+prognosis: 取决于病因和吸入性肺炎反复的程度；部分重症肌无力相关病例可以恢复。[@msd]
+tips:
+  - 先分清“反流”和“呕吐”：反流不费力，没有腹部收缩[@msd]
+diff: 猫少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

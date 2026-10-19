@@ -1,0 +1,27 @@
+id: usmi
+name: 绝育母犬尿失禁
+en: Urethral sphincter mechanism incompetence
+system: urinary
+species: [ dog ]
+urgency: routine
+order: 820
+aliases: [ 尿失禁, 漏尿, 尿道括约肌功能不全, USMI, 睡觉漏尿 ]
+structures: [ urethra, bladder ]
+figure: { structures: [ urethra, bladder ] }
+summary: 尿道括约肌张力不足导致不自主漏尿，最常见于绝育后的母犬，可在绝育后数月到数年出现。[@msd]
+risk: 绝育母犬；体型较大的犬；杜宾、拳师犬等品种。[@msd]
+signs:
+  - 休息或睡觉时漏尿，醒来发现垫子湿了[@msd]
+  - 主动排尿正常[@msd]
+  - 外阴周围被毛潮湿、皮炎[@msd]
+dx:
+  - 典型病史加排除其他原因：尿检和培养（排除感染）、尿比重（排除多尿）、影像学（排除异位输尿管、结石）[@msd]
+tx:
+  - 使用增加尿道括约肌张力的药物（具体药物与剂量按处方集）[@msd]
+  - 药物无效时考虑尿道周围填充注射或手术[@msd]
+prognosis: 多数用药后明显改善，通常需要长期用药。[@msd]
+tips:
+  - 漏尿和随地小便不同：漏尿时动物自己不知道，不是行为问题，不要责罚[@msd]
+diff: 猫少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

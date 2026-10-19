@@ -1,0 +1,29 @@
+id: gbMucocele
+name: 胆囊黏液囊肿
+en: Gallbladder mucocele
+system: digestive
+species: [ dog ]
+urgency: urgent
+order: 760
+aliases: [ 胆囊黏液囊肿, 胆囊破裂, GBM, 胆泥 ]
+structures: [ gallbladder, liver ]
+figure: { structures: [ gallbladder, liver ] }
+summary: 胆囊内逐渐积聚黏稠的胆泥和黏液，可阻塞胆道，或导致胆囊壁坏死、破裂，引起胆汁性腹膜炎。[@ettinger]
+risk: 中老年犬；喜乐蒂牧羊犬、可卡、迷你雪纳瑞；库欣综合征、甲状腺功能减退、高脂血症。[@ettinger]
+signs:
+  - 早期可无症状，常在超声检查时偶然发现[@ettinger]
+  - 呕吐、厌食、腹痛、黄疸[@ettinger]
+  - 破裂时发热、休克[@ettinger]
+dx:
+  - 腹部超声见胆囊内不随体位移动的放射状条纹（“猕猴桃样”）内容物[@ettinger]
+  - 血液检查肝胆酶升高[@ettinger]
+  - 筛查内分泌病和高脂血症[@ettinger]
+tx:
+  - 有症状、胆道梗阻或破裂者行胆囊切除术[@ettinger]
+  - 无症状者可在密切监测下内科管理并处理诱因，同时与主人讨论预防性手术[@ettinger]
+prognosis: 择期胆囊切除预后较好；破裂合并感染性腹膜炎时死亡率明显升高。[@ettinger]
+tips:
+  - 喜乐蒂和可卡的肝酶升高，记得做超声看胆囊[@ettinger]
+diff: 猫罕见。[@ettinger]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

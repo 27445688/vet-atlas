@@ -1,0 +1,29 @@
+id: uti
+name: 细菌性膀胱炎
+en: Bacterial cystitis
+system: urinary
+species: [ dog, cat ]
+urgency: routine
+order: 810
+aliases: [ 尿路感染, 膀胱炎, UTI, 尿频, 尿血 ]
+structures: [ bladder, urethra ]
+figure: { structures: [ bladder, urethra ] }
+summary: 细菌侵入膀胱引起的炎症，犬较常见，母犬多于公犬。ISCAID 把它分为散发性膀胱炎和复发性膀胱炎；另有亚临床菌尿（没有症状），一般不需要治疗。猫的下尿路症状多数不是细菌感染，见 [[fic]]。[@iscaid_uti]
+risk: 母犬；糖尿病、库欣综合征、慢性肾病；尿失禁、外阴皮褶、结石、留置导尿管。[@iscaid_uti]
+signs:
+  - 尿频、尿急、排尿困难[@iscaid_uti]
+  - 尿血[@iscaid_uti]
+  - 随地小便、舔外阴[@iscaid_uti]
+dx:
+  - 膀胱穿刺采尿做尿检和定量细菌培养[@iscaid_uti]
+  - 复发性病例查找原因：影像学检查结石和结构异常[@iscaid_uti]
+tx:
+  - 散发性膀胱炎短疗程用药，首选指南推荐的一线药物，可在培养结果出来前开始并据结果调整（具体药物与剂量按处方集）[@iscaid_uti]
+  - 复发性病例依据培养和药敏治疗，并处理诱因[@iscaid_uti]
+  - 亚临床菌尿一般不使用抗菌药[@iscaid_uti]
+prognosis: 散发性预后好；复发性取决于诱因能否纠正。[@iscaid_uti]
+tips:
+  - 尿培养的样本尽量用膀胱穿刺采集，接取的尿液容易污染[@iscaid_uti]
+diff: 年轻成年猫的下尿路症状绝大多数不是细菌感染；老年猫、患慢性肾病或糖尿病的猫感染比例升高。[@iscaid_uti]
+sources: [ iscaid_uti ]
+review: { status: pending, by: null, date: null }

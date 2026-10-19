@@ -1,0 +1,30 @@
+id: megacolon
+name: 猫巨结肠与顽固性便秘
+en: Feline megacolon and obstipation
+system: digestive
+species: [ cat ]
+urgency: urgent
+order: 730
+aliases: [ 巨结肠, 便秘, 顽固性便秘, 排便困难, 粪便嵌塞 ]
+structures: [ colon ]
+figure: { structures: [ colon ] }
+summary: 结肠持续扩张、收缩无力，粪便蓄积干硬无法排出。猫多为特发性，也可继发于骨盆骨折后的产道狭窄、脊髓疾病和脱水。[@msd]
+risk: 中老年猫；肥胖；骨盆骨折史；慢性肾病导致的脱水。[@msd]
+signs:
+  - 反复用力排便却排不出，或只排出少量干硬粪便[@msd]
+  - 呕吐、厌食、精神沉郁[@msd]
+  - 腹部可摸到硬粪块[@msd]
+dx:
+  - 腹部触诊[@msd]
+  - 腹部 X 线片评估结肠直径和骨盆情况[@msd]
+  - 血液检查评估脱水、电解质和肾功能[@msd]
+tx:
+  - 纠正脱水，必要时在镇静或麻醉下灌肠、手工取粪[@msd]
+  - 长期使用泻药、促动力药并调整饮食（具体药物与剂量按处方集）[@msd]
+  - 内科治疗无效时做结肠次全切除术[@msd]
+prognosis: 早期内科管理可以控制；进展为巨结肠后常需手术，术后多数生活质量良好。[@msd]
+tips:
+  - 公猫“蹲着用力”要先分清是排尿还是排便困难——排尿困难可能是尿道梗阻，见 [[uo]][@msd]
+diff: 犬的巨结肠少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

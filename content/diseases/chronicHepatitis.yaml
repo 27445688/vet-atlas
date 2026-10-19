@@ -1,0 +1,29 @@
+id: chronicHepatitis
+name: 犬慢性肝炎
+en: Canine chronic hepatitis
+system: digestive
+species: [ dog ]
+urgency: routine
+order: 770
+aliases: [ 慢性肝炎, 肝炎, 铜蓄积性肝病, 肝硬化, 肝酶高, 转氨酶高 ]
+structures: [ liver ]
+figure: { structures: [ liver ] }
+summary: 以肝细胞坏死和炎症为特征的慢性肝病，可进展为纤维化和肝硬化。已知病因包括铜蓄积、感染和药物等，但多数原因不明。[@acvim_hepatitis]
+risk: 中年犬；贝灵顿㹴、拉布拉多、杜宾、可卡、西高地白㹴等品种。[@acvim_hepatitis]
+signs:
+  - 早期多仅有 ALT 持续升高[@acvim_hepatitis]
+  - 进展后厌食、体重下降、呕吐、多饮多尿[@acvim_hepatitis]
+  - 晚期黄疸、腹水、肝性脑病[@acvim_hepatitis]
+dx:
+  - ALT 持续升高时应进一步检查[@acvim_hepatitis]
+  - 确诊依靠肝脏活检的组织学和铜定量[@acvim_hepatitis]
+  - 活检前评估凝血功能[@acvim_hepatitis]
+tx:
+  - 依据活检结果治疗：铜蓄积者用低铜饮食和铜螯合剂；无铜蓄积的特发性病例可考虑免疫抑制治疗（具体药物与剂量按处方集）[@acvim_hepatitis]
+  - 支持治疗并处理腹水、肝性脑病等并发症[@acvim_hepatitis]
+prognosis: 早期诊断治疗者可长期稳定；出现腹水或肝硬化时预后差。[@acvim_hepatitis]
+tips:
+  - 体检发现 ALT 反复升高，不要只开“保肝药”，要和主人讨论进一步检查[@acvim_hepatitis]
+diff: 猫的慢性肝病以胆管炎为主，与犬不同。[@acvim_hepatitis]
+sources: [ acvim_hepatitis ]
+review: { status: pending, by: null, date: null }

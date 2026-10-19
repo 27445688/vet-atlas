@@ -1,0 +1,30 @@
+id: aki
+name: 急性肾损伤
+en: Acute kidney injury
+system: urinary
+species: [ dog, cat ]
+urgency: emergency
+order: 800
+aliases: [ AKI, 急性肾衰, 急性肾衰竭, 少尿, 无尿 ]
+structures: [ kidneys ]
+figure: { structures: [ kidneys ] }
+summary: 数小时到数天内肾功能急剧下降，可由缺血、毒物（如乙二醇、百合、葡萄、某些药物）、感染（钩端螺旋体、肾盂肾炎）和尿路梗阻等引起。IRIS 按血肌酐和尿量分级。[@iris_aki]
+risk: 低血压、脱水、麻醉；肾毒性药物；接触毒物；尿路梗阻。[@iris_aki]
+signs:
+  - 精神沉郁、厌食、呕吐[@msd]
+  - 尿量减少或无尿，也可多尿[@msd]
+  - 口腔溃疡、尿毒症口臭[@msd]
+dx:
+  - 血肌酐升高，或 48 小时内上升 ≥0.3 mg/dL（26.4 μmol/L），提示急性肾损伤[@iris_aki]
+  - 尿检（比重、管型、糖尿）、电解质（尤其血钾）、腹部超声[@msd]
+  - 查找病因：毒物接触史、钩端螺旋体检测、尿培养[@msd]
+tx:
+  - 去除病因，静脉输液纠正脱水，同时避免液体过量[@iris_aki]
+  - 严密监测尿量和体重，处理高钾血症[@iris_aki]
+  - 少尿或无尿且内科治疗无效时，考虑血液透析[@iris_aki]
+prognosis: 取决于病因和严重程度；乙二醇中毒或无尿者预后差，部分病例转为慢性肾病。[@iris_aki]
+tips:
+  - 住院动物要计量尿量（导尿或称尿垫），少尿是最重要的预警信号[@iris_aki]
+diff: 猫接触百合科植物可致严重的急性肾损伤，任何部位甚至花粉都危险。[@msd]
+sources: [ iris_aki, msd ]
+review: { status: pending, by: null, date: null }

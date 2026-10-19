@@ -1,0 +1,29 @@
+id: exocrinePI
+name: 胰腺外分泌功能不全
+en: Exocrine pancreatic insufficiency
+system: digestive
+species: [ dog, cat ]
+urgency: routine
+order: 790
+aliases: [ EPI, 胰腺功能不全, 消化不良, 吃得多还瘦 ]
+structures: [ pancreas, smallIntestine ]
+figure: { structures: [ pancreas ] }
+summary: 胰腺分泌的消化酶不足，导致消化吸收不良。犬最常见的原因是胰腺腺泡萎缩（德国牧羊犬高发），其次是慢性胰腺炎。[@msd]
+risk: 年轻德国牧羊犬、粗毛柯利；慢性胰腺炎。[@msd]
+signs:
+  - 食欲旺盛甚至食粪，却持续消瘦[@msd]
+  - 大量、灰黄、油腻、恶臭的软便[@msd]
+  - 被毛粗糙[@msd]
+dx:
+  - 空腹血清胰蛋白酶样免疫反应物（TLI）明显降低可确诊[@msd]
+  - 常伴钴胺素降低[@msd]
+tx:
+  - 终身随餐添加胰酶[@msd]
+  - 补充钴胺素[@msd]
+  - 处理小肠细菌过度生长[@msd]
+prognosis: 多数对酶替代反应良好，需终身治疗。[@msd]
+tips:
+  - “吃得多还越来越瘦”的年轻牧羊犬，先查 TLI[@msd]
+diff: 猫少见，多继发于慢性胰腺炎。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

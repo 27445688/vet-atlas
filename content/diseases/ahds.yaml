@@ -1,0 +1,29 @@
+id: ahds
+name: 急性出血性腹泻综合征
+en: Acute hemorrhagic diarrhea syndrome
+system: digestive
+species: [ dog ]
+urgency: emergency
+order: 720
+aliases: [ AHDS, 出血性胃肠炎, HGE, 拉血, 果酱样便, 血便 ]
+structures: [ smallIntestine, colon ]
+figure: { structures: [ smallIntestine, colon ] }
+summary: 犬突然出现的大量血性水样腹泻（常像覆盆子果酱），伴明显的血液浓缩，与产气荚膜梭菌毒素有关，多见于中小型犬。[@ettinger]
+risk: 中小型犬（约克夏、迷你雪纳瑞、玩具贵宾等），中青年。[@ettinger]
+signs:
+  - 突发呕吐和血性水样腹泻[@ettinger]
+  - 迅速脱水、精神沉郁[@ettinger]
+  - 严重者出现低血容量性休克[@ettinger]
+dx:
+  - 红细胞压积明显升高（常超过 60%）而总蛋白正常或偏低，是本病的特点[@ettinger]
+  - 排除细小病毒（尤其幼犬）、异物、胰腺炎等[@ettinger]
+tx:
+  - 积极静脉输液纠正低血容量是关键[@ettinger]
+  - 止吐和支持治疗[@ettinger]
+  - 没有败血症表现时一般不需要抗菌药[@ettinger]
+prognosis: 及时输液多数在 2–3 天内明显好转，死亡率低。[@ettinger]
+tips:
+  - 幼犬血性腹泻一定先做细小病毒检测[@ettinger]
+diff: 本病主要见于犬。[@ettinger]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

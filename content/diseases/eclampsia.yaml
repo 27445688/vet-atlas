@@ -1,0 +1,29 @@
+id: eclampsia
+name: 产后低钙血症
+en: Puerperal tetany (eclampsia)
+system: reproductive
+species: [ dog ]
+urgency: emergency
+order: 850
+aliases: [ 产后抽搐, 产褥热, 产褥抽搐, 低钙血症, 产后缺钙, 子痫 ]
+structures: [ mammary ]
+figure: { structures: [ mammary ] }
+summary: 哺乳期母犬血钙急剧下降，引起神经肌肉兴奋性增高，多在产后 1–4 周的泌乳高峰期发生，属急症。[@msd]
+risk: 小型犬；产仔多；孕期过量补钙（会抑制甲状旁腺功能）；营养不良。[@msd]
+signs:
+  - 初期烦躁不安、气喘、流涎、步态僵硬[@msd]
+  - 随后肌肉震颤、强直性抽搐[@msd]
+  - 体温升高（肌肉活动产热）[@msd]
+dx:
+  - 典型病史和症状[@msd]
+  - 血钙（离子钙）降低[@msd]
+tx:
+  - 立即在心电监护下缓慢静脉补钙（具体药物与剂量按处方集）[@msd]
+  - 处理高热[@msd]
+  - 让幼犬暂时离开母犬、人工哺乳至少 24 小时，严重者提前断奶；之后口服补钙至断奶[@msd]
+prognosis: 及时治疗预后良好，下一胎可能复发。[@msd]
+tips:
+  - 提醒繁育者：孕期不要额外大量补钙[@msd]
+diff: 猫少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

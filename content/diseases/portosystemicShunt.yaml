@@ -1,0 +1,29 @@
+id: portosystemicShunt
+name: 门体分流
+en: Portosystemic shunt
+system: cardiovascular
+species: [ dog, cat ]
+urgency: urgent
+order: 780
+aliases: [ 门脉短路, PSS, 门静脉分流, 肝性脑病 ]
+structures: [ portalVein, liver ]
+figure: { structures: [ portalVein, liver ] }
+summary: 门静脉血绕过肝脏直接进入体循环，氨等毒素未经肝脏代谢，引起肝性脑病和生长发育不良。先天性多为单一分流血管：小型犬多为肝外分流，大型犬多为肝内分流。[@ettinger]
+risk: 约克夏、马尔济斯、迷你雪纳瑞等小型犬（肝外）；爱尔兰猎狼犬、拉布拉多等大型犬（肝内）。[@ettinger]
+signs:
+  - 幼年发育不良、体型小[@ettinger]
+  - 饭后加重的神经症状：发呆、头抵墙、转圈、失明、抽搐[@ettinger]
+  - 多饮多尿；尿酸铵结石引起尿路症状[@ettinger]
+  - 镇静或麻醉后苏醒延迟[@ettinger]
+dx:
+  - 空腹及餐后血清胆汁酸升高、血氨升高[@ettinger]
+  - 腹部超声或 CT 血管造影找到分流血管[@ettinger]
+tx:
+  - 先内科稳定：调整日粮蛋白、使用乳果糖，必要时用抗菌药减少肠道产氨（具体药物与剂量按处方集）[@ettinger]
+  - 先天性单一分流首选手术逐渐闭合分流血管[@ettinger]
+prognosis: 先天性肝外分流手术后多数预后良好。[@ettinger]
+tips:
+  - 幼犬“吃完饭发呆、抽搐”，要想到门体分流，查胆汁酸[@ettinger]
+diff: 猫也可发生，常表现流涎，部分有铜色虹膜。[@ettinger]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,29 @@
+id: esophagealFB
+name: 食道异物
+en: Esophageal foreign body
+system: digestive
+species: [ dog, cat ]
+urgency: emergency
+order: 750
+aliases: [ 食管异物, 骨头卡住, 鱼刺, 卡喉 ]
+structures: [ esophagus ]
+figure: { structures: [ esophagus ] }
+summary: 吞下的异物（犬以骨头最常见）卡在食道狭窄处，多见于胸腔入口、心基部和贲门前。卡得越久，食道壁坏死、穿孔的风险越高。[@msd]
+risk: 小型犬（如西高地白㹴、约克夏）喂骨头；进食贪婪。[@msd]
+signs:
+  - 突然反流、流涎、反复吞咽、干呕[@msd]
+  - 不安、拒食[@msd]
+  - 穿孔时发热、呼吸困难[@msd]
+dx:
+  - 胸部 X 线片，骨头多可直接看到[@msd]
+  - 必要时内镜检查[@msd]
+tx:
+  - 尽快在全麻下用内镜取出，或推入胃内[@msd]
+  - 内镜无法取出或已穿孔时开胸手术[@msd]
+  - 取出后评估食道损伤，预防狭窄[@msd]
+prognosis: 早期取出预后好；延误或穿孔时预后变差，部分会形成食道狭窄。[@msd]
+tips:
+  - 劝主人不要喂熟骨头[@msd]
+diff: 猫较少见，多为线、针等异物。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

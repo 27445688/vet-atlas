@@ -1,0 +1,28 @@
+id: tcc
+name: 膀胱移行细胞癌
+en: Urothelial (transitional cell) carcinoma
+system: urinary
+species: [ dog ]
+urgency: urgent
+order: 830
+aliases: [ 膀胱癌, 尿路上皮癌, TCC, UC, 膀胱肿瘤 ]
+structures: [ bladder, urethra, prostate ]
+figure: { structures: [ bladder, urethra ] }
+summary: 犬最常见的膀胱恶性肿瘤，多位于膀胱三角区和尿道，常侵犯尿道和前列腺，晚期可发生转移。[@aaha_onc][@msd]
+risk: 苏格兰㹴、喜乐蒂牧羊犬、比格、西高地白㹴等品种；老年母犬；肥胖。[@msd]
+signs:
+  - 反复血尿、尿频、排尿困难，容易被当成膀胱炎反复治疗[@msd]
+  - 尿道梗阻[@msd]
+dx:
+  - 腹部超声见膀胱三角区或尿道的肿块[@aaha_onc]
+  - 用导尿管抽吸或膀胱镜取样做细胞学或活检；避免经腹壁穿刺肿块，有种植转移风险[@aaha_onc]
+  - 分期：胸部 X 线片、腹部超声[@aaha_onc]
+tx:
+  - 以内科为主：非甾体抗炎药和化疗，由肿瘤专科制定方案（具体药物与剂量按处方集）[@aaha_onc]
+  - 发生尿道梗阻时可放置尿道支架[@aaha_onc]
+prognosis: 多数无法根治，治疗目标是延长有质量的生存期。[@aaha_onc]
+tips:
+  - 老年犬“反复膀胱炎”一定要做超声[@aaha_onc]
+diff: 猫少见。[@msd]
+sources: [ aaha_onc, msd ]
+review: { status: pending, by: null, date: null }
