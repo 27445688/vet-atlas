@@ -1,0 +1,27 @@
+id: tapeworm
+name: 绦虫病
+en: Tapeworm infection
+system: digestive
+species: [ dog, cat ]
+urgency: routine
+order: 1050
+aliases: [ 绦虫, 犬复孔绦虫, 跳蚤绦虫, 带绦虫, 包虫, 棘球绦虫 ]
+structures: [ smallIntestine ]
+figure: { structures: [ smallIntestine ] }
+summary: 犬猫最常见的是经吞食跳蚤感染的犬复孔绦虫，以及经捕食啮齿动物或吃生肉、生内脏感染的带绦虫。细粒棘球绦虫的成虫寄生在犬科动物，虫卵可感染人引起严重的包虫病。[@esccap_worms]
+risk: 跳蚤感染；捕猎；喂食生肉或生内脏；在牧区生活。[@esccap_worms]
+signs:
+  - 肛门周围或粪便中见白色、会活动的米粒样节片[@esccap_worms]
+  - 蹭屁股[@msd]
+  - 多数没有明显症状[@msd]
+dx:
+  - 看到节片即可诊断；粪便漂浮法对绦虫的敏感性低[@esccap_worms]
+tx:
+  - 使用对绦虫有效的驱虫药（具体药物与剂量按处方集）[@esccap_worms]
+  - 犬复孔绦虫必须同时彻底防治跳蚤，否则会反复感染[@esccap_worms]
+prognosis: 良好。[@msd]
+tips:
+  - 在包虫病流行的牧区，给犬定期驱绦虫，不用生内脏喂犬[@esccap_worms]
+diff: 犬猫都可感染犬复孔绦虫；棘球绦虫的成虫主要见于犬科动物。[@esccap_worms]
+sources: [ esccap_worms, msd ]
+review: { status: pending, by: null, date: null }

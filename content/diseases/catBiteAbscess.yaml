@@ -1,0 +1,29 @@
+id: catBiteAbscess
+name: 猫咬伤脓肿
+en: Cat bite abscess
+system: integument
+species: [ cat ]
+urgency: routine
+order: 1140
+aliases: [ 脓肿, 打架伤, 咬伤, 皮下脓肿 ]
+structures: [ skin ]
+figure: { structures: [ skin ] }
+summary: 猫打斗时尖牙把口腔细菌带进皮下，数天后形成脓肿，多见于未绝育的户外公猫，常位于尾根、肩部、四肢和面部。[@msd]
+risk: 未绝育的户外公猫。[@msd]
+signs:
+  - 局部疼痛、肿胀，可破溃流出恶臭的脓液[@msd]
+  - 发热、精神沉郁、厌食[@msd]
+  - 四肢受累时跛行[@msd]
+dx:
+  - 典型病史和表现，查找咬痕[@msd]
+  - 反复发生或久不愈合时查 FIV/FeLV[@aafp_retro]
+tx:
+  - 切开引流、冲洗，必要时放置引流[@msd]
+  - 镇痛；按需全身使用抗菌药（具体药物与剂量按处方集）[@msd]
+prognosis: 良好。[@msd]
+tips:
+  - 打架受伤的猫，至少 60 天后复查 FIV/FeLV（咬伤是 FIV 的主要传播途径）[@aafp_retro]
+  - 建议绝育以减少打斗[@msd]
+diff: 犬的咬伤多为撕裂伤，较少形成典型脓肿。[@msd]
+sources: [ msd, aafp_retro ]
+review: { status: pending, by: null, date: null }

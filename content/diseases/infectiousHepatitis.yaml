@@ -1,0 +1,27 @@
+id: infectiousHepatitis
+name: 犬传染性肝炎
+en: Infectious canine hepatitis
+system: digestive
+species: [ dog ]
+urgency: urgent
+order: 1110
+aliases: [ 犬腺病毒, CAV-1, 蓝眼病, 传染性肝炎 ]
+structures: [ liver, eye ]
+figure: { structures: [ liver ] }
+summary: 由犬腺病毒 1 型（CAV-1）引起的急性传染病，主要损伤肝脏、血管内皮和眼。核心疫苗普及后已少见，但未免疫的犬仍可发生。[@msd][@wsava_vacc]
+risk: 未免疫的幼犬。[@msd]
+signs:
+  - 发热、精神沉郁、腹痛、呕吐、扁桃体肿大[@msd]
+  - 出血倾向[@msd]
+  - 恢复期一侧或双侧角膜混浊发蓝（“蓝眼”）[@msd]
+  - 超急性型可突然死亡[@msd]
+dx:
+  - 未免疫幼犬的典型表现，结合 PCR[@msd]
+tx:
+  - 没有特效药，以支持治疗为主：输液、处理凝血障碍和低血糖[@msd]
+prognosis: 轻中度病例可恢复；超急性型死亡率高。[@msd]
+tips:
+  - 预防靠核心疫苗：CAV-2 疫苗可交叉保护 CAV-1[@wsava_vacc]
+diff: 仅见于犬科动物。[@msd]
+sources: [ msd, wsava_vacc ]
+review: { status: pending, by: null, date: null }

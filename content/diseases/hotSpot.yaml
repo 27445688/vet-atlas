@@ -1,0 +1,30 @@
+id: hotSpot
+name: 急性湿性皮炎
+en: Pyotraumatic dermatitis (hot spot)
+system: integument
+species: [ dog ]
+urgency: routine
+order: 1150
+aliases: [ 热点, 湿疹, 急性湿疹, 化脓性创伤性皮炎 ]
+structures: [ skin ]
+figure: { structures: [ skin ] }
+summary: 犬因瘙痒或疼痛反复舔咬、抓挠某一部位，在数小时内形成边界清楚、湿润渗出的红色病变，表面细菌大量增殖。多见于被毛浓密的犬和湿热季节。[@msd]
+risk: 被毛浓密的品种；跳蚤、过敏、外耳炎、肛门囊问题；湿热季节。[@msd]
+signs:
+  - 突然出现的圆形湿润红斑，渗出、被毛粘结[@msd]
+  - 疼痛明显[@msd]
+  - 好发于尾根、大腿外侧、颈部和脸颊[@msd]
+dx:
+  - 典型外观[@msd]
+  - 细胞学查细菌[@msd]
+  - 查找诱因：跳蚤、过敏、耳炎、肛门囊[@msd]
+tx:
+  - 剪毛、清洁并局部治疗，必要时镇静[@msd]
+  - 控制瘙痒，用伊丽莎白圈防止继续舔咬[@msd]
+  - 病变深或伴毛囊炎时按深层感染处理[@msd]
+prognosis: 良好；不去除诱因容易复发。[@msd]
+tips:
+  - 剪毛范围要超出病变边缘，才能看清范围并让病变保持干燥[@msd]
+diff: 猫少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

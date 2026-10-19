@@ -1,0 +1,28 @@
+id: tetanus
+name: 破伤风
+en: Tetanus
+system: nervous
+species: [ dog, cat ]
+urgency: emergency
+order: 1130
+aliases: [ 牙关紧闭, 锁颌, 肌肉强直 ]
+structures: [ spinalCord, masticatory ]
+figure: { structures: [ masticatory ] }
+summary: 破伤风梭菌在深部伤口内厌氧繁殖并产生毒素，阻断神经的抑制性递质释放，引起肌肉持续强直。犬比猫敏感，常在受伤后 5–10 天发病。[@msd]
+risk: 深部刺伤、污染伤口；换牙期口腔伤口。[@msd]
+signs:
+  - 耳朵竖起、额头皱起、嘴角后拉、第三眼睑突出[@msd]
+  - 牙关紧闭、吞咽困难[@msd]
+  - 四肢僵硬、尾巴挺直，声音和触碰可诱发痉挛[@msd]
+  - 局部型：只有伤口附近的肢体僵硬，猫多见[@msd]
+dx:
+  - 典型临床表现加近期伤口史[@msd]
+tx:
+  - 彻底清创伤口，使用抗菌药和破伤风抗毒素（具体按处方集）[@msd]
+  - 安置在安静、昏暗的环境，镇静、肌松、营养支持，预防吸入性肺炎[@msd]
+prognosis: 早期治疗多数可恢复，但需要数周；严重全身型可因呼吸障碍死亡。[@msd]
+tips:
+  - 治疗期间减少声光刺激，护理是关键[@msd]
+diff: 猫对破伤风毒素相对有抵抗力，多为局部型。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

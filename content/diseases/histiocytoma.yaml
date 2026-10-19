@@ -1,0 +1,27 @@
+id: histiocytoma
+name: 皮肤组织细胞瘤
+en: Cutaneous histiocytoma
+system: integument
+species: [ dog ]
+urgency: routine
+order: 1190
+aliases: [ 组织细胞瘤, 纽扣肿瘤, 皮肤小红包 ]
+structures: [ skin ]
+figure: { structures: [ skin ] }
+summary: 年轻犬常见的良性皮肤肿瘤，多为单个、圆形、粉红色的“纽扣状”隆起，通常在 1–3 个月内自行消退。[@msd]
+risk: 3 岁以下的年轻犬。[@msd]
+signs:
+  - 头部、耳廓、四肢上快速长出单个圆形无毛肿块，表面可溃疡[@msd]
+  - 通常不痛不痒[@msd]
+dx:
+  - 细针穿刺细胞学[@msd]
+  - 必须与肥大细胞瘤鉴别[@aaha_onc]
+tx:
+  - 确诊后可观察等待自然消退[@msd]
+  - 不消退、溃疡感染或位置不佳时手术切除[@msd]
+prognosis: 极好。[@msd]
+tips:
+  - 年轻犬的“小红包”很可能是组织细胞瘤，但必须穿刺排除肥大细胞瘤[@aaha_onc]
+diff: 猫罕见。[@msd]
+sources: [ msd, aaha_onc ]
+review: { status: pending, by: null, date: null }

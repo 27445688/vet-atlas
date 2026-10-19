@@ -1,0 +1,25 @@
+id: chlamydia
+name: 猫衣原体病
+en: Feline chlamydiosis
+system: sensory
+species: [ cat ]
+urgency: routine
+order: 1120
+aliases: [ 衣原体, 猫衣原体结膜炎, 猫结膜炎 ]
+structures: [ eye ]
+figure: { structures: [ eye ] }
+summary: 由猫衣原体引起、以结膜炎为主的传染病，多见于 5 周龄到 9 月龄的幼猫和多猫环境。[@msd]
+risk: 幼猫；多猫环境。[@msd]
+signs:
+  - 先单眼后双眼的结膜炎：结膜明显充血、水肿，分泌物从水样变为脓性[@msd]
+  - 可伴轻度打喷嚏和鼻分泌物[@msd]
+dx:
+  - 结膜拭子 PCR[@msd]
+tx:
+  - 全身使用对衣原体有效的抗菌药并保证疗程，同住的猫一起治疗（具体药物与疗程按处方集）[@msd]
+prognosis: 治疗效果好，多猫环境中可能反复。[@msd]
+tips:
+  - 幼猫结膜肿得厉害、分泌物多时，与疱疹病毒性结膜炎鉴别，做 PCR[@msd]
+diff: 仅见于猫。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

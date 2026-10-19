@@ -1,0 +1,28 @@
+id: acralLick
+name: 肢端舔舐性皮炎
+en: Acral lick dermatitis
+system: integument
+species: [ dog ]
+urgency: routine
+order: 1180
+aliases: [ 舔舐性肉芽肿, 舔毛肉芽肿, 舔爪, 强迫性舔舐 ]
+structures: [ manus, skin ]
+figure: { structures: [ manus ] }
+summary: 犬反复舔舐前肢腕部或后肢跗部的某处，形成增厚、脱毛、中央溃疡的硬斑块。诱因包括过敏、疼痛、深部感染，以及无聊、焦虑等行为因素，往往多种因素并存。[@msd]
+risk: 大型、活跃的犬（拉布拉多、杜宾、德牧等）；独处时间长。[@msd]
+signs:
+  - 腕部或跗部前侧的圆形或椭圆形硬斑，脱毛、发亮，中央溃疡[@msd]
+  - 反复舔舐[@msd]
+dx:
+  - 排除深层感染（活检组织培养）、过敏、关节或骨骼疼痛和肿瘤[@msd]
+tx:
+  - 治疗深部感染，常需长疗程[@msd]
+  - 控制过敏和疼痛[@msd]
+  - 增加运动和环境丰富化，必要时使用行为药物（按处方集）[@msd]
+  - 物理阻断舔舐[@msd]
+prognosis: 难治、易复发，需要多方面综合管理。[@msd]
+tips:
+  - 不要只当成“行为问题”，深部细菌感染很常见[@msd]
+diff: 猫少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

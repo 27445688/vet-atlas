@@ -1,0 +1,29 @@
+id: pemphigus
+name: 落叶型天疱疮
+en: Pemphigus foliaceus
+system: integument
+species: [ dog, cat ]
+urgency: routine
+order: 1160
+aliases: [ 天疱疮, 自身免疫性皮肤病, 鼻梁结痂 ]
+structures: [ skin ]
+figure: { structures: [ skin ] }
+summary: 犬猫最常见的自身免疫性皮肤病，抗体攻击表皮细胞之间的连接，形成大量浅表脓疱和结痂。[@msd]
+risk: 秋田犬、松狮等品种；部分与药物有关。[@msd]
+signs:
+  - 鼻梁、耳廓、眼周的脓疱和厚痂，常两侧对称[@msd]
+  - 脚垫增厚、开裂；猫常见甲床周围病变[@msd]
+  - 可泛化到全身，伴发热、精神沉郁[@msd]
+dx:
+  - 完整脓疱的细胞学见大量棘层松解细胞和中性粒细胞[@msd]
+  - 确诊依靠活检[@msd]
+  - 排除脓皮病和皮肤真菌病[@msd]
+tx:
+  - 免疫抑制治疗并长期管理（具体药物与剂量按处方集）[@msd]
+  - 避免日光暴晒[@msd]
+prognosis: 多数可控制，但需要长期用药并监测副作用。[@msd]
+tips:
+  - 细胞学见棘层松解细胞是重要线索，但细菌感染也会出现，需结合活检[@msd]
+diff: 猫常见甲床和乳头周围病变。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

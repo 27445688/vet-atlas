@@ -1,0 +1,27 @@
+id: tritrichomonas
+name: 猫三毛滴虫病
+en: Feline trichomonosis
+system: digestive
+species: [ cat ]
+urgency: routine
+order: 1060
+aliases: [ 三毛滴虫, 毛滴虫, 胎儿三毛滴虫 ]
+structures: [ colon ]
+figure: { structures: [ colon ] }
+summary: 由胎儿三毛滴虫寄生于猫大肠引起的慢性大肠性腹泻，多见于猫舍和多猫环境中的年轻纯种猫。[@msd]
+risk: 年轻猫；猫舍、多猫环境；纯种猫。[@msd]
+signs:
+  - 慢性、反复的大肠性腹泻：软便或稀便，带黏液或鲜血，排便次数增多[@msd]
+  - 肛门周围红肿，可有大便失禁[@msd]
+  - 精神和食欲通常正常[@msd]
+dx:
+  - 新鲜粪便直接涂片镜检（敏感性低）、粪便培养或 PCR[@msd]
+tx:
+  - 有效药物很少且有神经毒性风险，需在兽医指导下使用（具体药物与剂量按处方集）[@msd]
+  - 部分猫可在数月到两年内自行痊愈[@msd]
+prognosis: 多数最终自愈或治愈，但病程较长。[@msd]
+tips:
+  - 猫舍幼猫的慢性腹泻对常规治疗无效时，要查三毛滴虫[@msd]
+diff: 主要见于猫。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

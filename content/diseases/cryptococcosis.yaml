@@ -1,0 +1,29 @@
+id: cryptococcosis
+name: 隐球菌病
+en: Cryptococcosis
+system: respiratory
+species: [ cat, dog ]
+urgency: urgent
+order: 1100
+aliases: [ 隐球菌, 新型隐球菌, 鼻梁肿, 罗马鼻 ]
+structures: [ nasalCavity, cerebrum, eye ]
+figure: { structures: [ nasalCavity ] }
+summary: 由新型隐球菌和格特隐球菌引起的真菌病，动物吸入环境中（尤其被鸽粪污染的土壤）的病原而感染。这是猫最常见的全身性真菌病，常累及鼻腔，可扩散到皮肤、眼和中枢神经系统。[@msd]
+risk: 接触鸽粪或腐殖土；免疫力低下。[@msd]
+signs:
+  - 猫：慢性鼻分泌物、打喷嚏，鼻梁处出现坚实的肿胀[@msd]
+  - 皮肤结节、溃疡[@msd]
+  - 神经症状、失明[@msd]
+dx:
+  - 鼻分泌物或病变细胞学见带厚荚膜的酵母菌[@msd]
+  - 血清隐球菌抗原检测，也用于监测疗效[@msd]
+tx:
+  - 长疗程（数月）抗真菌药（具体药物与剂量按处方集）[@msd]
+  - 鼻腔肉芽肿可手术清除[@msd]
+  - 根据抗原滴度下降情况决定停药时机[@msd]
+prognosis: 无中枢神经受累者治疗反应较好；中枢神经受累者预后谨慎。[@msd]
+tips:
+  - 慢性鼻炎的猫鼻梁肿起来，要想到隐球菌[@msd]
+diff: 犬较少见，更常出现中枢神经和眼部病变。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,29 @@
+id: interdigitalFurunculosis
+name: 趾间疖病
+en: Interdigital furunculosis
+system: integument
+species: [ dog ]
+urgency: routine
+order: 1170
+aliases: [ 趾间囊肿, 脚趾间肿包, 趾间脓疱 ]
+structures: [ manus, pes ]
+figure: { structures: [ manus ] }
+summary: 趾间毛囊破裂后，毛发和角质进入真皮引起异物反应和继发感染，在趾间形成疼痛的结节或脓包，常反复发作。[@msd]
+risk: 短毛、趾间多刚毛的品种（斗牛犬、拉布拉多等）；过敏；肥胖；步态异常。[@msd]
+signs:
+  - 趾间红色结节，可破溃流出脓血[@msd]
+  - 舔爪、跛行[@msd]
+dx:
+  - 典型外观[@msd]
+  - 细胞学和细菌培养[@msd]
+  - 查找原发病，深层刮片排除蠕形螨[@wavd_demodex]
+tx:
+  - 局部治疗并处理感染，深层感染需要足疗程（具体药物按处方集）[@msd]
+  - 控制原发病和体重[@msd]
+  - 顽固病例可考虑激光或手术[@msd]
+prognosis: 容易复发，需要长期管理。[@msd]
+tips:
+  - 反复趾间脓包的犬一定做深层刮片，排除蠕形螨[@wavd_demodex]
+diff: 猫少见。[@msd]
+sources: [ msd, wavd_demodex ]
+review: { status: pending, by: null, date: null }

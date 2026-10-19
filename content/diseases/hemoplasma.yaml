@@ -1,0 +1,30 @@
+id: hemoplasma
+name: 猫血支原体感染
+en: Feline hemotropic mycoplasmosis
+system: lymphatic
+species: [ cat ]
+urgency: urgent
+order: 1070
+aliases: [ 猫传染性贫血, 血巴尔通体, 血支原体, 猫嗜血支原体 ]
+structures: [ spleen ]
+figure: { structures: [ spleen ] }
+summary: 寄生在红细胞表面的血支原体（以猫嗜血支原体致病性最强）引起溶血性贫血，可经跳蚤、打斗和输血传播；FeLV 感染等免疫抑制会加重病情。[@msd]
+risk: 户外公猫、打斗；跳蚤；FeLV/FIV 感染。[@msd]
+signs:
+  - 乏力、厌食、黏膜苍白，可有黄疸[@msd]
+  - 发热[@msd]
+  - 脾脏肿大[@msd]
+dx:
+  - PCR 是首选；血涂片敏感性低，且容易与染料沉淀混淆[@msd]
+  - 血常规示再生性贫血[@msd]
+  - 筛查 FeLV/FIV[@msd]
+tx:
+  - 使用对血支原体有效的抗菌药（具体药物与疗程按处方集）[@msd]
+  - 严重贫血时输血[@msd]
+  - 防治跳蚤[@msd]
+prognosis: 及时治疗多数可恢复，但部分猫会长期带菌。[@msd]
+tips:
+  - 猫的再生性贫血，一定要查血支原体 PCR[@msd]
+diff: 犬也有血支原体，主要在切除脾脏或免疫抑制的犬中致病。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

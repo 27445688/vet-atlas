@@ -1,0 +1,28 @@
+id: brucellosis
+name: 犬布鲁氏菌病
+en: Canine brucellosis
+system: reproductive
+species: [ dog ]
+urgency: urgent
+order: 1090
+aliases: [ 布鲁氏菌, 布病, 犬种布鲁氏菌, 流产, 不育 ]
+structures: [ testes, uterus, prostate ]
+figure: { structures: [ testes, prostate ] }
+summary: 由犬种布鲁氏菌引起的慢性生殖道传染病，导致母犬妊娠后期流产和不孕，公犬附睾炎、睾丸萎缩，也可引起椎间盘脊椎炎。属于人畜共患病，对繁育犬场危害很大。[@msd]
+risk: 繁育犬，尤其是配种频繁、未做筛查的犬场。[@msd]
+signs:
+  - 母犬妊娠后期流产、死胎、不孕[@msd]
+  - 公犬阴囊肿大、附睾炎，后期睾丸萎缩、不育[@msd]
+  - 淋巴结肿大；背痛（椎间盘脊椎炎）[@msd]
+dx:
+  - 血清学筛查，阳性需要用更特异的方法或血培养确认[@msd]
+tx:
+  - 抗菌药难以彻底清除，容易复发[@msd]
+  - 阳性的繁育犬通常需要淘汰或隔离并绝育，按当地动物防疫规定处理[@msd]
+prognosis: 很难治愈，对繁育能力的影响是永久性的。[@msd]
+tips:
+  - 配种前公母犬都要做布鲁氏菌筛查[@msd]
+  - 处理流产物和阴道分泌物时做好防护，这是人畜共患病[@msd]
+diff: 主要见于犬。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

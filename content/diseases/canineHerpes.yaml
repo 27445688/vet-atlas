@@ -1,0 +1,28 @@
+id: canineHerpes
+name: 新生幼犬疱疹病毒感染
+en: Canine herpesvirus infection in neonates
+system: reproductive
+species: [ dog ]
+urgency: emergency
+order: 1080
+aliases: [ 犬疱疹病毒, CHV, 新生幼犬猝死, 幼犬衰弱综合征 ]
+structures: [ kidneys, lungs, liver ]
+figure: { structures: [ kidneys, lungs ] }
+summary: 犬疱疹病毒 1 型在成年犬多只引起轻微的呼吸道或生殖道感染，但对 3 周龄以内的新生幼犬可引起致死性全身出血性疾病。病毒在较低体温下复制最好，而新生幼犬体温调节能力差。[@msd]
+risk: 3 周龄以内的幼犬；窝温不足；母犬在妊娠后期首次感染。[@msd]
+signs:
+  - 1–3 周龄幼犬突然不吃奶、持续哭叫[@msd]
+  - 腹痛、软便、呼吸困难[@msd]
+  - 常在 24–48 小时内死亡，可整窝发病[@msd]
+dx:
+  - 典型发病年龄和病程[@msd]
+  - 死亡幼犬剖检见肾脏等器官多发出血点，PCR 或病毒分离确诊[@msd]
+tx:
+  - 已发病幼犬治疗效果差，可尝试保温和支持治疗[@msd]
+  - 同窝未发病的幼犬注意保温[@msd]
+prognosis: 出现症状的新生幼犬多数死亡。[@msd]
+tips:
+  - 新生幼犬的窝温要足够；繁育场有疫情史时，与兽医讨论预防措施[@msd]
+diff: 仅见于犬。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

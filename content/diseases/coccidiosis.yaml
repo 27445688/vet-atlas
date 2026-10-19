@@ -1,0 +1,29 @@
+id: coccidiosis
+name: 球虫病
+en: Coccidiosis (cystoisosporosis)
+system: digestive
+species: [ dog, cat ]
+urgency: routine
+order: 1040
+aliases: [ 球虫, 等孢球虫, 囊等孢球虫 ]
+structures: [ smallIntestine ]
+figure: { structures: [ smallIntestine ] }
+summary: 由囊等孢球虫等肠道球虫引起的原虫病，主要危害幼犬幼猫。动物因摄入环境中已孢子化的卵囊而感染，常在应激和拥挤环境中暴发。[@msd]
+risk: 幼龄动物；犬舍、猫舍、宠物店等拥挤环境；新领养带来的应激。[@msd]
+signs:
+  - 水样或带黏液、带血的腹泻[@msd]
+  - 脱水、体重下降[@msd]
+  - 成年动物多无症状[@msd]
+dx:
+  - 粪便漂浮法查卵囊[@msd]
+  - 注意与非致病性的球虫卵囊区分[@msd]
+tx:
+  - 使用抗球虫药，同窝动物一起处理（具体药物与剂量按处方集）[@msd]
+  - 及时清理粪便、清洁环境；卵囊对多数消毒剂有抵抗力，热水和蒸汽更有效[@msd]
+  - 脱水者补液[@msd]
+prognosis: 多数预后良好；严重脱水的幼龄动物需要积极支持治疗。[@msd]
+tips:
+  - 新领养的幼犬幼猫腹泻，粪检时留意球虫卵囊[@msd]
+diff: 犬猫的球虫种类不同，不会互相传染。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }
