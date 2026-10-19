@@ -1,8 +1,9 @@
 // Interns and owners describe cases in everyday words; the knowledge base uses clinical terms.
 // expandQuery appends the clinical terms for any everyday phrase found, so relevance ranking can
-// connect "肚子胀" with "腹胀". Add pairs here as real queries show gaps.
+// connect "肚子胀" with "腹胀". Add pairs here as real queries show gaps. Species words (狗 → 犬) are
+// not expanded: single characters do not take part in ranking, and species is weighed or filtered
+// separately (retrieve(), search()).
 const PAIRS = [
-  [/狗/, '犬'],
   [/肚子.{0,4}(胀|大|鼓)|胀气/, '腹胀 腹部膨胀'],
   [/肚子/, '腹部'],
   [/拉稀|拉肚子|软便|稀便/, '腹泻'],

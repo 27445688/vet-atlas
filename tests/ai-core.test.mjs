@@ -70,3 +70,8 @@ test('检索质量：页面上的三个示例、典型 ATE 描述和英文病名
 test('默认模型清单包含 DeepSeek 最新发布的 deepseek-flash', () => {
   assert.ok(parseModels(undefined).some((m) => m.id === 'deepseek/deepseek-flash'));
 });
+
+test('检索：问题里单独的“狗”“猫”等单字不参与相关度打分，不把主要疾病挤下去', async () => {
+  const ids = (await retrieve(realDb, '狗呕吐，精神不好')).slice(0, 3).map((r) => r.id);
+  assert.ok(ids.includes('acuteGE'), ids.join());
+});

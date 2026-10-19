@@ -24,7 +24,10 @@ export function tokens(text) {
 }
 
 // Query text keeps its word and punctuation boundaries, so no bigram spans "猫砂盆，尿很少".
-const queryTokens = (q) => [...new Set(tokens(String(q ?? '').normalize('NFKC').toLowerCase()))];
+// Single characters are dropped: documents are indexed as bigrams, so a lone 狗 or 猫 only matches
+// the rare spot where it stands alone, earns a high IDF and outweighs the real symptoms (species
+// is weighed separately by the callers).
+const queryTokens = (q) => [...new Set(tokens(String(q ?? '').normalize('NFKC').toLowerCase()))].filter((t) => [...t].length > 1);
 
 export function makeIndex(docs) {
   const tf = docs.map((d) => {
