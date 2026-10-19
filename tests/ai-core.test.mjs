@@ -39,3 +39,13 @@ test('提示词：规则、资料与问题拼在最后一条，历史只留最�
   assert.equal(buildMessages(long, []).length, 13);
   assert.ok(buildMessages([{ role: 'user', content: 'x' }], []).at(-1).content.includes('没有检索到相关条目'));
 });
+
+test('检索质量：名称和别名命中优先，口语症状能对上临床用词', async () => {
+  const top = async (q, n) => (await retrieve(realDb, q)).slice(0, n).map((r) => r.id);
+  const a = await top('猫甲亢和慢性肾病怎么区分', 3); // IRIS 分期速查也相关，可以排在中间
+  assert.ok(a.includes('ckd') && a.includes('hyperthyroidism'), a.join());
+  const b = await top('大型犬吃饭后干呕肚子胀', 3);
+  assert.ok(b.includes('gdv'), b.join());
+  const c = await top('狗拉稀好几天了还吐', 4);
+  assert.ok(c.includes('acuteGE'), c.join());
+});

@@ -4,6 +4,7 @@ import { normalize, terms } from '../src/kb/normalize.js';
 import { stripMarkup } from '../src/kb/text.js';
 import { texts } from '../kb/fields.mjs';
 import { makeIndex } from '../src/kb/rank.js';
+import { expandQuery } from '../src/kb/synonyms.js';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 const notFound = () => json({ error: 'not_found' }, 404);
@@ -135,13 +136,25 @@ function snippet(e, ts) {
 }
 
 // The whole knowledge base fits in memory: one relevance index per database and data version.
-const indexCache = new WeakMap();
+const indexCache = new WeakMap(), TITLE_WEIGHT = 2;
 export async function entryIndex(db) {
   const version = (await first(db, "SELECT value FROM meta WHERE key = 'version'"))?.value ?? '';
   const hit = indexCache.get(db);
   if (hit?.version === version) return hit;
   const rows = await all(db, `SELECT ${ENTRY_COLS}, search_text FROM entries`);
-  const built = { version, rows: new Map(rows.map((r) => [r.id, r])), index: makeIndex(rows.map((r) => ({ id: r.id, text: r.search_text }))) };
+  const body = makeIndex(rows.map((r) => ({ id: r.id, text: r.search_text })));
+  // Names, aliases and English names count twice: "猫甲亢和慢性肾病" is about those two entries,
+  // not every entry that mentions them.
+  const title = makeIndex(rows.map((r) => ({ id: r.id, text: [r.name, r.en, ...parse(r.aliases, [])].map(normalize).join('\u0001') })));
+  const index = {
+    search(q, { limit = 20, weight } = {}) {
+      const qq = expandQuery(q), score = new Map();
+      for (const h of body.search(qq, { limit: 500, weight })) score.set(h.id, h.score);
+      for (const h of title.search(qq, { limit: 500, weight })) score.set(h.id, (score.get(h.id) ?? 0) + TITLE_WEIGHT * h.score);
+      return [...score].map(([id, s]) => ({ id, score: s })).sort((a, b) => b.score - a.score).slice(0, limit);
+    },
+  };
+  const built = { version, rows: new Map(rows.map((r) => [r.id, r])), index };
   indexCache.set(db, built);
   return built;
 }
