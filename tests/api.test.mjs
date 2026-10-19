@@ -13,7 +13,7 @@ const disease = (o) => ({ system: 'cardiovascular', urgency: 'urgent', structure
 
 const c = await loadContent('tests/fixtures/content-min');
 c.diseases.push(
-  disease({ id: 'hcm', name: '猫肥厚型心肌病', en: 'Hypertrophic cardiomyopathy', species: ['cat'], order: 20, summary: '左心室向心性肥厚。', signs: ['张口呼吸、呼吸急促', '后肢突然瘫痪'] }),
+  disease({ id: 'hcm', name: '猫肥厚型心肌病', en: 'Hypertrophic cardiomyopathy', species: ['cat'], order: 20, summary: '左心室向心性肥厚。', signs: ['张口呼吸、呼吸急促', '后肢突然瘫痪', '严重时休克'] }),
   disease({ id: 'gdv', name: '胃扩张-扭转', en: 'Gastric dilatation–volvulus', species: ['dog'], urgency: 'emergency', order: 30, aliases: ['GDV', '胃扭转'], summary: '胃扭转导致休克。', signs: ['干呕却吐不出东西', '腹部膨胀'] }),
 );
 const db = makeD1(toSQL(buildRows(c, opts), schema));
@@ -111,4 +111,9 @@ test('未知接口 404', async () => {
 
 test('路径里的错误编码返回 404 而不是崩溃', async () => {
   assert.equal((await raw('/api/entry/%E0%A4%A')).status, 404);
+});
+
+test('摘要命中排在只在症状等后文命中的前面', async () => {
+  const items = (await get('/api/search?q=休克')).groups.find((g) => g.type === 'disease').items;
+  assert.deepEqual(items.map((i) => i.id), ['gdv', 'hcm']); // gdv 摘要里有“休克”，hcm 只在症状里有
 });

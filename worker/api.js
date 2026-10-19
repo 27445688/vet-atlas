@@ -140,7 +140,8 @@ async function search(db, q) {
     const has = (s) => ts.every((t) => normalize(s).includes(t));
     if (has(r.name) || has(parse(r.aliases, []).join(' '))) return 0;
     if (has(`${r.en ?? ''} ${r.latin ?? ''}`)) return 1;
-    return 2;
+    if (has(stripMarkup(r.summary ?? ''))) return 2;
+    return 3;
   };
   const ranked = rows.map((r) => ({ r, k: rank(r) })).sort((x, y) => x.k - y.k || x.r.ord - y.r.ord);
   const groups = TYPES.map((type) => ({

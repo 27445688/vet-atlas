@@ -39,7 +39,10 @@ const savePlugin = {
 
 export default defineConfig({
   plugins: [savePlugin],
-  server: { watch: { ignored: ['**/public/img/**', '**/public/video/**', '**/media-raw/**', '**/public/apple-touch-icon.png'] } },
+  server: {
+    watch: { ignored: ['**/public/img/**', '**/public/video/**', '**/media-raw/**', '**/public/apple-touch-icon.png', '**/content/**', '**/build/**', '**/.wrangler/**'] },
+    proxy: { '/api': 'http://127.0.0.1:8787' }, // wrangler dev (tools/dev.mjs)
+  },
   build: {
     target: 'es2020',
     chunkSizeWarningLimit: 1200,

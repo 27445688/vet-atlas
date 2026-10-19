@@ -1,14 +1,21 @@
 name = "vet-atlas"
-main = "worker.js"
+main = "worker/index.js"
+account_id = "5beed6ba2903bf263de2b5f35bcbfe39"
 compatibility_date = "2026-09-01"
 workers_dev = true
 routes = [
   { pattern = "vet.amoroneself.com", custom_domain = true }
 ]
 
+# Knowledge base, rebuilt from content/ on every publish (npm run db:remote).
+[[d1_databases]]
+binding = "DB"
+database_name = "vet-atlas-kb"
+database_id = "69cca2e8-f0c6-4b91-9da1-af9c43ed6440"
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
-# Only videos go through worker.js (byte-range support for Safari); everything else is served straight from assets.
-run_worker_first = ["/video/*"]
+# Only the API and videos (byte ranges for Safari) go through the Worker; everything else is served straight from assets.
+run_worker_first = ["/api/*", "/video/*"]

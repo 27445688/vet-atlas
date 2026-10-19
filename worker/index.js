@@ -1,0 +1,29 @@
+// Worker entry. Runs only for /api/* and /video/* (run_worker_first in wrangler.toml);
+// everything else is served straight from the static assets.
+import { handleApi } from './api.js';
+import { serveRange } from './range.js';
+
+const API_CACHE = 'public, max-age=60'; // a new publish is visible within a minute
+
+async function api(request, env, ctx) {
+  const cache = request.method === 'GET' ? globalThis.caches?.default : null; // only on the custom domain
+  const hit = cache && (await cache.match(request));
+  if (hit) return hit;
+  let res;
+  try { res = await handleApi(new URL(request.url), env.DB); } catch (e) {
+    console.error('api error', e);
+    return new Response(JSON.stringify({ error: 'server_error' }), { status: 500, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  }
+  res.headers.set('cache-control', res.ok ? API_CACHE : 'no-store');
+  if (cache && res.ok) ctx.waitUntil?.(cache.put(request, res.clone()));
+  return res;
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const { pathname } = new URL(request.url);
+    if (pathname.startsWith('/api/')) return api(request, env, ctx);
+    if (pathname.startsWith('/video/')) return serveRange(request, env.ASSETS);
+    return env.ASSETS.fetch(request);
+  },
+};

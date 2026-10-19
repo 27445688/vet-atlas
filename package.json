@@ -3,13 +3,15 @@
   "version": "1.0.0",
   "description": "宠医图谱：面向实习兽医的犬猫 3D 解剖与临床知识库",
   "scripts": {
-    "dev": "vite",
+    "dev": "node tools/dev.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "check": "node tools/check.mjs",
-    "deploy": "node tools/check.mjs && vite build && wrangler deploy",
+    "deploy": "npm run check && npm test && npm run db:remote && vite build && wrangler deploy",
     "test": "node --test \"tests/**/*.test.mjs\"",
-    "build:data": "node tools/build-data.mjs"
+    "build:data": "node tools/build-data.mjs",
+    "db:local": "npm run build:data && wrangler d1 execute vet-atlas-kb --local --file build/kb.sql",
+    "db:remote": "npm run build:data && wrangler d1 execute vet-atlas-kb --remote --file build/kb.sql --yes"
   },
   "author": "",
   "license": "UNLICENSED",
