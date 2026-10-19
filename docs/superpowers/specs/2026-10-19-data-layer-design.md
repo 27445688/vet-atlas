@@ -1,6 +1,6 @@
 # 宠医图谱 · 数据层升级设计
 
-日期：2026-10-19 · 状态：待确认
+日期：2026-10-19 · 状态：待确认（已含你的决定：维护者主要是你；合并到 main 自动上线）
 
 ## 1. 为什么要做
 
@@ -16,13 +16,13 @@
 3. 支持**句子级引用**：任何一句话都可以标出自哪个来源；每条知识有自己的审核状态、审核人、审核日期和“最后更新”日期。
 4. 发布时把内容导入 Cloudflare D1；网站通过同域名下的 `/api/*` 读取，搜索在服务端做。
 5. 数据模型里加入“临床指引”（topic）类型，为下一阶段的业务场景内容做好准备，并有通用的展示页面。
+6. **合并到 `main` 就自动上线**（你的决定）：GitHub Actions 校验、测试通过后，自动导入 D1 并部署网站。也保留在本机手动 `npm run deploy`。
 
 **非目标（这次不做）**
 - 网页后台、登录、在线编辑（维护者只有你，用 GitHub 改文件）。
 - 撰写新的医学内容（下一阶段）。
 - 药物剂量（继续不收录）。
 - 改视觉设计或 3D 模型。
-- 从 GitHub 自动部署到 Cloudflare（需要你在 Cloudflare 后台创建 API 令牌并存到 GitHub；以后想要再加）。
 
 **反目标（做到了也算失败）**
 - 迁移过程中丢失或改动任何一条现有知识。
@@ -34,7 +34,7 @@
 
 - Cloudflare 免费额度：Workers 每天 10 万次请求；D1 每天 500 万行读取、10 万行写入、5 GB 存储。
 - 部署仍在 `vet.amoroneself.com`，不能影响主域名 `amoroneself.com`。
-- 仓库是私有的，但不能提交任何密钥；Cloudflare 登录凭据只留在本机。
+- 仓库是私有的，但不能提交任何密钥。Cloudflare API 令牌由你在 Cloudflare 后台创建，并由你存进 GitHub 仓库的 Secrets（`CLOUDFLARE_API_TOKEN`）；我不经手令牌。Cloudflare 账号 ID 不是密钥，写在 `wrangler.toml` 里。
 - 国内可访问：不引入外部 CDN；接口和网站同域名。
 - 保持现有技术栈：原生 JS + Vite + three.js + ECharts，Cloudflare Workers。
 - Node.js ≥ 22.13（测试要用 Node 自带的 `node:sqlite`）；GitHub Actions 用 Node 24。
@@ -193,7 +193,12 @@ review: { status: pending, by: ~, date: ~ }
 ### 4.7 开发与发布
 
 - `npm run dev`：同时启动 Vite 和本地 Worker（本地 D1），Vite 把 `/api` 代理过去；`npm run db:local` 把内容导入本地 D1。
-- GitHub Actions：每次 push / PR 运行 `npm ci`、`npm run check`、`npm test`。只校验，不部署。
+- GitHub Actions 两个流程：
+  - **校验**：每次 push、每个 PR 运行 `npm ci`、`npm run check`、`npm test`。PR 上校验不过会标红，提示不要合并。
+  - **发布**：推送到 `main`（包括合并 PR）且校验通过后，自动执行：生成数据 → 导入 D1 → 构建前端 → 部署 Worker。同一时间只跑一个发布（后来的排队）。检出完整 git 历史，保证“最后更新”日期正确。
+  - 仓库里还没有 `CLOUDFLARE_API_TOKEN` 时，发布步骤跳过并在日志里写明原因，校验照常运行。
+  - 令牌需要的权限（写进 `CONTENT.md`，供你创建时对照）：用 Cloudflare 的“编辑 Cloudflare Workers”模板，再加上“账户 → D1 → 编辑”；账户限定为你的账号，区域限定为 `amoroneself.com`。
+- 推荐的改内容方式：在 GitHub 网页上直接改 YAML 并开 PR（或在本机改好推送），看校验结果，合并即上线；改坏了可以在 GitHub 上回退那次提交，回退同样会自动上线。
 - 新建 D1 数据库 `vet-atlas-kb`（在你的 Cloudflare 账号里，用本机已登录的 wrangler 创建）。
 - 新增 `CONTENT.md`：怎么加一条知识、YAML 字段说明、引用写法、审核流程、怎么为新疾病渲染示意图。
 
