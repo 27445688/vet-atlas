@@ -2,7 +2,7 @@ import { icon, esc, sysChip, reviewBadge, diseaseChip, sourceList, richText } fr
 import { kb, api } from '../kb.js';
 import { plateSrc } from '../images.js';
 import { getViewer, webglOK, nextFrame } from '../viewerHost.js';
-import { imgFade } from '../motion.js';
+import { imgFade, reducedMotion } from '../motion.js';
 import { isStaleChunk } from '../render.js';
 
 // visit: each render of the page gets a number; async work from an earlier visit (still waiting for a
@@ -297,7 +297,7 @@ function bindUI() {
       viewer.select(st.sel, { fly: true, silent: true });
     }
     writeURL(); refresh('panel'); refresh('list');
-    if (innerWidth < 960) el.querySelector('.atlas-stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (innerWidth < 960) el.querySelector('.atlas-stage').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   });
   el.querySelector('#layers').addEventListener('click', (e) => {
     if (!viewer) return;
@@ -331,7 +331,7 @@ function bindUI() {
   });
   el.querySelector('#panel').addEventListener('click', (e) => {
     const only = e.target.closest('[data-only]');
-    if (only && !viewer) { st.plate = only.dataset.only; showPlate(); if (innerWidth < 960) root.querySelector('.atlas-stage').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (only && !viewer) { st.plate = only.dataset.only; showPlate(); if (innerWidth < 960) root.querySelector('.atlas-stage').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); return; }
     if (only && viewer) { viewer.setOnlySystem(only.dataset.only); refresh('layers'); viewer.setView('left'); return; }
     const b = e.target.closest('[data-act]'); if (!b || !st.sel) return;
     if (b.dataset.act === 'retry') { details.delete(st.sel); refresh('panel'); return; }

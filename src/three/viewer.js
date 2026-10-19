@@ -5,6 +5,8 @@ import { buildAnimal } from './animal.js';
 import { fitDistance } from './fit.js';
 import { explodeOffset, restBounds, cutPlane, meshCutPlane } from './layout.js';
 import { TapTracker, pickCandidates, skinAlpha } from './input.js';
+import { stepExplode } from './anim.js';
+import { reducedMotion } from '../motion.js';
 
 export const SYSTEMS = ['integument', 'skeletal', 'muscular', 'nervous', 'respiratory', 'cardiovascular', 'digestive', 'lymphatic', 'urinary', 'reproductive', 'endocrine', 'sensory'];
 export const DEFAULT_HIDDEN = ['muscular'];
@@ -148,6 +150,8 @@ export class AnatomyViewer {
     this._ro?.disconnect();
     this._ro = new ResizeObserver(() => this.resize());
     this._ro.observe(el);
+    // Reduced motion: the camera stops as soon as the visitor lets go (no inertia).
+    this.controls.enableDamping = !reducedMotion();
     this.resize();
     if (!this._running) { this._running = true; requestAnimationFrame(this._loop); }
   }
@@ -225,7 +229,11 @@ export class AnatomyViewer {
     this.dirty = true;
   }
 
-  setExplode(t) { this.explodeTarget = t; this.dirty = true; }
+  setExplode(t) {
+    this.explodeTarget = t;
+    if (reducedMotion()) { this.explode = t; this._applyExplode(); }
+    this.dirty = true;
+  }
   setSkinOpacity(t) { this.skinOpacity = t; this._applyFocus(); }
   setAutoRotate(on) { if (this.controls.autoRotate !== on) { this.controls.autoRotate = on; this.emit('autorotate', on); } this.dirty = true; }
 
@@ -277,7 +285,7 @@ export class AnatomyViewer {
 
   _flyTo(target, pos, animate = true) {
     this.dirty = true;
-    if (!animate) { this.flight = null; this.controls.target.copy(target); this.camera.position.copy(pos); this.controls.update(); return; }
+    if (!animate || reducedMotion()) { this.flight = null; this.controls.target.copy(target); this.camera.position.copy(pos); this.controls.update(); return; }
     this.flight = { t: 0, fromT: this.controls.target.clone(), toT: target, fromP: this.camera.position.clone(), toP: pos };
   }
 
@@ -476,10 +484,8 @@ export class AnatomyViewer {
       if (f.t >= 1) this.flight = null;
       active = true;
     }
-    if (Math.abs(this.explode - this.explodeTarget) > 0.0005) {
-      const k = 1 - Math.exp(-dt * 9);
-      this.explode += (this.explodeTarget - this.explode) * k;
-      if (Math.abs(this.explode - this.explodeTarget) <= 0.0005) this.explode = this.explodeTarget;
+    if (this.explode !== this.explodeTarget) {
+      this.explode = stepExplode(this.explode, this.explodeTarget, dt, reducedMotion());
       this._applyExplode();
       active = true;
     }
