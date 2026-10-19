@@ -1,4 +1,4 @@
-import { icon, esc, anatomyHref, diseaseHref, sourceList, richText } from '../util.js';
+import { icon, esc, anatomyHref, sourceList, richText, redFlagCard } from '../util.js';
 import { api } from '../kb.js';
 import { footer } from './footer.js';
 
@@ -80,7 +80,7 @@ export function render(el, r, data) {
           </tbody></table></div>${srcs('access')}</section>
 
         <section class="ref-sec" id="flags">${head('flags', 'VIII')}
-          <div class="flags">${RED_FLAGS.map((f) => `<a class="flag" href="${f.id ? diseaseHref(f.id) : '#/reference?to=toxins'}"><b>${esc(f.title)}</b><span>${esc(f.text)}</span></a>`).join('')}</div>${srcs('flags')}</section>
+          <div class="flags">${RED_FLAGS.map((f) => redFlagCard(f)).join('')}</div>${srcs('flags')}</section>
 
         <section class="ref-sec" id="cpr">${head('cpr', 'IX')}
           <div class="card" style="padding:16px 20px"><ol style="padding-left:1.2em;font-size:14.5px">${CPR.map((c) => `<li>${esc(c)}</li>`).join('')}</ol></div>${srcs('cpr')}</section>

@@ -102,6 +102,9 @@ export function searchResultsHTML(hits, sel) {
         <span class="sd-main"><span>${esc(h.name)}</span>${h.snippet ? `<span class="snip">${esc(h.snippet)}</span>` : ''}</span><small>${esc(h.sub || '')}</small></a>`;
   }).join('');
 }
+// A red-flag card (首页 and 临床速查): an emergency carries an icon and words, never colour alone.
+// A flag without a disease (误食毒物) points at the toxin table.
+export const redFlagCard = (f, attrs = '') => `<a class="flag" href="${f.id ? diseaseHref(f.id) : '#/reference?to=toxins'}"${attrs ? ` ${attrs}` : ''}><b>${icon('alert')}${esc(f.title)}</b><span>${esc(f.text)}</span></a>`;
 export const diseaseChip = (id) => { const d = kb.get(id); return d ? `<a class="chip" href="${diseaseHref(id)}">${esc(d.name)}</a>` : ''; };
 
 // Knowledge text → safe HTML. Citations are numbered by their position in `sources` (the entry's

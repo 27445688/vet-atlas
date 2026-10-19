@@ -1,4 +1,4 @@
-import { icon, esc, diseaseHref, fmtPct } from '../util.js';
+import { icon, esc, diseaseHref, fmtPct, redFlagCard } from '../util.js';
 import { kb, api } from '../kb.js';
 import { plateSrc, PLATE_SEX } from '../images.js';
 import { ri, imgFade, reducedMotion } from '../motion.js';
@@ -145,7 +145,7 @@ export function render(el, r, { epi, ref }) {
   <section class="home-sec">
     <div class="in-wrap">
       <div class="sec-head" ${ri(0)}><div><span class="k">急诊信号</span><h2>遇到这些情况，不能等</h2></div><a href="#/reference?to=flags">全部红旗征 →</a></div>
-      <div class="flags">${RED_FLAGS.slice(0, 6).map((f, i) => `<a class="flag" href="${f.id ? diseaseHref(f.id) : '#/reference?to=toxins'}" ${ri(i)}><b>${icon('alert')}${esc(f.title)}</b><span>${esc(f.text)}</span></a>`).join('')}</div>
+      <div class="flags">${RED_FLAGS.slice(0, 6).map((f, i) => redFlagCard(f, ri(i))).join('')}</div>
     </div>
   </section>
   ${footer()}`;

@@ -65,3 +65,25 @@ test('首页“理念”区块的滑入动画不会让页面横向滚动', async
   const philo = rules.filter((r) => r.media === null && r.sels.includes('.philo'));
   assert.ok(philo.some((r) => decl(r.body, 'overflow-x') === 'clip'), '.philo 没有 overflow-x: clip');
 });
+
+// White 30 % at 11.5 px is too faint for the AI safety notes; table headers, the table of contents and
+// search snippets move up to --muted. The tokens themselves stay as they are.
+test('AI 安全提示至少 12 px、--ink-2；表头、目录和搜索片段用 --muted（不改色值 token）', async () => {
+  const rules = await loadRules();
+  const last = (sel, prop) => rules.filter((r) => r.media === null && r.sels.includes(sel)).map((r) => decl(r.body, prop)).filter(Boolean).at(-1);
+  for (const sel of ['.ask-note', '.ai-extra-tag']) {
+    assert.ok(['var(--ink-2)', 'var(--ink)', '#fff'].includes(last(sel, 'color')), `${sel} 的颜色是 ${last(sel, 'color')}`);
+    assert.ok(parseFloat(last(sel, 'font-size')) >= 12, `${sel} 的字号是 ${last(sel, 'font-size')}`);
+  }
+  for (const sel of ['.tbl th', '.toc a', '.sd-main .snip']) assert.equal(last(sel, 'color'), 'var(--muted)', sel);
+  const root = rules.find((r) => r.media === null && r.sel === ':root');
+  assert.equal(decl(root.body, '--muted'), 'rgba(255, 255, 255, 0.45)');
+  assert.equal(decl(root.body, '--faint'), 'rgba(255, 255, 255, 0.3)');
+});
+
+test('分享卡片的描述不写会过时的疾病数量', async () => {
+  const html = await readFile('index.html', 'utf8');
+  const og = html.match(/<meta property="og:description" content="([^"]*)"/)?.[1];
+  assert.ok(og, 'og:description 不存在');
+  assert.doesNotMatch(og, /\d+\s*种/);
+});
