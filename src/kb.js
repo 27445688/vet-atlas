@@ -4,11 +4,17 @@ export class ApiError extends Error {
   constructor(status, message) { super(message); this.status = status; } // status 0 = network failure
 }
 
+// A request that hangs (flaky mobile network, stalled edge) counts as a network failure, so the page
+// shows “重试” instead of spinning forever.
+let timeoutMs = 15000;
 async function getJSON(path) {
-  let res;
-  try { res = await fetch(path, { headers: { accept: 'application/json' } }); } catch (e) { throw new ApiError(0, '网络连接失败'); }
-  if (!res.ok) throw new ApiError(res.status, `HTTP ${res.status}`);
-  return res.json();
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    let res;
+    try { res = await fetch(path, { headers: { accept: 'application/json' }, signal: ctl.signal }); } catch (e) { throw new ApiError(0, '网络连接失败'); }
+    if (!res.ok) throw new ApiError(res.status, `HTTP ${res.status}`);
+    try { return await res.json(); } catch (e) { throw new ApiError(0, '数据没有完整返回'); }
+  } finally { clearTimeout(timer); }
 }
 
 let index = null, booting = null;
@@ -53,4 +59,4 @@ export const api = {
 };
 
 // Test hook: forget everything loaded so far.
-export function _reset() { index = null; booting = null; byId.clear(); sysById.clear(); links.clear(); memo.clear(); }
+export function _reset({ timeout = 15000 } = {}) { timeoutMs = timeout; index = null; booting = null; byId.clear(); sysById.clear(); links.clear(); memo.clear(); }

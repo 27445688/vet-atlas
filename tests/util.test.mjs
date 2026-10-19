@@ -34,3 +34,10 @@ test('来源列表带锚点编号', () => {
   const html = sourceList([{ id: 'a', title: 'T', who: 'W', year: 2020 }]);
   assert.ok(html.includes('<li id="ref-1">'));
 });
+
+test('引用编号链接到同一页的参考文献；同页多个参考文献列表 id 不重名', () => {
+  const s = [{ id: 'a', who: 'X', title: 'T', year: 2020 }];
+  assert.ok(richText('甲[@a]', s, undefined, 'ref-vitals').includes('href="#ref-vitals-1"'));
+  assert.ok(sourceList(s, 'ref-vitals').includes('<li id="ref-vitals-1">'));
+  assert.ok(richText('甲[@a]', s).includes('href="#ref-1"') && sourceList(s).includes('<li id="ref-1">'));
+});

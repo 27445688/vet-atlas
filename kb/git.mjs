@@ -29,3 +29,22 @@ export function contentVersion(root) {
     return dirty ? `${hash}-dirty` : hash;
   } catch { return 'local'; }
 }
+
+// Files whose content changed after their review was recorded. The review is "recorded" by the change
+// that touched the `review:` line; if a later change (a commit, or uncommitted edits) touched only other
+// lines, the reviewed text is no longer what the vet saw. Dates are not compared: a review is often
+// committed a day or two after its review.date. Pass only the files whose review status is reviewed.
+export function reviewChanged(root, files) {
+  const out = new Set();
+  for (const f of files) {
+    try {
+      const dirty = git(root, ['status', '--porcelain', '--', f]).trim();
+      if (dirty.startsWith('??')) continue; // new file: written and reviewed together
+      if (dirty) { if (!git(root, ['diff', 'HEAD', '-G^review:', '--name-only', '--', f]).trim()) out.add(f); continue; }
+      const last = git(root, ['log', '-1', '--format=%H', '--', f]).trim();
+      const review = git(root, ['log', '-1', '--format=%H', '-G^review:', '--', f]).trim();
+      if (last && last !== review) out.add(f);
+    } catch { /* not a git checkout: nothing to compare against */ }
+  }
+  return out;
+}

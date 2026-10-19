@@ -83,7 +83,34 @@ test('警告：审核后有修改、未被引用的来源、无直接来源的�
   Object.assign(c.diseases[0].review, { status: 'reviewed', by: '张医生', date: '2026-10-01' });
   c.sources.push({ id: 'unused', tier: 'B', title: 'x', who: 'y', year: 2020 });
   c.reference[0].sources = [];
-  const { errors, warnings } = validate(c, { modelIds: MODEL, dates: new Map([[c.diseases[0]._file, '2026-10-19']]) });
+  const { errors, warnings } = validate(c, { modelIds: MODEL, reviewChanged: new Set([c.diseases[0]._file]) });
   assert.deepEqual(errors, []);
   has(warnings, '审核后有修改'); has(warnings, '来源 unused 未被引用'); has(warnings, 'vitals 没有直接来源'); has(warnings, '仅有条目级引用');
+});
+
+test('列表字段写成单个值时报清楚的错误，而不是崩溃或拆成单个字母', async () => {
+  const c = await base();
+  c.diseases[0].structures = 'heart'; c.diseases[0].figure = { structures: 'heart' }; c.structures[1].sources = 'msd'; c.structures[0].sources = 5;
+  const e = errorsOf(c);
+  has(e, '字段 structures 应为 id 列表'); has(e, '字段 sources 应为 id 列表'); has(e, '字段 figure');
+  assert.ok(!e.some((x) => /不存在的来源 [msd]$/.test(x)), e.join('\n'));
+});
+
+test('速查块：10 个块都必须存在，且页面读取的字段要齐全', async () => {
+  const c = await base();
+  assert.ok(!errorsOf(c).some((x) => x.includes('缺少速查块')), '样例只含 vitals，默认不要求齐全');
+  has(errorsOf(c, { modelIds: MODEL, allBlocks: true }), '缺少速查块 flags');
+  c.reference[0].data.vitals[0].dg = c.reference[0].data.vitals[0].dog; delete c.reference[0].data.vitals[0].dog;
+  has(errorsOf(c), 'vitals 第 1 项缺少 dog');
+});
+
+test('速查数据里写标记会被拒绝（页面不渲染这些标记）', async () => {
+  const c = await base(); c.reference[0].data.table[0][3] = '延长提示[@msd]灌注不足';
+  has(errorsOf(c), '速查数据里不支持标记');
+});
+
+test('系统、来源里的 HTML 和非 http 链接被拒绝', async () => {
+  const c = await base();
+  c.systems[0].desc = '<img src=x onerror=alert(1)>'; c.sources[0].url = 'javascript:alert(1)'; c.systems[1].color = 'red;background:url(x)';
+  const e = errorsOf(c); has(e, '不允许 HTML 标签'); has(e, 'url 必须以 http:// 或 https:// 开头'); has(e, 'color 应为 #RRGGBB');
 });

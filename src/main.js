@@ -4,6 +4,7 @@ import './styles.css';
 import { icon, PAW, esc, entryHref } from './util.js';
 import { kb, api, boot, ApiError } from './kb.js';
 import { enhance, reducedMotion } from './motion.js';
+import { renderView } from './render.js';
 
 const NAV = [['/anatomy', '3D 解剖'], ['/diseases', '疾病库'], ['/guides', '临床指引'], ['/data', '数据'], ['/reference', '临床速查'], ['/sources', '来源与方法']];
 const ROUTES = {
@@ -83,10 +84,10 @@ function show(view, r, data) {
     current?.view?.destroy?.();
     main.innerHTML = '';
     window.scrollTo(0, 0);
-    current = { view, data };
     document.body.dataset.page = r.path.slice(1) || 'home';
-    view.render(main, r, data); // synchronous DOM; heavy work (3D, charts) continues afterwards
-    setTitle(view, r, data);
+    const shown = renderView(view, main, r, data, FAILED); // synchronous DOM; heavy work (3D, charts) continues afterwards
+    current = { view: shown, data };
+    setTitle(shown, r, data);
     enhance(main);
     setMenu(false); onScroll(); refreshNav();
   };
@@ -132,6 +133,17 @@ async function route() {
   if (current && current.view !== LOADING) main.focus({ preventScroll: true });
 }
 window.addEventListener('hashchange', route);
+// Citation numbers point at an item in the same page's reference list. The router owns the hash, so
+// scroll there without touching the URL (otherwise "#ref-1" would be routed as a page and show 404).
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[href^="#ref-"]');
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  const li = document.getElementById(a.getAttribute('href').slice(1));
+  if (!li) return;
+  li.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
+  li.classList.remove('hit'); void li.offsetWidth; li.classList.add('hit');
+});
 route();
 
 // ───────── Global search (server side: /api/search) ─────────

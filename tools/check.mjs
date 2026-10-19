@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { loadContent, ContentError } from '../kb/load.mjs';
 import { validate } from '../kb/validate.mjs';
-import { gitDates } from '../kb/git.mjs';
+import { reviewChanged } from '../kb/git.mjs';
 import { buildAnimal } from '../src/three/animal.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,8 +28,8 @@ for (const sp of ['dog', 'cat']) for (const sex of ['male', 'female']) {
   }
 }
 
-const files = [...new Set([...c.structures, ...c.diseases, ...c.topics, ...c.reference, ...c.epi.datasets].map((e) => e._file))];
-const { errors, warnings } = validate(c, { modelIds, dates: gitDates(root, files) });
+const reviewed = [...c.structures, ...c.diseases, ...c.topics, ...c.reference].filter((e) => e.review?.status === 'reviewed').map((e) => e._file);
+const { errors, warnings } = validate(c, { modelIds, allBlocks: true, reviewChanged: reviewChanged(root, reviewed) });
 errors.push(...geomErrors);
 
 console.log(`结构 ${c.structures.length} · 疾病 ${c.diseases.length} · 指引 ${c.topics.length} · 速查块 ${c.reference.length} · 来源 ${c.sources.length}`);

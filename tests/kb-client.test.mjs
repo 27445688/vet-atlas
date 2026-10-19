@@ -62,3 +62,9 @@ test('boot 失败后可以再次 boot', async () => {
   await boot();
   assert.equal(kb.get('mmvd').name, '二尖瓣病');
 });
+
+test('接口长时间无响应时按断网处理（status 0，可重试），不会一直转圈', { timeout: 2000 }, async () => {
+  _reset({ timeout: 30 });
+  globalThis.fetch = (url, opts = {}) => new Promise((_, reject) => opts.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))));
+  await assert.rejects(boot(), (e) => e instanceof ApiError && e.status === 0);
+});

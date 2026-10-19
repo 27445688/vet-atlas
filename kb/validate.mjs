@@ -15,25 +15,47 @@ const SCHEMA = {
   disease: { id: 'id', name: 'str', en: 'str', system: 'system', species: 'speciesList', urgency: 'urgency', order: 'int', aliases: 'strList?', structures: 'idList', figure: 'figure', epi: 'epiList?', summary: 'text', risk: 'text', signs: 'textList', dx: 'textList', tx: 'textList', prognosis: 'text', tips: 'textList', diff: 'text?', sources: 'idList', review: 'review' },
   topic: { id: 'id', kind: 'kind', name: 'str', en: 'str?', species: 'speciesList', scenario: 'strList', order: 'int', aliases: 'strList?', summary: 'text', sections: 'sections', related: 'idList', sources: 'idList', review: 'review' },
   reference: { id: 'id', name: 'str', short: 'str?', latin: 'str', order: 'int', note: 'text?', footnote: 'text?', sources: 'idList', review: 'review', data: 'obj' },
-  system: { id: 'id', name: 'str', en: 'str', latin: 'str', color: 'str', desc: 'str', order: 'int' },
-  source: { id: 'id', tier: 'tier', title: 'str', who: 'str', year: 'int', journal: 'str?', doi: 'str?', url: 'str?', note: 'str?', verified: 'bool?' },
+  system: { id: 'id', name: 'str', en: 'str', latin: 'str', color: 'color', desc: 'str', order: 'int' },
+  source: { id: 'id', tier: 'tier', title: 'str', who: 'str', year: 'int', journal: 'str?', doi: 'str?', url: 'url?', note: 'str?', verified: 'bool?' },
   epi: { id: 'id', source: 'id', species: 'species', year: 'int', n: 'int', clinics: 'int?', withDisorder: 'int', precise: 'rows', grouped: 'rows' },
 };
-const TYPE_NAME = { structure: '结构', disease: '疾病', topic: '临床指引', reference: '速查块' };
+
+// What the 速查 page reads from each block's data (src/views/reference.js, home.js). A block missing
+// here, or data without these keys, would break that page, so the check catches it first.
+// list: items with these keys; arrays: keys that must be lists; rows: table rows with n cells; strs: text items.
+const VACC = { obj: ['core', 'conditionalCore', 'schedule', 'nonCore', 'notRecommended'], arrays: ['conditionalCore', 'schedule'] };
+const BLOCKS = {
+  vitals: { vitals: { list: ['key', 'name', 'unit', 'dog', 'cat'], arrays: ['dog', 'cat'] }, table: { rows: 4 } },
+  vaccines: { dog: VACC, cat: VACC, notes: { strs: true } },
+  bcs: { bcs: { rows: 3 }, mcs: { rows: 2 } },
+  pain: { scales: { list: ['name', 'species', 'text', 'threshold'] } },
+  dehydration: { levels: { rows: 2 } },
+  toxins: { toxins: { list: ['name', 'sp', 'organ', 'signs', 'note'] } },
+  access: { venipuncture: { list: ['site', 'id', 'dog', 'cat'] }, injection: { rows: 3 } },
+  flags: { flags: { list: ['title', 'text'] } },
+  cpr: { steps: { strs: true } },
+  iris: { creatinine: { rows: 3 }, sdma: { rows: 3 } },
+};
 
 const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isStr = (v) => typeof v === 'string' && v.trim() !== '';
 const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const hasTag = (v) => /<[a-zA-Z/!]/.test(v);
+const arr = (v) => (Array.isArray(v) ? v : []); // a list field written as one value is reported by checkShape
 const enumMsg = (k, v, opts) => `字段 ${k} 的值 ${v} 不合法（应为 ${opts.join(' / ')}）`;
 
 function checkKind(kind, k, v, ctx) {
   switch (kind) {
     case 'id': return /^[A-Za-z0-9_-]+$/.test(v ?? '') ? null : `字段 ${k} 应为只含字母、数字、-、_ 的 id`;
-    case 'str': case 'text': return isStr(v) ? null : `字段 ${k} 应为非空文字`;
+    case 'str': return !isStr(v) ? `字段 ${k} 应为非空文字` : hasTag(v) ? `字段 ${k} 不允许 HTML 标签` : null;
+    case 'text': return isStr(v) ? null : `字段 ${k} 应为非空文字`; // markup and HTML are checked per text below
+    case 'url': return typeof v === 'string' && /^https?:\/\/[^\s"'<>]+$/.test(v) ? null : `字段 ${k} 必须以 http:// 或 https:// 开头`;
+    case 'color': return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? null : `字段 ${k} 应为 #RRGGBB 颜色`;
     case 'int': return Number.isInteger(v) ? null : `字段 ${k} 应为整数`;
     case 'bool': return typeof v === 'boolean' ? null : `字段 ${k} 应为 true 或 false`;
     case 'obj': return isRecord(v) ? null : `字段 ${k} 应为“字段: 值”结构`;
-    case 'strList': case 'textList': return Array.isArray(v) && v.every(isStr) ? null : `字段 ${k} 应为文字列表`;
+    case 'strList': return !(Array.isArray(v) && v.every(isStr)) ? `字段 ${k} 应为文字列表` : v.some(hasTag) ? `字段 ${k} 不允许 HTML 标签` : null;
+    case 'textList': return Array.isArray(v) && v.every(isStr) ? null : `字段 ${k} 应为文字列表`;
     case 'idList': return Array.isArray(v) && v.every((x) => /^[A-Za-z0-9_-]+$/.test(x ?? '')) ? null : `字段 ${k} 应为 id 列表`;
     case 'system': return ctx.systems.has(v) ? null : `字段 ${k} 的值 ${v} 不是已知系统`;
     case 'species': return SPECIES.includes(v) ? null : enumMsg(k, v, SPECIES);
@@ -59,6 +81,34 @@ function checkKind(kind, k, v, ctx) {
     case 'sections': return Array.isArray(v) && v.length && v.every((s) => isRecord(s) && isStr(s.heading) && (isStr(s.text) || (Array.isArray(s.items) && s.items.length && s.items.every(isStr))))
       ? null : `字段 ${k} 应为 [{ heading, text 或 items }] 列表`;
     default: throw new Error(`unknown kind ${kind}`);
+  }
+}
+
+function checkBlock(e, err) {
+  const spec = BLOCKS[e.id];
+  if (!spec) return err(e, `未知速查块 ${e.id}（速查页没有对应的版块；新增速查块需要同时改页面）`);
+  if (!isRecord(e.data)) return;
+  const missing = (o, keys) => keys.filter((k) => o[k] === undefined || o[k] === null);
+  for (const [key, s] of Object.entries(spec)) {
+    const v = e.data[key];
+    if (v === undefined || v === null) { err(e, `速查数据缺少 ${key}`); continue; }
+    if (s.obj) {
+      if (!isRecord(v)) { err(e, `${key} 应为“字段: 值”结构`); continue; }
+      missing(v, s.obj).forEach((k) => err(e, `${key} 缺少 ${k}`));
+      (s.arrays ?? []).filter((k) => v[k] !== undefined && !Array.isArray(v[k])).forEach((k) => err(e, `${key}.${k} 应为列表`));
+      continue;
+    }
+    if (!Array.isArray(v) || !v.length) { err(e, `${key} 应为非空列表`); continue; }
+    v.forEach((item, i) => {
+      const at = `${key} 第 ${i + 1} ${s.rows ? '行' : '项'}`;
+      if (s.rows && !(Array.isArray(item) && item.length >= s.rows)) err(e, `${at}应有 ${s.rows} 列`);
+      if (s.strs && !isStr(item)) err(e, `${at}应为文字`);
+      if (s.list && !isRecord(item)) err(e, `${at}应为“字段: 值”结构`);
+      else if (s.list) {
+        missing(item, s.list).forEach((k) => err(e, `${at}缺少 ${k}`));
+        (s.arrays ?? []).filter((k) => item[k] !== undefined && !Array.isArray(item[k])).forEach((k) => err(e, `${at}的 ${k} 应为 [下限, 上限]`));
+      }
+    });
   }
 }
 
@@ -103,16 +153,18 @@ export function validate(c, opts = {}) {
     if (e._file && e.id && path.basename(e._file) !== `${e.id}.yaml`) err(e, `文件名应为 ${e.id}.yaml`);
   }
   const structureIds = new Set(c.structures.map((s) => s.id)), diseaseIds = new Set(c.diseases.map((d) => d.id));
-  const exists = (ids, kind, list, o) => (list ?? []).forEach((x) => { if (!ids.has(x)) err(o, `引用了不存在的${kind} ${x}`); });
+  const exists = (ids, kind, list, o) => arr(list).forEach((x) => { if (!ids.has(x)) err(o, `引用了不存在的${kind} ${x}`); });
 
   const noInline = [];
   for (const [type, e] of entries) {
     if (!checkShape(type, e, ctx, err) && !e.id) continue;
-    for (const s of e.sources ?? []) { if (!sourceIds.has(s)) err(e, `引用了不存在的来源 ${s}`); cite(s); }
+    for (const s of arr(e.sources)) { if (!sourceIds.has(s)) err(e, `引用了不存在的来源 ${s}`); cite(s); }
     let inline = 0;
     for (const { label, text } of texts(type, e)) {
       for (const m of findMarkupErrors(text)) err(e, `${label}：${m}`);
       const { cites, links } = parseMarkers(text);
+      // Data cells are shown as plain text; only the block's 说明 and 脚注 render markup.
+      if (label === '数据' && (cites.length || links.length || text.includes('**'))) { err(e, `速查数据里不支持标记（只有 note、footnote 可以写引用、链接和加粗）：${text.slice(0, 30)}`); continue; }
       for (const ci of cites) { if (!sourceIds.has(ci.id)) err(e, `${label}：句内引用了未知来源 ${ci.id}`); cite(ci.id); }
       for (const l of links) if (!seen.has(l.id)) err(e, `${label}：链接到不存在的条目 ${l.id}`);
       if (type === 'topic' && !cites.length) err(e, `${label}缺少引用`);
@@ -123,22 +175,26 @@ export function validate(c, opts = {}) {
       if (type === 'reference') warn(e, `速查块 ${e.id} 没有直接来源（依赖所链接条目的来源）`);
       else err(e, '没有任何来源（既无 sources，也无句内引用）');
     }
-    const rv = e.review, changed = opts.dates?.get(fileOf(e));
-    if (rv?.status === 'reviewed' && isDate(rv.date) && changed && changed > rv.date) warn(e, `审核后有修改（审核 ${rv.date}，最后修改 ${changed}）`);
+    if (e.review?.status === 'reviewed' && opts.reviewChanged?.has(fileOf(e))) warn(e, `审核后有修改（${e.review.by} ${e.review.date} 审核后又有提交，请重新审核）`);
 
     if (type === 'structure') exists(diseaseIds, '疾病', e.diseases, e);
     if (type === 'disease') {
       exists(structureIds, '结构', e.structures, e);
-      exists(structureIds, '结构', e.figure?.structures, e);
-      const only = (e.figure?.structures ?? []).map((id) => c.structures.find((s) => s.id === id)?.only).find(Boolean);
+      exists(structureIds, '结构', arr(e.figure?.structures), e);
+      const only = arr(e.figure?.structures).map((id) => c.structures.find((s) => s.id === id)?.only).find(Boolean);
       if (only && e.figure.species && e.figure.species !== only) err(e, `figure.species 为 ${e.figure.species}，但示意结构只存在于 ${only}`);
     }
-    if (type === 'topic') (e.related ?? []).forEach((x) => { if (!seen.has(x)) err(e, `关联了不存在的条目 ${x}`); });
-    if (type === 'reference' && e.id === 'flags') (e.data?.flags ?? []).forEach((f) => { if (f.id && !diseaseIds.has(f.id)) err(e, `红旗征关联了不存在的疾病 ${f.id}`); });
+    if (type === 'topic') arr(e.related).forEach((x) => { if (!seen.has(x)) err(e, `关联了不存在的条目 ${x}`); });
+    if (type === 'reference') checkBlock(e, err);
+    if (type === 'reference' && e.id === 'flags') arr(e.data?.flags).forEach((f) => { if (f?.id && !diseaseIds.has(f.id)) err(e, `红旗征关联了不存在的疾病 ${f.id}`); });
     if (type === 'reference' && e.id === 'access') {
-      exists(structureIds, '结构', (e.data?.venipuncture ?? []).map((v) => v.id), e);
-      exists(structureIds, '结构', (e.data?.injection ?? []).map((r) => r[2]), e);
+      exists(structureIds, '结构', arr(e.data?.venipuncture).map((v) => v?.id).filter(Boolean), e);
+      exists(structureIds, '结构', arr(e.data?.injection).map((r) => r?.[2]).filter(Boolean), e);
     }
+  }
+
+  if (opts.allBlocks) {
+    for (const id of Object.keys(BLOCKS)) if (!c.reference.some((r) => r.id === id)) errors.push(`content/reference: 缺少速查块 ${id}（速查页需要全部 ${Object.keys(BLOCKS).length} 个块）`);
   }
 
   for (const d of c.epi.datasets) {

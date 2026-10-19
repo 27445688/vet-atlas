@@ -49,3 +49,8 @@ test('loadDir 读取单独一个目录里的条目（本地预览用）', async 
   assert.equal(list[0].id, 'triage-sample');
   assert.equal(list[0]._file, 'tests/fixtures/topics/triage-sample.yaml');
 });
+
+test('sources.yaml 里的条目写成纯文字时报出文件和位置', async () => {
+  const dir = await copyFixtureWith({ 'sources.yaml': 'tiers: {}\nsources:\n  - msd\n' });
+  await assert.rejects(loadContent(dir), (e) => e.issues.some((i) => i.file.endsWith('sources.yaml') && i.message.includes('第 1 项')));
+});

@@ -238,6 +238,7 @@ sources:
   - { id: abcd_fiss, tier: A, title: "Feline injection-site sarcoma: ABCD guidelines on prevention and management", who: "Hartmann K, Day MJ, Thiry E, et al.", year: 2015, journal: "J Feline Med Surg 17(7):606–613" }
   - { id: esvc_dcm, tier: A, title: Proposed guidelines for the diagnosis of canine idiopathic dilated cardiomyopathy, who: "Dukes-McEwan J, Borgarelli M, Tidholm A, Vollmar AC, Häggström J", year: 2003, journal: "J Vet Cardiol 5(2):7–19" }
   - { id: gelatt, tier: B, title: "Veterinary Ophthalmology, 6th ed.", who: "Gelatt KN, Ben-Shlomo G, Gilger BC, et al. (eds)", year: 2021, note: Wiley-Blackwell }
+  - { id: cn_snake, tier: D, title: 2018 年中国蛇伤救治专家共识, who: 中国蛇伤救治专家共识专家组, year: 2018, journal: "中华急诊医学杂志 27(12)", note: 人医共识；用于我国蛇种与蛇毒类型 }
   - { id: prc_adl, tier: D, title: 《中华人民共和国动物防疫法》（2021 年修订）, who: 全国人民代表大会常务委员会, year: 2021, note: 2021 年 5 月 1 日起施行 }
   - { id: aaha_behavior, tier: A, title: 2015 AAHA Canine and Feline Behavior Management Guidelines, who: "Hammerle M, Horst C, Levine E, et al.", year: 2015, journal: "J Am Anim Hosp Assoc 51(4):205–221" }
   - { id: isfm_env, tier: A, title: AAFP and ISFM Feline Environmental Needs Guidelines, who: "Ellis SLH, Rodan I, Carney HC, et al.", year: 2013, journal: "J Feline Med Surg 15(3):219–230" }

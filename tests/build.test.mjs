@@ -55,9 +55,11 @@ test('示意图配置在生成时补全物种与性别', async () => {
 test('审核后修改标记与最后更新日期', async () => {
   const c = await min();
   Object.assign(c.diseases[0].review, { status: 'reviewed', by: '张医生', date: '2026-10-01' });
-  const db = await dbOf(c, { ...opts, dates: new Map([[c.diseases[0]._file, '2026-10-19']]) });
+  const db = await dbOf(c, { ...opts, dates: new Map([[c.diseases[0]._file, '2026-10-19']]), reviewChanged: new Set([c.diseases[0]._file]) });
   const r = await db.prepare("SELECT updated_at, changed_after_review, reviewed_by FROM entries WHERE id='mmvd'").first();
-  assert.deepEqual(r, { updated_at: '2026-10-19', changed_after_review: 1, reviewed_by: '张医生' });
+  assert.deepEqual(r, { updated_at: '2026-10-19', changed_after_review: 1, reviewed_by: '张医生' });  // 审核后隔几天才提交（最后更新晚于审核日期）但之后没有再改：不算
+  const db2 = await dbOf(c, { ...opts, dates: new Map([[c.diseases[0]._file, '2026-10-19']]) });
+  assert.equal((await db2.prepare("SELECT changed_after_review AS x FROM entries WHERE id='mmvd'").first()).x, 0);
 });
 
 test('真实 content/ 全量生成：每个内容文件都成为一行', async () => {

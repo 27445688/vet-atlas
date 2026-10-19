@@ -22,7 +22,8 @@ export async function loadContent(dir) {
   // _file is non-enumerable so it never leaks into comparisons or the database.
   const tag = (obj, file) => Object.defineProperty(obj, '_file', { value: rel(file) });
 
-  async function read(file) {
+  // lists: top-level keys that must hold a list of “字段: 值” items (systems.yaml, sources.yaml).
+  async function read(file, lists = []) {
     let text;
     try { text = await readFile(file, 'utf8'); } catch (e) {
       issues.push({ file: rel(file), line: 1, message: '文件不存在或无法读取' });
@@ -38,7 +39,17 @@ export async function loadContent(dir) {
       issues.push({ file: rel(file), line: 1, message: '文件为空，或顶层不是“字段: 值”的结构' });
       return null;
     }
-    return tag(value, file);
+    const lineAt = (node) => (node?.range ? text.slice(0, node.range[0]).split('\n').length : 1);
+    let ok = true;
+    for (const key of lists) {
+      const v = value[key], node = doc.get(key, true);
+      if (v === undefined || v === null) continue;
+      if (!Array.isArray(v)) { issues.push({ file: rel(file), line: lineAt(node), message: `${key} 应为列表（每项以 “- ” 开头）` }); ok = false; continue; }
+      v.forEach((item, i) => {
+        if (!isRecord(item)) { issues.push({ file: rel(file), line: lineAt(node.items?.[i]), message: `${key} 第 ${i + 1} 项应为“字段: 值”结构` }); ok = false; }
+      });
+    }
+    return ok ? tag(value, file) : null;
   }
 
   async function list(sub) {
@@ -50,7 +61,7 @@ export async function loadContent(dir) {
   }
 
   const sysFile = path.join(dir, 'systems.yaml'), srcFile = path.join(dir, 'sources.yaml');
-  const [systemsDoc, sourcesDoc, epiDocs, ...cols] = await Promise.all([read(sysFile), read(srcFile), list('epi'), ...COLLECTIONS.map(list)]);
+  const [systemsDoc, sourcesDoc, epiDocs, ...cols] = await Promise.all([read(sysFile, ['systems']), read(srcFile, ['sources']), list('epi'), ...COLLECTIONS.map(list)]);
   if (issues.length) throw new ContentError(issues);
 
   const systems = (systemsDoc.systems ?? []).map((s) => tag(s, sysFile)).sort(byOrder);

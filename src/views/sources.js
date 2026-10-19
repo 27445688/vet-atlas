@@ -11,7 +11,7 @@ export function render(el, r, { tiers: TIERS, sources }) {
   const tier = (t) => {
     const items = sources.filter((s) => s.tier === t).map((s) => [s.id, s]);
     if (!items.length) return '';
-    return `<div class="tier" data-reveal><div class="sec-head"><div><span class="k">${t} 级</span><h2>${TIERS[t].name.replace(/^. 级 · /, '')}</h2></div><span class="note">${items.length} 项</span></div><p class="lead">${TIERS[t].desc}</p>
+    return `<div class="tier" data-reveal><div class="sec-head"><div><span class="k">${t} 级</span><h2>${esc(TIERS[t].name.replace(/^. 级 · /, ''))}</h2></div><span class="note">${items.length} 项</span></div><p class="lead">${esc(TIERS[t].desc)}</p>
       ${items.map(([id, s]) => `<div class="src-item"><div><div class="t">${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)} ${icon('ext')}</a>` : esc(s.title)}</div>
         <div class="w">${esc(s.who)}${s.journal ? ' · ' + esc(s.journal) : ''} · ${s.year}${s.doi ? ` · doi:${esc(s.doi)}` : ''}</div>${s.note ? `<div class="w muted">${esc(s.note)}</div>` : ''}</div>
         <div class="c">${s.verified ? '<span class="badge ok">已核对原文</span><br>' : ''}被 ${s.citedBy} 条引用</div></div>`).join('')}</div>`;

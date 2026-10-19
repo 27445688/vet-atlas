@@ -10,7 +10,7 @@ const SEP = '\u0001'; // keeps a query from matching across two fields (normaliz
 const json = (v) => (v === undefined ? null : JSON.stringify(v));
 const omit = (o, keys) => Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)));
 
-export function buildRows(c, { dates = new Map(), version, builtAt }) {
+export function buildRows(c, { dates = new Map(), reviewChanged = new Set(), version, builtAt }) {
   const today = builtAt.slice(0, 10);
   const structById = new Map(c.structures.map((s) => [s.id, s]));
   const nameOf = (id) => structById.get(id)?.name ?? c.diseases.find((d) => d.id === id)?.name ?? c.topics.find((t) => t.id === id)?.name;
@@ -38,7 +38,7 @@ export function buildRows(c, { dates = new Map(), version, builtAt }) {
       body: JSON.stringify({ ...omit(e, INDEX_KEYS), ...extra.body }),
       search_text: searchText([e.name, e.en, e.latin, e.aliases ?? [], ...extra.search]),
       review_status: rv.status, reviewed_by: rv.by ?? null, reviewed_at: rv.date ?? null,
-      updated_at: updated, changed_after_review: rv.status === 'reviewed' && rv.date && updated > rv.date ? 1 : 0,
+      updated_at: updated, changed_after_review: rv.status === 'reviewed' && reviewChanged.has(e._file) ? 1 : 0,
     });
     // Citation numbering: inline citations in reading order, then entry-level sources not cited inline.
     const order = [];

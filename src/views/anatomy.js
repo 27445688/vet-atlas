@@ -63,12 +63,12 @@ function panelHTML() {
       <div><span class="latin">${esc(idx.latin || '')}</span> <span class="muted">· ${esc(idx.en || '')}</span></div>
     </div>`;
   if (!d || d.error) {
-    return `<div class="panel-in" style="--sys:${sys?.color || 'var(--accent)'}">${head('')}
+    return `<div class="panel-in" style="--sys:${esc(sys?.color || 'var(--accent)')}">${head('')}
       ${d?.error ? `<div class="callout">${icon('alert')}<span>这个结构的说明暂时无法加载。<button class="linkish" data-act="retry">重试</button></span></div>` : '<div class="panel-skel" aria-busy="true"><i></i><i></i><i></i><i></i></div>'}</div>`;
   }
   const s = d.entry, sources = d.sources;
   const rt = (t) => richText(t, sources, st.sp);
-  return `<div class="panel-in" style="--sys:${sys?.color || 'var(--accent)'}">
+  return `<div class="panel-in" style="--sys:${esc(sys?.color || 'var(--accent)')}">
     <div class="panel-head">
       <div class="row">${sysChip(s.system)}${reviewBadge(s.review, s)}</div>
       <h2>${esc(s.name)}</h2>
@@ -96,7 +96,7 @@ function layersHTML() {
     if (!n) return '';
     const on = viewer.visible.has(sy.id);
     return `<div class="layer ${on ? '' : 'off'}">
-      <span class="dot" style="background:${sy.color}"></span>
+      <span class="dot" style="background:${esc(sy.color)}"></span>
       <button class="nm" data-only="${sy.id}" title="只看${sy.name}">${sy.name}</button><span class="ct">${n}</span>
       <button class="tg" data-toggle="${sy.id}" aria-pressed="${on}" aria-label="${on ? '隐藏' : '显示'}${sy.name}">${icon(on ? 'eye' : 'eyeOff')}</button></div>`;
   }).join('');
@@ -111,7 +111,7 @@ function listHTML() {
       .filter((id) => { if (!q) return true; const s = kb.get(id); return [s.name, s.latin, s.en].join(' ').toLowerCase().includes(q); });
     if (!items.length) return '';
     const open = q || (st.sel && items.includes(st.sel));
-    return `<details class="struct-group" ${open ? 'open' : ''}><summary><span class="dot" style="background:${sy.color}"></span>${sy.name}<span class="ct">${items.length}</span></summary>
+    return `<details class="struct-group" ${open ? 'open' : ''}><summary><span class="dot" style="background:${esc(sy.color)}"></span>${esc(sy.name)}<span class="ct">${items.length}</span></summary>
       ${items.map((id) => `<button class="struct-item ${id === st.sel ? 'on' : ''}" data-id="${id}">${esc(kb.get(id).name)}</button>`).join('')}</details>`;
   }).join('');
   return html || `<p class="note" style="padding:8px">没有匹配“${esc(st.q)}”的结构</p>`;

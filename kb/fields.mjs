@@ -15,12 +15,12 @@ export function texts(type, e) {
   }
   if (type === 'topic') {
     add('摘要', e.summary);
-    (e.sections ?? []).forEach((s, i) => { add(`第 ${i + 1} 节正文`, s.text); addList(`第 ${i + 1} 节`, s.items); });
+    (Array.isArray(e.sections) ? e.sections : []).forEach((s, i) => { add(`第 ${i + 1} 节正文`, s?.text); addList(`第 ${i + 1} 节`, s?.items); });
   }
   if (type === 'reference') {
-    add('说明', e.note);
+    add('说明', e.note ?? (isRecord(e.data) ? e.data.note : undefined)); // the page shows note, else data.note
     const walk = (v) => (typeof v === 'string' ? add('数据', v) : Array.isArray(v) ? v.forEach(walk) : isRecord(v) ? Object.values(v).forEach(walk) : null);
-    walk(e.data);
+    if (isRecord(e.data)) for (const [k, v] of Object.entries(e.data)) if (k !== 'note') walk(v);
     add('脚注', e.footnote);
   }
   return out;

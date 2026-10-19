@@ -26,6 +26,6 @@ prognosis: 预后谨慎；单肢受累、仍保留部分运动功能者较好；
 tips:
   - 后肢突然瘫痪又叫得很惨的猫，先摸股动脉、摸后爪温度[@acvim_cm]
   - 镇痛是第一优先[@acvim_cm]
-diff: 犬少见。[@acvim_cm]
-sources: [ acvim_cm ]
+diff: 犬少见，且多继发于蛋白丢失性肾病或肠病、免疫介导性溶血性贫血、肾上腺皮质功能亢进、肿瘤等高凝状态，而不是心脏病。[@ettinger]
+sources: [ acvim_cm, ettinger ]
 review: { status: pending, by: null, date: null }

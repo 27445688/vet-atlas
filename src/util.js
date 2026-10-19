@@ -57,7 +57,7 @@ export const reviewBadge = (review, { changedAfterReview = false } = {}) => {
   if (review?.status === 'reviewed') return `<span class="badge ok">已审核 · ${esc(review.by)} · ${esc(review.date)}</span>`;
   return '<span class="badge review" title="内容依据权威资料整理，尚待执业兽医逐条审核">待兽医审核</span>';
 };
-export const sysChip = (sys) => { const s = kb.system(sys); return s ? `<span class="badge"><span class="dot" style="background:${s.color}"></span>${s.name}</span>` : ''; };
+export const sysChip = (sys) => { const s = kb.system(sys); return s ? `<span class="badge"><span class="dot" style="background:${esc(s.color)}"></span>${esc(s.name)}</span>` : ''; };
 
 export const anatomyHref = (id, sp) => {
   const st = kb.get(id);
@@ -79,17 +79,19 @@ export const diseaseChip = (id) => { const d = kb.get(id); return d ? `<a class=
 
 // Knowledge text → safe HTML. Citations are numbered by their position in `sources` (the entry's
 // reference list, already in citation order); [[id]] links resolve through the index.
-export function richText(text, sources = [], sp) {
+// ns must match the sourceList the numbers point to; pages with several lists give each its own.
+export function richText(text, sources = [], sp, ns = 'ref') {
   return renderText(text, {
+    ns,
     cite: (id) => { const i = sources.findIndex((s) => s.id === id); return i < 0 ? null : i + 1; },
     link: (id) => { const e = kb.get(id); return e ? { href: entryHref(e, sp), name: e.name } : null; },
   });
 }
 
-export function sourceList(sources) {
+export function sourceList(sources, ns = 'ref') {
   return `<ol class="src-list">${sources.map((s, i) => {
     const title = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title);
-    return `<li id="ref-${i + 1}">${esc(s.who)}. ${title}. ${s.journal ? esc(s.journal) + '. ' : ''}${s.year}.${s.verified ? ' <span class="badge ok" title="已对照原文核对具体数据">已核对原文</span>' : ''}</li>`;
+    return `<li id="${ns}-${i + 1}">${esc(s.who)}. ${title}. ${s.journal ? esc(s.journal) + '. ' : ''}${s.year}.${s.verified ? ' <span class="badge ok" title="已对照原文核对具体数据">已核对原文</span>' : ''}</li>`;
   }).join('')}</ol>`;
 }
 

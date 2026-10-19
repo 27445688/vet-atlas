@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { gitDates, contentVersion } from '../kb/git.mjs';
+import { gitDates, contentVersion, reviewChanged } from '../kb/git.mjs';
 
 const today = new Date().toISOString().slice(0, 10);
 async function repo() {
@@ -34,4 +34,21 @@ test('contentVersion：提交号，content 有改动时加 -dirty，非仓库为
   await writeFile(path.join(dir, 'content/a.yaml'), 'id: a\nname: y\n');
   assert.match(contentVersion(dir), /^[0-9a-f]{7,}-dirty$/);
   assert.equal(contentVersion(await mkdtemp(path.join(os.tmpdir(), 'nogit-'))), 'local');
+});
+
+test('reviewChanged：只有审核那次提交之后又改过内容，才算“审核后有修改”', async () => {
+  const { dir, git } = await repo();
+  const rv = (date) => `review: { status: reviewed, by: x, date: ${date} }\n`;
+  // a：审核日期早于提交日期（审核后隔天才提交），之后没有再改 → 不算
+  await writeFile(path.join(dir, 'content/a.yaml'), 'id: a\n' + rv('2025-12-01'));
+  // b：审核提交后，同一天又改了内容 → 算
+  await writeFile(path.join(dir, 'content/b.yaml'), 'id: b\n' + rv('2026-01-02'));
+  git('add', '.'); git('commit', '-q', '-m', 'review');
+  await writeFile(path.join(dir, 'content/b.yaml'), 'id: b\nname: 改\n' + rv('2026-01-02'));
+  git('commit', '-qam', 'edit');
+  assert.deepEqual([...reviewChanged(dir, ['content/a.yaml', 'content/b.yaml'])], ['content/b.yaml']);
+  // 未提交的内容修改也算；未提交、但同时改了审核行（重新审核）不算
+  await writeFile(path.join(dir, 'content/a.yaml'), 'id: a\nname: 改\n' + rv('2025-12-01'));
+  await writeFile(path.join(dir, 'content/b.yaml'), 'id: b\nname: 再改\n' + rv('2026-01-03'));
+  assert.deepEqual([...reviewChanged(dir, ['content/a.yaml', 'content/b.yaml'])], ['content/a.yaml']);
 });

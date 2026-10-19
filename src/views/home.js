@@ -24,9 +24,9 @@ const rankCard = (sp, rows, meta) => `<div class="card rank-card" ${ri(sp === 'd
 </div>`;
 
 const galleryHTML = () => kb.systems.map((s, i) => `<a class="card sys-card" href="#/anatomy?sp=${species}&sex=${s.id === 'reproductive' ? PLATE_SEX[species] : 'male'}&sys=${s.id}" ${ri(i % 4)}>
-  <div class="img"><img class="img-fade" src="${plateSrc(species, s.id)}" alt="${species === 'dog' ? '犬' : '猫'}${s.name}系统示意图版" loading="lazy" width="1200" height="720"></div>
-  <div class="meta"><div class="row"><h3><span class="dot" style="background:${s.color}"></span>${s.name}</h3><span class="no">${ROMAN[i]}</span></div>
-  <span class="latin">${s.latin}</span><p>${s.desc} · ${countBySys()[s.id] || 0} 个结构</p></div></a>`).join('');
+  <div class="img"><img class="img-fade" src="${plateSrc(species, s.id)}" alt="${species === 'dog' ? '犬' : '猫'}${esc(s.name)}系统示意图版" loading="lazy" width="1200" height="720"></div>
+  <div class="meta"><div class="row"><h3><span class="dot" style="background:${esc(s.color)}"></span>${esc(s.name)}</h3><span class="no">${ROMAN[i]}</span></div>
+  <span class="latin">${esc(s.latin)}</span><p>${esc(s.desc)} · ${countBySys()[s.id] || 0} 个结构</p></div></a>`).join('');
 
 // Service-card "media" for the two pages that have no 3D footage: drawn from the real data.
 const dataArt = () => {

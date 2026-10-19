@@ -32,14 +32,14 @@ function cards(list, from, to) {
     <div class="body">
       <div><h3>${esc(d.name)}</h3><div class="en">${esc(d.en)}</div></div>
       <p>${esc(stripMarkup(d.summary))}</p>
-      <div class="meta">${d.species.map(spBadge).join('')}<span class="badge"><span class="dot" style="background:${kb.system(d.system)?.color}"></span>${kb.system(d.system)?.name}</span>
+      <div class="meta">${d.species.map(spBadge).join('')}<span class="badge"><span class="dot" style="background:${esc(kb.system(d.system)?.color)}"></span>${esc(kb.system(d.system)?.name)}</span>
       ${(d.epi || []).map((e) => `<span class="badge" title="VetCompass 初级诊疗患病率排名">${e.sp === 'dog' ? '犬' : '猫'}第 ${e.rank} 位 · ${fmtPct(e.pct, e.sp)}%</span>`).join('')}</div>
     </div>
   </a>`).join('');
 }
 
 function chips(key, opts) {
-  return opts.map(([v, n, dot]) => `<button class="chip ${st[key] === v ? 'on' : ''}" data-k="${key}" data-v="${v}" aria-pressed="${st[key] === v}">${dot ? `<span class="dot" style="background:${dot}"></span>` : ''}${n}</button>`).join('');
+  return opts.map(([v, n, dot]) => `<button class="chip ${st[key] === v ? 'on' : ''}" data-k="${key}" data-v="${esc(v)}" aria-pressed="${st[key] === v}">${dot ? `<span class="dot" style="background:${esc(dot)}"></span>` : ''}${esc(n)}</button>`).join('');
 }
 
 // “显示更多” button doubling as the infinite-scroll sentinel.

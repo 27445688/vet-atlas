@@ -11,10 +11,10 @@ export const load = () => api.reference();
 let B = {}, VITALS, VITAL_TABLE, VACCINES, BCS, MCS, DEHYDRATION, PAIN, TOXINS, VENIPUNCTURE, INJECTION_SITES, RED_FLAGS, CPR, IRIS;
 const head = (id, roman) => {
   const b = B[id], note = b.note ?? b.data?.note;
-  return `<div class="sec-head" data-reveal><div><span class="k">§ ${roman}</span><h2>${esc(b.name)}</h2><span class="latin">${esc(b.latin)}</span></div></div>${note ? `<p class="note">${richText(note, b.sources)}</p>` : ''}`;
+  return `<div class="sec-head" data-reveal><div><span class="k">§ ${roman}</span><h2>${esc(b.name)}</h2><span class="latin">${esc(b.latin)}</span></div></div>${note ? `<p class="note">${richText(note, b.sources, undefined, `ref-${id}`)}</p>` : ''}`;
 };
-const foot = (id) => (B[id].footnote ? `<p class="note" style="margin-top:8px">${richText(B[id].footnote, B[id].sources)}</p>` : '');
-const srcs = (id) => (B[id].sources.length ? `<div style="margin-top:12px">${sourceList(B[id].sources)}</div>` : '');
+const foot = (id) => (B[id].footnote ? `<p class="note" style="margin-top:8px">${richText(B[id].footnote, B[id].sources, undefined, `ref-${id}`)}</p>` : '');
+const srcs = (id) => (B[id].sources.length ? `<div style="margin-top:12px">${sourceList(B[id].sources, `ref-${id}`)}</div>` : '');
 
 function vacc(sp) {
   const v = VACCINES[sp];
@@ -35,7 +35,7 @@ export function render(el, r, data) {
   PAIN = B.pain.data.scales; DEHYDRATION = B.dehydration.data.levels; TOXINS = B.toxins.data.toxins;
   ({ venipuncture: VENIPUNCTURE, injection: INJECTION_SITES } = B.access.data);
   RED_FLAGS = B.flags.data.flags; CPR = B.cpr.data.steps; IRIS = B.iris.data;
-  const TOC = data.blocks.map((b) => [b.id, b.short ?? b.name]);
+  const TOC = data.blocks.map((b) => [b.id, esc(b.short ?? b.name)]);
   el.innerHTML = `<div class="wrap">
     <div class="page-head"><div class="eyebrow" data-reveal>临床速查</div><h1 data-reveal style="--i:1">实习常用参考</h1><span class="latin" data-reveal style="--i:2">Vademecum clinicum</span>
       <p data-reveal style="--i:3">汇总接诊、住院和急诊中最常查的参考值与评分方法。参考区间因实验室、仪器和个体而异；<b>药物剂量请使用医院的剂量卡和最新版处方集。</b></p></div>
@@ -44,7 +44,7 @@ export function render(el, r, data) {
       <div>
         <section class="ref-sec" id="vitals">${head('vitals', 'I')}
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>项目</th><th>犬</th><th>猫</th><th>说明</th></tr></thead><tbody>
-            ${VITALS.map((v) => `<tr><td>${v.name}</td><td class="num">${v.dog.join('–')} ${v.unit}</td><td class="num">${v.cat.join('–')} ${v.unit}</td><td class="muted">${esc(v.note || '')}</td></tr>`).join('')}
+            ${VITALS.map((v) => `<tr><td>${esc(v.name)}</td><td class="num">${esc(v.dog.join('–'))} ${esc(v.unit)}</td><td class="num">${esc(v.cat.join('–'))} ${esc(v.unit)}</td><td class="muted">${esc(v.note || '')}</td></tr>`).join('')}
             ${VITAL_TABLE.map((row) => `<tr><td>${esc(row[0])}</td><td>${esc(row[1])}</td><td>${esc(row[2])}</td><td class="muted">${esc(row[3])}</td></tr>`).join('')}
           </tbody></table></div>${srcs('vitals')}</section>
 
@@ -54,16 +54,16 @@ export function render(el, r, data) {
 
         <section class="ref-sec" id="bcs">${head('bcs', 'III')}
           <div class="bcs-bar"><span style="background:var(--dog)"></span><span style="background:var(--accent)"></span><span style="background:var(--cat)"></span></div>
-          <div class="bcs">${BCS.map(([n, tag, d]) => `<div class="b ${n <= 3 ? 'thin' : n <= 5 ? 'ideal' : 'heavy'}"><b>${n}</b><span class="tag">${tag}</span><span>${esc(d)}</span></div>`).join('')}</div>
+          <div class="bcs">${BCS.map(([n, tag, d]) => `<div class="b ${n <= 3 ? 'thin' : n <= 5 ? 'ideal' : 'heavy'}"><b>${esc(n)}</b><span class="tag">${esc(tag)}</span><span>${esc(d)}</span></div>`).join('')}</div>
           <h3 style="font-size:15px;margin:20px 0 8px">肌肉状况评分（MCS）</h3>
-          <div class="tbl-wrap"><table class="tbl"><tbody>${MCS.map((m) => `<tr><td style="width:110px"><b>${m[0]}</b></td><td>${esc(m[1])}</td></tr>`).join('')}</tbody></table></div>
+          <div class="tbl-wrap"><table class="tbl"><tbody>${MCS.map((m) => `<tr><td style="width:110px"><b>${esc(m[0])}</b></td><td>${esc(m[1])}</td></tr>`).join('')}</tbody></table></div>
           ${foot('bcs')}${srcs('bcs')}</section>
 
         <section class="ref-sec" id="pain">${head('pain', 'IV')}
-          <div class="pain">${PAIN.map((p) => `<div class="card"><h3>${esc(p.name)} <span class="badge ${p.species === '犬' ? 'dog' : 'cat'}">${p.species}</span></h3><p style="font-size:14px">${esc(p.text)}</p><p class="th">${esc(p.threshold)}</p></div>`).join('')}</div>${srcs('pain')}</section>
+          <div class="pain">${PAIN.map((p) => `<div class="card"><h3>${esc(p.name)} <span class="badge ${p.species === '犬' ? 'dog' : 'cat'}">${esc(p.species)}</span></h3><p style="font-size:14px">${esc(p.text)}</p><p class="th">${esc(p.threshold)}</p></div>`).join('')}</div>${srcs('pain')}</section>
 
         <section class="ref-sec" id="dehydration">${head('dehydration', 'V')}
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th style="width:90px">脱水程度</th><th>体检表现</th></tr></thead><tbody>${DEHYDRATION.map((d) => `<tr><td class="num"><b>${d[0]}</b></td><td>${esc(d[1])}</td></tr>`).join('')}</tbody></table></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th style="width:90px">脱水程度</th><th>体检表现</th></tr></thead><tbody>${DEHYDRATION.map((d) => `<tr><td class="num"><b>${esc(d[0])}</b></td><td>${esc(d[1])}</td></tr>`).join('')}</tbody></table></div>
           ${foot('dehydration')}${srcs('dehydration')}</section>
 
         <section class="ref-sec" id="toxins">${head('toxins', 'VI')}
@@ -86,8 +86,8 @@ export function render(el, r, data) {
           <div class="card" style="padding:16px 20px"><ol style="padding-left:1.2em;font-size:14.5px">${CPR.map((c) => `<li>${esc(c)}</li>`).join('')}</ol></div>${srcs('cpr')}</section>
 
         <section class="ref-sec" id="iris">${head('iris', 'X')}
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>分期</th><th>犬 · 血肌酐</th><th>猫 · 血肌酐</th></tr></thead><tbody>${IRIS.creatinine.map((r) => `<tr><td><b>${r[0]}</b></td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join('')}</tbody></table></div>
-          <div class="tbl-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>分期</th><th>犬 · SDMA</th><th>猫 · SDMA</th></tr></thead><tbody>${IRIS.sdma.map((r) => `<tr><td><b>${r[0]}</b></td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join('')}</tbody></table></div>${srcs('iris')}</section>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>分期</th><th>犬 · 血肌酐</th><th>猫 · 血肌酐</th></tr></thead><tbody>${IRIS.creatinine.map((r) => `<tr><td><b>${esc(r[0])}</b></td><td class="num">${esc(r[1])}</td><td class="num">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>
+          <div class="tbl-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>分期</th><th>犬 · SDMA</th><th>猫 · SDMA</th></tr></thead><tbody>${IRIS.sdma.map((r) => `<tr><td><b>${esc(r[0])}</b></td><td class="num">${esc(r[1])}</td><td class="num">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>${srcs('iris')}</section>
       </div>
     </div>
   </div>${footer()}`;
