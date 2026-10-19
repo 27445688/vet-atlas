@@ -121,3 +121,15 @@ test('模型只思考、没有给出回答时，报错而不是显示空白的�
   const evs = events(await (await handleAi(post(ask('猫呕吐')), { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl })).text());
   assert.equal(evs.at(-1).event, 'error'); assert.equal(evs.at(-1).data.code, 'empty');
 });
+
+test('上游出错时只记录错误码、状态和服务商的说明，不记录问题内容和密钥', async () => {
+  const logs = [], orig = console.error;
+  console.error = (...a) => logs.push(a.map(String).join(' '));
+  try {
+    const fetchImpl = async () => new Response('{"error":{"message":"Quota exceeded for model, limit: 0"}}', { status: 429 });
+    await (await handleAi(post(ask('秘密病例内容')), { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl })).text();
+  } finally { console.error = orig; }
+  const line = logs.join('\n');
+  assert.ok(line.includes('busy') && line.includes('429') && line.includes('Quota exceeded'), line);
+  assert.ok(!line.includes('秘密病例内容') && !line.includes(SECRET));
+});

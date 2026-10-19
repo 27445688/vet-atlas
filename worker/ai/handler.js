@@ -104,7 +104,10 @@ export async function handleAi(request, env, deps = {}) {
       }
     } catch (e) {
       const code = e instanceof AiError ? e.code : 'upstream';
-      if (!(e instanceof AiError)) console.error('ai_error', e?.name ?? 'unknown'); // never log question or answer text
+      // Log what an operator needs (code, HTTP status, the provider's own message) — never the question,
+      // the answer or the key.
+      if (e instanceof AiError) console.error('ai_upstream', e.code, e.status || '', model, String(e.message).slice(0, 300));
+      else console.error('ai_error', e?.name ?? 'unknown');
       await send('error', { code, message: MESSAGES[code] ?? MESSAGES.upstream }).catch(() => {});
     } finally {
       await writer.close().catch(() => {});

@@ -4,7 +4,7 @@
 // text, then { type: 'done' }. Failures throw AiError with a short code the handler turns into
 // a readable message.
 export class AiError extends Error {
-  constructor(code, message = '') { super(message || code); this.code = code; }
+  constructor(code, message = '', status = 0) { super(message || code); this.code = code; this.status = status; }
 }
 
 const MAX_TOKENS = 2400;
@@ -20,7 +20,7 @@ export async function* streamChat({ baseUrl, key, model, messages, extra = {}, f
   if (!res.ok) {
     let detail = '';
     try { const j = await res.json(); detail = j?.error?.message ?? j?.message ?? ''; } catch { /* not JSON */ }
-    throw new AiError(codeOf(res.status), detail);
+    throw new AiError(codeOf(res.status), detail, res.status);
   }
   const reader = res.body.getReader(), dec = new TextDecoder();
   let buf = '', thinking = false, finished = false;
