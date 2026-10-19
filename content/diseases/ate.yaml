@@ -1,0 +1,31 @@
+id: ate
+name: 猫动脉血栓栓塞
+en: Feline arterial thromboembolism
+system: cardiovascular
+species: [ cat ]
+urgency: emergency
+order: 880
+aliases: [ ATE, 血栓, 后肢瘫痪, 鞍状血栓, 主动脉血栓 ]
+structures: [ aorta, femoralVessels ]
+figure: { structures: [ aorta, femoralVessels ] }
+summary: 心脏内（多因心肌病导致左心房扩大）形成的血栓脱落，最常堵在主动脉末端分叉处，导致后肢突然瘫痪和剧烈疼痛，属急症；常是猫心脏病的首发表现。[@acvim_cm]
+risk: 患心肌病、左心房扩大的猫。[@acvim_cm]
+signs:
+  - 突发后肢瘫痪（也可单侧），伴剧烈疼痛、嚎叫[@acvim_cm]
+  - 患肢无脉、肉垫苍白或发绀、肢端冰冷[@acvim_cm]
+  - 常伴呼吸急促（同时存在心衰）[@acvim_cm]
+dx:
+  - 临床表现强烈提示：股动脉摸不到脉搏、患肢冰冷、肉垫发绀[@acvim_cm]
+  - 心脏超声评估心脏病和左心房[@acvim_cm]
+tx:
+  - 立即给予强效镇痛[@acvim_cm]
+  - 抗血栓治疗，同时处理心衰（具体药物与剂量按处方集）[@acvim_cm]
+  - 与主人坦诚讨论预后和生活质量[@acvim_cm]
+  - 存活者长期抗血栓预防复发[@acvim_cm]
+prognosis: 预后谨慎；单肢受累、仍保留部分运动功能者较好；复发常见。[@acvim_cm]
+tips:
+  - 后肢突然瘫痪又叫得很惨的猫，先摸股动脉、摸后爪温度[@acvim_cm]
+  - 镇痛是第一优先[@acvim_cm]
+diff: 犬少见。[@acvim_cm]
+sources: [ acvim_cm ]
+review: { status: pending, by: null, date: null }

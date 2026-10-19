@@ -1,0 +1,28 @@
+id: lilyToxicity
+name: 猫百合中毒
+en: Lily toxicosis in cats
+system: urinary
+species: [ cat ]
+urgency: emergency
+order: 1020
+aliases: [ 百合中毒, 萱草中毒, 百合花 ]
+structures: [ kidneys ]
+figure: { structures: [ kidneys ] }
+summary: 百合属和萱草属植物对猫有剧毒，任何部位（花、叶、花粉、花瓶水）少量摄入即可引起急性肾损伤。[@aspca][@msd]
+risk: 家中摆放百合花束；猫舔食沾在被毛上的花粉。[@aspca]
+signs:
+  - 摄入后数小时内呕吐、流涎、厌食、精神沉郁[@msd]
+  - 1–3 天内发生急性肾损伤：先多尿，后少尿或无尿[@msd]
+dx:
+  - 接触史[@msd]
+  - 肾功能指标和尿检（等渗尿、管型、糖尿）[@msd]
+tx:
+  - 尽早由兽医催吐并给予活性炭[@msd]
+  - 尽早开始并持续至少 48 小时的静脉输液[@msd]
+  - 已无尿者需要透析[@msd]
+prognosis: 在摄入后 18 小时内开始治疗者预后好；发展为无尿性肾衰者预后差。[@msd]
+tips:
+  - 告诉养猫家庭：家里不要放百合，包括花束[@aspca]
+diff: 犬接触百合一般只有轻度胃肠道反应。[@aspca]
+sources: [ aspca, msd ]
+review: { status: pending, by: null, date: null }

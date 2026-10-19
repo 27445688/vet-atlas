@@ -1,0 +1,30 @@
+id: larParalysis
+name: 喉麻痹
+en: Laryngeal paralysis
+system: respiratory
+species: [ dog, cat ]
+urgency: urgent
+order: 930
+aliases: [ 喉瘫痪, 呼吸喘鸣, 叫声改变 ]
+structures: [ larynx, recurrentLaryngeal ]
+figure: { structures: [ larynx, recurrentLaryngeal ] }
+summary: 吸气时喉部杓状软骨不能外展，气道变窄。犬最常见的是老年大型犬的获得性喉麻痹，常是全身多发性神经病的一部分。[@msd]
+risk: 老年拉布拉多等大型犬；炎热、兴奋、肥胖会诱发呼吸窘迫。[@msd]
+signs:
+  - 吸气性喘鸣，运动和炎热时加重[@msd]
+  - 叫声改变或嘶哑[@msd]
+  - 运动不耐受，严重时发绀、晕倒、体温升高[@msd]
+  - 进食饮水时咳嗽[@msd]
+dx:
+  - 浅麻醉下用喉镜观察吸气时杓状软骨的运动[@msd]
+  - 胸部 X 线片评估吸入性肺炎和巨食道[@msd]
+tx:
+  - 急性呼吸窘迫：镇静、吸氧、降温，必要时插管[@msd]
+  - 手术（单侧杓状软骨侧方固定术）改善通气[@msd]
+  - 术后终身有吸入性肺炎的风险；用胸背带代替项圈[@msd]
+prognosis: 手术后多数呼吸明显改善，但吸入性肺炎和神经病进展会影响长期预后。[@msd]
+tips:
+  - 夏天“喘得厉害、声音像拉锯”的老年拉布拉多要想到喉麻痹，避免高温下运动[@msd]
+diff: 猫少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

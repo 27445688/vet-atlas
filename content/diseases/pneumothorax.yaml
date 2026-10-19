@@ -1,0 +1,29 @@
+id: pneumothorax
+name: 气胸
+en: Pneumothorax
+system: respiratory
+species: [ dog, cat ]
+urgency: emergency
+order: 920
+aliases: [ 张力性气胸, 胸部外伤, 胸腔积气 ]
+structures: [ lungs, ribs ]
+figure: { structures: [ lungs, ribs ] }
+summary: 空气进入胸膜腔导致肺塌陷。外伤性（车祸、咬伤、高处坠落）最常见；自发性多因肺大泡破裂；张力性气胸可迅速致命。[@msd]
+risk: 车祸、高处坠落、咬伤；深胸大型犬的自发性气胸。[@msd]
+signs:
+  - 呼吸急促、呼吸困难、腹式呼吸[@msd]
+  - 背侧肺音减弱[@msd]
+  - 可伴皮下气肿、休克[@msd]
+dx:
+  - 床旁超声（肺滑动征消失）或胸腔穿刺抽出空气[@ettinger]
+  - 病情稳定后再拍胸部 X 线片[@msd]
+tx:
+  - 呼吸困难时立即胸腔穿刺抽气，诊断兼治疗[@msd]
+  - 反复积气时放置胸腔引流管持续抽吸[@msd]
+  - 自发性气胸常需手术[@msd]
+prognosis: 外伤性多数在数天内吸收；自发性气胸单靠内科治疗复发率高。[@msd]
+tips:
+  - 外伤动物呼吸困难：先抽胸，再拍片[@msd]
+diff: 犬猫均可发生。[@msd]
+sources: [ msd, ettinger ]
+review: { status: pending, by: null, date: null }

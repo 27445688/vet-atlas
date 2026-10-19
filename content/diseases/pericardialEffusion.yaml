@@ -1,0 +1,29 @@
+id: pericardialEffusion
+name: 心包积液
+en: Pericardial effusion
+system: cardiovascular
+species: [ dog, cat ]
+urgency: emergency
+order: 890
+aliases: [ 心包填塞, 心包穿刺 ]
+structures: [ heart ]
+figure: { structures: [ heart ] }
+summary: 心包腔内积聚液体，量多或积聚快时压迫心脏（心包填塞），右心充盈受限，导致低血压和右心衰。犬常见原因为右心房血管肉瘤、心基部肿瘤和特发性心包积液。[@msd]
+risk: 中老年大型犬，如德国牧羊犬、金毛。[@msd]
+signs:
+  - 突然虚弱、晕厥、黏膜苍白[@msd]
+  - 心音低沉、脉搏弱、颈静脉怒张[@msd]
+  - 慢性病例出现腹水[@msd]
+dx:
+  - 床旁超声见心脏周围无回声液体、右心房塌陷[@msd]
+  - 心电图可见低电压、电交替[@msd]
+tx:
+  - 发生心包填塞时，在超声引导下心包穿刺引流，可迅速缓解[@msd]
+  - 积液送检，并查找病因（尤其肿瘤）[@msd]
+  - 反复发生者考虑心包切除[@msd]
+prognosis: 取决于病因：特发性预后较好，血管肉瘤预后差。[@msd]
+tips:
+  - 心包填塞不要先用利尿剂，会进一步降低心脏充盈；应当穿刺[@msd]
+diff: 猫的心包积液多继发于心衰，很少需要穿刺。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

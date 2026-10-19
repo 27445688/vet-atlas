@@ -1,0 +1,30 @@
+id: felineAsthma
+name: 猫哮喘
+en: Feline asthma
+system: respiratory
+species: [ cat ]
+urgency: urgent
+order: 900
+aliases: [ 过敏性支气管炎, 猫下呼吸道疾病, 猫咳嗽 ]
+structures: [ lungs, trachea ]
+figure: { structures: [ lungs, trachea ] }
+summary: 猫的过敏性下呼吸道炎症，支气管收缩和黏液增多导致咳嗽和发作性呼吸困难。[@msd][@ettinger]
+risk: 年轻到中年猫；烟雾、粉尘大的猫砂、香水等环境刺激。[@msd]
+signs:
+  - 咳嗽：常被主人当成想吐毛球（脖子前伸、身体低伏）[@msd]
+  - 喘鸣、呼气费力[@msd]
+  - 急性发作时张口呼吸、发绀[@msd]
+dx:
+  - 胸部 X 线片：支气管型改变、肺过度充气[@msd]
+  - 排除心丝虫、肺线虫和心脏病[@msd]
+  - 支气管肺泡灌洗见嗜酸性粒细胞[@ettinger]
+tx:
+  - 急性发作：吸氧、支气管扩张剂，尽量减少应激[@msd]
+  - 长期：吸入或口服抗炎药物（具体药物与剂量按处方集），使用猫用储雾罐吸入装置[@ettinger]
+  - 减少环境刺激[@msd]
+prognosis: 多数可以良好控制，但需要长期管理。[@msd]
+tips:
+  - 主人说“猫老想吐毛球却吐不出来”，要想到咳嗽，请主人录视频[@msd]
+diff: 犬少见；犬的慢性支气管炎表现不同。[@msd]
+sources: [ msd, ettinger ]
+review: { status: pending, by: null, date: null }

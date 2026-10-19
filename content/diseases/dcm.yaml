@@ -1,0 +1,32 @@
+id: dcm
+name: 犬扩张型心肌病
+en: Canine dilated cardiomyopathy
+system: cardiovascular
+species: [ dog ]
+urgency: urgent
+order: 860
+aliases: [ DCM, 扩张性心肌病, 心肌病, 心脏扩大 ]
+structures: [ heart ]
+figure: { structures: [ heart ] }
+summary: 心肌收缩力下降、心腔扩大，主要累及左心室，常伴心律失常，最终导致充血性心力衰竭或猝死。多见于大型和巨型犬，部分与遗传有关，少数病例与牛磺酸缺乏等营养因素有关。[@esvc_dcm][@msd]
+risk: 杜宾、大丹犬、爱尔兰猎狼犬、拳师犬等品种；美国可卡的牛磺酸相关型。[@msd]
+signs:
+  - 早期（隐匿期）可无症状，仅有心律失常或心脏超声改变[@esvc_dcm]
+  - 运动不耐受、晕厥[@msd]
+  - 呼吸急促、咳嗽（肺水肿），腹水[@msd]
+  - 猝死[@msd]
+dx:
+  - 心脏超声：左心室扩张、收缩功能降低[@esvc_dcm]
+  - 心电图和 24 小时动态心电图（Holter）查心律失常，杜宾尤其重要[@esvc_dcm]
+  - 胸部 X 线片评估肺水肿[@msd]
+tx:
+  - 出现心衰时，按心脏专科方案使用利尿、正性肌力和血管扩张药物，并处理心律失常（具体药物与剂量按处方集）[@msd]
+  - 牛磺酸缺乏者补充牛磺酸[@msd]
+  - 部分品种在隐匿期开始用药可延缓发病[@msd]
+prognosis: 出现心衰后预后谨慎；杜宾等品种猝死风险高。[@msd]
+tips:
+  - 高危品种（如杜宾）建议从成年早期开始定期做心脏超声和 Holter 筛查[@esvc_dcm]
+  - 教主人在家数睡眠呼吸频率，持续超过 30 次/分钟提示心衰加重[@msd]
+diff: 猫的扩张型心肌病现已少见，多与牛磺酸缺乏有关；猫更常见肥厚型心肌病，见 [[hcm]]。[@msd]
+sources: [ esvc_dcm, msd ]
+review: { status: pending, by: null, date: null }

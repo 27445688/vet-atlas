@@ -1,0 +1,28 @@
+id: paracetamol
+name: 猫对乙酰氨基酚中毒
+en: Acetaminophen (paracetamol) toxicosis
+system: digestive
+species: [ cat, dog ]
+urgency: emergency
+order: 1030
+aliases: [ 扑热息痛中毒, 对乙酰氨基酚, 泰诺, 退烧药中毒 ]
+structures: [ liver ]
+figure: { structures: [ liver ], species: cat }
+summary: 猫缺乏代谢对乙酰氨基酚所需的葡萄糖醛酸化能力，很小的剂量就会引起高铁血红蛋白血症和溶血，继而肝损伤；犬大剂量时以肝坏死为主。[@aspca][@msd]
+risk: 主人自行给猫喂人用退烧止痛药。[@aspca]
+signs:
+  - 黏膜呈巧克力色或发绀、呼吸困难[@msd]
+  - 面部和爪部水肿[@msd]
+  - 呕吐、流涎、精神沉郁，随后出现黄疸[@msd]
+dx:
+  - 接触史[@msd]
+  - 血液呈巧克力色（高铁血红蛋白），血涂片见海因茨小体；肝酶升高[@msd]
+tx:
+  - 立即就医：吸氧，尽早使用解毒剂（如乙酰半胱氨酸，具体药物与剂量按处方集）[@msd]
+  - 静脉输液，必要时输血[@msd]
+prognosis: 及时治疗多数可以存活；延误时死亡率高。[@msd]
+tips:
+  - 反复向主人强调：任何人用药物都不要自行给猫吃[@aspca]
+diff: 犬对对乙酰氨基酚的耐受量高于猫，但过量同样会导致肝损伤和高铁血红蛋白血症。[@msd]
+sources: [ aspca, msd ]
+review: { status: pending, by: null, date: null }

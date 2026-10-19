@@ -1,0 +1,31 @@
+id: vestibular
+name: 特发性前庭综合征
+en: Idiopathic vestibular syndrome
+system: nervous
+species: [ dog, cat ]
+urgency: urgent
+order: 940
+aliases: [ 前庭病, 老年犬前庭病, 歪头, 眼球震颤, 站不稳 ]
+structures: [ brainstem, tympanicBulla ]
+figure: { structures: [ brainstem, tympanicBulla ] }
+summary: 突然发生的外周前庭功能障碍，原因不明，多见于老年犬和猫。症状看起来很吓人，但多数在数天到数周内自行好转。[@msd]
+risk: 老年犬；任何年龄的猫。[@msd]
+signs:
+  - 突然头倾斜、站立不稳、向一侧倾倒或转圈[@msd]
+  - 水平或旋转性眼球震颤[@msd]
+  - 恶心、呕吐、拒食[@msd]
+  - 意识和肢体力量正常[@msd]
+dx:
+  - 神经学检查定位为外周前庭：意识正常、本体感觉正常[@msd]
+  - 检查耳道和鼓泡，排除中耳炎和内耳炎[@msd]
+  - 出现中枢征象（嗜睡、本体感觉缺失、垂直眼震）时需要 MRI[@msd]
+tx:
+  - 支持治疗：止吐、补液、保持环境安全、协助进食[@msd]
+  - 有中耳炎等明确原因时针对性治疗[@msd]
+prognosis: 多数在 72 小时内明显好转，2–3 周基本恢复，部分残留轻度头倾斜。[@msd]
+tips:
+  - 主人常以为是“中风”而考虑安乐，先说明多数会好转[@msd]
+  - 与 [[otitisMedia]] 鉴别[@msd]
+diff: 猫也可发生，年轻到中年猫较多。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

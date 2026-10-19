@@ -1,0 +1,28 @@
+id: elbowDysplasia
+name: 肘关节发育不良
+en: Elbow dysplasia
+system: skeletal
+species: [ dog ]
+urgency: routine
+order: 970
+aliases: [ 肘发育不良, 肘关节发育不全, 内侧冠状突碎裂, FCP, 肘突不连 ]
+structures: [ humerus, radiusUlna ]
+figure: { structures: [ humerus, radiusUlna ] }
+summary: 生长期肘关节发育异常的总称，包括内侧冠状突病变、肘突不连、肱骨内侧髁剥脱性骨软骨炎和关节不协调，导致前肢跛行和继发骨关节炎。[@msd]
+risk: 拉布拉多、金毛、罗威纳、伯恩山等快速生长的大型犬；有遗传性。[@msd]
+signs:
+  - 5–12 月龄开始出现前肢跛行，运动后或休息后起身时明显[@msd]
+  - 肘关节屈伸时疼痛、关节积液[@msd]
+  - 坐着时肘部外翻[@msd]
+dx:
+  - 肘关节多体位 X 线片；CT 对内侧冠状突病变更敏感[@msd]
+  - 关节镜可同时诊断和治疗[@msd]
+tx:
+  - 关节镜去除碎片等手术治疗[@msd]
+  - 控制体重、适度运动、镇痛，长期管理骨关节炎[@msd]
+prognosis: 多数会发展为骨关节炎，早期干预可以改善功能。[@msd]
+tips:
+  - 繁育犬应做肘关节筛查评分，减少遗传[@msd]
+diff: 猫少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

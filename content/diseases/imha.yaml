@@ -1,0 +1,31 @@
+id: imha
+name: 免疫介导性溶血性贫血
+en: Immune-mediated hemolytic anemia
+system: lymphatic
+species: [ dog, cat ]
+urgency: emergency
+order: 980
+aliases: [ IMHA, 溶血性贫血, 免疫性贫血, 自身免疫性贫血 ]
+structures: [ spleen ]
+figure: { structures: [ spleen ] }
+summary: 免疫系统破坏自身红细胞导致的贫血，可以是原发性（特发性），也可继发于感染、肿瘤、药物等。犬以原发性最常见，常并发血栓，是重要的死亡原因。[@acvim_imha_dx]
+risk: 中年犬；可卡、贵宾等品种；母犬。[@acvim_imha_dx]
+signs:
+  - 突然乏力、运动不耐受、呼吸急促[@acvim_imha_dx]
+  - 黏膜苍白或黄染[@acvim_imha_dx]
+  - 尿色深[@acvim_imha_dx]
+  - 发热[@acvim_imha_dx]
+dx:
+  - 贫血 + 免疫介导的证据（球形红细胞增多、生理盐水凝集试验阳性、直接抗球蛋白试验阳性）+ 溶血的证据，按共识的组合标准诊断[@acvim_imha_dx]
+  - 查找继发原因：感染（如巴贝斯虫）、肿瘤、用药史[@acvim_imha_dx]
+tx:
+  - 按共识方案进行免疫抑制治疗（具体药物与剂量按处方集）[@acvim_imha_tx]
+  - 抗血栓预防[@acvim_imha_tx]
+  - 严重贫血时输血，输血前交叉配血[@acvim_imha_tx]
+prognosis: 急性期死亡率较高，度过最初几周后预后改善；部分病例复发。[@acvim_imha_tx]
+tips:
+  - 黄疸加贫血的犬，第一步做血涂片和生理盐水凝集试验[@acvim_imha_dx]
+  - 不要忘了抗血栓预防，血栓是主要死因之一[@acvim_imha_tx]
+diff: 猫的 IMHA 多为继发（如血支原体、FeLV），原发性较少。[@acvim_imha_dx]
+sources: [ acvim_imha_dx, acvim_imha_tx ]
+review: { status: pending, by: null, date: null }

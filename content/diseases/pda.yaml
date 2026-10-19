@@ -1,0 +1,28 @@
+id: pda
+name: 动脉导管未闭
+en: Patent ductus arteriosus
+system: cardiovascular
+species: [ dog ]
+urgency: urgent
+order: 870
+aliases: [ PDA, 导管未闭, 先天性心脏病, 连续性杂音 ]
+structures: [ ductus, aorta, pulmonaryArteries ]
+figure: { structures: [ ductus, aorta, pulmonaryArteries ] }
+summary: 胎儿期连接主动脉和肺动脉的动脉导管出生后没有闭合，血液从主动脉分流到肺动脉，加重左心负担。是犬最常见的先天性心脏病之一。[@msd]
+risk: 母犬多见；贵宾、博美、马尔济斯、约克夏、德国牧羊犬等品种。[@msd]
+signs:
+  - 幼犬体检时在左侧心基部听到连续性的“机器样”杂音[@msd]
+  - 股动脉脉搏强而有力[@msd]
+  - 进展后运动不耐受、呼吸急促（左心衰）[@msd]
+dx:
+  - 典型杂音[@msd]
+  - 心脏超声确诊，并评估分流方向和心脏大小[@msd]
+tx:
+  - 左向右分流者尽早关闭导管：介入封堵或开胸结扎[@msd]
+  - 右向左分流（已发展为严重肺动脉高压）者不能关闭，只能内科管理[@msd]
+prognosis: 左向右分流早期关闭后预后很好，寿命接近正常；不治疗者多数在数年内发生心衰。[@msd]
+tips:
+  - 幼犬第一次免疫时一定要仔细听诊心脏[@msd]
+diff: 猫少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

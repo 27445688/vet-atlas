@@ -1,0 +1,28 @@
+id: fce
+name: 纤维软骨栓塞
+en: Fibrocartilaginous embolism
+system: nervous
+species: [ dog, cat ]
+urgency: emergency
+order: 950
+aliases: [ FCE, 脊髓梗塞, 突然瘫痪, 脊髓栓塞 ]
+structures: [ spinalCord ]
+figure: { structures: [ spinalCord ] }
+summary: 类似椎间盘髓核的纤维软骨物质进入脊髓血管，造成脊髓梗塞。典型表现是运动中或运动后突然发生的、通常不对称、不再进展的瘫痪，而且不痛。[@msd]
+risk: 中大型犬及迷你雪纳瑞；常在运动、跳跃时发生。[@msd]
+signs:
+  - 突然出现单侧或不对称的肢体无力或瘫痪[@msd]
+  - 发病 24 小时后通常不再加重[@msd]
+  - 触诊脊柱通常不痛[@msd]
+dx:
+  - 典型病史和神经学检查[@msd]
+  - MRI 支持诊断，并排除椎间盘突出和肿瘤[@msd]
+tx:
+  - 没有特效治疗，以康复理疗和护理为主[@msd]
+  - 瘫痪动物注意膀胱管理和防褥疮[@msd]
+prognosis: 保留深痛觉者多数在数周到数月内明显恢复；深痛觉消失者预后差。[@msd]
+tips:
+  - “突然瘫痪但不痛”是与 [[ivdd]] 鉴别的重要线索[@msd]
+diff: 猫少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

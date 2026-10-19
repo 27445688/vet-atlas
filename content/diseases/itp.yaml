@@ -1,0 +1,30 @@
+id: itp
+name: 免疫介导性血小板减少症
+en: Immune thrombocytopenia
+system: lymphatic
+species: [ dog, cat ]
+urgency: emergency
+order: 990
+aliases: [ ITP, IMTP, 血小板减少, 出血点, 紫癜 ]
+structures: [ spleen ]
+figure: { structures: [ spleen ] }
+summary: 免疫系统破坏血小板，导致严重血小板减少和出血倾向；可以是原发性，也可继发于蜱传病等感染、肿瘤或药物。[@msd][@ettinger]
+risk: 中年母犬；可卡、贵宾等品种。[@msd]
+signs:
+  - 皮肤和黏膜出现瘀点、瘀斑[@msd]
+  - 鼻出血、黑便、血尿[@msd]
+  - 乏力（失血性贫血）[@msd]
+dx:
+  - 血小板计数常极低，需用血涂片确认，排除血小板聚集造成的假性降低[@msd]
+  - 凝血功能通常正常[@msd]
+  - 排除继发原因：蜱传病检测、影像学查肿瘤、用药史[@msd]
+tx:
+  - 免疫抑制治疗（具体药物与剂量按处方集）[@ettinger]
+  - 严重出血时输血[@ettinger]
+  - 严格限制活动，避免肌内注射和颈静脉采血[@ettinger]
+prognosis: 多数对治疗有反应，部分会复发；严重内出血（如颅内出血）可致命。[@ettinger]
+tips:
+  - 血小板很低的犬，采血选外周静脉并充分压迫止血，避免肌内注射[@ettinger]
+diff: 猫少见。[@msd]
+sources: [ msd, ettinger ]
+review: { status: pending, by: null, date: null }

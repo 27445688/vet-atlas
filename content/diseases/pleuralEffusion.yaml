@@ -1,0 +1,28 @@
+id: pleuralEffusion
+name: 胸腔积液
+en: Pleural effusion
+system: respiratory
+species: [ dog, cat ]
+urgency: emergency
+order: 910
+aliases: [ 胸水, 乳糜胸, 脓胸, 胸腔穿刺 ]
+structures: [ lungs, diaphragm ]
+figure: { structures: [ lungs, diaphragm ] }
+summary: 胸膜腔内积聚液体，限制肺扩张，导致呼吸困难。常见原因有心衰（猫最常见）、肿瘤、脓胸、乳糜胸、FIP、低蛋白血症和出血。[@msd][@ettinger]
+risk: 猫心肌病；外伤；胸腔肿瘤。[@msd]
+signs:
+  - 呼吸急促、浅快，腹式呼吸明显[@msd]
+  - 腹侧肺音和心音减弱[@msd]
+  - 运动不耐受，严重时张口呼吸[@msd]
+dx:
+  - 床旁超声快速确认，对呼吸窘迫的动物比 X 线更安全[@ettinger]
+  - 胸腔穿刺既是诊断也是治疗；积液送检（细胞学、蛋白、甘油三酯、培养）[@msd]
+tx:
+  - 呼吸窘迫时先吸氧并胸腔穿刺放液[@msd]
+  - 针对病因：心衰者利尿；脓胸放置胸腔引流管并使用抗菌药；乳糜胸可能需要手术（具体药物与剂量按处方集）[@msd]
+prognosis: 取决于病因。[@msd]
+tips:
+  - 呼吸窘迫的猫：先吸氧、少折腾，能用超声就先别拍 X 线[@ettinger]
+diff: 猫最常见的原因是心衰和 FIP；犬多为肿瘤、乳糜胸等。[@msd]
+sources: [ msd, ettinger ]
+review: { status: pending, by: null, date: null }

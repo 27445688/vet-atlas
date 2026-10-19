@@ -1,0 +1,30 @@
+id: rodenticide
+name: 抗凝血类灭鼠药中毒
+en: Anticoagulant rodenticide toxicosis
+system: cardiovascular
+species: [ dog, cat ]
+urgency: emergency
+order: 1000
+aliases: [ 老鼠药中毒, 灭鼠药, 溴敌隆, 大隆, 抗凝血杀鼠剂, 维生素K1 ]
+structures: [ lungs ]
+figure: { structures: [ lungs ] }
+summary: 误食第二代抗凝血灭鼠药（如溴敌隆、大隆）后，维生素 K 循环被阻断，凝血因子逐渐耗竭，通常在摄入 3–5 天后才出现出血。[@aspca][@msd]
+risk: 家中或邻里投放鼠药。[@msd]
+signs:
+  - 摄入后数天内可以没有症状[@msd]
+  - 咳嗽、呼吸困难（胸腔或肺出血最常见）[@msd]
+  - 跛行（关节出血）、腹部膨大、瘀斑、黑便、血尿[@msd]
+  - 乏力、黏膜苍白[@msd]
+dx:
+  - 接触史，请主人带上包装[@msd]
+  - 凝血酶原时间（PT）最先延长[@msd]
+tx:
+  - 刚误食（数小时内）且无禁忌时，由兽医催吐[@msd]
+  - 口服维生素 K1 长疗程（第二代灭鼠药常需数周，具体剂量按处方集），停药后 48–72 小时复查 PT[@msd]
+  - 有出血时输注血浆或全血[@msd]
+prognosis: 及时治疗预后良好；大出血时可致命。[@msd]
+tips:
+  - 维生素 K1 要足疗程，停得太早会再次出血[@msd]
+diff: 犬猫均可发生，犬更常见。[@msd]
+sources: [ aspca, msd ]
+review: { status: pending, by: null, date: null }

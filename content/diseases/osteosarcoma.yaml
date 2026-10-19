@@ -1,0 +1,29 @@
+id: osteosarcoma
+name: 骨肉瘤
+en: Osteosarcoma
+system: skeletal
+species: [ dog, cat ]
+urgency: urgent
+order: 960
+aliases: [ 骨癌, 骨肿瘤, 长骨肿瘤 ]
+structures: [ radiusUlna, femur, humerus, tibiaFibula ]
+figure: { structures: [ radiusUlna, humerus ] }
+summary: 大型和巨型犬最常见的原发性骨肿瘤，多发生在四肢长骨的干骺端，局部破坏性强、疼痛剧烈，确诊时多数已经有肺部微转移。[@aaha_onc][@msd]
+risk: 大型和巨型犬（罗威纳、大丹、灰狗、爱尔兰猎狼犬等）；中老年。[@msd]
+signs:
+  - 逐渐加重、休息后不缓解的跛行[@msd]
+  - 长骨局部肿胀、疼痛[@msd]
+  - 病理性骨折[@msd]
+dx:
+  - X 线片：干骺端骨溶解与骨增生混合存在[@msd]
+  - 活检或细针穿刺确诊[@aaha_onc]
+  - 胸部 X 线片或 CT 检查肺转移[@aaha_onc]
+tx:
+  - 截肢以控制疼痛、去除原发灶，配合化疗延缓转移，由肿瘤专科制定方案[@aaha_onc]
+  - 不能手术时姑息放疗和镇痛[@aaha_onc]
+prognosis: 仅截肢者中位生存期为数月；截肢加化疗可延长到一年左右，长期治愈少见。[@aaha_onc]
+tips:
+  - 大型犬“跛行一直不好”要拍片[@msd]
+diff: 猫的骨肉瘤较少见，截肢后预后比犬好。[@msd]
+sources: [ aaha_onc, msd ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,28 @@
+id: heatstroke
+name: 中暑
+en: Heatstroke
+system: cardiovascular
+species: [ dog, cat ]
+urgency: emergency
+order: 1010
+aliases: [ 热射病, 高热, 热衰竭 ]
+structures: [ heart, softPalate ]
+figure: { structures: [ heart, softPalate ] }
+summary: 产热超过散热导致体温急剧升高（常超过 41°C），引起多器官损伤和凝血障碍，死亡率高。[@msd][@ettinger]
+risk: 短头品种、肥胖、喉麻痹、老年犬；高温高湿、密闭车内、剧烈运动。[@msd]
+signs:
+  - 剧烈喘息、流涎，黏膜鲜红或发绀[@msd]
+  - 呕吐、腹泻（常带血）[@msd]
+  - 虚弱、共济失调、抽搐、昏迷[@msd]
+dx:
+  - 病史和体温[@msd]
+  - 评估器官损伤：凝血功能、血小板、肝肾指标、血糖，部分损伤在数小时到数天后才显现[@ettinger]
+tx:
+  - 立即降温：用常温水（不是冰水）打湿全身并吹风，体温降到约 39.5°C 时停止，避免降温过度[@msd]
+  - 静脉输液、吸氧，治疗凝血障碍等并发症[@ettinger]
+prognosis: 取决于高热持续时间和器官损伤程度；出现凝血障碍、昏迷者预后差。[@ettinger]
+tips:
+  - 电话分诊时告诉主人：先用常温水打湿降温，再立即送医，路上开空调[@msd]
+diff: 猫中暑较少见。[@msd]
+sources: [ msd, ettinger ]
+review: { status: pending, by: null, date: null }
