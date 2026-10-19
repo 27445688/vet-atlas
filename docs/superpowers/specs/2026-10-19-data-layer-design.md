@@ -1,0 +1,228 @@
+# 宠医图谱 · 数据层升级设计
+
+日期：2026-10-19 · 状态：待确认
+
+## 1. 为什么要做
+
+现在所有知识写死在 `src/data/*.js` 里，和前端代码一起打包。每加一条都要改 JS、重新部署；出处只标到整条（看不出哪句话出自哪里）；审核状态全站一个开关；没有自动校验进仓库。接下来要按实际业务场景（接诊、化验、麻醉、住院、急诊、沟通、法规……）大量补充知识，在现在的结构上做，规模一上去质量就管不住。
+
+这次升级只做“地基”：把知识变成独立、可校验、可追溯的内容文件，发布时导入 Cloudflare D1 数据库，网站改为从数据库读取。**新的业务场景知识放到下一阶段**，用这次搭好的结构来写。
+
+## 2. 目标、非目标、反目标
+
+**目标**
+1. 知识从代码里拆出来，成为仓库里的结构化内容文件，是唯一的“原始数据”。维护者（主要是你，加上我）改文件、提交即可，不用碰 JS。
+2. 每次提交在 GitHub 上自动校验：字段、链接、来源、与 3D 模型的对应关系。校验不过就不能发布。
+3. 支持**句子级引用**：任何一句话都可以标出自哪个来源；每条知识有自己的审核状态、审核人、审核日期和“最后更新”日期。
+4. 发布时把内容导入 Cloudflare D1；网站通过同域名下的 `/api/*` 读取，搜索在服务端做。
+5. 数据模型里加入“临床指引”（topic）类型，为下一阶段的业务场景内容做好准备，并有通用的展示页面。
+
+**非目标（这次不做）**
+- 网页后台、登录、在线编辑（维护者只有你，用 GitHub 改文件）。
+- 撰写新的医学内容（下一阶段）。
+- 药物剂量（继续不收录）。
+- 改视觉设计或 3D 模型。
+- 从 GitHub 自动部署到 Cloudflare（需要你在 Cloudflare 后台创建 API 令牌并存到 GitHub；以后想要再加）。
+
+**反目标（做到了也算失败）**
+- 迁移过程中丢失或改动任何一条现有知识。
+- 网站明显变慢，或者接口出问题时页面一片空白。
+- 出现没有来源的知识条目。
+- 以后加知识还得改 JS 代码。
+
+## 3. 约束
+
+- Cloudflare 免费额度：Workers 每天 10 万次请求；D1 每天 500 万行读取、10 万行写入、5 GB 存储。
+- 部署仍在 `vet.amoroneself.com`，不能影响主域名 `amoroneself.com`。
+- 仓库是私有的，但不能提交任何密钥；Cloudflare 登录凭据只留在本机。
+- 国内可访问：不引入外部 CDN；接口和网站同域名。
+- 保持现有技术栈：原生 JS + Vite + three.js + ECharts，Cloudflare Workers。
+- Node.js ≥ 22.13（测试要用 Node 自带的 `node:sqlite`）；GitHub Actions 用 Node 24。
+
+## 4. 已定的方案
+
+### 4.1 数据流
+
+```
+content/*.yaml（GitHub 仓库，唯一原始数据）
+   │  npm run check   校验（本地 + GitHub Actions 每次提交）
+   │  npm test        单元测试
+   ▼
+npm run build:data   → build/kb.sql（全量导入脚本）+ 数据版本号
+   ▼
+wrangler d1 execute  → D1 数据库 vet-atlas-kb（你的 Cloudflare 账号）
+   ▼
+worker.js  /api/*    → 只读 JSON 接口（带缓存）
+   ▼
+前端各页面            → 按需请求，启动时只取一份轻量索引
+```
+
+`npm run deploy` 按顺序执行：校验 → 测试 → 生成数据 → 导入 D1 → 构建前端 → 部署 Worker。任何一步失败就停止，不会部署半成品。
+
+### 4.2 内容文件
+
+一条知识一个文件，便于在 GitHub 上看改动、回退。格式用 YAML（中文可读、长文本友好）。
+
+```
+content/
+  systems.yaml                 12 个系统（名称、拉丁名、颜色、说明、顺序）
+  sources.yaml                 全部来源（分级 A–D、是否已核对原文）
+  structures/<id>.yaml         解剖结构（id 必须与 3D 模型一致）
+  diseases/<id>.yaml           疾病
+  topics/<id>.yaml             临床指引（下一阶段的业务场景内容）
+  reference/<block>.yaml       临床速查各块（生命体征、疫苗、BCS、疼痛、中毒、CPR、IRIS……），
+                               每块保留现在的字段结构，速查页的各个专用展示组件不变，只换数据来源
+  epi/<dataset>.yaml           流行病学数据集（现有：VetCompass 犬 2016、猫 2019，
+                               以及犬猫分组对照表——其中犬“心脏病”取自原文第 16 行，不能由前 15 行推出，需单独保存）
+```
+
+示例（疾病）：
+
+```yaml
+id: mmvd
+name: 犬黏液瘤性二尖瓣病
+en: Myxomatous mitral valve disease
+system: cardiovascular
+species: [dog]
+urgency: urgent            # emergency | urgent | routine
+order: 130                 # 列表排序（迁移时按现有顺序生成）
+structures: [heart, pulmonaryVeins]
+figure:                    # 示意图（原 images.js 里的配置）
+  structures: [heart, pulmonaryVeins]
+  species: dog             # 可选；不写则取 species 的第一个（糖尿病、胃肠道异物现为猫）
+summary: >-
+  二尖瓣发生黏液瘤样退行性变……犬最常见的获得性心脏病。[@acvim_mmvd]
+signs:
+  - 左侧心尖部收缩期杂音（多为首个发现）[@acvim_mmvd]
+  - 咳嗽、运动耐量下降
+sources: [acvim_mmvd, vc_dog]   # 条目级来源（迁移来的旧条目只有这一层）
+review:
+  status: pending          # pending 待审核 | reviewed 已审核
+  by: ~
+  date: ~
+```
+
+**写作规则**
+- 句中用 `[@来源id]` 标出处，可带位置：`[@ettinger, 第 250 章]`。网站上显示为上标编号，点击跳到该条的参考文献。
+- 文本里只允许两种标记：`**加粗**` 和 `[@…]`。其余一律按纯文本显示（不允许 HTML）。
+- “最后更新”不用手填：构建时取该文件最后一次 git 提交的日期。
+- 审核：改为 `reviewed` 时必须填 `by` 和 `date`。如果文件在审核日期之后又被改过，校验给出警告，网站显示“审核后有修改”。
+- `order` 控制列表顺序（侧栏、疾病库、来源页），迁移时按现有顺序以 10 为步长生成，方便以后插入。
+
+**临床指引（topic）类型**：为业务场景内容准备的通用结构。
+
+```yaml
+id: triage-basics
+kind: workflow       # 见下方清单
+title: 接诊分诊的基本流程
+en: Triage basics
+species: [dog, cat]
+scenario: [接诊, 急诊]
+summary: ……[@来源]
+sections:
+  - heading: 第一眼评估
+    items:
+      - ……[@来源]
+related: [gdv, uo, hcm]      # 可关联疾病、结构、其他指引
+sources: [...]
+review: { status: pending, by: ~, date: ~ }
+```
+
+`kind` 的初始清单（我的判断，下一阶段可增减）：接诊与分诊 workflow、体格检查 exam、实验室检查解读 lab、影像 imaging、操作规范 procedure、麻醉与镇痛 anesthesia、住院护理与输液 inpatient、急诊与重症 emergency、药物（不含剂量）drug、营养 nutrition、行为 behavior、预防保健 prevention、院感与人畜共患病 biosecurity、客户沟通 communication、法规与病历 regulation。
+
+### 4.3 校验规则（`npm run check`）
+
+错误（阻止发布）：
+- 必填字段缺失、类型不对、枚举值不合法（system、species、urgency、kind、review.status）。
+- 所有 id 唯一；文件名与 id 一致。
+- 引用的结构、疾病、指引、来源都必须存在；`[@id]` 必须是已知来源。
+- 每条知识至少有一个来源（句内或条目级）。
+- **临床指引**的每个段落/列表项至少带一个 `[@…]`（新内容必须句子级引用）。
+- 解剖结构与 3D 模型一一对应（沿用现有检查）。
+- `reviewed` 缺审核人或日期。
+- 文本中出现 HTML 标签。
+
+警告（不阻止发布，输出汇总）：
+- 审核后又被修改。
+- 仅有条目级引用、没有句内引用的条目数量（迁移来的旧条目都在这里，作为以后补引用的待办清单）。
+- 被引用次数为 0 的来源。
+
+### 4.4 数据库（D1：`vet-atlas-kb`）
+
+采用“关系表 + JSON 字段”：常用于筛选、排序、搜索的字段单独成列，各类型的完整内容放在 `body`（JSON）里。
+
+| 表 | 主要字段 |
+|---|---|
+| `entries` | `id` 主键, `type`（structure/disease/topic/reference）, `name`, `en`, `latin`, `system`, `species`（JSON）, `kind`, `urgency`, `ord`, `summary`, `body`（JSON）, `search_text`, `review_status`, `reviewed_by`, `reviewed_at`, `updated_at` |
+| `links` | `a`, `b`, `kind`（structure–disease、topic–相关条目）；结构↔疾病双向合并去重 |
+| `systems` | 12 个系统 |
+| `sources` | 来源全部字段 + `cited_by`（被引用的条目数） |
+| `citations` | `entry_id`, `source_id`, `inline`（是否句内引用） |
+| `epi_datasets` / `epi_rows` | 数据集元信息；每行：类型（精确诊断/分组）、名次、中英文名、患病率、95% CI、关联疾病 |
+| `meta` | 数据版本（git 提交号；有未提交改动时加 `-dirty`）、生成时间、各类条目数量、已审核/待审核数量 |
+
+每次发布全量重建（数据量小，几秒钟）。导入失败时发布中止，前端不会被更新。
+
+### 4.5 接口（Worker，`/api/*`，只读）
+
+| 接口 | 用途 |
+|---|---|
+| `GET /api/index` | 启动时取一次：所有条目的 id、类型、名称、系统、物种、紧急度、审核状态 + 系统列表 + 链接。给导航、3D 标签、列表页用，几十 KB |
+| `GET /api/entry/:id` | 单条完整内容，附带编号好的参考文献和相关条目名称 |
+| `GET /api/diseases` | 疾病库卡片所需字段 |
+| `GET /api/sources` | 来源页（含被引用次数） |
+| `GET /api/epi` | 数据页、首页排行 |
+| `GET /api/reference` | 临床速查各块 |
+| `GET /api/search?q=` | 全站搜索（结构、疾病、指引、速查各块），按类型分组，带摘要片段 |
+| `GET /api/meta` | 数据版本、更新时间、审核统计（页脚显示） |
+
+- 响应带数据版本的 ETag，Worker 用 Cloudflare 缓存挡住重复请求，减少 D1 读取；新数据发布后 1 分钟内生效。
+- 中文搜索：3 个字及以上用 FTS5 trigram 全文索引，1–2 个字（如“心脏”“细小”）用 LIKE 匹配；按命中位置排序（名称 > 别名 > 正文）。
+- `wrangler.toml` 增加 D1 绑定 `DB`，`run_worker_first` 增加 `/api/*`；其余静态资源照旧直接返回。
+
+### 4.6 前端改造
+
+- 新增 `src/api.js`：统一请求、内存缓存、错误处理。删除 `src/data/`。
+- 各页面改为异步加载：先显示骨架/加载态，再填内容；接口失败显示“数据暂时无法加载”和重试按钮，不能白屏。
+- 3D 查看器的结构名称、侧栏分组、全局搜索、首页统计数字都改从接口取。
+- 句内引用渲染为上标编号；每条知识显示审核状态（待审核 / 已审核 · 审核人 · 日期 / 审核后有修改）和“最后更新”。
+- 新增临床指引页 `#/topic/:id` 和列表页 `#/guides`；**有已发布的指引后**导航才显示该入口。
+- 页脚显示数据版本和审核统计，替代现在的全站审核开关。
+- `tools/render.html`（图版渲染）、`tools/video.html` 改为从接口取数据，继续可用。
+
+### 4.7 开发与发布
+
+- `npm run dev`：同时启动 Vite 和本地 Worker（本地 D1），Vite 把 `/api` 代理过去；`npm run db:local` 把内容导入本地 D1。
+- GitHub Actions：每次 push / PR 运行 `npm ci`、`npm run check`、`npm test`。只校验，不部署。
+- 新建 D1 数据库 `vet-atlas-kb`（在你的 Cloudflare 账号里，用本机已登录的 wrangler 创建）。
+- 新增 `CONTENT.md`：怎么加一条知识、YAML 字段说明、引用写法、审核流程、怎么为新疾病渲染示意图。
+
+### 4.8 迁移
+
+1. 一次性脚本把现有 `src/data/*.js` 转成 `content/` 下的 YAML（文字原样保留，含 `only`/`sex` 等字段，`order` 按现有顺序生成，`figure` 来自 `images.js`）。
+2. **黄金对照测试**：从 YAML 读回的数据必须与旧 JS 模块里的每一条、每一个字段完全一致（结构↔疾病按合并后的结果比对）。通过后才删除旧文件。
+3. 旧条目只有条目级来源，无法自动推断句子级引用；它们全部计入“仅条目级引用”的警告清单，状态保持“待审核”。
+
+### 4.9 测试
+
+用 Node 自带的测试工具（`node:test`）和 Node 自带的 SQLite（`node:sqlite`，与 D1 同为 SQLite）：
+- 内容读取与每条校验规则：每条规则都有一个应当报错的样例。
+- SQL 生成：导入内存 SQLite 后查询结果正确。
+- 接口处理函数：用一个模仿 D1 接口的 SQLite 适配层测试每个 `/api/*`，包括中文 1/2/3 字搜索。
+- 迁移黄金对照测试。
+- 前端：在浏览器中逐页检查（桌面 + 手机宽度），包括接口失败时的提示。
+
+## 5. 留给实现者决定
+
+- YAML 解析库、校验写法（手写或用 schema 库）。
+- `search_text` 的具体组成、搜索排序细节、FTS5 trigram 在 D1 上的可用性验证（不可用则全部走 LIKE）。
+- Worker 缓存的具体实现（Cache API 的键、TTL）。
+- 导入时是否用临时表 + 重命名来缩短不一致窗口。
+- 加载态、错误提示的具体样式（遵守 `DESIGN.md`）。
+- 本地开发时 Vite 与 Worker 的启动方式。
+
+## 6. 风险
+
+- **发布瞬间的数据不一致**：全量导入的几秒内接口可能读到部分数据；导入失败则发布中止。可接受，或用临时表规避（见第 5 节）。
+- **D1 读取额度**：搜索会扫描整张表；按当前规模（约 200 条）每天数千次搜索在免费额度内，缓存进一步降低。内容到几千条时再评估。
+- **首屏多一次请求**：启动索引几十 KB 且可缓存，预期影响小；需在验证阶段实测。
