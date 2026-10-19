@@ -82,6 +82,29 @@ export const entryHref = (e, sp) => {
   if (e.type === 'reference') return `#/reference?to=${e.id}`;
   return null;
 };
+// Global search results (main.js). hits: entries, plus 病例助手 rows ({ type: 'ai', name, resume }).
+// A listbox for the combobox input: options have ids (the input's aria-activedescendant), are chosen
+// with the arrow keys rather than Tab, and group headers are presentation only.
+const SEARCH_GROUP = { disease: '疾病', structure: '解剖结构', topic: '临床指引', reference: '临床速查' };
+export const searchOptionId = (i) => `sd-opt-${i}`;
+export function searchResultsHTML(hits, sel) {
+  let last = '';
+  return hits.map((h, i) => {
+    const attrs = `id="${searchOptionId(i)}" data-i="${i}" role="option" aria-selected="${i === sel}" tabindex="-1"`;
+    if (h.type === 'ai') {
+      last = 'ai';
+      return `<a class="sd-item sd-ai ${i === sel ? 'on' : ''}" href="${h.href}" ${attrs}><span class="spark">✦</span>
+          <span class="sd-main"><span>${h.resume ? '回到病例助手（继续上次的对话）' : `问 AI：「${esc(h.name)}」`}</span><span class="snip">病例助手：本站相关知识 + AI 分析</span></span></a>`;
+    }
+    const g = h.type !== last ? `<div class="sd-grp" role="presentation">${SEARCH_GROUP[h.type] || ''}</div>` : '';
+    last = h.type;
+    return `${g}<a class="sd-item ${i === sel ? 'on' : ''}" href="${entryHref(h)}" ${attrs}>
+        <span class="sd-main"><span>${esc(h.name)}</span>${h.snippet ? `<span class="snip">${esc(h.snippet)}</span>` : ''}</span><small>${esc(h.sub || '')}</small></a>`;
+  }).join('');
+}
+// A red-flag card (首页 and 临床速查): an emergency carries an icon and words, never colour alone.
+// A flag without a disease (误食毒物) points at the toxin table.
+export const redFlagCard = (f, attrs = '') => `<a class="flag" href="${f.id ? diseaseHref(f.id) : '#/reference?to=toxins'}"${attrs ? ` ${attrs}` : ''}><b>${icon('alert')}${esc(f.title)}</b><span>${esc(f.text)}</span></a>`;
 export const diseaseChip = (id) => { const d = kb.get(id); return d ? `<a class="chip" href="${diseaseHref(id)}">${esc(d.name)}</a>` : ''; };
 
 // Knowledge text → safe HTML. Citations are numbered by their position in `sources` (the entry's

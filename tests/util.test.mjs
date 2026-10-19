@@ -53,3 +53,27 @@ test('在 3D 页面里跳到另一个结构时，保持当前的物种和性别�
     assert.equal(anatomyHref('ovaries'), '#/anatomy?sp=dog&s=ovaries&sex=female');
   } finally { delete globalThis.location; }
 });
+
+import { redFlagCard } from '../src/util.js';
+// DESIGN: an emergency always carries an icon and words, never colour alone (首页 and 临床速查 share this card).
+test('红旗征卡片带急症图标和文字，链接到对应疾病（误食毒物指向毒物表）', () => {
+  const html = redFlagCard({ id: 'mmvd', title: '呼吸<困难>', text: '张口呼吸' }, 'data-reveal');
+  assert.match(html, /^<a class="flag" href="#\/disease\/mmvd" data-reveal><b><svg class="ic [^"]*" viewBox="0 0 24 24" aria-hidden="true">/);
+  assert.ok(html.includes('呼吸&lt;困难&gt;</b><span>张口呼吸</span></a>'), html);
+  assert.ok(redFlagCard({ title: '误食', text: 'x' }).startsWith('<a class="flag" href="#/reference?to=toxins"><b><svg'));
+});
+
+import { searchResultsHTML } from '../src/util.js';
+// The input is a combobox: its aria-activedescendant names the selected option's id, so screen
+// readers hear each selection; group headers are not options.
+test('搜索结果是一个 listbox：每个选项有 id，只有选中项 aria-selected，分组标题不算选项', () => {
+  const hits = [{ type: 'ai', href: '#/ask', name: '猫咳嗽', pending: '猫咳嗽' }, { id: 'mmvd', type: 'disease', name: '二尖瓣病' }, { id: 'clavicle', type: 'structure', name: '锁骨' }];
+  const html = searchResultsHTML(hits, 1);
+  assert.deepEqual([...html.matchAll(/id="(sd-opt-\d+)"/g)].map((m) => m[1]), ['sd-opt-0', 'sd-opt-1', 'sd-opt-2']);
+  assert.deepEqual([...html.matchAll(/role="option" aria-selected="(true|false)"/g)].map((m) => m[1]), ['false', 'true', 'false']);
+  const groups = [...html.matchAll(/<div class="sd-grp"([^>]*)>/g)];
+  assert.equal(groups.length, 2);
+  for (const g of groups) assert.match(g[1], /role="presentation"/);
+  assert.equal((html.match(/tabindex="-1"/g) || []).length, 3, '选项用方向键选择，不进 Tab 顺序');
+  assert.ok(html.includes('href="#/disease/mmvd"') && html.includes('问 AI：「猫咳嗽」'));
+});

@@ -1,7 +1,7 @@
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import './styles.css';
-import { icon, PAW, esc, entryHref } from './util.js';
+import { icon, PAW, entryHref, searchResultsHTML, searchOptionId } from './util.js';
 import { kb, api, boot, ApiError } from './kb.js';
 import { enhance, reducedMotion } from './motion.js';
 import { renderView, isStaleChunk } from './render.js';
@@ -175,27 +175,36 @@ route();
 
 // ───────── Global search (server side: /api/search) ─────────
 const searchRoot = document.getElementById('search-root');
-const GROUP = { disease: '疾病', structure: '解剖结构', topic: '临床指引', reference: '临床速查' };
 const RELOAD_KEY = 'va-reloaded';
 const recentReload = () => { try { return Date.now() - Number(sessionStorage.getItem(RELOAD_KEY) || 0) < 60000; } catch { return true; } };
 const markReload = () => { try { sessionStorage.setItem(RELOAD_KEY, String(Date.now())); } catch { /* reload anyway */ } };
 
 // 病例助手 keeps its conversation in sessionStorage; offer to go back to it from an empty search.
 const hasSavedChat = () => { try { return !!JSON.parse(sessionStorage.getItem('va-ai'))?.turns?.length; } catch { return false; } };
-let cancelSearch = () => {};
+let cancelSearch = () => {}, prevFocus = null;
+// While the dialog is open the rest of the page is inert: Tab, Shift+Tab and screen readers stay inside it.
+const setInert = (on) => { for (const el of document.body.children) if (el !== searchRoot && el.tagName !== 'SCRIPT') el.inert = on; };
+// Every way of closing (Esc, the backdrop, opening a result) ends here, and focus goes back to where it
+// was before the dialog opened (when a new page opens, the router then moves it to the content).
 function closeSearch() {
-  cancelSearch(); searchRoot.innerHTML = ''; document.body.style.overflow = ''; }
+  if (!searchRoot.innerHTML) return;
+  cancelSearch(); searchRoot.innerHTML = ''; document.body.style.overflow = ''; setInert(false);
+  const back = prevFocus; prevFocus = null;
+  if (back?.isConnected) back.focus({ preventScroll: true });
+}
 function go(href, pending) {
   if (pending) { try { sessionStorage.setItem('va-ai-pending', pending); } catch { href = `#/ask?q=${encodeURIComponent(pending)}`; } }
   closeSearch(); if (location.hash === href) route(); else location.hash = href.slice(1);
 }
 function openSearch(initial = '') {
-  const prevFocus = document.activeElement;
+  if (searchRoot.innerHTML) { const box = searchRoot.querySelector('#sd-q'); box.focus(); box.select(); return; } // already open (⌘K again): keep it, and where focus came from
+  prevFocus = document.activeElement;
   searchRoot.innerHTML = `<div class="sd-back" role="dialog" aria-modal="true" aria-label="全站搜索"><div class="sd">
-    <div class="search-field">${icon('search')}<input type="search" id="sd-q" placeholder="搜索疾病、结构，或描述病例、直接提问…" autocomplete="off" aria-controls="sd-res"></div>
-    <div class="sd-res" id="sd-res" role="listbox"></div>
+    <div class="search-field">${icon('search')}<input type="search" id="sd-q" placeholder="搜索疾病、结构，或描述病例、直接提问…" autocomplete="off" role="combobox" aria-label="搜索疾病、结构，或描述病例" aria-autocomplete="list" aria-expanded="false" aria-controls="sd-res"></div>
+    <div class="sd-res" id="sd-res" role="listbox" aria-label="搜索结果"></div>
     <div class="sd-foot"><span><kbd>↑</kbd><kbd>↓</kbd>选择</span><span><kbd>Enter</kbd>打开</span><span><kbd>Esc</kbd>关闭</span><span class="sd-hint">支持中英文、缩写与症状，多个词用空格分开</span></div></div></div>`;
   document.body.style.overflow = 'hidden';
+  setInert(true);
   const back = searchRoot.firstElementChild, q = back.querySelector('#sd-q'), res = back.querySelector('#sd-res');
   let sel = 0, hits = [], seq = 0, timer = 0, shown = null, pendingEnter = false;
   cancelSearch = () => { ++seq; clearTimeout(timer); pendingEnter = false; }; // closing drops a pending search and Enter
@@ -208,20 +217,10 @@ function openSearch(initial = '') {
   const paint = (items, empty) => {
     hits = items;
     sel = Math.min(sel, Math.max(hits.length - 1, 0));
-    if (!hits.length) { res.innerHTML = `<div class="sd-empty">${empty}</div>`; return; }
-    let last = '';
-    res.innerHTML = hits.map((h, i) => {
-      const attrs = `data-i="${i}" role="option" aria-selected="${i === sel}"`;
-      if (h.type === 'ai') {
-        last = 'ai';
-        return `<a class="sd-item sd-ai ${i === sel ? 'on' : ''}" href="${h.href}" ${attrs}><span class="spark">✦</span>
-          <span class="sd-main"><span>${h.resume ? '回到病例助手（继续上次的对话）' : `问 AI：「${esc(h.name)}」`}</span><span class="snip">病例助手：本站相关知识 + AI 分析</span></span></a>`;
-      }
-      const g = h.type !== last ? `<div class="sd-grp">${GROUP[h.type] || ''}</div>` : '';
-      last = h.type;
-      return `${g}<a class="sd-item ${i === sel ? 'on' : ''}" href="${entryHref(h)}" ${attrs}>
-        <span class="sd-main"><span>${esc(h.name)}</span>${h.snippet ? `<span class="snip">${esc(h.snippet)}</span>` : ''}</span><small>${esc(h.sub || '')}</small></a>`;
-    }).join('');
+    q.setAttribute('aria-expanded', String(hits.length > 0));
+    if (!hits.length) { q.removeAttribute('aria-activedescendant'); res.innerHTML = `<div class="sd-empty">${empty}</div>`; return; }
+    res.innerHTML = searchResultsHTML(hits, sel);
+    q.setAttribute('aria-activedescendant', searchOptionId(sel)); // screen readers announce the selection
     res.querySelector('.sd-item.on')?.scrollIntoView({ block: 'nearest' });
   };
   const draw = (now = false) => {
@@ -258,7 +257,7 @@ function openSearch(initial = '') {
   back.addEventListener('click', (e) => {
     const item = e.target.closest('.sd-item');
     if (item) { e.preventDefault(); const h = hits[Number(item.dataset.i)]; if (h) open(h); else go(item.getAttribute('href')); return; }
-    if (e.target === back) { closeSearch(); prevFocus?.focus?.(); }
+    if (e.target === back) closeSearch();
   });
   q.value = initial;
   draw();

@@ -1,0 +1,39 @@
+// How one 病例助手 turn is drawn: the knowledge chips, the answer and the line under it.
+// Pure string building (no DOM), so it is shared by the page and the tests.
+import { icon, esc, entryHref } from '../util.js';
+import { kb } from '../kb.js';
+import { renderAnswer } from './render.js';
+
+// The server's `done` event may say why an answer ended early; the answer itself still counts as finished.
+export const TRUNCATED = { length: '回答到达长度上限被截断，可以追问“继续”。', content_filter: '部分内容被服务商过滤。' };
+
+// A question about cats opens structures on the cat model.
+export const spOf = (q) => (/猫/.test(q) && !/犬|狗/.test(q) ? 'cat' : undefined);
+const refMap = (refs, sp) => new Map((refs ?? []).map((r) => [r.id, { href: entryHref(r, sp), name: r.name }]));
+
+// The site found nothing for this question, so every word of the answer is the model's own. Known once
+// the knowledge (meta) has arrived; turns written by the page itself while AI is off (offline) don't count.
+export const modelOnly = (t) => !t.offline && !t.refs?.length && (t.status !== 'streaming' || !!t.meta);
+
+export function chipsHTML(t) {
+  if (t.refs?.length) return `<span>参考了本站 ${t.refs.length} 条知识</span>${t.refs.map((r) => `<a class="chip" href="${entryHref(r, spOf(t.q))}">${esc(r.name)}</a>`).join('')}`;
+  return modelOnly(t) ? `<span class="ask-norefs">${icon('info')}本站没有检索到相关条目，以下内容来自模型，未经本站核对</span>` : '';
+}
+
+// opts.bare: without the 模型补充 box (the line still being streamed; the page places it).
+export const answerHTML = (t, text = t.answer, { bare = false, inBox = false } = {}) => (text
+  ? renderAnswer(text, refMap(t.refs, spOf(t.q)), { modelOnly: modelOnly(t) || inBox, nameOf: (id) => kb.get(id)?.name, bare })
+  : '');
+
+// label(modelId) → the model's display name.
+export function footHTML(t, last, label = (id) => id) {
+  const retry = last ? ` <button class="linkish" data-retry>${icon('reset')}重试</button>` : '';
+  if (t.status === 'streaming') return `<div class="ask-status"><span class="spinner sm"></span>${t.answer ? '正在生成…' : t.thinking ? '正在深度思考…' : '正在检索本站知识并生成回答…'}</div>`;
+  if (t.status === 'error') return `<div class="ask-status err">${icon('alert')}${esc(t.error)}${retry}</div>`;
+  if (t.status === 'stopped') return `<div class="ask-status">已停止${retry}</div>`;
+  const note = TRUNCATED[t.truncated] ? `<div class="ask-status ask-trunc">${icon('info')}${TRUNCATED[t.truncated]}</div>` : '';
+  return note + (t.model ? `<div class="ask-model">${esc(label(t.model))}</div>` : '');
+}
+
+// While streaming: the finished lines (re-rendered only when a line completes) and the line still being written.
+export const splitLive = (s) => { const cut = s.lastIndexOf('\n') + 1; return [s.slice(0, cut), s.slice(cut)]; };

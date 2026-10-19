@@ -96,3 +96,50 @@ test('识别“新版本发布后旧页面加载不到模块”的错误', () =>
   assert.ok(isStaleChunk(new Error("error loading dynamically imported module")));
   assert.ok(!isStaleChunk(new TypeError('x is undefined')));
 });
+
+test('renderAnswer：“2.5 小时内送医”这类以小数开头的行保持原样，不变成列表', () => {
+  assert.equal(renderAnswer('2.5 小时内送医', refs), '<p>2.5 小时内送医</p>');
+  assert.equal(renderAnswer('12.5% 的病例', refs), '<p>12.5% 的病例</p>');
+});
+
+test('renderAnswer：编号列表保留模型写的序号，缩进的子要点嵌在当前条目里，整个排序是一个 <ol>', () => {
+  const html = renderAnswer('1. GDV\n   - 干呕\n2. 胰腺炎\n   - 腹痛\n3. 异物', refs);
+  assert.equal((html.match(/<ol>/g) || []).length, 1, html);
+  assert.deepEqual([...html.matchAll(/<li value="(\d+)">/g)].map((m) => m[1]), ['1', '2', '3'], html);
+  assert.ok(html.includes('<ol><li value="1">GDV<ul><li>干呕</li></ul></li><li value="2">胰腺炎<ul><li>腹痛</li></ul></li><li value="3">异物</li></ol>'), html);
+  assert.ok(renderAnswer('1. A\n说明\n2. B', refs).includes('<li value="2">B</li>'), '编号被打断后，仍显示模型写的序号');
+  assert.ok(renderAnswer('  - a\n  - b', refs).includes('<ul><li>a</li><li>b</li></ul>'), '整体缩进的列表不是子列表');
+});
+
+test('renderAnswer：本站没有检索到条目时，整段回答放进“模型补充”框', () => {
+  const html = renderAnswer('### 可能的诊断\n- 犬瘟热\n正文\n【模型补充】更多', new Map(), { modelOnly: true });
+  assert.ok(html.startsWith('<div class="ai-extra"><span class="ai-extra-tag">模型补充 · 未经本站核对</span><h4>可能的诊断</h4>'), html);
+  assert.ok(html.endsWith('</div>') && html.includes('更多'));
+  assert.equal((html.match(/class="ai-extra"/g) || []).length, 1, html);
+});
+
+test('renderAnswer：句末注明“（模型补充）”的行带一个看得见的小标签', () => {
+  const html = renderAnswer('### 先排除的急症\n- 犬瘟热神经型（模型补充）\n- 尿道梗阻[[uo]]\n**破伤风**（模型补充）。', refs);
+  assert.ok(html.includes('<li><span class="ai-extra-inline">犬瘟热神经型</span><span class="ai-extra-mark" title="模型自身知识，未经本站核对">模型补充</span></li>'), html);
+  assert.ok(html.includes('<p><span class="ai-extra-inline"><b>破伤风</b>。</span><span class="ai-extra-mark"'), html);
+  assert.ok(!html.includes('（模型补充）'), html);
+  assert.ok(html.includes('<li>尿道梗阻<a class="u" href="#/disease/uo">'), html);
+});
+
+test('renderAnswer：不在本次参考里的 [[id]] 显示条目名称（普通文字），不显示原始 id', () => {
+  const html = renderAnswer('另见[[gdv]]和[[nope]]，还有[[uo]]', refs, { nameOf: (id) => ({ gdv: '胃扩张扭转' }[id]) });
+  assert.ok(html.includes('另见胃扩张扭转和nope，还有<a class="u" href="#/disease/uo">公猫尿道梗阻</a>'), html);
+  assert.ok(!html.includes('gdv') && !html.includes('href="#/disease/gdv"'), html);
+});
+
+import { aiConfig } from '../src/ai/client.js';
+test('aiConfig：网络或服务器出错时标为 error（页面显示“暂时无法读取”和重试），不当成“AI 暂未开通”', async () => {
+  globalThis.fetch = async () => { throw new TypeError('Failed to fetch'); };
+  const net = await aiConfig();
+  assert.equal(net.enabled, false); assert.equal(net.error, true);
+  globalThis.fetch = async () => new Response('<html>bad gateway</html>', { status: 502 });
+  assert.equal((await aiConfig()).error, true, '5xx 之后会重新请求，并且仍标为 error');
+  globalThis.fetch = async () => Response.json({ enabled: false, models: [], default: null });
+  const off = await aiConfig();
+  assert.equal(off.enabled, false); assert.ok(!off.error, '服务器明确说没开通时不是 error');
+});

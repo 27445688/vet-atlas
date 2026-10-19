@@ -27,3 +27,63 @@ test('圆形图标按钮自己把 padding 设为 0（iPhone 上图标才会居�
     assert.match(rule[2], /(^|;)\s*padding:\s*0\s*(;|$)/, `${sel} 没有 padding: 0`);
   }
 });
+
+import { loadRules, decl } from './helpers/css.mjs';
+const narrow = (r) => /@media[^&]*\(max-width:/.test(r.media ?? '');
+
+// A bare `1fr` column can't shrink below its content's min-content width, so a wide table (临床速查)
+// widened the whole page on phones. Narrow-screen grid overrides use minmax(0, …) instead.
+test('窄屏网格列都用 minmax(0, …)：表格只在自己的框里横向滚动，不把页面撑宽', async () => {
+  const rules = await loadRules();
+  const bad = rules.filter(narrow).map((r) => [r, decl(r.body, 'grid-template-columns')]).filter(([, v]) => v && /\dfr/.test(v.replace(/minmax\([^()]*\)/g, '')));
+  assert.deepEqual(bad.map(([r, v]) => `${r.media} ${r.sel}: ${v}`), []);
+  const ref = rules.find((r) => r.media === '@media (max-width: 900px)' && r.sels.includes('.ref-layout'));
+  assert.equal(decl(ref.body, 'grid-template-columns'), 'minmax(0, 1fr)');
+});
+
+// Moving the aside first put the disease's name and its 急症 callout below the first phone screen.
+test('手机上疾病页侧栏不再排到标题前面', async () => {
+  const rules = await loadRules();
+  const aside = rules.filter((r) => narrow(r) && r.sels.includes('.aside'));
+  assert.ok(aside.length, '.aside 的窄屏规则不存在');
+  for (const r of aside) assert.equal(decl(r.body, 'order'), undefined, `${r.media} .aside 仍然改了顺序`);
+});
+
+// 901–1180 px: the full nav pill (with 临床指引) is wider than the space; .liquid-glass clips it.
+test('901–1180 px 导航胶囊放得下：搜索按钮不换行，副标题和快捷键提示收起', async () => {
+  const rules = await loadRules();
+  const base = rules.find((r) => r.media === null && r.sel === '.btn-search');
+  assert.equal(decl(base.body, 'white-space'), 'nowrap');
+  const mid = rules.filter((r) => /min-width:\s*901px/.test(r.media ?? '') && /max-width:\s*1180px/.test(r.media ?? ''));
+  const hidden = mid.filter((r) => decl(r.body, 'display') === 'none').flatMap((r) => r.sels);
+  for (const sel of ['.brand .wm i', '.btn-search kbd']) assert.ok(hidden.includes(sel), `${sel} 在 901–1180 px 没有收起`);
+});
+
+// .philo .blocks slides in from 40 px to the right; without clipping the home page scrolls sideways.
+test('首页“理念”区块的滑入动画不会让页面横向滚动', async () => {
+  const rules = await loadRules();
+  const philo = rules.filter((r) => r.media === null && r.sels.includes('.philo'));
+  assert.ok(philo.some((r) => decl(r.body, 'overflow-x') === 'clip'), '.philo 没有 overflow-x: clip');
+});
+
+// White 30 % at 11.5 px is too faint for the AI safety notes; table headers, the table of contents and
+// search snippets move up to --muted. The tokens themselves stay as they are.
+test('AI 安全提示至少 12 px、--ink-2；表头、目录和搜索片段用 --muted（不改色值 token）', async () => {
+  const rules = await loadRules();
+  const last = (sel, prop) => rules.filter((r) => r.media === null && r.sels.includes(sel)).map((r) => decl(r.body, prop)).filter(Boolean).at(-1);
+  for (const sel of ['.ask-note', '.ai-extra-tag']) {
+    assert.ok(['var(--ink-2)', 'var(--ink)', '#fff'].includes(last(sel, 'color')), `${sel} 的颜色是 ${last(sel, 'color')}`);
+    assert.ok(parseFloat(last(sel, 'font-size')) >= 12, `${sel} 的字号是 ${last(sel, 'font-size')}`);
+  }
+  for (const sel of ['.tbl th', '.toc a', '.sd-main .snip']) assert.equal(last(sel, 'color'), 'var(--muted)', sel);
+  const root = rules.find((r) => r.media === null && r.sel === ':root');
+  assert.equal(decl(root.body, '--muted'), 'rgba(255, 255, 255, 0.45)');
+  assert.equal(decl(root.body, '--faint'), 'rgba(255, 255, 255, 0.3)');
+});
+
+test('分享卡片的描述不写会过时的疾病数量', async () => {
+  const html = await readFile('index.html', 'utf8');
+  const og = html.match(/<meta property="og:description" content="([^"]*)"/)?.[1];
+  assert.ok(og, 'og:description 不存在');
+  assert.doesNotMatch(og, /\d+\s*种/);
+});
