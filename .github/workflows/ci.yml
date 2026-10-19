@@ -14,9 +14,9 @@ jobs:
     name: 校验内容与测试
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { fetch-depth: 0 } # full history: “最后更新”日期取自每个文件最后一次提交
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - name: 内容校验（YAML 格式、字段、引用、与 3D 模型对应）
@@ -41,10 +41,10 @@ jobs:
             echo "::notice::仓库还没有配置 CLOUDFLARE_API_TOKEN，本次跳过发布。配置方法见 CONTENT.md 第 9 节。"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: steps.token.outputs.skip != 'true'
         with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         if: steps.token.outputs.skip != 'true'
         with: { node-version: 24, cache: npm }
       - if: steps.token.outputs.skip != 'true'
