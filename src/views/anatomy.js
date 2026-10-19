@@ -2,7 +2,8 @@ import { icon, esc, sysChip, reviewBadge, diseaseChip, sourceList, richText } fr
 import { kb, api } from '../kb.js';
 import { plateSrc } from '../images.js';
 import { getViewer, webglOK, nextFrame } from '../viewerHost.js';
-import { imgFade } from '../motion.js';
+import { imgFade, reducedMotion } from '../motion.js';
+import { isStaleChunk } from '../render.js';
 
 // visit: each render of the page gets a number; async work from an earlier visit (still waiting for a
 // frame or for the 3D code to download) checks it and stops instead of taking over the new page.
@@ -12,6 +13,14 @@ const st = { sp: 'dog', sex: 'male', sel: null, q: '', focus: true, sys: null, p
 const openGroups = new Set();
 // No WebGL: the stage shows the static plate of a system instead of the 3D model.
 let noGL = false;
+
+const LOADING = '<div><span class="spinner"></span>正在生成 3D 模型…</div>';
+const RESTORING = '<div role="status"><span class="spinner"></span>3D 视图中断了，正在恢复…</div>';
+// Same guard as the router's: a tab opened before a new version asks for 3D code that no longer
+// exists; reload once to pick up the new version, but never loop on a real outage.
+const RELOAD_KEY = 'va-reloaded';
+const recentReload = () => { try { return Date.now() - Number(sessionStorage.getItem(RELOAD_KEY) || 0) < 60000; } catch { return true; } };
+const markReload = () => { try { sessionStorage.setItem(RELOAD_KEY, String(Date.now())); } catch { /* reload anyway */ } };
 
 const VIEWS = [['left', '左侧'], ['right', '右侧'], ['dorsal', '背侧'], ['ventral', '腹侧'], ['cranial', '头侧'], ['oblique', '斜视']];
 const SPN = { dog: '犬', cat: '猫' }, SEXN = { male: '公', female: '母' };
@@ -129,14 +138,33 @@ function listHTML() {
     : `<p class="note" style="padding:8px">没有匹配“${esc(st.q)}”的结构</p>`;
 }
 
+// Re-rendering the list, the layers or the panel replaces the button that had keyboard focus, and
+// focus falls back to <body>. Remember which button it was and focus its replacement afterwards.
+function focusKey() {
+  const a = document.activeElement;
+  const box = a?.closest?.('#struct-list, #layers, #panel');
+  if (!box || !root?.contains(box)) return null;
+  const cssStr = (v) => (window.CSS?.escape ? CSS.escape(v) : v);
+  if (a.matches('summary') && a.parentElement?.dataset.sys) return `#${box.id} [data-sys="${cssStr(a.parentElement.dataset.sys)}"] > summary`;
+  const k = ['id', 'toggle', 'only', 'act'].find((x) => a.dataset[x] != null);
+  return k ? `#${box.id} [data-${k}="${cssStr(a.dataset[k])}"]` : null;
+}
+function restoreFocus(key) {
+  const a = document.activeElement;
+  if (!key || !root || (a && a !== document.body && a.isConnected)) return;
+  root.querySelector(key)?.focus({ preventScroll: true });
+}
+
 function refresh(part) {
   if (!root) return;
+  const focused = focusKey();
   if (!part || part === 'panel') { const p = root.querySelector('#panel'); p.innerHTML = panelHTML(); p.scrollTop = 0; imgFade(p); }
   if (!part || part === 'layers') root.querySelector('#layers').innerHTML = viewer ? layersHTML() : '';
   if (!part || part === 'list') root.querySelector('#struct-list').innerHTML = listHTML();
   root.querySelectorAll('#sp-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sp === st.sp)));
   root.querySelectorAll('#sex-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sex === st.sex)));
   document.title = `${st.sel && kb.get(st.sel) ? kb.get(st.sel).name + ' · ' : ''}3D 解剖 · 宠医图谱`;
+  restoreFocus(focused);
 }
 
 function writeURL() {
@@ -165,7 +193,7 @@ async function applyModel() {
     ld.hidden = false; await nextFrame();
     if (!alive || myVisit !== visit) return;
     viewer.load(st.sp, st.sex);
-    ld.hidden = true;
+    if (!viewer.contextLost) ld.hidden = true;
   }
   if (st.sys) { viewer.setOnlySystem(st.sys); st.sys = null; }
   if (st.sel && viewer.has(st.sel)) {
@@ -177,7 +205,10 @@ async function applyModel() {
   refresh();
 }
 
-export const title = (r) => { const s = kb.get(r.params.get('s')); return (s ? s.name + ' · ' : '') + '3D 解剖'; };
+// ?s= names the selected structure; anything else (a disease id, a typo) is ignored.
+const structureParam = (r) => { const id = r.params.get('s'); return id && kb.get(id)?.type === 'structure' ? id : null; };
+
+export const title = (r) => { const s = kb.get(structureParam(r)); return (s ? s.name + ' · ' : '') + '3D 解剖'; };
 
 export function render(el, r) {
   alive = true;
@@ -186,7 +217,7 @@ export function render(el, r) {
   noGL = false; st.plate = null; openGroups.clear();
   st.sp = r.params.get('sp') === 'cat' ? 'cat' : 'dog';
   st.sex = r.params.get('sex') === 'female' ? 'female' : 'male';
-  st.sel = r.params.get('s') || null;
+  st.sel = structureParam(r);
   st.sys = kb.system(r.params.get('sys')) ? r.params.get('sys') : null;
   st.q = '';
   el.innerHTML = `<div class="atlas">
@@ -202,7 +233,7 @@ export function render(el, r) {
     <section class="atlas-stage plate" aria-label="3D 视图">
       <span class="ticks"></span>
       <div class="viewer-host" id="atlas-host"></div>
-      <div class="stage-loading" id="atlas-loading"><div><span class="spinner"></span>正在生成 3D 模型…</div></div>
+      <div class="stage-loading" id="atlas-loading">${LOADING}</div>
       <div class="stage-top">
         <div class="views glass" role="group" aria-label="视角">${VIEWS.map(([k, n]) => `<button data-view="${k}">${n}</button>`).join('')}</div>
         <div class="switches">
@@ -219,33 +250,48 @@ export function render(el, r) {
         <div class="tbtns">
           <button class="tbtn" id="focus" title="聚焦：选中时淡化其他结构" aria-label="聚焦" aria-pressed="${st.focus}">${icon('focus')}</button>
           <button class="tbtn" id="spin" title="自动旋转" aria-label="自动旋转" aria-pressed="false">${icon('rotate')}</button>
-          <button class="tbtn" id="reset" title="重置视角与工具" aria-label="重置视角与工具" aria-pressed="false">${icon('reset')}</button>
+          <button class="tbtn" id="reset" title="重置视角与工具" aria-label="重置视角与工具">${icon('reset')}</button>
         </div>
       </div>
     </section>
-    <aside class="atlas-panel" id="panel" aria-live="polite"></aside>
+    <aside class="atlas-panel" id="panel" aria-live="polite" tabindex="-1"></aside>
   </div>`;
   refresh();
   bindUI();
   start3D(el, thisVisit);
 }
 
-async function start3D(el, myVisit) {
+async function start3D(el, myVisit, { retried = false } = {}) {
   if (!webglOK()) { noGL = true; el.querySelector('.atlas').classList.add('no-webgl'); showPlate(); return; }
+  const ld = el.querySelector('#atlas-loading');
   await nextFrame();
-  const v = await getViewer();
+  let v;
+  try { v = await getViewer(); } catch (e) {
+    if (!alive || myVisit !== visit || !el.isConnected) return;
+    console.error(e);
+    if (isStaleChunk(e) && !recentReload()) { markReload(); location.reload(); return; }
+    // The 3D code didn't download or WebGL failed to start: say so instead of spinning forever.
+    ld.innerHTML = `<div class="stage-fail" role="alert">${icon('alert')}<span>无法加载 3D 模型</span><button class="btn sm" data-act="retry-3d">重试</button></div>`;
+    if (retried) ld.querySelector('button').focus();
+    return;
+  }
   if (!alive || myVisit !== visit || !el.isConnected) return;
   viewer = v;
   viewer.mount(el.querySelector('#atlas-host'));
   viewer.setInteractive(true);
   viewer.controls.enableZoom = true;
-  viewer.setAutoRotate(false);
-  viewer.setExplode(0); viewer.setClip('none'); viewer.setSkinOpacity(1); viewer.setFocusMode(st.focus);
   viewer.select(null, { silent: true });
   viewer.setDefaultSystems();
-  if (!viewer.load(st.sp, st.sex)) viewer.setView('oblique', false);
-  else viewer.setView('oblique', false);
-  el.querySelector('#atlas-loading').hidden = true;
+  viewer.load(st.sp, st.sex);
+  // The toolbar works while the 3D code downloads; take over whatever the visitor set meanwhile.
+  applyControls(el);
+  viewer.setView('oblique', false);
+  ld.hidden = true;
+  // Lost WebGL context: cover the dead canvas until the browser gives it back.
+  const lost = () => { ld.innerHTML = RESTORING; ld.hidden = false; };
+  off.push(viewer.on('contextlost', lost));
+  off.push(viewer.on('contextrestored', () => { ld.hidden = true; ld.innerHTML = LOADING; }));
+  if (viewer.contextLost) lost();
   off.push(viewer.on('select', (id) => {
     if (id === st.sel) return;
     st.sel = id; writeURL(); refresh('panel'); refresh('list');
@@ -255,10 +301,34 @@ async function start3D(el, myVisit) {
   await applyModel();
 }
 
+// 只看X: show one system. A selected structure from another system would stay solid over the
+// dimmed layer, so the selection goes too.
+function onlySystem(sys) {
+  viewer.setOnlySystem(sys);
+  if (st.sel && viewer.systemOf(st.sel) !== sys) {
+    viewer.select(null, { silent: true });
+    st.sel = null; writeURL(); refresh('panel'); refresh('list');
+  }
+  refresh('layers');
+}
+
+// Push the toolbar's current values to the viewer (which may still hold another visit's settings).
+function applyControls(el) {
+  const pct = (sel) => Number(el.querySelector(sel).value) / 100;
+  const spin = el.querySelector('#spin');
+  viewer.setExplode(pct('#ex'), { instant: true });
+  viewer.setClip(el.querySelector('#cut-mode').value, pct('#cut'));
+  viewer.setSkinOpacity(pct('#skin'));
+  viewer.setFocusMode(st.focus);
+  viewer.setAutoRotate(spin.getAttribute('aria-pressed') === 'true');
+  spin.setAttribute('aria-pressed', String(viewer.controls.autoRotate));
+}
+
 function bindUI() {
   const el = root;
-  el.querySelector('#sp-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.sp = b.dataset.sp; if (st.sel && kb.get(st.sel)?.only && kb.get(st.sel).only !== st.sp) st.sel = null; applyModel(); });
-  el.querySelector('#sex-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.sex = b.dataset.sex; if (st.sel && kb.get(st.sel)?.sex && kb.get(st.sel).sex !== st.sex) st.sel = null; applyModel(); });
+  // Pressing the species or sex already shown changes nothing (and must not re-fly the camera).
+  el.querySelector('#sp-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.sp === st.sp) return; st.sp = b.dataset.sp; if (st.sel && kb.get(st.sel)?.only && kb.get(st.sel).only !== st.sp) st.sel = null; applyModel(); });
+  el.querySelector('#sex-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.sex === st.sex) return; st.sex = b.dataset.sex; if (st.sel && kb.get(st.sel)?.sex && kb.get(st.sel).sex !== st.sex) st.sel = null; applyModel(); });
   el.querySelector('#st-q').addEventListener('input', (e) => { st.q = e.target.value; refresh('list'); });
   el.querySelector('#struct-list').addEventListener('click', (e) => {
     const sum = e.target.closest('summary'); // the visitor opens or closes a group (the click comes before the toggle)
@@ -273,14 +343,19 @@ function bindUI() {
       viewer.select(st.sel, { fly: true, silent: true });
     }
     writeURL(); refresh('panel'); refresh('list');
-    if (innerWidth < 960) el.querySelector('.atlas-stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (innerWidth < 960) el.querySelector('.atlas-stage').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   });
   el.querySelector('#layers').addEventListener('click', (e) => {
     if (!viewer) return;
     const t = e.target.closest('[data-toggle]'), o = e.target.closest('[data-only]');
-    if (t) viewer.setSystemVisible(t.dataset.toggle, !viewer.visible.has(t.dataset.toggle));
-    else if (o) viewer.setOnlySystem(o.dataset.only);
-    refresh('layers');
+    if (t) { viewer.setSystemVisible(t.dataset.toggle, !viewer.visible.has(t.dataset.toggle)); refresh('layers'); }
+    else if (o) onlySystem(o.dataset.only);
+  });
+  el.querySelector('#atlas-loading').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-act="retry-3d"]') || viewer) return;
+    const ld = e.currentTarget;
+    ld.innerHTML = LOADING;
+    start3D(el, visit, { retried: true });
   });
   el.querySelector('#all-on').addEventListener('click', () => { if (!viewer) return; viewer.setDefaultSystems(); refresh('layers'); });
   el.querySelector('.views').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b && viewer) viewer.setView(b.dataset.view); });
@@ -295,25 +370,34 @@ function bindUI() {
   el.querySelector('#spin').addEventListener('click', (e) => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', String(on)); viewer?.setAutoRotate(on); });
   el.querySelector('#reset').addEventListener('click', () => {
     ex.value = 0; el.querySelector('#ex-v').textContent = '0%'; cutMode.value = 'none'; cut.value = 0; cut.disabled = true; skin.value = 100; el.querySelector('#skin-v').textContent = '100%';
+    el.querySelector('#spin').setAttribute('aria-pressed', 'false'); // setAutoRotate only reports changes
     if (!viewer) return;
     viewer.setExplode(0); viewer.setClip('none'); viewer.setSkinOpacity(1); viewer.setDefaultSystems(); viewer.setAutoRotate(false); viewer.select(null, { silent: true }); viewer.setView('oblique');
     st.sel = null; writeURL(); refresh();
   });
   el.querySelector('#panel').addEventListener('click', (e) => {
     const only = e.target.closest('[data-only]');
-    if (only && !viewer) { st.plate = only.dataset.only; showPlate(); if (innerWidth < 960) root.querySelector('.atlas-stage').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-    if (only && viewer) { viewer.setOnlySystem(only.dataset.only); refresh('layers'); viewer.setView('left'); return; }
+    if (only && !viewer) { st.plate = only.dataset.only; showPlate(); if (innerWidth < 960) root.querySelector('.atlas-stage').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); return; }
+    if (only && viewer) { onlySystem(only.dataset.only); viewer.setView('left'); return; }
     const b = e.target.closest('[data-act]'); if (!b || !st.sel) return;
     if (b.dataset.act === 'retry') { details.delete(st.sel); refresh('panel'); return; }
+    if (b.dataset.act === 'clear') {
+      // Works without WebGL too. The button disappears with the selection; keyboard focus stays in the
+      // panel (now the intro), so Tab continues to the system plates instead of starting over.
+      const panel = root.querySelector('#panel'), hadFocus = panel.contains(document.activeElement);
+      viewer?.select(null, { silent: true });
+      st.sel = null; writeURL(); refresh('panel'); refresh('list');
+      if (hadFocus) panel.focus({ preventScroll: true });
+      return;
+    }
     if (!viewer) return;
     if (b.dataset.act === 'fly') viewer.focusOn(st.sel);
-    if (b.dataset.act === 'isolate') { viewer.setOnlySystem(viewer.systemOf(st.sel)); refresh('layers'); viewer.focusOn(st.sel); }
-    if (b.dataset.act === 'clear') { viewer.select(null, { silent: true }); st.sel = null; writeURL(); refresh('panel'); refresh('list'); }
+    if (b.dataset.act === 'isolate') { onlySystem(viewer.systemOf(st.sel)); viewer.focusOn(st.sel); }
   });
 }
 
 export function update(r) {
-  st.sel = r.params.get('s') || null;
+  st.sel = structureParam(r);
   st.plate = null;
   st.sp = r.params.get('sp') === 'cat' ? 'cat' : 'dog';
   st.sex = r.params.get('sex') === 'female' ? 'female' : 'male';

@@ -3,29 +3,13 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildAnimal } from './animal.js';
 import { fitDistance } from './fit.js';
+import { explodeOffset, restBounds, cutPlane, meshCutPlane } from './layout.js';
+import { TapTracker, pickCandidates, skinAlpha } from './input.js';
+import { stepExplode } from './anim.js';
+import { reducedMotion } from '../motion.js';
 
 export const SYSTEMS = ['integument', 'skeletal', 'muscular', 'nervous', 'respiratory', 'cardiovascular', 'digestive', 'lymphatic', 'urinary', 'reproductive', 'endocrine', 'sensory'];
 export const DEFAULT_HIDDEN = ['muscular'];
-
-// Exploded view: hand-placed offsets so organs are pulled out toward the default (left-oblique) camera.
-const EXPLODE_ID = {
-  cerebrum: [0.1, 0.42, 0], cerebellum: [0.02, 0.48, 0], brainstem: [0.06, 0.34, 0], pituitary: [0.12, 0.3, 0],
-  coronary: [0.14, -0.44, -0.58], pulmonaryArteries: [0.07, 0.0, -0.52], pulmonaryVeins: [0.07, 0.0, -0.52], ductus: [0.1, -0.2, -0.55],
-  carotid: [0, 0, -0.16], forelimbVessels: [0, 0, -0.16], intercostal: [0, 0, -0.08], femoralVessels: [0, 0, -0.16], azygos: [0, 0, -0.1],
-  celiac: [-0.04, -0.18, -0.82], mesenteric: [-0.14, -0.4, -0.6], portalVein: [-0.08, -0.3, -0.7], renalVessels: [-0.1, 0.42, -0.32],
-  thoracicDuct: [0, 0.12, -0.2], deepLymphNodes: [0, -0.12, -0.3], thymus: [0.16, -0.12, -0.5], tonsils: [0.05, -0.1, -0.1],
-  vagus: [0, 0, -0.25], recurrentLaryngeal: [0, 0, -0.25], phrenic: [0, 0, -0.25], sympatheticTrunk: [0, 0, -0.25], femoralNerve: [0, 0, -0.22], opticNerve: [0.1, 0.2, 0], facialNerve: [0.05, 0, -0.12],
-  tongue: [0.06, -0.2, 0], softPalate: [0.04, -0.12, 0], nasalCavity: [0.2, 0.12, 0], salivaryGlands: [0.0, -0.1, -0.12], hyoid: [0.02, -0.18, 0], tympanicBulla: [-0.02, 0.15, -0.08], eye: [0.2, 0.08, -0.05], earCanal: [-0.02, 0.24, -0.05], teeth: [0.04, -0.14, 0],
-  larynx: [0.14, -0.16, -0.2], thyroid: [0.06, -0.28, -0.34], trachea: [0.05, 0.05, -0.22], esophagus: [0, 0.2, -0.1],
-  lungs: [0.0, 0.44, -0.46], heart: [0.14, -0.44, -0.58], aorta: [0, 0.02, -0.08], venaCava: [0, -0.06, -0.14], diaphragm: [-0.06, 0.05, -0.32],
-  liver: [0.06, -0.16, -0.78], gallbladder: [0.02, -0.32, -0.98], stomach: [-0.08, 0.22, -0.88], spleen: [-0.04, -0.4, -0.98],
-  pancreas: [-0.16, -0.06, -1.04], smallIntestine: [-0.16, -0.48, -0.62], cecum: [-0.16, -0.38, -0.92], colon: [-0.26, 0.06, -0.72],
-  analSacs: [-0.26, -0.06, -0.24], kidneys: [-0.1, 0.42, -0.32], adrenals: [0.0, 0.55, -0.46], ureters: [-0.1, 0.26, -0.26],
-  bladder: [-0.22, -0.36, -0.46], urethra: [-0.22, -0.22, -0.3], prostate: [-0.3, -0.3, -0.5], testes: [-0.3, -0.42, -0.3],
-  penis: [-0.2, -0.5, -0.3], ovaries: [-0.2, 0.3, -0.55], uterus: [-0.3, -0.12, -0.6], mammary: [0, -0.26, 0],
-  spinalCord: [0, 0.3, 0], brachialPlexus: [0, 0, -0.22], sciatic: [0, 0, -0.22], jugular: [0, 0, -0.16], cephalic: [0, 0, -0.16],
-  saphenous: [0, 0, -0.16], lymphNodes: [0, -0.1, -0.22],
-};
 
 export const VIEWS = {
   left: [0, 0.1, -1], right: [0, 0.1, 1], dorsal: [0.02, 1, -0.1], ventral: [0.02, -1, -0.1],
@@ -84,7 +68,7 @@ function materialFor(kind, color) {
 export class AnatomyViewer {
   constructor({ nameOf = (id) => id } = {}) {
     this.nameOf = nameOf;
-    this.listeners = { select: [], hover: [], load: [], autorotate: [] };
+    this.listeners = { select: [], hover: [], load: [], autorotate: [], contextlost: [], contextrestored: [] };
     const coarse = matchMedia('(pointer: coarse)').matches;
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }));
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
@@ -96,10 +80,19 @@ export class AnatomyViewer {
     r.domElement.className = 'viewer-canvas';
 
     this.scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(r);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
+    this._buildEnvironment();
     this.scene.environmentIntensity = 0.55;
+    // The GPU can drop the context (driver reset, memory pressure, too many tabs). Ask the browser to
+    // restore it and tell the page, which covers the stage meanwhile. three.js re-uploads geometry and
+    // materials by itself; the environment map was rendered on the GPU, so it is rendered again.
+    this.contextLost = false;
+    r.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.contextLost = true; this.emit('contextlost'); });
+    r.domElement.addEventListener('webglcontextrestored', () => {
+      this.contextLost = false;
+      this._buildEnvironment();
+      this.dirty = true;
+      this.emit('contextrestored');
+    });
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7f74, 0.9));
     const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(-1.5, 3, -2.5); this.scene.add(key);
     const fill = new THREE.DirectionalLight(0xdfe9ff, 0.6); fill.position.set(2, 1, 2.5); this.scene.add(fill);
@@ -129,6 +122,12 @@ export class AnatomyViewer {
     this._loop = this._loop.bind(this);
   }
 
+  _buildEnvironment() {
+    const pmrem = new THREE.PMREMGenerator(this.renderer), room = new RoomEnvironment();
+    this.scene.environment = pmrem.fromScene(room, 0.04).texture;
+    pmrem.dispose(); room.dispose();
+  }
+
   on(evt, fn) { this.listeners[evt].push(fn); return () => { this.listeners[evt] = this.listeners[evt].filter((f) => f !== fn); }; }
   emit(evt, ...a) { this.listeners[evt].forEach((f) => f(...a)); }
   invalidate() { this.dirty = true; }
@@ -151,11 +150,16 @@ export class AnatomyViewer {
     this._ro?.disconnect();
     this._ro = new ResizeObserver(() => this.resize());
     this._ro.observe(el);
+    // Reduced motion: the camera stops as soon as the visitor lets go (no inertia).
+    this.controls.enableDamping = !reducedMotion();
     this.resize();
-    if (!this._running) { this._running = true; requestAnimationFrame(this._loop); }
+    if (!this._running) { this._running = true; this._last = 0; this._raf = requestAnimationFrame(this._loop); }
   }
 
+  // Also stops the render loop, so other pages don't pay for a frame callback they never see.
   unmount() {
+    this._running = false;
+    cancelAnimationFrame(this._raf);
     this._ro?.disconnect();
     this.renderer.domElement.remove();
     this.overlay?.remove();
@@ -191,7 +195,7 @@ export class AnatomyViewer {
       mesh.userData = {
         id: p.id, sys: p.sys, kind: p.kind, baseOpacity: mat.opacity ?? 1, baseTransparent: mat.transparent, baseSide: mat.side,
         center: p.geo.boundingSphere.center.clone(), radius: p.geo.boundingSphere.radius,
-        explode: new THREE.Vector3(...(EXPLODE_ID[p.id] || [0, 0, 0])).multiplyScalar(species === 'cat' ? 0.9 : 1),
+        explode: explodeOffset(p.id, species), clipPlane: new THREE.Plane(),
       };
       mesh.renderOrder = p.kind === 'skin' ? 10 : p.kind === 'membrane' ? 5 : 0;
       mesh.position.copy(mesh.userData.explode).multiplyScalar(this.explode);
@@ -200,18 +204,16 @@ export class AnatomyViewer {
       if (!this.byId.has(p.id)) this.byId.set(p.id, []);
       this.byId.get(p.id).push(mesh);
     }
-    const box = new THREE.Box3();
-    this.root.updateMatrixWorld(true);
-    for (const m of this.meshes) if (m.userData.kind !== 'skin') box.expandByObject(m);
-    this.bounds = box;
-    this.center = box.getCenter(new THREE.Vector3());
+    // Framing and cut positions come from the model at rest, whatever the explode slider says.
+    this.bounds = restBounds(this.meshes);
+    this.center = this.bounds.getCenter(new THREE.Vector3());
     this.hovered = null;
     this._applyVisibility();
     this._applyClip();
     if (!keepCam) this.setView('oblique', false);
     // Silent: the page decides what to select in the new model (often the structure that caused the switch).
     if (this.selected && !this.byId.has(this.selected)) this.select(null, { silent: true });
-    else if (this.selected) { this._setAnchor(); this._applyFocus(); }
+    else { if (this.selected) this._setAnchor(); this._applyFocus(); } // new skin takes the current opacity
     this.dirty = true;
     this.emit('load', species, sex);
     return true;
@@ -230,27 +232,43 @@ export class AnatomyViewer {
     this.dirty = true;
   }
 
-  setExplode(t) { this.explodeTarget = t; this.dirty = true; }
+  // instant: jump there (a page taking over the viewer, reduced motion) instead of easing.
+  setExplode(t, { instant = false } = {}) {
+    this.explodeTarget = t;
+    if (instant || reducedMotion()) { this.explode = t; this._applyExplode(); }
+    this.dirty = true;
+  }
   setSkinOpacity(t) { this.skinOpacity = t; this._applyFocus(); }
   setAutoRotate(on) { if (this.controls.autoRotate !== on) { this.controls.autoRotate = on; this.emit('autorotate', on); } this.dirty = true; }
 
   setClip(mode, value = 0) { this.clip = { mode, value }; this._applyClip(); }
   _applyClip() {
     const { mode, value } = this.clip;
-    const c = this.center || new THREE.Vector3();
-    if (mode === 'sagittal') this.clipPlane.set(new THREE.Vector3(0, 0, 1), -(value * 0.32));
-    else if (mode === 'transverse') this.clipPlane.set(new THREE.Vector3(-1, 0, 0), c.x + value * 0.9);
-    else if (mode === 'dorsal') this.clipPlane.set(new THREE.Vector3(0, -1, 0), c.y + value * 0.4);
+    cutPlane(mode, value, this.center || new THREE.Vector3(), this.clipPlane);
     const on = mode !== 'none';
+    this._updateMeshPlanes();
     for (const m of this.meshes) {
       const mat = m.material;
-      mat.clippingPlanes = on ? [this.clipPlane] : [];
+      mat.clippingPlanes = on ? [m.userData.clipPlane] : [];
       // show the inside of cut organs instead of an empty shell
       if (m.userData.kind !== 'skin') {
         const side = on ? THREE.DoubleSide : m.userData.baseSide;
         if (mat.side !== side) { mat.side = side; mat.needsUpdate = true; }
       }
     }
+    this.dirty = true;
+  }
+
+  // Each mesh is cut by the shared plane moved along with its explode offset, so an exploded organ is
+  // still cut through the same anatomical place instead of vanishing onto the cut-away side.
+  _updateMeshPlanes() {
+    for (const m of this.meshes) meshCutPlane(this.clipPlane, m.position, m.userData.clipPlane);
+  }
+
+  _applyExplode() {
+    for (const m of this.meshes) m.position.copy(m.userData.explode).multiplyScalar(this.explode);
+    this._updateMeshPlanes();
+    this._applySkin();
     this.dirty = true;
   }
 
@@ -271,7 +289,7 @@ export class AnatomyViewer {
 
   _flyTo(target, pos, animate = true) {
     this.dirty = true;
-    if (!animate) { this.flight = null; this.controls.target.copy(target); this.camera.position.copy(pos); this.controls.update(); return; }
+    if (!animate || reducedMotion()) { this.flight = null; this.controls.target.copy(target); this.camera.position.copy(pos); this.controls.update(); return; }
     this.flight = { t: 0, fromT: this.controls.target.clone(), toT: target, fromP: this.camera.position.clone(), toP: pos };
   }
 
@@ -333,7 +351,7 @@ export class AnatomyViewer {
 
   _applySkin() {
     for (const m of this.meshes) if (m.userData.kind === 'skin') {
-      m.material.uniforms.opacity.value = this.skinOpacity * (this._isDim(m.userData) ? 0.22 : 1) * (1 - this.explode * 0.85);
+      m.material.uniforms.opacity.value = skinAlpha(this.skinOpacity, this._isDim(m.userData), this.explode);
     }
   }
 
@@ -356,22 +374,22 @@ export class AnatomyViewer {
   // ---- interaction ----
   _bindEvents() {
     const el = this.renderer.domElement;
-    let down = null;
+    // Taps select; drags, pinches and right/middle-button pans only move the camera.
+    const taps = new TapTracker();
     el.addEventListener('pointerdown', (e) => {
       if (!this.interactive) return;
-      down = { x: e.clientX, y: e.clientY };
+      taps.down(e);
       if (this.controls.autoRotate) this.setAutoRotate(false);
     });
     el.addEventListener('pointerup', (e) => {
-      if (!down || !this.interactive) return;
-      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
-      down = null;
-      if (moved > 6) return;
+      if (!taps.up(e) || !this.interactive) return;
       const hit = this._pick(e);
       if (hit) this.select(hit.object.userData.id, { point: hit.point, mesh: hit.object });
       else this.select(null);
     });
+    el.addEventListener('pointercancel', (e) => taps.cancel(e));
     el.addEventListener('pointermove', (e) => {
+      taps.move(e);
       if (!this.interactive || e.pointerType !== 'mouse' || e.buttons) return;
       this._pendingHover = e;
       if (!this._hoverRaf) this._hoverRaf = requestAnimationFrame(() => { this._hoverRaf = 0; this._doHover(this._pendingHover); });
@@ -384,16 +402,15 @@ export class AnatomyViewer {
     const rect = this.renderer.domElement.getBoundingClientRect();
     this.pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     this.ray.setFromCamera(this.pointer, this.camera);
-    const kept = (hits) => (this.clip.mode === 'none' ? hits : hits.filter((h) => this.clipPlane.distanceToPoint(h.point) >= 0));
-    const solid = this.meshes.filter((m) => m.visible && m.userData.kind !== 'skin');
-    // When focusing on a structure, faded neighbours must not steal the click.
-    if (this.selected && this.focusMode) {
-      const own = kept(this.ray.intersectObjects(solid.filter((m) => !this._isDim(m.userData)), false));
-      if (own.length) return own[0];
+    const kept = (hits) => (this.clip.mode === 'none' ? hits : hits.filter((h) => h.object.userData.clipPlane.distanceToPoint(h.point) >= 0));
+    // When focusing on a structure, faded neighbours must not steal the click; a faded-out skin takes none.
+    const lists = pickCandidates(this.meshes, { focusing: !!this.selected && this.focusMode, isDim: (ud) => this._isDim(ud) });
+    for (const list of lists) {
+      if (!list.length) continue;
+      const hit = kept(this.ray.intersectObjects(list, false))[0];
+      if (hit) return hit;
     }
-    const hits = kept(this.ray.intersectObjects(solid, false));
-    if (hits.length) return hits[0];
-    return kept(this.ray.intersectObjects(this.meshes.filter((m) => m.visible && m.userData.kind === 'skin'), false))[0] || null;
+    return null;
   }
 
   _doHover(e) {
@@ -457,7 +474,7 @@ export class AnatomyViewer {
 
   _loop(now) {
     if (!this._running) return;
-    requestAnimationFrame(this._loop);
+    this._raf = requestAnimationFrame(this._loop);
     const dt = Math.min(0.05, (now - (this._last || now)) / 1000);
     this._last = now;
     if (!this.container || document.hidden) return;
@@ -471,12 +488,9 @@ export class AnatomyViewer {
       if (f.t >= 1) this.flight = null;
       active = true;
     }
-    if (Math.abs(this.explode - this.explodeTarget) > 0.0005) {
-      const k = 1 - Math.exp(-dt * 9);
-      this.explode += (this.explodeTarget - this.explode) * k;
-      if (Math.abs(this.explode - this.explodeTarget) <= 0.0005) this.explode = this.explodeTarget;
-      for (const m of this.meshes) m.position.copy(m.userData.explode).multiplyScalar(this.explode);
-      this._applySkin();
+    if (this.explode !== this.explodeTarget) {
+      this.explode = stepExplode(this.explode, this.explodeTarget, dt, reducedMotion());
+      this._applyExplode();
       active = true;
     }
     const moved = this.controls.update(dt);
