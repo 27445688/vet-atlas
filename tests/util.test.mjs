@@ -41,3 +41,15 @@ test('引用编号链接到同一页的参考文献；同页多个参考文献�
   assert.ok(sourceList(s, 'ref-vitals').includes('<li id="ref-vitals-1">'));
   assert.ok(richText('甲[@a]', s).includes('href="#ref-1"') && sourceList(s).includes('<li id="ref-1">'));
 });
+
+test('在 3D 页面里跳到另一个结构时，保持当前的物种和性别（除非该结构只属于另一方）', () => {
+  globalThis.location = { hash: '#/anatomy?sp=cat&sex=female&s=heart' };
+  try {
+    assert.equal(anatomyHref('mmvd-free-structure'), '#/anatomy?sp=cat&s=mmvd-free-structure&sex=female');
+    assert.equal(anatomyHref('clavicle'), '#/anatomy?sp=cat&s=clavicle&sex=female');
+    globalThis.location = { hash: '#/anatomy?sp=dog&s=heart' };
+    assert.equal(anatomyHref('clavicle'), '#/anatomy?sp=cat&s=clavicle', '只属于猫的结构仍然切到猫');
+    globalThis.location = { hash: '#/diseases' };
+    assert.equal(anatomyHref('ovaries'), '#/anatomy?sp=dog&s=ovaries&sex=female');
+  } finally { delete globalThis.location; }
+});

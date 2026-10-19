@@ -209,7 +209,8 @@ export class AnatomyViewer {
     this._applyVisibility();
     this._applyClip();
     if (!keepCam) this.setView('oblique', false);
-    if (this.selected && !this.byId.has(this.selected)) this.select(null);
+    // Silent: the page decides what to select in the new model (often the structure that caused the switch).
+    if (this.selected && !this.byId.has(this.selected)) this.select(null, { silent: true });
     else if (this.selected) { this._setAnchor(); this._applyFocus(); }
     this.dirty = true;
     this.emit('load', species, sex);

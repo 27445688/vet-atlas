@@ -59,10 +59,17 @@ export const reviewBadge = (review, { changedAfterReview = false } = {}) => {
 };
 export const sysChip = (sys) => { const s = kb.system(sys); return s ? `<span class="badge"><span class="dot" style="background:${esc(s.color)}"></span>${esc(s.name)}</span>` : ''; };
 
+// Inside the 3D atlas, a link to another structure keeps the model on screen (species, sex) unless
+// the structure only exists in the other one — so jumping around doesn't silently swap cat for dog.
+const atlasModel = () => {
+  const h = globalThis.location?.hash ?? '';
+  return h.startsWith('#/anatomy') ? new URLSearchParams(h.split('?')[1] ?? '') : null;
+};
 export const anatomyHref = (id, sp) => {
-  const st = kb.get(id);
-  const q = new URLSearchParams({ sp: st?.only || sp || 'dog', s: id });
-  if (st?.sex) q.set('sex', st.sex);
+  const st = kb.get(id), cur = atlasModel();
+  const q = new URLSearchParams({ sp: st?.only || sp || cur?.get('sp') || 'dog', s: id });
+  const sex = st?.sex || (cur?.get('sex') === 'female' ? 'female' : null);
+  if (sex) q.set('sex', sex);
   return `#/anatomy?${q}`;
 };
 export const diseaseHref = (id) => `#/disease/${id}`;
