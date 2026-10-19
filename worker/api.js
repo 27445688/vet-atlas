@@ -144,7 +144,9 @@ async function search(db, q) {
     return 3;
   };
   const ranked = rows.map((r) => ({ r, k: rank(r) })).sort((x, y) => x.k - y.k || x.r.ord - y.r.ord);
-  const groups = TYPES.map((type) => ({
+  // Groups follow their best match (a name hit beats body hits elsewhere); ties keep TYPES order.
+  const best = (type) => Math.min(...ranked.filter(({ r }) => r.type === type).map(({ k }) => k), 9);
+  const groups = [...TYPES].sort((a, b) => best(a) - best(b)).map((type) => ({
     type,
     items: ranked.filter(({ r }) => r.type === type).slice(0, PER_GROUP).map(({ r }) => {
       const e = fullEntry(r);

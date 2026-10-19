@@ -1,17 +1,15 @@
 import { icon, esc, diseaseHref, fmtPct } from '../util.js';
-import { STRUCTURES } from '../data/structures.js';
-import { DISEASES } from '../data/diseases.js';
-import { SOURCES } from '../data/sources.js';
-import { SYSTEMS, ROMAN } from '../data/systems.js';
-import { DOG_PRECISE, CAT_PRECISE, DOG_META, CAT_META } from '../data/epi.js';
-import { RED_FLAGS, VITALS } from '../data/reference.js';
+import { kb, api } from '../kb.js';
 import { plateSrc, PLATE_SEX } from '../images.js';
 import { ri, imgFade, reducedMotion } from '../motion.js';
 import { footer } from './footer.js';
 
 let species = 'dog', cleanups = [];
 
-const countBySys = Object.values(STRUCTURES).reduce((a, s) => ((a[s.sys] = (a[s.sys] || 0) + 1), a), {});
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
+// Filled from the API on render.
+let DOG_PRECISE, CAT_PRECISE, DOG_META, CAT_META, RED_FLAGS, VITALS;
+const countBySys = () => kb.all('structure').reduce((a, s) => ((a[s.system] = (a[s.system] || 0) + 1), a), {});
 
 // Background loops are rendered from the site's own 3D models (tools/video.js → tools/encode.sh).
 const vid = (name, cls = '', loop = true) => `<video class="${cls}" src="/video/${name}.mp4" poster="/video/${name}.jpg" muted playsinline preload="metadata" ${loop ? 'loop' : ''} aria-hidden="true" tabindex="-1"></video>`;
@@ -25,10 +23,10 @@ const rankCard = (sp, rows, meta) => `<div class="card rank-card" ${ri(sp === 'd
   <p class="note" style="margin-top:12px">VetCompass · 英国初级诊疗 ${meta.year} 年随机样本 · n = ${meta.n.toLocaleString()}</p>
 </div>`;
 
-const galleryHTML = () => SYSTEMS.map((s, i) => `<a class="card sys-card" href="#/anatomy?sp=${species}&sex=${s.id === 'reproductive' ? PLATE_SEX[species] : 'male'}&sys=${s.id}" ${ri(i % 4)}>
+const galleryHTML = () => kb.systems.map((s, i) => `<a class="card sys-card" href="#/anatomy?sp=${species}&sex=${s.id === 'reproductive' ? PLATE_SEX[species] : 'male'}&sys=${s.id}" ${ri(i % 4)}>
   <div class="img"><img class="img-fade" src="${plateSrc(species, s.id)}" alt="${species === 'dog' ? '犬' : '猫'}${s.name}系统示意图版" loading="lazy" width="1200" height="720"></div>
   <div class="meta"><div class="row"><h3><span class="dot" style="background:${s.color}"></span>${s.name}</h3><span class="no">${ROMAN[i]}</span></div>
-  <span class="latin">${s.latin}</span><p>${s.desc} · ${countBySys[s.id] || 0} 个结构</p></div></a>`).join('');
+  <span class="latin">${s.latin}</span><p>${s.desc} · ${countBySys()[s.id] || 0} 个结构</p></div></a>`).join('');
 
 // Service-card "media" for the two pages that have no 3D footage: drawn from the real data.
 const dataArt = () => {
@@ -41,9 +39,15 @@ const refArt = () => `<div class="svc-art vitals">${VITALS.map((v) => `<div clas
   <span class="v"><b>${v.dog.join('–')}</b><small>犬</small></span><span class="v"><b>${v.cat.join('–')}</b><small>猫</small></span><span class="u">${v.unit}</span></div>`).join('')}</div>`;
 
 export const title = () => '';
+export const load = () => Promise.all([api.epi(), api.reference()]).then(([epi, ref]) => ({ epi, ref }));
 
-export function render(el) {
-  const nStruct = Object.keys(STRUCTURES).length, nSrc = Object.keys(SOURCES).length;
+export function render(el, r, { epi, ref }) {
+  ({ precise: DOG_PRECISE, meta: DOG_META } = epi.dog);
+  ({ precise: CAT_PRECISE, meta: CAT_META } = epi.cat);
+  const block = (id) => ref.blocks.find((b) => b.id === id).data;
+  RED_FLAGS = block('flags').flags; VITALS = block('vitals').vitals;
+  const counts = kb.meta.counts ?? {};
+  const nStruct = counts.structure, nSrc = counts.source, nDisease = counts.disease;
   el.innerHTML = `
   <section class="hero-v" aria-label="宠医图谱">
     ${vid('hero', 'bg', false)}
@@ -55,7 +59,7 @@ export function render(el) {
         <input type="search" name="q" placeholder="搜索结构或疾病：心脏、坐骨神经、细小…" aria-label="搜索结构或疾病" autocomplete="off">
         <button type="submit" aria-label="搜索">${icon('arrow')}</button>
       </form>
-      <p class="sub-text" ${ri(3)}>面向实习兽医的犬猫 3D 解剖与临床知识库：${nStruct} 个结构，含全身动静脉、神经与淋巴；${DISEASES.length} 种常见病，每条知识注明出处。</p>
+      <p class="sub-text" ${ri(3)}>面向实习兽医的犬猫 3D 解剖与临床知识库：${nStruct} 个结构，含全身动静脉、神经与淋巴；${nDisease} 种常见病，每条知识注明出处。</p>
       <a class="btn liquid-glass" href="#/anatomy" ${ri(4)}>进入 3D 解剖${icon('arrow', 'go')}</a>
     </div>
     <nav class="socials" aria-label="快速入口" ${ri(5)}>
@@ -71,7 +75,7 @@ export function render(el) {
     <h2 ${ri(1)}>把<em>解剖结构</em>和<em>临床知识</em><br>放进同一个 3D 空间里看</h2>
     <div class="about-stats" ${ri(2)}>
       <div><b data-count="${nStruct}">${nStruct}</b><span>3D 解剖结构</span></div>
-      <div><b data-count="${DISEASES.length}">${DISEASES.length}</b><span>常见疾病</span></div>
+      <div><b data-count="${nDisease}">${nDisease}</b><span>常见疾病</span></div>
       <div><b data-count="${nSrc}">${nSrc}</b><span>引用的权威来源</span></div>
     </div>
   </section>
@@ -112,7 +116,7 @@ export function render(el) {
           <h3>3D 解剖</h3><p>12 个系统分层显示，可拆解、剖切或只看一个结构；全身动静脉、门脉、神经与淋巴管都单独建模。</p></div></a>
         <a class="svc liquid-glass" href="#/diseases" ${ri(1)}><div class="media">${vid('card-clinic')}</div>
           <div class="body"><div class="top"><span class="label">II · Morbi</span><span class="arrow liquid-glass">${icon('arrow')}</span></div>
-          <h3>疾病库</h3><p>${DISEASES.length} 种常见病，每种都配受累结构示意图，并能一键跳到 3D 模型中的对应器官。</p></div></a>
+          <h3>疾病库</h3><p>${nDisease} 种常见病，每种都配受累结构示意图，并能一键跳到 3D 模型中的对应器官。</p></div></a>
         <a class="svc liquid-glass" href="#/data" ${ri(0)}><div class="media">${dataArt()}</div>
           <div class="body"><div class="top"><span class="label">III · Numeri</span><span class="arrow liquid-glass">${icon('arrow')}</span></div>
           <h3>数据</h3><p>英国 VetCompass 初级诊疗大样本：犬猫最常见的诊断是什么，置信区间多宽。</p></div></a>

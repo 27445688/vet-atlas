@@ -1,9 +1,9 @@
-import { STRUCTURES } from './data/structures.js';
+import { kb } from './kb.js';
 
 // One WebGL viewer for the whole site; pages mount/unmount it.
 let pending = null;
 export function getViewer() {
-  pending ||= import('./three/viewer.js').then(({ AnatomyViewer }) => new AnatomyViewer({ nameOf: (id) => STRUCTURES[id]?.name || id }));
+  pending ||= import('./three/viewer.js').then(({ AnatomyViewer }) => new AnatomyViewer({ nameOf: (id) => kb.get(id)?.name || id }));
   return pending;
 }
 

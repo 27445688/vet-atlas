@@ -1,7 +1,17 @@
-import { SOURCES } from './data/sources.js';
-import { STRUCTURES } from './data/structures.js';
-import { SYSTEM_BY_ID } from './data/systems.js';
-import { DISEASE_BY_ID, URGENCY } from './data/diseases.js';
+import { kb } from './kb.js';
+import { renderText } from './kb/text.js';
+
+export const TOPIC_KIND = {
+  workflow: '接诊与分诊', exam: '体格检查', lab: '实验室检查解读', imaging: '影像', procedure: '操作规范', anesthesia: '麻醉与镇痛',
+  inpatient: '住院护理与输液', emergency: '急诊与重症', drug: '药物（不含剂量）', nutrition: '营养', behavior: '行为', prevention: '预防保健',
+  biosecurity: '院感与人畜共患病', communication: '客户沟通', regulation: '法规与病历',
+};
+
+export const URGENCY = {
+  emergency: { label: '急症', tone: 'critical' },
+  urgent: { label: '尽快处理', tone: 'warning' },
+  routine: { label: '常规', tone: 'neutral' },
+};
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -41,26 +51,45 @@ export const urgencyBadge = (u) => {
   if (!m || u === 'routine') return '';
   return `<span class="badge ${m.tone}">${u === 'emergency' ? icon('alert') : ''}${m.label}</span>`;
 };
-export const reviewBadge = () => '<span class="badge review" title="内容依据权威资料整理，尚待执业兽医逐条审核">待兽医审核</span>';
-export const sysChip = (sys) => { const s = SYSTEM_BY_ID[sys]; return s ? `<span class="badge"><span class="dot" style="background:${s.color}"></span>${s.name}</span>` : ''; };
+// review: { status, by, date }; changedAfterReview comes from the entry API.
+export const reviewBadge = (review, { changedAfterReview = false } = {}) => {
+  if (review?.status === 'reviewed' && changedAfterReview) return `<span class="badge warning" title="${esc(review.by)} 于 ${esc(review.date)} 审核后，内容又有修改">审核后有修改</span>`;
+  if (review?.status === 'reviewed') return `<span class="badge ok">已审核 · ${esc(review.by)} · ${esc(review.date)}</span>`;
+  return '<span class="badge review" title="内容依据权威资料整理，尚待执业兽医逐条审核">待兽医审核</span>';
+};
+export const sysChip = (sys) => { const s = kb.system(sys); return s ? `<span class="badge"><span class="dot" style="background:${s.color}"></span>${s.name}</span>` : ''; };
 
 export const anatomyHref = (id, sp) => {
-  const st = STRUCTURES[id];
-  let species = sp || 'dog';
-  if (st?.only) species = st.only;
-  const q = new URLSearchParams({ sp: species, s: id });
+  const st = kb.get(id);
+  const q = new URLSearchParams({ sp: st?.only || sp || 'dog', s: id });
   if (st?.sex) q.set('sex', st.sex);
   return `#/anatomy?${q}`;
 };
 export const diseaseHref = (id) => `#/disease/${id}`;
-export const diseaseChip = (id) => { const d = DISEASE_BY_ID[id]; return d ? `<a class="chip" href="${diseaseHref(id)}">${esc(d.name)}</a>` : ''; };
+export const topicHref = (id) => `#/topic/${id}`;
+export const entryHref = (e, sp) => {
+  if (!e) return null;
+  if (e.type === 'structure') return anatomyHref(e.id, sp);
+  if (e.type === 'disease') return diseaseHref(e.id);
+  if (e.type === 'topic') return topicHref(e.id);
+  if (e.type === 'reference') return `#/reference?to=${e.id}`;
+  return null;
+};
+export const diseaseChip = (id) => { const d = kb.get(id); return d ? `<a class="chip" href="${diseaseHref(id)}">${esc(d.name)}</a>` : ''; };
 
-export function sourceList(ids) {
-  return `<ol class="src-list">${ids.map((id) => {
-    const s = SOURCES[id];
-    if (!s) return '';
+// Knowledge text → safe HTML. Citations are numbered by their position in `sources` (the entry's
+// reference list, already in citation order); [[id]] links resolve through the index.
+export function richText(text, sources = [], sp) {
+  return renderText(text, {
+    cite: (id) => { const i = sources.findIndex((s) => s.id === id); return i < 0 ? null : i + 1; },
+    link: (id) => { const e = kb.get(id); return e ? { href: entryHref(e, sp), name: e.name } : null; },
+  });
+}
+
+export function sourceList(sources) {
+  return `<ol class="src-list">${sources.map((s, i) => {
     const title = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title);
-    return `<li>${esc(s.who)}. ${title}. ${s.journal ? esc(s.journal) + '. ' : ''}${s.year}.${s.verified ? ' <span class="badge ok" title="已对照原文核对具体数据">已核对原文</span>' : ''}</li>`;
+    return `<li id="ref-${i + 1}">${esc(s.who)}. ${title}. ${s.journal ? esc(s.journal) + '. ' : ''}${s.year}.${s.verified ? ' <span class="badge ok" title="已对照原文核对具体数据">已核对原文</span>' : ''}</li>`;
   }).join('')}</ol>`;
 }
 

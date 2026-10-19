@@ -1,11 +1,14 @@
 import { icon, esc, sourceList, fmtPct, diseaseHref } from '../util.js';
-import { DOG_PRECISE, CAT_PRECISE, DOG_GROUPED, CAT_GROUPED, COMPARE, DOG_META, CAT_META } from '../data/epi.js';
-import { VITALS } from '../data/reference.js';
+import { api } from '../kb.js';
 import { mountChart, tooltipBase } from '../charts.js';
 import { footer } from './footer.js';
 import { enhance } from '../motion.js';
 
 export const title = () => '数据';
+export const load = () => Promise.all([api.epi(), api.reference(), api.sources()]).then(([epi, ref, src]) => ({ epi, ref, src }));
+
+// Filled from the API on render; the chart builders below read them.
+let DOG_PRECISE, CAT_PRECISE, DOG_GROUPED, CAT_GROUPED, COMPARE, DOG_META, CAT_META, VITALS, SOURCES = [];
 
 let cleanups = [];
 let level = 'precise';
@@ -128,7 +131,12 @@ function mountRanked(el) {
   });
 }
 
-export function render(el) {
+export function render(el, r, { epi, ref, src }) {
+  ({ precise: DOG_PRECISE, grouped: DOG_GROUPED, meta: DOG_META } = epi.dog);
+  ({ precise: CAT_PRECISE, grouped: CAT_GROUPED, meta: CAT_META } = epi.cat);
+  COMPARE = epi.compare;
+  VITALS = ref.blocks.find((b) => b.id === 'vitals').data.vitals;
+  SOURCES = src.sources;
   el.innerHTML = `<div class="wrap">
     <div class="page-head"><div class="eyebrow" data-reveal>数据 · VetCompass</div><h1 data-reveal style="--i:1">犬猫初级诊疗中的常见病</h1><span class="latin" data-reveal style="--i:2">Epidemiologia in praxi</span>
       <p data-reveal style="--i:3">数据来自英国皇家兽医学院 VetCompass 项目对初级诊疗电子病历的大样本随机抽样研究。所有数字均已逐行对照原文表格核对。注意：这是英国人群的数据，用来了解“临床上最常遇到什么”，不能直接外推为国内患病率。</p></div>
@@ -154,7 +162,7 @@ export function render(el) {
     <div class="vitals-grid">${VITALS.map((v, i) => `<div class="card chart-card" data-reveal style="--i:${i}"><header><div><h3>${v.name}</h3><div class="cap">单位：${v.unit}${v.note ? ' · ' + v.note : ''}</div></div></header><div class="chart sm" data-vital="${v.key}"></div></div>`).join('')}</div>
     <p class="note" style="margin:10px 0 40px">参考范围因测量条件、品种和个体而异；来源：MSD Veterinary Manual。</p>
 
-    <section class="block"><h2 style="font-size:18px;margin-bottom:10px">数据来源</h2>${sourceList(['vc_dog', 'vc_cat', 'msd'])}</section>
+    <section class="block"><h2 style="font-size:18px;margin-bottom:10px">数据来源</h2>${sourceList(['vc_dog', 'vc_cat', 'msd'].map((id) => SOURCES.find((s) => s.id === id)).filter(Boolean))}</section>
   </div>${footer()}`;
 
   const drawRanked = () => {

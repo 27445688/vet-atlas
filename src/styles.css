@@ -669,3 +669,29 @@ html.reveal-on [data-reveal].in { opacity: 1; transform: none; }
   .svc-art.bars .b-row { grid-template-columns: 5.5em 1fr; font-size: 12px; }
   .philo, .services { padding-top: 80px; padding-bottom: 96px; }
 }
+
+/* ───────── 10. Data states, citations, guides ───────── */
+.page-state { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding-top: var(--top); }
+.page-state h1 { font-family: var(--display); font-weight: 400; font-size: clamp(32px, 4vw, 48px); }
+.page-state p { color: var(--ink-2); max-width: 30em; }
+.panel-skel { display: grid; gap: 12px; }
+.panel-skel i { display: block; height: 14px; border-radius: 7px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04)); background-size: 200% 100%; animation: skel 1.4s linear infinite; }
+.panel-skel i:nth-child(2) { width: 82%; } .panel-skel i:nth-child(3) { width: 90%; } .panel-skel i:nth-child(4) { width: 64%; }
+@keyframes skel { to { background-position: -200% 0; } }
+sup.cite { font-size: 0.7em; line-height: 0; margin-left: 1px; }
+sup.cite a { color: var(--signal); padding: 0 1px; }
+sup.cite a:hover { color: #fff; }
+.src-list li:target { color: #fff; }
+.aliases { margin: -10px 0 18px; }
+.sd-main { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.sd-main .snip { font-size: 12.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-item.on .snip, .sd-item:hover .snip { color: var(--muted); }
+.sd-hint { margin-left: auto; }
+.g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s-4); }
+.g-card { padding: 22px 24px; display: flex; flex-direction: column; gap: 8px; }
+.g-card h3 { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1.15; }
+.g-card .en { font-family: var(--serif); font-style: italic; color: var(--muted); }
+.g-card p { font-size: 13.5px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.g-card .meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+.nav a[hidden], .nav-sheet a[hidden] { display: none !important; }
+@media (max-width: 560px) { .sd-hint { display: none; } }

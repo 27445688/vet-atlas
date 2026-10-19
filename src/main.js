@@ -1,16 +1,14 @@
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import './styles.css';
-import { icon, PAW, esc, anatomyHref, diseaseHref } from './util.js';
-import { STRUCTURES } from './data/structures.js';
-import { DISEASES } from './data/diseases.js';
-import { SYSTEM_BY_ID } from './data/systems.js';
+import { icon, PAW, esc, entryHref } from './util.js';
+import { kb, api, boot, ApiError } from './kb.js';
 import { enhance, reducedMotion } from './motion.js';
 
-const NAV = [['/anatomy', '3D 解剖'], ['/diseases', '疾病库'], ['/data', '数据'], ['/reference', '临床速查'], ['/sources', '来源与方法']];
+const NAV = [['/anatomy', '3D 解剖'], ['/diseases', '疾病库'], ['/guides', '临床指引'], ['/data', '数据'], ['/reference', '临床速查'], ['/sources', '来源与方法']];
 const ROUTES = {
   '/': () => import('./views/home.js'), '/anatomy': () => import('./views/anatomy.js'), '/diseases': () => import('./views/diseases.js'),
-  '/disease': () => import('./views/disease.js'), '/data': () => import('./views/data.js'), '/reference': () => import('./views/reference.js'), '/sources': () => import('./views/sources.js'),
+  '/disease': () => import('./views/disease.js'), '/guides': () => import('./views/guides.js'), '/topic': () => import('./views/topic.js'), '/data': () => import('./views/data.js'), '/reference': () => import('./views/reference.js'), '/sources': () => import('./views/sources.js'),
 };
 const NOT_FOUND = {
   title: () => '页面不存在',
@@ -47,9 +45,15 @@ const onScroll = () => topbar.classList.toggle('solid', scrollY > 24 || document
 addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('va-search', (e) => openSearch(e.detail));
 
+// 临床指引 appears in the navigation only once at least one guide is published.
+function refreshNav() {
+  const hasGuides = kb.all('topic').length > 0;
+  topbar.querySelectorAll('[data-path="/guides"]').forEach((a) => { a.hidden = !hasGuides; });
+}
+
 function setActive(path) {
   topbar.querySelectorAll('.nav a, .nav-sheet a').forEach((a) => {
-    const on = a.dataset.path === path || (a.dataset.path === '/diseases' && path === '/disease');
+    const on = a.dataset.path === path || (a.dataset.path === '/diseases' && path === '/disease') || (a.dataset.path === '/guides' && path === '/topic');
     a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
@@ -62,83 +66,120 @@ function parse() {
   return { path: '/' + (parts[0] || ''), arg: parts[1], params: new URLSearchParams(qs || '') };
 }
 
-const setTitle = (view, r) => { const t = view.title?.(r); document.title = t ? `${t} · 宠医图谱` : '宠医图谱 · 犬猫 3D 解剖与临床知识库'; };
+const setTitle = (view, r, data) => { const t = view.title?.(r, data); document.title = t ? `${t} · 宠医图谱` : '宠医图谱 · 犬猫 3D 解剖与临床知识库'; };
 
-async function route() {
-  const token = ++navToken;
-  const r = parse();
-  const loader = ROUTES[r.path];
-  let view;
-  try { view = loader ? await loader() : NOT_FOUND; } catch (e) { view = NOT_FOUND; }
-  if (token !== navToken) return; // a newer navigation won the race
-  setActive(r.path);
-  if (current && current.view === view && view.update) { view.update(r); setTitle(view, r); return; }
-  const first = !current;
+// Shown instead of a page while its data loads (only if that takes >150 ms) or when it fails.
+const LOADING = { title: () => '正在加载', render(el) { el.innerHTML = '<div class="wrap page-state" aria-busy="true"><span class="spinner"></span><p>正在加载…</p></div>'; } };
+const FAILED = {
+  title: () => '数据暂时无法加载',
+  render(el) {
+    el.innerHTML = `<div class="wrap page-state"><h1>数据暂时无法加载</h1><p>可能是网络不稳定，或服务器正在更新数据。稍等片刻再试一次。</p><button class="btn primary" id="retry">${icon('reset')}重试</button></div>`;
+    el.querySelector('#retry').onclick = () => route();
+  },
+};
+
+function show(view, r, data) {
   const swap = () => {
     current?.view?.destroy?.();
     main.innerHTML = '';
     window.scrollTo(0, 0);
-    current = { view };
+    current = { view, data };
     document.body.dataset.page = r.path.slice(1) || 'home';
-    view.render(main, r); // synchronous DOM; heavy work (3D, charts) continues afterwards
-    setTitle(view, r);
+    view.render(main, r, data); // synchronous DOM; heavy work (3D, charts) continues afterwards
+    setTitle(view, r, data);
     enhance(main);
-    setMenu(false); onScroll();
+    setMenu(false); onScroll(); refreshNav();
   };
-  if (!first && document.startViewTransition && !reducedMotion()) document.startViewTransition(swap);
-  else {
+  const first = !current || current.view === LOADING;
+  if (!first && document.startViewTransition && !reducedMotion()) {
+    // A view transition waits for a rendering step; in a throttled background tab that may never come,
+    // so if the swap hasn't happened shortly, skip the animation and swap directly.
+    let ran = false;
+    const once = () => { if (!ran) { ran = true; swap(); } };
+    const vt = document.startViewTransition(once);
+    setTimeout(() => { if (!ran) { vt.skipTransition?.(); once(); } }, 400);
+  } else {
     swap();
     if (!first) { main.classList.remove('page-enter'); void main.offsetWidth; main.classList.add('page-enter'); }
   }
-  if (!first) main.focus({ preventScroll: true });
+}
+
+async function route() {
+  const token = ++navToken;
+  const r = parse();
+  const slow = setTimeout(() => { if (token === navToken) show(LOADING, r); }, 150);
+  const done = () => clearTimeout(slow);
+  let view, data = null;
+  try {
+    await boot(); // the index: names, systems, links (once per visit)
+    const loader = ROUTES[r.path];
+    try { view = loader ? await loader() : NOT_FOUND; } catch (e) { view = NOT_FOUND; }
+    if (token !== navToken) return done();
+    setActive(r.path);
+    if (current && current.view === view && view.update) { done(); view.update(r); setTitle(view, r, current.data); return; }
+    if (view.load) data = await view.load(r);
+  } catch (e) {
+    if (token !== navToken) return done();
+    done();
+    console.error(e);
+    if (e instanceof ApiError && e.status === 404) show(NOT_FOUND, r);
+    else show(FAILED, r);
+    return;
+  }
+  done();
+  if (token !== navToken) return;
+  show(view, r, data);
+  if (current && current.view !== LOADING) main.focus({ preventScroll: true });
 }
 window.addEventListener('hashchange', route);
 route();
 
-// ───────── Global search ─────────
+// ───────── Global search (server side: /api/search) ─────────
 const searchRoot = document.getElementById('search-root');
-let index = null;
-function buildIndex() {
-  const items = [];
-  for (const [id, s] of Object.entries(STRUCTURES)) {
-    items.push({ type: '解剖结构', title: s.name, sub: SYSTEM_BY_ID[s.sys]?.name, hay: [s.name, s.latin, s.en, s.summary].join(' ').toLowerCase(), href: anatomyHref(id) });
-  }
-  for (const d of DISEASES) items.push({ type: '疾病', title: d.name, sub: d.en, hay: [d.name, d.en, d.summary, ...(d.signs || [])].join(' ').toLowerCase(), href: diseaseHref(d.id) });
-  for (const [a, t] of [['vitals', '生命体征参考值'], ['vaccines', '疫苗程序 WSAVA 2024'], ['bcs', '体况评分 BCS'], ['pain', '疼痛评估量表'], ['dehydration', '脱水评估'], ['toxins', '常见中毒物质'], ['access', '采血与注射部位'], ['flags', '急诊红旗征'], ['cpr', '心肺复苏 CPR'], ['iris', 'IRIS 慢性肾病分期']]) {
-    items.push({ type: '临床速查', title: t, sub: '', hay: t.toLowerCase(), href: `#/reference?to=${a}` });
-  }
-  return items;
-}
+const GROUP = { disease: '疾病', structure: '解剖结构', topic: '临床指引', reference: '临床速查' };
 function closeSearch() { searchRoot.innerHTML = ''; document.body.style.overflow = ''; }
 function go(href) { closeSearch(); if (location.hash === href) route(); else location.hash = href.slice(1); }
 function openSearch(initial = '') {
-  index ||= buildIndex();
   const prevFocus = document.activeElement;
   searchRoot.innerHTML = `<div class="sd-back" role="dialog" aria-modal="true" aria-label="全站搜索"><div class="sd">
-    <div class="search-field">${icon('search')}<input type="search" id="sd-q" placeholder="搜索：心脏、坐骨神经、细小、疫苗…" autocomplete="off" aria-controls="sd-res"></div>
+    <div class="search-field">${icon('search')}<input type="search" id="sd-q" placeholder="搜索：心脏、细小、GDV、猫 呕吐、疫苗…" autocomplete="off" aria-controls="sd-res"></div>
     <div class="sd-res" id="sd-res" role="listbox"></div>
-    <div class="sd-foot"><span><kbd>↑</kbd><kbd>↓</kbd>选择</span><span><kbd>Enter</kbd>打开</span><span><kbd>Esc</kbd>关闭</span></div></div></div>`;
+    <div class="sd-foot"><span><kbd>↑</kbd><kbd>↓</kbd>选择</span><span><kbd>Enter</kbd>打开</span><span><kbd>Esc</kbd>关闭</span><span class="sd-hint">支持中英文、缩写与症状，多个词用空格分开</span></div></div></div>`;
   document.body.style.overflow = 'hidden';
   const back = searchRoot.firstElementChild, q = back.querySelector('#sd-q'), res = back.querySelector('#sd-res');
-  let sel = 0, hits = [];
-  const draw = () => {
-    const t = q.value.trim().toLowerCase();
-    hits = t ? index.filter((i) => i.hay.includes(t)).slice(0, 40) : index.filter((i) => i.type !== '解剖结构').slice(0, 12);
+  let sel = 0, hits = [], seq = 0, timer = 0;
+  const defaults = () => [...kb.all('reference'), ...kb.all('disease').slice(0, 8)].map((e) => ({ ...e, sub: e.type === 'reference' ? '' : e.en }));
+  const paint = (items, empty) => {
+    hits = items;
     sel = Math.min(sel, Math.max(hits.length - 1, 0));
-    if (!hits.length) { res.innerHTML = `<div class="sd-empty">没有找到“${esc(q.value)}”，试试中文名、英文名或症状</div>`; return; }
+    if (!hits.length) { res.innerHTML = `<div class="sd-empty">${empty}</div>`; return; }
     let last = '';
     res.innerHTML = hits.map((h, i) => {
-      const g = h.type !== last ? `<div class="sd-grp">${h.type}</div>` : '';
+      const g = h.type !== last ? `<div class="sd-grp">${GROUP[h.type] || ''}</div>` : '';
       last = h.type;
-      return `${g}<a class="sd-item ${i === sel ? 'on' : ''}" href="${h.href}" data-i="${i}" role="option" aria-selected="${i === sel}">${esc(h.title)}<small>${esc(h.sub || '')}</small></a>`;
+      return `${g}<a class="sd-item ${i === sel ? 'on' : ''}" href="${entryHref(h)}" data-i="${i}" role="option" aria-selected="${i === sel}">
+        <span class="sd-main"><span>${esc(h.name)}</span>${h.snippet ? `<span class="snip">${esc(h.snippet)}</span>` : ''}</span><small>${esc(h.sub || '')}</small></a>`;
     }).join('');
     res.querySelector('.sd-item.on')?.scrollIntoView({ block: 'nearest' });
   };
+  const draw = () => {
+    const text = q.value.trim();
+    if (!text) { paint(defaults(), ''); return; }
+    const mine = ++seq;
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      try {
+        const j = await api.search(text);
+        if (mine !== seq) return;
+        paint(j.groups.flatMap((g) => g.items), `没有找到“${esc(text)}”。试试别的叫法、英文缩写或症状`);
+      } catch (e) { if (mine === seq) paint([], '搜索暂时不可用，请稍后再试'); }
+    }, 150);
+  };
   q.addEventListener('input', () => { sel = 0; draw(); });
   q.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, hits.length - 1); draw(); e.preventDefault(); }
-    if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); draw(); e.preventDefault(); }
-    if (e.key === 'Enter' && hits[sel]) { e.preventDefault(); go(hits[sel].href); }
+    if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, hits.length - 1); paint(hits); e.preventDefault(); }
+    if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); paint(hits); e.preventDefault(); }
+    if (e.key === 'Enter' && hits[sel]) { e.preventDefault(); go(entryHref(hits[sel])); }
   });
   back.addEventListener('click', (e) => {
     const item = e.target.closest('.sd-item');

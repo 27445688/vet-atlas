@@ -1,4 +1,5 @@
 // Every image on the site is rendered from the site's own 3D models by tools/render.html.
+// FIG / DX_FIGURES are the legacy figure table, kept only for tools/render.js and the migration test (removed in plan Task 11).
 import { DISEASES } from './data/diseases.js';
 import { STRUCTURES } from './data/structures.js';
 
@@ -19,6 +20,9 @@ const SPECIES_OVERRIDE = { diabetes: 'cat', gifb: 'cat' };
 
 // Reproductive plates: dog shown female, cat shown male, so both sexes appear across the atlas.
 export const PLATE_SEX = { dog: 'female', cat: 'male' };
+
+// Disease figure for a list/entry item from the API (figure is resolved at build time).
+export const figureOf = (d) => ({ s: d.figure.structures[0], ids: d.figure.structures, sp: d.figure.species, sex: d.figure.sex });
 
 export function dxFigure(d) {
   const ids = FIG[d.id] || [d.structures[0]];
