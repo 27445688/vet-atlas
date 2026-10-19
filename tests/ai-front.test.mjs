@@ -1,0 +1,46 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { looksLikeAsk } from '../src/ai/intent.js';
+import { parseSSE, ask } from '../src/ai/client.js';
+import { renderAnswer } from '../src/ai/render.js';
+
+test('looksLikeAsk：短词走搜索，病例和问题走 AI', () => {
+  for (const q of ['gdv', '心脏', '猫瘟', '坐骨神经']) assert.equal(looksLikeAsk(q), false, q);
+  for (const q of ['猫甲亢和CKD怎么区分', '3岁公猫尿少', '狗吐了怎么办', '犬一直咳嗽两周了还没好']) assert.equal(looksLikeAsk(q), true, q);
+});
+
+test('parseSSE：事件跨块到达也能拼完整', () => {
+  const a = parseSSE('event: meta\ndata: {"model":"m"}\n\nevent: delta\ndata: {"t":"你', '');
+  assert.deepEqual(a.events, [{ event: 'meta', data: { model: 'm' } }]);
+  const b = parseSSE('好"}\n\n', a.carry);
+  assert.deepEqual(b.events, [{ event: 'delta', data: { t: '你好' } }]);
+  assert.equal(b.carry, '');
+});
+
+test('ask：把流式事件逐个交给回调；HTTP 错误抛出带状态码的错误', async () => {
+  const enc = new TextEncoder();
+  globalThis.fetch = async () => new Response(new ReadableStream({ start(c) { c.enqueue(enc.encode('event: delta\ndata: {"t":"a"}\n\nevent: do')); c.enqueue(enc.encode('ne\ndata: {}\n\n')); c.close(); } }), { headers: { 'content-type': 'text/event-stream' } });
+  const got = [];
+  await ask({ messages: [{ role: 'user', content: 'x' }] }, (event, data) => got.push([event, data]));
+  assert.deepEqual(got, [['delta', { t: 'a' }], ['done', {}]]);
+  globalThis.fetch = async () => new Response('{"error":"too_long","message":"每条消息最多 2000 字"}', { status: 400 });
+  await assert.rejects(ask({ messages: [] }, () => {}), (e) => e.status === 400 && e.message.includes('2000'));
+});
+
+const refs = new Map([['uo', { href: '#/disease/uo', name: '公猫尿道梗阻' }]]);
+test('renderAnswer：只有本次参考条目变成链接，其他 id 是普通文字，HTML 被转义', () => {
+  const html = renderAnswer('### 先排除的急症\n- 先排除[[uo]]\n- 再看[[nope]]\n<script>x</script>', refs);
+  assert.ok(html.includes('<h4>先排除的急症</h4>'));
+  assert.ok(html.includes('<a class="u" href="#/disease/uo">公猫尿道梗阻</a>'));
+  assert.ok(html.includes('nope') && !html.includes('href="#/disease/nope"'));
+  assert.ok(html.includes('&lt;script&gt;') && !html.includes('<script>'));
+  assert.ok(/<ul><li>先排除/.test(html));
+});
+
+test('renderAnswer：模型补充放进标注框；半截标记显示为文字', () => {
+  const html = renderAnswer('正文\n【模型补充】补充内容', refs);
+  assert.ok(html.includes('class="ai-extra"') && html.includes('模型补充 · 未经本站核对') && html.includes('补充内容'));
+  const partial = renderAnswer('半截[[u', refs);
+  assert.ok(!partial.includes('<a') && partial.includes('半截[[u'));
+  assert.ok(!renderAnswer('引用[@msd]', refs).includes('msd'));
+});
