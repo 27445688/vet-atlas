@@ -44,6 +44,22 @@ test('没有 [DONE] 但收到了 finish_reason（Gemini 兼容接口）也算正
   assert.deepEqual(await collect(streamChat({ ...base, fetchImpl })), [{ type: 'delta', text: '好' }, { type: 'done' }]);
 });
 
+test('回答被截断（finish_reason 为 length 或 content_filter）时，done 带上 truncated', async () => {
+  const cut = (reason, tail = []) => sse([`data: {"choices":[{"delta":{"content":"半"},"finish_reason":null}]}\n\n`, `data: {"choices":[{"delta":{},"finish_reason":"${reason}"}]}\n\n`, ...tail]);
+  assert.deepEqual(await collect(streamChat({ ...base, fetchImpl: cut('length') })), [{ type: 'delta', text: '半' }, { type: 'done', truncated: 'length' }]);
+  assert.deepEqual(await collect(streamChat({ ...base, fetchImpl: cut('content_filter', ['data: [DONE]\n\n']) })), [{ type: 'delta', text: '半' }, { type: 'done', truncated: 'content_filter' }]);
+  assert.deepEqual(await collect(streamChat({ ...base, fetchImpl: cut('stop', ['data: [DONE]\n\n']) })), [{ type: 'delta', text: '半' }, { type: 'done' }]);
+});
+
+test('输出上限：Gemini 不开思考 6000、开思考 16000；DeepSeek 开思考 16000；通义千问不变', () => {
+  assert.equal(PROVIDERS.gemini.body(false).max_tokens, 6000);
+  assert.equal(PROVIDERS.gemini.body(true).max_tokens, 16000);
+  assert.equal(PROVIDERS.deepseek.body(true).max_tokens, 16000);
+  assert.equal(PROVIDERS.deepseek.body(false).max_tokens, undefined);
+  assert.equal(PROVIDERS.dashscope.body(false).max_tokens, undefined);
+  assert.equal(PROVIDERS.dashscope.body(true).thinking_budget, 4000);
+});
+
 test('读取服务商的错误说明：对象、数组（Gemini）或纯文本', async () => {
   const msg = async (body) => { try { await collect(streamChat({ ...base, fetchImpl: sse([body], 429) })); } catch (e) { return e.message; } };
   assert.match(await msg('[{"error":{"code":429,"message":"Quota exceeded, limit: 0","status":"RESOURCE_EXHAUSTED"}}]'), /Quota exceeded/);

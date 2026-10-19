@@ -116,6 +116,17 @@ test('追问：之前的长回答或空回答不再导致 400；历史截断后�
   assert.equal(sent.messages[1].role, 'user');
 });
 
+test('回答被截断时 done 事件带 truncated；正常结束时 done 为空对象', async () => {
+  const env = { DB: db, DASHSCOPE_API_KEY: SECRET };
+  const upstream = (reason) => async () => new Response(`data: {"choices":[{"delta":{"content":"半句"}}]}\n\ndata: {"choices":[{"delta":{},"finish_reason":"${reason}"}]}\n\ndata: [DONE]\n\n`);
+  for (const reason of ['length', 'content_filter']) {
+    const evs = events(await (await handleAi(post(ask('猫呕吐')), env, { fetchImpl: upstream(reason) })).text());
+    assert.deepEqual(evs.at(-1), { event: 'done', data: { truncated: reason } });
+  }
+  const ok = events(await (await handleAi(post(ask('猫呕吐')), env, { fetchImpl: upstream('stop') })).text());
+  assert.deepEqual(ok.at(-1), { event: 'done', data: {} });
+});
+
 test('模型只思考、没有给出回答时，报错而不是显示空白的“完成”', async () => {
   const fetchImpl = async () => new Response('data: {"choices":[{"delta":{"reasoning_content":"想"}}]}\n\ndata: [DONE]\n\n');
   const evs = events(await (await handleAi(post(ask('猫呕吐')), { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl })).text());

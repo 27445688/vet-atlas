@@ -1,6 +1,8 @@
 // /api/ai/config and /api/ai/chat. No passcode and no usage limits (owner's decision); only
 // per-request bounds so one request can't run away: 2,000 characters per message, the last 12
-// messages, a capped answer length (stream.js). Keys live only in env (DASHSCOPE_API_KEY, GEMINI_API_KEY).
+// messages, a capped answer length (stream.js, models.js). Keys live only in env (DASHSCOPE_API_KEY,
+// GEMINI_API_KEY, DEEPSEEK_API_KEY). SSE events: meta, thinking, delta, then done ({} or
+// { truncated: 'length' | 'content_filter' } when the answer was cut off) or error.
 import { availableModels, PROVIDERS, providerOf, upstreamId } from './models.js';
 import { retrieve } from './retrieve.js';
 import { buildMessages } from './prompt.js';
@@ -106,7 +108,7 @@ export async function handleAi(request, env, deps = {}) {
       for await (const ev of events) {
         if (ev.type === 'delta') { wrote = true; await send('delta', { t: ev.text }); }
         else if (ev.type === 'thinking') await send('thinking', {});
-        else if (ev.type === 'done') { if (!wrote) throw new AiError('empty'); await send('done', {}); }
+        else if (ev.type === 'done') { if (!wrote) throw new AiError('empty'); await send('done', ev.truncated ? { truncated: ev.truncated } : {}); }
       }
     } catch (e) {
       const code = e instanceof AiError ? e.code : 'upstream';

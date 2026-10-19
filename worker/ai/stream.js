@@ -1,8 +1,9 @@
-// Streaming chat over the OpenAI-compatible API that Alibaba Cloud (DashScope) and Google Gemini
-// both offer; `extra` carries the provider's own fields (how thinking is switched). Yields
-// { type: 'thinking' } once when the model starts reasoning, { type: 'delta', text } for answer
-// text, then { type: 'done' }. Failures throw AiError with a short code the handler turns into
-// a readable message.
+// Streaming chat over the OpenAI-compatible API that Alibaba Cloud (DashScope), Google Gemini and
+// DeepSeek all offer; `extra` carries the provider's own fields (how thinking is switched, a larger
+// output budget). Yields { type: 'thinking' } once when the model starts reasoning,
+// { type: 'delta', text } for answer text, then { type: 'done' } — or
+// { type: 'done', truncated: 'length' | 'content_filter' } when the provider cut the answer off.
+// Failures throw AiError with a short code the handler turns into a readable message.
 export class AiError extends Error {
   constructor(code, message = '', status = 0) { super(message || code); this.code = code; this.status = status; }
 }
@@ -30,7 +31,8 @@ export async function* streamChat({ baseUrl, key, model, messages, extra = {}, f
     throw new AiError(code, detail, res.status);
   }
   const reader = res.body.getReader(), dec = new TextDecoder();
-  let buf = '', thinking = false, finished = false;
+  let buf = '', thinking = false, finished = false, truncated = null;
+  const end = () => (truncated ? { type: 'done', truncated } : { type: 'done' });
   // If the reader of this generator stops early (the visitor closed the page), cancel upstream too,
   // so generation and billing stop.
   try {
@@ -44,18 +46,23 @@ export async function* streamChat({ baseUrl, key, model, messages, extra = {}, f
         buf = buf.slice(nl + 1);
         if (!line.startsWith('data:')) continue;
         const data = line.slice(5).trim();
-        if (data === '[DONE]') { yield { type: 'done' }; return; }
+        if (data === '[DONE]') { yield end(); return; }
         let j;
         try { j = JSON.parse(data); } catch { continue; }
         if (j.error) throw new AiError('upstream', j.error.message ?? '');
         const d = j.choices?.[0]?.delta ?? {};
         if (d.reasoning_content && !thinking) { thinking = true; yield { type: 'thinking' }; }
         if (d.content) yield { type: 'delta', text: d.content };
-        if (j.choices?.[0]?.finish_reason) finished = true;
+        const reason = j.choices?.[0]?.finish_reason;
+        if (reason) {
+          finished = true;
+          // Out of output budget, or stopped by the provider's safety filter: the answer is incomplete.
+          if (reason === 'length' || reason === 'content_filter') truncated = reason;
+        }
       }
     }
-    // Gemini's compatible stream may close without [DONE]; a finish_reason means the answer is complete.
-    if (finished) { yield { type: 'done' }; return; }
+    // Gemini's compatible stream may close without [DONE]; a finish_reason means the answer ended.
+    if (finished) { yield end(); return; }
   } finally { reader.cancel().catch(() => {}); }
   throw new AiError('interrupted'); // the connection closed before the answer finished
 }
