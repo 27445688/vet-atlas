@@ -1,0 +1,31 @@
+// "Last updated" dates and the data version both come from git, so nobody has to maintain them by hand.
+import { execFileSync } from 'node:child_process';
+
+const today = () => new Date().toISOString().slice(0, 10);
+const git = (root, args) => execFileSync('git', ['-c', 'core.quotepath=false', ...args], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+
+// files: paths relative to root. Uncommitted, modified or untracked files count as changed today.
+export function gitDates(root, files) {
+  const out = new Map(files.map((f) => [f, today()]));
+  let log, status;
+  try {
+    log = git(root, ['log', '--format=%x00%cs', '--name-only', '--', ...files]);
+    status = git(root, ['status', '--porcelain', '--untracked-files=all', '--', ...files]);
+  } catch { return out; }
+  const committed = new Map();
+  for (const chunk of log.split('\0').slice(1)) {
+    const [date, ...names] = chunk.trim().split('\n');
+    for (const n of names) if (n && !committed.has(n)) committed.set(n, date); // log is newest first
+  }
+  const dirty = new Set(status.split('\n').filter(Boolean).map((l) => l.slice(3)));
+  for (const f of files) if (committed.has(f) && !dirty.has(f)) out.set(f, committed.get(f));
+  return out;
+}
+
+export function contentVersion(root) {
+  try {
+    const hash = git(root, ['rev-parse', '--short', 'HEAD']).trim();
+    const dirty = git(root, ['status', '--porcelain', '--', 'content']).trim();
+    return dirty ? `${hash}-dirty` : hash;
+  } catch { return 'local'; }
+}
