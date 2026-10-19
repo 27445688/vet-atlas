@@ -27,6 +27,6 @@ export function render(el, r, { tiers: TIERS, sources }) {
     </div>
     <div class="callout" style="margin-bottom:16px" data-reveal>${icon('image')}<span><b>图像：</b>全站图像均由本站 3D 模型按统一机位与光照渲染（系统图版为左侧观，疾病配图为斜视并突出受累结构），不使用来源不明的图片。设计规则见项目中的 DESIGN.md。</span></div>
     <div class="callout" style="margin-bottom:26px" data-reveal>${icon('alert')}<span><b>使用边界：</b>本站用于学习和科普，不能替代执业兽医的诊断与治疗；不提供药物剂量。3D 模型是按解剖学资料程序化生成的示意模型：结构的相对位置、走行和数量经过核对，形状做了简化。后续可替换为基于 CT/MRI 分割重建的真实模型，知识条目按结构编号对接，无需改动。</span></div>
-    ${['A', 'B', 'C', 'D'].map(tier).join('')}
+    ${Object.keys(TIERS).sort().map(tier).join('')}
   </div>${footer()}`;
 }
