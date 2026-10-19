@@ -1,5 +1,5 @@
 // Builds a schematic, topographically faithful dog or cat as a list of named parts.
-// Every part carries a structure id that matches src/data/structures.js.
+// Every part carries a structure id that matches content/structures/<id>.yaml (checked by npm run check).
 import * as THREE from 'three';
 import { V, loft, blob, longBone, merge, both, tooth, lerp, clamp, spline1d } from './geo.js';
 import { SPECIES } from './species.js';

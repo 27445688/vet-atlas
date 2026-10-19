@@ -1,15 +1,19 @@
 // Dev-only: renders all site imagery from the 3D models and saves it under public/ via the vite dev server.
-import '@fontsource-variable/fraunces/opsz.css';
-import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
 import { AnatomyViewer, VIEWS } from '../src/three/viewer.js';
-import { STRUCTURES } from '../src/data/structures.js';
-import { SYSTEMS } from '../src/data/systems.js';
-import { DX_FIGURES, PLATE_SEX } from '../src/images.js';
+import { PLATE_SEX, figureOf } from '../src/images.js';
+
+// Names, systems and disease figures come from the knowledge-base API — run `npm run dev` (Vite + local D1).
+const [index, diseases] = await Promise.all([fetch('/api/index').then((r) => r.json()), fetch('/api/list/disease').then((r) => r.json())]);
+const NAMES = new Map(index.entries.map((e) => [e.id, e.name]));
+const SYSTEMS = index.systems;
+const DX_FIGURES = diseases.items.map((d) => ({ id: d.id, ...figureOf(d) }));
 
 const stage = document.getElementById('stage');
 const logEl = document.getElementById('log');
 const log = (m) => { logEl.textContent += '\n' + m; logEl.scrollTop = 1e9; };
-const v = new AnatomyViewer({ nameOf: (id) => STRUCTURES[id]?.name || id });
+const v = new AnatomyViewer({ nameOf: (id) => NAMES.get(id) || id });
 v.renderer.setPixelRatio(1);
 window.v = v;
 
@@ -99,30 +103,29 @@ export async function og() {
   reset('dog', 'male'); v.setDefaultSystems();
   v.frame(VIEWS.oblique, 1.3);
   const img = new Image();
-  img.src = v.capture('image/png');
-  await img.decode();
+  await new Promise((resolve) => { img.onload = resolve; img.src = v.capture('image/png'); }); // decode() can stall in background tabs
   await document.fonts.ready;
   const c = document.createElement('canvas'); c.width = 1200; c.height = 630;
   const g = c.getContext('2d');
-  g.fillStyle = '#f5f2ea'; g.fillRect(0, 0, 1200, 630);
-  g.strokeStyle = 'rgba(36,30,20,0.06)'; g.lineWidth = 1;
-  for (let x = 0; x < 1200; x += 32) { g.beginPath(); g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, 630); g.stroke(); }
-  for (let y = 0; y < 630; y += 32) { g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(1200, y + 0.5); g.stroke(); }
-  g.drawImage(img, 450, 20, 780, 600);
-  g.fillStyle = '#0e7c66'; g.fillRect(72, 96, 36, 2);
-  g.font = '600 18px "PingFang SC", sans-serif'; g.fillText('面向实习兽医 · 犬与猫', 120, 104);
-  g.fillStyle = '#1b1915'; g.font = '700 76px "PingFang SC", sans-serif'; g.fillText('宠医图谱', 72, 210);
-  g.font = 'italic 400 32px "Fraunces Variable", Georgia, serif'; g.fillStyle = '#4d4840'; g.fillText('Atlas canis et felis', 74, 262);
-  g.font = '500 26px "PingFang SC", sans-serif'; g.fillStyle = '#1b1915';
-  ['可拆解的 3D 犬猫解剖', '疾病知识库 · 临床速查', '每条知识注明出处'].forEach((t, i) => g.fillText(t, 74, 360 + i * 44));
-  g.font = '500 20px "PingFang SC", sans-serif'; g.fillStyle = '#0a5c4c'; g.fillText('vet.amoroneself.com', 74, 560);
+  g.fillStyle = '#000'; g.fillRect(0, 0, 1200, 630);
+  const glow = g.createRadialGradient(840, 320, 40, 840, 320, 420);
+  glow.addColorStop(0, 'rgba(255,255,255,0.06)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, 1200, 630);
+  g.drawImage(img, 560, 50, 676, 520);
+  g.fillStyle = 'rgba(255,255,255,0.4)'; g.font = '500 17px "PingFang SC", sans-serif';
+  g.fillText('面向实习兽医 · 犬与猫', 74, 104);
+  g.fillStyle = '#fff'; g.font = '400 92px "Instrument Serif", "Songti SC", serif'; g.fillText('看透每一层', 70, 220);
+  g.font = 'italic 400 34px "Instrument Serif", Georgia, serif'; g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillText('Atlas canis et felis', 74, 272);
+  g.font = '500 25px "PingFang SC", sans-serif'; g.fillStyle = 'rgba(255,255,255,0.85)';
+  ['可拆解的 3D 犬猫解剖', '疾病库 · 临床指引 · 临床速查', '每条知识注明出处'].forEach((t, i) => g.fillText(t, 74, 370 + i * 44));
+  g.font = '500 19px "PingFang SC", sans-serif'; g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillText('vet.amoroneself.com', 74, 560);
   await save('img/og.jpg', c.toDataURL('image/jpeg', 0.9));
 }
 
 export async function icons() {
   const c = document.createElement('canvas'); c.width = 180; c.height = 180;
   const g = c.getContext('2d');
-  g.fillStyle = '#0e7c66'; g.fillRect(0, 0, 180, 180);
+  g.fillStyle = '#000'; g.fillRect(0, 0, 180, 180);
   g.fillStyle = '#ffffff';
   const k = 180 / 32;
   const e = (cx, cy, rx, ry) => { g.beginPath(); g.ellipse(cx * k, cy * k, rx * k, ry * k, 0, 0, Math.PI * 2); g.fill(); };

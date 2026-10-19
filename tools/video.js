@@ -1,12 +1,13 @@
 // Dev-only: records the site's background video loops from the 3D models (black background, "x-ray specimen" look).
 // Recordings are uploaded to media-raw/ and turned into MP4s by tools/encode.sh.
 import { AnatomyViewer } from '../src/three/viewer.js';
-import { STRUCTURES } from '../src/data/structures.js';
+// Structure names come from the knowledge-base API — run `npm run dev` (Vite + local D1).
+const NAMES = new Map((await fetch('/api/index').then((r) => r.json())).entries.map((e) => [e.id, e.name]));
 
 const stage = document.getElementById('stage');
 const logEl = document.getElementById('log');
 const log = (m) => { logEl.textContent += '\n' + m; };
-const v = new AnatomyViewer({ nameOf: (id) => STRUCTURES[id]?.name || id });
+const v = new AnatomyViewer({ nameOf: (id) => NAMES.get(id) || id });
 v.renderer.setPixelRatio(1);
 window.v = v;
 
