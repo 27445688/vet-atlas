@@ -6,6 +6,7 @@ export function makeD1(sql) {
   db.exec(sql);
   const plain = (r) => (r ? { ...r } : null);
   return {
+    exec: (q) => db.exec(q), // tests only: change data under a running handler
     prepare(q) {
       const st = db.prepare(q);
       let args = [];

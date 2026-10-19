@@ -35,7 +35,6 @@ test('chat：来源、长度、未开通的检查', async () => {
   assert.equal(long.status, 400); assert.equal((await long.json()).error, 'too_long');
   assert.equal((await handleAi(post({ messages: [] }), env)).status, 400);
   assert.equal((await handleAi(post(ask('猫尿少')), { DB: db })).status, 503);
-  assert.equal((await handleAi(post(ask('猫尿少'), 'http://localhost:5173'), { DB: db, AI_MOCK: '1', AI_MOCK_DELAY: '0' })).status, 200);
 });
 
 test('chat（模拟）：先发参考条目，最后 done，不含密钥', async () => {
@@ -178,10 +177,10 @@ test('config：每个模型带上所属平台，便于按平台分组显示', as
 });
 
 test('Worker：AI 接口内部出错时返回 JSON 500，而不是 Cloudflare 的错误页', async () => {
-  const broken = { prepare() { throw new Error('d1 down'); } };
+  const broken = new Proxy({}, { get() { throw new Error('bad env'); } }); // any unexpected failure inside the handler
   const orig = console.error; console.error = () => {};
   try {
-    const r = await worker.fetch(post(ask('猫尿少')), { DB: broken, AI_MOCK: '1', AI_MOCK_DELAY: '0' }, { waitUntil() {} });
+    const r = await worker.fetch(post(ask('猫尿少')), broken, { waitUntil() {} });
     assert.equal(r.status, 500); assert.deepEqual(await r.json(), { error: 'server_error' });
   } finally { console.error = orig; }
 });
@@ -201,4 +200,34 @@ test('失败或中断的问题留下连续两条 user 消息时，合并成一�
   const roles = sent.messages.map((m) => m.role);
   assert.deepEqual(roles, ['system', 'user']);
   assert.ok(sent.messages[1].content.includes('猫尿少') && sent.messages[1].content.includes('还呕吐'));
+});
+
+test('chat：localhost 来源只在本地开发（请求本身发往本机）时接受，线上拒绝', async () => {
+  const env = { DB: db, AI_MOCK: '1', AI_MOCK_DELAY: '0' };
+  assert.equal((await handleAi(post(ask('猫尿少'), 'http://localhost:5173'), env)).status, 403);
+  const local = new Request('http://127.0.0.1:8787/api/ai/chat', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost:5173' }, body: JSON.stringify(ask('猫尿少')) });
+  assert.equal((await handleAi(local, env)).status, 200);
+});
+
+test('chat：请求体过大（413）或消息条数过多（400）时直接拒绝，不解析', async () => {
+  const env = { DB: db, AI_MOCK: '1', AI_MOCK_DELAY: '0' };
+  const big = await handleAi(post({ messages: [{ role: 'user', content: '问' }], pad: 'x'.repeat(300_000) }), env);
+  assert.equal(big.status, 413); assert.equal((await big.json()).error, 'too_large');
+  const many = Array.from({ length: 101 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: '问' }));
+  const r = await handleAi(post({ messages: many }), env);
+  assert.equal(r.status, 400); assert.equal((await r.json()).error, 'too_many');
+});
+
+test('知识库（D1）出错时照常回答，只是没有参考条目', async () => {
+  const broken = { prepare() { throw new Error('D1 down'); } };
+  const errors = [], orig = console.error;
+  console.error = (...a) => errors.push(a.join(' '));
+  try {
+    const r = await handleAi(post(ask('猫尿少')), { DB: broken, AI_MOCK: '1', AI_MOCK_DELAY: '0' });
+    assert.equal(r.status, 200);
+    const evs = events(await r.text());
+    assert.deepEqual(evs[0], { event: 'meta', data: { model: evs[0].data.model, refs: [] } });
+    assert.equal(evs.at(-1).event, 'done');
+  } finally { console.error = orig; }
+  assert.ok(errors.some((e) => e.includes('ai_retrieve')), errors.join('\n'));
 });

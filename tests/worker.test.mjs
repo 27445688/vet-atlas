@@ -65,3 +65,15 @@ test('Worker：/video/* 支持字节范围，其余交给静态资源', async ()
   assert.equal((await worker.fetch(req('/video/a.mp4', { Range: 'bytes=0-1' }), env, {})).status, 206);
   assert.equal(await (await worker.fetch(req('/anatomy'), env, {})).text(), '<!doctype html>');
 });
+
+test('Worker：接口和 AI 的响应都带 nosniff 与 Referrer-Policy（_headers 管不到 Worker 的响应）', async () => {
+  const broken = { prepare() { throw new Error('boom'); } };
+  const orig = console.error; console.error = () => {};
+  try {
+    for (const [p, e] of [['/api/meta', env], ['/api/meta', { ...env, DB: broken }], ['/api/ai/config', env], ['/video/a.mp4', env]]) {
+      const r = await worker.fetch(req(p), e, {});
+      assert.equal(r.headers.get('x-content-type-options'), 'nosniff', p);
+      assert.equal(r.headers.get('referrer-policy'), 'strict-origin-when-cross-origin', p);
+    }
+  } finally { console.error = orig; }
+});

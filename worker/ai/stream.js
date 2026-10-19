@@ -30,6 +30,17 @@ export async function* streamChat({ baseUrl, key, model, messages, extra = {}, f
     const code = res.status === 429 && /quota|billing/i.test(detail) ? 'quota' : codeOf(res.status);
     throw new AiError(code, detail, res.status);
   }
+  // A provider that ignores stream: true (or fails with a 200) answers with one JSON body.
+  if (/application\/json/i.test(res.headers.get('content-type') ?? '')) {
+    let j = null;
+    try { j = await res.json(); } catch { /* not JSON after all */ }
+    const e = Array.isArray(j) ? j[0] : j, choice = e?.choices?.[0], text = choice?.message?.content;
+    if (!text) throw new AiError('upstream', String(e?.error?.message ?? e?.message ?? 'unexpected non-stream response').slice(0, 300), res.status);
+    yield { type: 'delta', text };
+    const reason = choice.finish_reason;
+    yield reason === 'length' || reason === 'content_filter' ? { type: 'done', truncated: reason } : { type: 'done' };
+    return;
+  }
   const reader = res.body.getReader(), dec = new TextDecoder();
   let buf = '', thinking = false, finished = false, truncated = null;
   const end = () => (truncated ? { type: 'done', truncated } : { type: 'done' });

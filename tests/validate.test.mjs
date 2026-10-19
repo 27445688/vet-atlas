@@ -195,3 +195,24 @@ test('数据页依赖的字段：生命体征要有 axis，位次对照要有犬
   const c2 = await base(); delete c2.epi.global.ranks.cat;
   has(errorsOf(c2), 'ranks 缺少 cat');
 });
+
+test('流行病学数据行：百分比必须是 0–100 的数字，置信区间要包住估计值', async () => {
+  const rowErr = async (f) => { const c = await base(); f(c.epi.datasets[0]); return errorsOf(c); };
+  has(await rowErr((d) => { d.precise[0][2] = '2.13%'; }), '心杂音');
+  has(await rowErr((d) => { d.precise[0][3] = 3; }), '置信区间');
+  has(await rowErr((d) => { d.grouped[0][2] = 120; }), '心脏病');
+  has(await rowErr((d) => { d.precise[0] = ['心杂音', 'Heart murmur', 2.13]; }), '应为 [中文名, 英文名, 百分比, 下限, 上限, 疾病 id 或 null]');
+});
+
+test('compare.yaml 的 rows 必须是 [名称, 犬 %, 猫 %] 列表；写成映射时报错而不是让构建崩溃', async () => {
+  const c = await base(); c.epi.compare = { 心脏病: [2.83, 6] };
+  has(errorsOf(c), 'compare.yaml');
+  const c2 = await base(); c2.epi.compare = [['心脏病', '2.83', 6]];
+  has(errorsOf(c2), 'compare.yaml 第 1 行');
+});
+
+test('示意图的物种必须是这个病适用的物种', async () => {
+  const c = await base(); const d = c.diseases[0];
+  d.species = ['dog']; d.figure.species = 'cat';
+  has(errorsOf(c), 'figure.species 为 cat，但这个病只适用于 dog');
+});

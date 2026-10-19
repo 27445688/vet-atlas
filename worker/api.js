@@ -135,13 +135,23 @@ function snippet(e, ts, nameOf) {
   return stripMarkup(e.summary ?? '', nameOf).slice(0, SNIP * 2);
 }
 
-// The whole knowledge base fits in memory: one relevance index per database and data version.
+// The whole knowledge base fits in memory: one index per database and publish. A publish is the
+// version plus its build time (an uncommitted tree keeps the same -dirty version across publishes).
+// Concurrent first requests share one build; a failed build is not kept.
 const indexCache = new WeakMap();
 const lower = (t) => String(t ?? '').normalize('NFKC').toLowerCase();
 export async function entryIndex(db) {
-  const version = (await first(db, "SELECT value FROM meta WHERE key = 'version'"))?.value ?? '';
+  const m = Object.fromEntries((await all(db, "SELECT key, value FROM meta WHERE key IN ('version', 'builtAt')")).map((r) => [r.key, r.value]));
+  const key = `${m.version ?? ''} ${m.builtAt ?? ''}`;
   const hit = indexCache.get(db);
-  if (hit?.version === version) return hit;
+  if (hit?.key === key) return hit.built;
+  const built = buildIndex(db);
+  indexCache.set(db, { key, built });
+  built.catch(() => { if (indexCache.get(db)?.built === built) indexCache.delete(db); });
+  return built;
+}
+
+async function buildIndex(db) {
   const rows = await all(db, `SELECT ${ENTRY_COLS}, search_text FROM entries`);
   const byId = new Map(rows.map((r) => [r.id, r]));
   const nameOf = (id) => byId.get(id)?.name;
@@ -165,9 +175,7 @@ export async function entryIndex(db) {
       return [...score].filter(([, s]) => s > 0).map(([id, s]) => ({ id, score: s })).sort((a, b) => b.score - a.score).slice(0, limit);
     },
   };
-  const built = { version, rows: byId, index };
-  indexCache.set(db, built);
-  return built;
+  return { rows: byId, index };
 }
 const NAME_BONUS = 0.6;
 
@@ -194,11 +202,6 @@ function nameMatcher(name) {
   return ({ words }) => words.some((_, i) => w.every((x, j) => words[i + j] === x));
 }
 
-const likeArg = (t) => `%${t.replace(/[\\%_]/g, (ch) => '\\' + ch)}%`;
-// D1 rejects LIKE patterns longer than 50 bytes, and a Chinese sentence is one long term
-// (3 bytes per character): such queries skip the all-words match and rank by relevance only.
-const LIKE_MAX_BYTES = 50;
-const likeFits = (t) => new TextEncoder().encode(likeArg(t)).length <= LIKE_MAX_BYTES;
 const PER_GROUP = 20;
 
 // 犬/狗/猫 in a search pick a species instead of matching as text: "犬 呕吐" must find 急性呕吐与腹泻,
@@ -224,9 +227,10 @@ async function search(db, q) {
   const { text, species } = splitSpecies(q);
   const ts = terms(text);
   if (!ts.length) return json({ q, groups: [] });
-  const where = [...ts.map(() => "search_text LIKE ? ESCAPE '\\'"), ...(species.length ? [`(species IS NULL OR ${species.map(() => 'species LIKE ?').join(' OR ')})`] : [])].join(' AND ');
-  const args = [...ts.map(likeArg), ...species.map((s) => `%"${s}"%`)];
-  const rows = ts.every(likeFits) ? await all(db, `SELECT ${ENTRY_COLS} FROM entries WHERE ${where}`, ...args) : [];
+  // Every word must appear in the entry's search text; matched in memory, so a search reads no rows
+  // from D1 (the index is already loaded) and long Chinese words need no LIKE pattern.
+  const { index, rows: byId } = await entryIndex(db);
+  const rows = [...byId.values()].filter((r) => suits(r, species) && ts.every((t) => r.search_text?.includes(t)));
   const nq = normalize(q);
   const rank = (r) => {
     const has = (s) => ts.every((t) => normalize(s).includes(t));
@@ -238,7 +242,6 @@ async function search(db, q) {
     if (has(stripMarkup(r.summary ?? '')) || has((parse(r.body, {}).keywords ?? []).join(' '))) return 2;
     return 3;
   };
-  const { index, rows: byId } = await entryIndex(db);
   const nameOf = (id) => byId.get(id)?.name;
   const weight = (id) => (suits(byId.get(id), species) ? 1 : 0);
   // Within a tier the more relevant entry leads (the main disease, not whichever has the lowest order).

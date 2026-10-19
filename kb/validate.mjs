@@ -254,6 +254,7 @@ export function validate(c, opts = {}) {
       exists(structureIds, '结构', arr(e.figure?.structures), e);
       const only = arr(e.figure?.structures).map((id) => c.structures.find((s) => s.id === id)?.only).find(Boolean);
       if (only && e.figure.species && e.figure.species !== only) err(e, `figure.species 为 ${e.figure.species}，但示意结构只存在于 ${only}`);
+      if (e.figure?.species && Array.isArray(e.species) && !e.species.includes(e.figure.species)) err(e, `figure.species 为 ${e.figure.species}，但这个病只适用于 ${e.species.join('/')}`);
     }
     if (type === 'topic') arr(e.related).forEach((x) => { if (!seen.has(x)) err(e, `关联了不存在的条目 ${x}`); });
     if (type === 'reference') checkBlock(e, err);
@@ -275,10 +276,29 @@ export function validate(c, opts = {}) {
     for (const id of Object.keys(BLOCKS)) if (!c.reference.some((r) => r.id === id)) errors.push(`content/reference: 缺少速查块 ${id}（速查页需要全部 ${Object.keys(BLOCKS).length} 个块）`);
   }
 
+  // Data-page tables: every percentage the page draws must be a number it can draw.
+  const pctOk = (v) => typeof v === 'number' && v >= 0 && v <= 100;
+  const rowName = (r) => (isStr(r?.[0]) ? `（${r[0]}）` : '');
   for (const d of c.epi.datasets) {
     if (d.source && !sourceIds.has(d.source)) err(d, `引用了不存在的来源 ${d.source}`); else cite(d.source);
-    for (const r of d.precise ?? []) if (r[5] && !diseaseIds.has(r[5])) err(d, `流行病学数据关联到不存在的疾病 ${r[5]}`);
+    arr(d.precise).forEach((r, i) => {
+      const at = `precise 第 ${i + 1} 行${rowName(r)}`;
+      if (!Array.isArray(r) || r.length !== 6 || !isStr(r[0]) || !isStr(r[1])) return err(d, `${at}应为 [中文名, 英文名, 百分比, 下限, 上限, 疾病 id 或 null]`);
+      if (![r[2], r[3], r[4]].every(pctOk)) return err(d, `${at}的百分比和置信区间应为 0–100 的数字`);
+      if (!(r[3] <= r[2] && r[2] <= r[4])) err(d, `${at}的置信区间 ${r[3]}–${r[4]} 没有包住 ${r[2]}`);
+      if (r[5] !== null && !diseaseIds.has(r[5])) err(d, `流行病学数据关联到不存在的疾病 ${r[5]}`);
+    });
+    arr(d.grouped).forEach((r, i) => {
+      const at = `grouped 第 ${i + 1} 行${rowName(r)}`;
+      if (!Array.isArray(r) || r.length !== 3 || !isStr(r[0]) || !isStr(r[1])) return err(d, `${at}应为 [中文名, 英文名, 百分比]`);
+      if (!pctOk(r[2])) err(d, `${at}的百分比应为 0–100 的数字`);
+    });
   }
+  const cmp = { _file: c.epi.compare?._file ?? 'content/epi/compare.yaml' };
+  if (!Array.isArray(c.epi.compare)) err(cmp, 'compare.yaml：rows 应为 [名称, 犬 %, 猫 %] 的列表（每行以 “- ” 开头）');
+  else c.epi.compare.forEach((r, i) => {
+    if (!Array.isArray(r) || r.length !== 3 || !isStr(r[0]) || !pctOk(r[1]) || !pctOk(r[2])) err(cmp, `compare.yaml 第 ${i + 1} 行${rowName(r)}应为 [名称, 犬 %, 猫 %]，百分比为 0–100 的数字`);
+  });
 
   // Data page: study cards, the cross-country rank matrix and the comparability notes.
   const studySeen = new Map();

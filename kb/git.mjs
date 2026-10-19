@@ -43,21 +43,61 @@ const reviewOf = (text) => {
 // change to the parsed `review` value; if a later change (a commit, or uncommitted edits) left that value
 // alone, the reviewed text is no longer what the vet saw. Dates are not compared: a review is often
 // committed a day or two after its review.date. Pass only the files whose review status is reviewed.
-export function reviewChanged(root, files) {
+// Runs a fixed number of git processes however many files there are (status, log, one batch read).
+export function reviewChanged(root, files, { onGit } = {}) {
   const out = new Set();
+  if (!files.length) return out;
+  const run = (args, input) => {
+    onGit?.();
+    // Text for status and log; raw bytes for blob contents (sizes are in bytes).
+    return execFileSync('git', ['-c', 'core.quotepath=false', ...args], { cwd: root, input, ...(input === undefined ? { encoding: 'utf8' } : {}), stdio: ['pipe', 'pipe', 'ignore'], maxBuffer: 1 << 28 });
+  };
+  let status, log;
+  try {
+    status = run(['status', '--porcelain', '--untracked-files=all', '--', ...files]);
+    log = run(['log', '--format=%x00%H', '--name-only', '--', ...files]);
+  } catch { return out; } // not a git checkout: nothing to compare against
+  const state = new Map(status.split('\n').filter(Boolean).map((l) => [l.slice(3), l.slice(0, 2)]));
+  const commits = new Map(files.map((f) => [f, []])); // newest first
+  for (const chunk of log.split('\0').slice(1)) {
+    const [hash, ...names] = chunk.trim().split('\n');
+    for (const n of names) commits.get(n)?.push(hash);
+  }
+  // Every version a comparison may need, read by one `git cat-file --batch`.
+  const specs = files.flatMap((f) => (state.get(f) === '??' ? [] : state.has(f) ? [`HEAD:${f}`] : commits.get(f).map((h) => `${h}:${f}`)));
+  let blobs;
+  try { blobs = readBlobs(run, specs); } catch { return out; }
+  const at = (rev, f) => reviewOf(blobs.get(`${rev}:${f}`));
   for (const f of files) {
-    try {
-      const dirty = git(root, ['status', '--porcelain', '--', f]).trim();
-      if (dirty.startsWith('??')) continue; // new file: written and reviewed together
-      const at = (rev) => { try { return reviewOf(git(root, ['show', `${rev}:./${f}`])); } catch { return null; } };
-      if (dirty) { if (reviewOf(readFileSync(path.join(root, f), 'utf8')) === at('HEAD')) out.add(f); continue; }
-      const commits = git(root, ['log', '--format=%H', '--', f]).trim().split('\n').filter(Boolean); // newest first
-      const reviews = [];
-      const rv = (k) => (k in reviews ? reviews[k] : (reviews[k] = at(commits[k])));
-      let i = 0;
-      while (i + 1 < commits.length && rv(i) === rv(i + 1)) i++;
-      if (i > 0) out.add(f); // commits newer than the one that recorded the review
-    } catch { /* not a git checkout: nothing to compare against */ }
+    const st = state.get(f);
+    if (st === '??') continue; // new file: written and reviewed together
+    if (st) {
+      let text = null;
+      try { text = readFileSync(path.join(root, f), 'utf8'); } catch { /* deleted */ }
+      if (text !== null && reviewOf(text) === at('HEAD', f)) out.add(f);
+      continue;
+    }
+    const cs = commits.get(f);
+    let i = 0;
+    while (i + 1 < cs.length && at(cs[i], f) === at(cs[i + 1], f)) i++;
+    if (i > 0) out.add(f); // commits newer than the one that recorded the review
+  }
+  return out;
+}
+
+// `rev:path` → file text, for the specs that exist (git cat-file --batch output: "<oid> blob <size>\n<bytes>\n").
+function readBlobs(run, specs) {
+  const out = new Map();
+  if (!specs.length) return out;
+  const buf = run(['cat-file', '--batch'], specs.join('\n') + '\n');
+  let pos = 0;
+  for (const spec of specs) {
+    const nl = buf.indexOf(10, pos);
+    const m = buf.subarray(pos, nl).toString().match(/^[0-9a-f]+ blob (\d+)$/);
+    pos = nl + 1;
+    if (!m) continue; // "<spec> missing"
+    out.set(spec, buf.subarray(pos, pos + Number(m[1])).toString('utf8'));
+    pos += Number(m[1]) + 1;
   }
   return out;
 }

@@ -63,3 +63,8 @@ test('读取全球流行病学：研究卡片、位次对照和口径说明', as
   assert.equal(c.epi.global.ranks.dog.cols.length, 2);
   assert.equal(c.epi.global.notes.length, 1);
 });
+
+test('扩展名写成 .yml 的条目被报出，而不是悄悄从网站上消失', async () => {
+  const dir = await copyFixtureWith({ 'diseases/extra.yml': 'id: extra\n' });
+  await assert.rejects(loadContent(dir), (e) => e.issues.some((i) => i.file.endsWith('extra.yml') && i.message.includes('.yaml')));
+});

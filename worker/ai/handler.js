@@ -1,6 +1,6 @@
 // /api/ai/config and /api/ai/chat. No passcode and no usage limits (owner's decision); only
-// per-request bounds so one request can't run away: 2,000 characters per message, the last 12
-// messages, a capped answer length (stream.js, models.js). Keys live only in env (DASHSCOPE_API_KEY,
+// per-request bounds so one request can't run away: a 256 KB body of at most 100 messages, 2,000
+// characters per question, the last 12 messages, a capped answer length (stream.js, models.js). Keys live only in env (DASHSCOPE_API_KEY,
 // GEMINI_API_KEY, DEEPSEEK_API_KEY). SSE events: meta, thinking, delta, then done ({} or
 // { truncated: 'length' | 'content_filter' } when the answer was cut off) or error.
 import { availableModels, PROVIDERS, providerOf, upstreamId } from './models.js';
@@ -8,7 +8,7 @@ import { retrieve } from './retrieve.js';
 import { buildMessages } from './prompt.js';
 import { streamChat, AiError } from './stream.js';
 
-const MAX_CHARS = 2000, MAX_ANSWER = 4000, MAX_HISTORY = 12;
+const MAX_CHARS = 2000, MAX_ANSWER = 4000, MAX_HISTORY = 12, MAX_MESSAGES = 100, MAX_BODY = 256 * 1024;
 const MESSAGES = {
   auth: 'AI 服务拒绝了访问：密钥无效或已过期，或这个模型需要开通付费。可以换一个模型试试。',
   busy: 'AI 服务暂时繁忙，请稍等片刻再试。',
@@ -22,14 +22,35 @@ const MESSAGES = {
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const mock = (env) => env.AI_MOCK === '1';
 
-// Only pages of this site (and local development) may call the chat endpoint.
+// Only pages of this site may call the chat endpoint. In local development the page (Vite) and the
+// Worker run on different ports, so a local page may call a local Worker — never the live site.
+const LOCAL = ['localhost', '127.0.0.1'];
 function originOk(request) {
   const origin = request.headers.get('origin');
   if (!origin) return false;
   try {
-    const o = new URL(origin);
-    return o.host === new URL(request.url).host || ['localhost', '127.0.0.1'].includes(o.hostname);
+    const o = new URL(origin), self = new URL(request.url);
+    return o.host === self.host || (LOCAL.includes(o.hostname) && LOCAL.includes(self.hostname));
   } catch { return false; }
+}
+
+// The body as text, or null once it passes `max` bytes (stops reading instead of buffering it all).
+async function readCapped(request, max) {
+  if (Number(request.headers.get('content-length')) > max) return null;
+  if (!request.body) return '';
+  const reader = request.body.getReader(), chunks = [];
+  let size = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) { reader.cancel().catch(() => {}); return null; }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) { all.set(c, at); at += c.byteLength; }
+  return new TextDecoder().decode(all);
 }
 
 // Questions must be real text; earlier answers may be long or empty (a stopped answer) and are tidied
@@ -80,8 +101,11 @@ export async function handleAi(request, env, deps = {}) {
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   if (!originOk(request)) return json({ error: 'forbidden_origin' }, 403);
   if (!models.length) return json({ error: 'not_configured', message: 'AI 暂未开通' }, 503);
+  const text = await readCapped(request, MAX_BODY);
+  if (text === null) return json({ error: 'too_large', message: '这次对话太长了，请点“新对话”重新开始。' }, 413);
   let body;
-  try { body = await request.json(); } catch { return json({ error: 'bad_request' }, 400); }
+  try { body = JSON.parse(text); } catch { return json({ error: 'bad_request' }, 400); }
+  if (Array.isArray(body?.messages) && body.messages.length > MAX_MESSAGES) return json({ error: 'too_many', message: '这次对话太长了，请点“新对话”重新开始。' }, 400);
   if (!validMessages(body?.messages)) return json({ error: 'bad_request' }, 400);
   if (body.messages.some((m) => m.role === 'user' && m.content.length > MAX_CHARS)) return json({ error: 'too_long', message: `每条消息最多 ${MAX_CHARS} 字` }, 400);
 
@@ -90,7 +114,8 @@ export async function handleAi(request, env, deps = {}) {
   const provider = PROVIDERS[providerOf(model)];
   // Follow-ups ("那需要做什么检查？") lean on the previous question for retrieval.
   const query = history.filter((m) => m.role === 'user').slice(-2).map((m) => m.content).join('\n');
-  const refs = await retrieve(env.DB, query);
+  // Without the knowledge base the model still answers; the page then marks the whole answer as the model's own.
+  const refs = await retrieve(env.DB, query).catch((e) => { console.error('ai_retrieve', e?.message ?? 'unknown'); return []; });
 
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter(), enc = new TextEncoder();

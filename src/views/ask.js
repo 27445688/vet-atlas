@@ -7,7 +7,7 @@ import { icon, esc, spBadge, urgencyBadge, entryHref } from '../util.js';
 import { api, ApiError } from '../kb.js';
 import { stripMarkup } from '../kb/text.js';
 import { aiConfig, ask } from '../ai/client.js';
-import { TRUNCATED, spOf, modelOnly, chipsHTML, answerHTML, footHTML, splitLive } from '../ai/turn.js';
+import { TRUNCATED, spOf, modelOnly, chipsHTML, answerHTML, footHTML, splitLive, toMessages } from '../ai/turn.js';
 import { pickExamples } from '../ai/examples.js';
 import { modelOptions } from '../ai/models.js';
 import { enhance } from '../motion.js';
@@ -28,8 +28,6 @@ const takePending = () => { try { const q = sessionStorage.getItem(PENDING); ses
 // host are the view on screen (null while the visitor is on another page).
 let state = null, root = null, host = null, ctl = null, cfg = null, paintTimer = 0;
 
-// API messages: every finished question and answer, oldest first, then the new question.
-const toMessages = (turns) => turns.flatMap((t) => (t.answer.trim() ? [{ role: 'user', content: t.q }, { role: 'assistant', content: t.answer }] : [{ role: 'user', content: t.q }]));
 const modelLabel = (id) => cfg?.models?.find((m) => m.id === id)?.label ?? id;
 const streaming = () => state?.turns.at(-1)?.status === 'streaming';
 

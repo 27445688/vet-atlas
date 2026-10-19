@@ -77,3 +77,10 @@ test('余额不足（402）归为额度问题', async () => {
   try { await collect(streamChat({ ...base, fetchImpl: sse(['{"error":{"message":"Insufficient Balance"}}'], 402) })); assert.fail('should throw'); }
   catch (e) { assert.equal(e.code, 'quota'); }
 });
+
+test('上游返回 200 但不是流：JSON 错误报出服务商的说明，完整的 JSON 回答照常显示', async () => {
+  const reply = (body) => async () => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  await assert.rejects(collect(streamChat({ ...base, fetchImpl: reply({ error: { message: 'model not found' } }) })), (e) => e instanceof AiError && e.code === 'upstream' && /model not found/.test(e.message));
+  const evs = await collect(streamChat({ ...base, fetchImpl: reply({ choices: [{ message: { content: '完整回答' }, finish_reason: 'length' }] }) }));
+  assert.deepEqual(evs, [{ type: 'delta', text: '完整回答' }, { type: 'done', truncated: 'length' }]);
+});

@@ -7,6 +7,19 @@ import { renderAnswer } from './render.js';
 // The server's `done` event may say why an answer ended early; the answer itself still counts as finished.
 export const TRUNCATED = { length: '回答到达长度上限被截断，可以追问“继续”。', content_filter: '部分内容被服务商过滤。' };
 
+// API messages: finished questions and answers, oldest first, then the new question. Only what the
+// server reads is sent — its last 12 messages, older answers cut to 4,000 characters — so a long
+// conversation stays far under the server's 256 KB request limit.
+const HISTORY = 12, ANSWER = 4000;
+export function toMessages(turns) {
+  const all = turns.flatMap((t) => (t.answer.trim()
+    ? [{ role: 'user', content: t.q }, { role: 'assistant', content: t.answer.length > ANSWER ? t.answer.slice(0, ANSWER) + '…' : t.answer }]
+    : [{ role: 'user', content: t.q }]));
+  const kept = all.slice(-HISTORY);
+  while (kept[0]?.role === 'assistant') kept.shift();
+  return kept;
+}
+
 // A question about cats opens structures on the cat model.
 export const spOf = (q) => (/猫/.test(q) && !/犬|狗/.test(q) ? 'cat' : undefined);
 const refMap = (refs, sp) => new Map((refs ?? []).map((r) => [r.id, { href: entryHref(r, sp), name: r.name }]));

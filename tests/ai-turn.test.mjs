@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chipsHTML, answerHTML, footHTML, splitLive } from '../src/ai/turn.js';
+import { chipsHTML, answerHTML, footHTML, splitLive, toMessages } from '../src/ai/turn.js';
 
 const uo = { id: 'uo', type: 'disease', name: '公猫尿道梗阻' };
 
@@ -38,4 +38,15 @@ test('病例助手：流式回答分成已写完的行和正在写的一行', ()
   assert.deepEqual(splitLive('a\nb\nc'), ['a\nb\n', 'c']);
   assert.deepEqual(splitLive('abc'), ['', 'abc']);
   assert.deepEqual(splitLive('a\n'), ['a\n', '']);
+});
+
+test('病例助手：发给服务器的历史只带最近 12 条，过长的旧回答截短（服务器有请求体上限）', () => {
+  const turns = Array.from({ length: 20 }, (_, i) => ({ q: `问${i}`, answer: i === 15 ? '长'.repeat(9000) : `答${i}`, status: 'done' }));
+  turns.push({ q: '最新的问题', answer: '', status: 'streaming' });
+  const m = toMessages(turns);
+  assert.ok(m.length <= 12, String(m.length));
+  assert.equal(m[0].role, 'user');
+  assert.deepEqual(m.at(-1), { role: 'user', content: '最新的问题' });
+  assert.ok(m.every((x) => x.content.length <= 4001), '旧回答截短');
+  assert.ok(new TextEncoder().encode(JSON.stringify(m)).length < 200_000);
 });

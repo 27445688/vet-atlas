@@ -2,7 +2,8 @@ name = "vet-atlas"
 main = "worker/index.js"
 account_id = "5beed6ba2903bf263de2b5f35bcbfe39"
 compatibility_date = "2026-09-01"
-workers_dev = true
+# Served only on the custom domain below: *.workers.dev would bypass the edge cache and expose a second origin.
+workers_dev = false
 routes = [
   { pattern = "vet.amoroneself.com", custom_domain = true }
 ]

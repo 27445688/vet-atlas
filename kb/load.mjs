@@ -55,7 +55,10 @@ export async function loadContent(dir) {
   async function list(sub) {
     const d = path.join(dir, sub);
     let names;
-    try { names = (await readdir(d)).filter((n) => n.endsWith('.yaml')).sort(); } catch { return []; }
+    try { names = await readdir(d); } catch { return []; }
+    // Only .yaml files are read; an entry saved as .yml would silently vanish from the site.
+    for (const n of names.filter((x) => x.endsWith('.yml'))) issues.push({ file: rel(path.join(d, n)), line: 1, message: '扩展名应为 .yaml（.yml 文件不会被读取）' });
+    names = names.filter((n) => n.endsWith('.yaml')).sort();
     const docs = await Promise.all(names.map((n) => read(path.join(d, n))));
     return docs.filter(Boolean);
   }
@@ -70,11 +73,12 @@ export async function loadContent(dir) {
   // epi/: VetCompass datasets, plus two special files: compare.yaml (dog vs cat) and global.yaml
   // (cross-country rank matrix and notes). epi/global/: one file per study card on the data page.
   const special = (name) => epiDocs.find((d) => path.basename(d._file) === name);
+  const tagged = (v, file) => (file && v && typeof v === 'object' ? Object.defineProperty(v, '_file', { value: file }) : v);
   const compareDoc = special('compare.yaml'), globalDoc = special('global.yaml');
   return {
     systems, tiers: sourcesDoc.tiers ?? {}, sources, structures, diseases, topics, reference,
     epi: {
-      datasets: epiDocs.filter((d) => d !== compareDoc && d !== globalDoc), compare: compareDoc?.rows ?? [],
+      datasets: epiDocs.filter((d) => d !== compareDoc && d !== globalDoc), compare: tagged(compareDoc?.rows ?? [], compareDoc?._file),
       studies: studies.sort(byOrder),
       global: globalDoc ? Object.defineProperty({ notes: globalDoc.notes ?? [], ranks: globalDoc.ranks ?? {} }, '_file', { value: globalDoc._file }) : { notes: [], ranks: {} },
     },

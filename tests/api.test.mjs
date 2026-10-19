@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { loadContent } from '../kb/load.mjs';
 import { buildRows, toSQL } from '../kb/build.mjs';
-import { handleApi } from '../worker/api.js';
+import { handleApi, entryIndex } from '../worker/api.js';
 import { makeD1 } from './helpers/d1.mjs';
 
 const schema = await readFile('kb/schema.sql', 'utf8');
@@ -219,4 +219,30 @@ test('疾病列表卡片带上 keywords，疾病库筛选框也能用症状词�
   const j = await get('/api/list/disease', realDb);
   const ep = j.items.find((i) => i.id === 'epilepsy');
   assert.ok(Array.isArray(ep.keywords) && ep.keywords.length, JSON.stringify(ep.keywords));
+});
+
+// Records every SQL statement a handler prepares.
+const logged = (inner) => { const sql = []; return { sql, prepare(q) { sql.push(q); return inner.prepare(q); } }; };
+
+test('搜索在内存里按词匹配：不再每次搜索都把匹配的整行（含正文）从 D1 读出来', async () => {
+  const d = logged(makeD1(toSQL(buildRows(c, opts), schema)));
+  await get('/api/search?q=心', d); // builds the in-memory index once
+  d.sql.length = 0;
+  const j = await get('/api/search?q=心脏', d);
+  assert.ok(hit(j, 'heart'));
+  assert.ok(!d.sql.some((q) => /LIKE/.test(q)), d.sql.join('\n'));
+  assert.ok(d.sql.length <= 1, `每次搜索最多只读一次版本号：\n${d.sql.join('\n')}`);
+});
+
+test('索引缓存：并发的冷启动只建一次；同一版本号重新发布（builtAt 不同）时重建', async () => {
+  const d = logged(makeD1(toSQL(buildRows(c, opts), schema)));
+  const builds = () => d.sql.filter((q) => /search_text FROM entries/.test(q)).length;
+  const [a, b] = await Promise.all([entryIndex(d), entryIndex(d)]);
+  assert.equal(a, b); assert.equal(builds(), 1);
+  const d2 = makeD1(toSQL(buildRows(c, { ...opts, version: 'abc1234-dirty' }), schema));
+  const first = await entryIndex(d2);
+  assert.equal(await entryIndex(d2), first);
+  // Same version, newer build: what redeploying an uncommitted (-dirty) tree looks like.
+  d2.exec("UPDATE meta SET value = '2026-10-20T00:00:00Z' WHERE key = 'builtAt'");
+  assert.notEqual(await entryIndex(d2), first);
 });

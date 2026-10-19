@@ -74,3 +74,19 @@ test('reviewChanged：多行写法的 review（status/by/date 各占一行）同
   git('commit', '-qam', 're-review');
   assert.deepEqual([...reviewChanged(dir, [f])], []);
 });
+
+test('reviewChanged：git 进程数不随审核文件数增长（几百个已审核文件时不拖慢部署）', async () => {
+  const { dir, git } = await repo();
+  const rv = 'review: { status: reviewed, by: x, date: 2026-01-01 }\n';
+  const files = [];
+  for (let i = 0; i < 8; i++) { const f = `content/r${i}.yaml`; files.push(f); await writeFile(path.join(dir, f), `id: r${i}\n${rv}`); }
+  git('add', '.'); git('commit', '-q', '-m', 'review');
+  await writeFile(path.join(dir, 'content/r3.yaml'), `id: r3\nname: 改\n${rv}`);
+  git('commit', '-qam', 'edit');
+  await writeFile(path.join(dir, 'content/r5.yaml'), `id: r5\nname: 未提交\n${rv}`);
+  const count = (fs) => { let n = 0; const out = reviewChanged(dir, fs, { onGit: () => n++ }); return { n, out: [...out].sort() }; };
+  const one = count(files.slice(0, 1)), all = count(files);
+  assert.deepEqual(all.out, ['content/r3.yaml', 'content/r5.yaml']);
+  assert.ok(one.n > 0, '统计到了 git 调用');
+  assert.equal(all.n, one.n, `1 个文件 ${one.n} 次，8 个文件 ${all.n} 次`);
+});
