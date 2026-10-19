@@ -1,0 +1,39 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { streamChat, AiError } from '../worker/ai/dashscope.js';
+
+const enc = new TextEncoder();
+const sse = (chunks, status = 200) => async (url, init) => {
+  sse.last = { url, init };
+  return new Response(new ReadableStream({ start(c) { for (const x of chunks) c.enqueue(enc.encode(x)); c.close(); } }), { status });
+};
+const collect = async (it) => { const out = []; for await (const e of it) out.push(e); return out; };
+const base = { baseUrl: 'https://ds.test/compatible-mode/v1/', key: 'test-key', model: 'qwen3.8-max', messages: [{ role: 'user', content: 'hi' }], think: false };
+
+test('解析流式回答：跨块的事件、思考提示只发一次、[DONE] 结束', async () => {
+  const fetchImpl = sse([
+    'data: {"choices":[{"delta":{"reasoning_content":"想"}}]}\n\ndata: {"choices":[{"delta":{"reasoning_content":"再想"}}]}\n\ndata: {"choices":[{"del',
+    'ta":{"content":"你好"}}]}\n\n',
+    'data: {"choices":[{"delta":{"content":"。"}}]}\n\ndata: {"choices":[],"usage":{"total_tokens":9}}\n\ndata: [DONE]\n\n',
+  ]);
+  const events = await collect(streamChat({ ...base, fetchImpl }));
+  assert.deepEqual(events, [{ type: 'thinking' }, { type: 'delta', text: '你好' }, { type: 'delta', text: '。' }, { type: 'done' }]);
+  assert.equal(sse.last.url, 'https://ds.test/compatible-mode/v1/chat/completions');
+  assert.equal(sse.last.init.headers.authorization, 'Bearer test-key');
+  const body = JSON.parse(sse.last.init.body);
+  assert.equal(body.stream, true); assert.equal(body.enable_thinking, false); assert.equal(body.model, 'qwen3.8-max');
+  assert.equal(body.max_tokens, 2400); assert.equal(body.thinking_budget, undefined);
+});
+
+test('深度思考打开时带上思考预算', async () => {
+  const fetchImpl = sse(['data: [DONE]\n\n']);
+  await collect(streamChat({ ...base, think: true, fetchImpl }));
+  const body = JSON.parse(sse.last.init.body);
+  assert.equal(body.enable_thinking, true); assert.equal(body.thinking_budget, 4000);
+});
+
+test('上游错误映射为错误码；中途断开算中断', async () => {
+  await assert.rejects(collect(streamChat({ ...base, fetchImpl: sse(['{"error":{"message":"rate"}}'], 429) })), (e) => e instanceof AiError && e.code === 'busy');
+  await assert.rejects(collect(streamChat({ ...base, fetchImpl: sse(['{}'], 401) })), (e) => e.code === 'auth');
+  await assert.rejects(collect(streamChat({ ...base, fetchImpl: sse(['data: {"choices":[{"delta":{"content":"半"}}]}\n\n']) })), (e) => e.code === 'interrupted');
+});
