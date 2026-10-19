@@ -1,0 +1,19 @@
+# 英国 VetCompass 2019 年数据的单病种研究（三篇论文各报一项），放在数据页 § I 的英国部分。
+id: vetcompass-2019
+order: 10
+region: 英国
+name: VetCompass 2019 年单病种更新
+source: vc_diarrhoea19
+period: 2019
+population: clinic
+n: 犬 2,250,417 只 · 猫 1,255,130 只（1,224 家诊所）
+metric: 分母是 2019 年在 VetCompass 诊所就诊的全部动物；发病风险只计当年新发病例，患病率计当年所有病例
+kind: single
+anchor: true
+decimals: 2
+rows:
+  - [ 急性腹泻 · 1 年发病风险, dog, 8.18, 7.83, 8.55, acuteGE, vc_diarrhoea19 ]
+  - [ 全年至少剪一次指甲（操作比例，不是诊断）, dog, 5.64, 5.43, 5.86, null, vc_nail19 ]
+  - [ 糖尿病 · 1 年期患病率, cat, 0.39, 0.37, 0.42, diabetes, vc_catdm19 ]
+  - [ 糖尿病 · 1 年发病风险, cat, 0.14, 0.13, 0.16, diabetes, vc_catdm19 ]
+note: 犬的全病种排名最新仍是 2016 年样本。急性腹泻 8.18% 明显高于 2016 年“腹泻”的 3.81%，作者认为主要是编码方法不同，不代表发病翻倍[@vc_diarrhoea19]。剪指甲是“全年至少剪过一次”的比例，不能和 2016 年“指甲过长”5.52% 比较[@vc_nail19]。

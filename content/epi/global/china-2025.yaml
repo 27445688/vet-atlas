@@ -1,0 +1,14 @@
+id: china-2025
+order: 100
+region: 中国
+name: 现状：暂无可核对的全国性全病种数据
+source: cn_flutd_ins
+period: 2023-09 至 2025-02
+population: insurance
+n: 8,744 条 FLUTD 理赔（新发 7,121 例）；队列规模未核实
+metric: 全国宠物保险数据中的单病种发病风险（95% CI）
+kind: single
+decimals: 1
+rows:
+  - [ 猫下泌尿道疾病（FLUTD）· 发病风险, cat, 5.4, 5.3, 5.5, fic ]
+note: 这是目前唯一核对过的国内大样本数字，只对照了论文摘要；公猫的风险是母猫的 3 倍以上[@cn_flutd_ins]。行业白皮书发布过各病种的病例量占比，但全文付费，样本、分母和数据期间都没有公开，本站未核对，不引用其数字[@paidu_wp26]。

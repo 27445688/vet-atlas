@@ -1,0 +1,20 @@
+id: agria-2016
+order: 90
+region: 瑞典
+name: Agria Breed Profiles 第 5 版
+source: agria_abp5
+period: 2016–2021
+population: insurance
+n: 约 67.8 万只犬 · 158 万保险年
+metric: 犬就诊原因前 5；只计入超过免赔额并已赔付的就诊
+kind: ranked
+series:
+  - sp: dog
+    label: 犬
+    rows:
+      - [ 呕吐和腹泻, Vomiting and diarrhoea, acuteGE ]
+      - [ 运动系统疼痛症状, Locomotor pain symptoms, null ]
+      - [ 牙齿, Teeth, periodontal ]
+      - [ 皮肤肿瘤, Skin tumours, null ]
+      - [ 耳部感染, Ear infections, otitisExterna ]
+note: 行为问题和预防措施不在保障范围内，不会出现在统计里。Agria 对公开这些统计仍有保留，本站只引用前 5 名的文字列表[@agria_abp5]。猫：Agria 2011–2016 年投保猫研究的摘要显示，纯种猫最常见的发病大类是消化、全身、外伤、下泌尿道、皮肤和雌性生殖；摘要没有给出数值[@agria_cats]。北欧暂无数据年份在 2021 年之后的全病种公开排名。

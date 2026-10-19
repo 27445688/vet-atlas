@@ -1,0 +1,38 @@
+id: nationwide-2025
+order: 40
+region: 美国 · 北美
+name: Nationwide 宠物保险年度理赔排行
+source: nationwide26
+period: 2025
+population: insurance
+n: 超过 330 万条理赔 · 超过 100 万只投保犬猫
+metric: 理赔最多的前 10 种病，只公布排名，不公布数量或比例；右侧为 2024 年位次
+kind: ranked
+series:
+  - sp: dog
+    label: 犬
+    rows:
+      - [ 皮肤过敏, Skin Allergies, atopicDermatitis, 1 ]
+      - [ 肠胃不适/腹泻, Intestinal upset/diarrhea, acuteGE, 2 ]
+      - [ 耳道感染（外耳炎）, Ear infection, otitisExterna, 3 ]
+      - [ 关节炎, Arthritis, osteoarthritis, 4 ]
+      - [ 外伤, Trauma, null, 5 ]
+      - [ 牙病, Dental disease, periodontal, 6 ]
+      - [ 泌尿道感染, Urinary tract infection, uti, 7 ]
+      - [ 心脏病, Heart disease, mmvd, 8 ]
+      - [ 肝病, Liver disease, null, 9 ]
+      - [ 癫痫发作, Seizures, epilepsy, new ]
+  - sp: cat
+    label: 猫
+    rows:
+      - [ 肠胃不适/腹泻, Intestinal upset/diarrhea, acuteGE, 1 ]
+      - [ 泌尿道感染, Urinary tract infection, fic, 2 ]
+      - [ 肾衰竭, Kidney failure, ckd, 3 ]
+      - [ 牙病, Dental disease, periodontal, 4 ]
+      - [ 关节炎, Arthritis, osteoarthritis, 5 ]
+      - [ 甲状腺功能亢进, Overactive thyroid, hyperthyroidism, 6 ]
+      - [ 糖尿病, Diabetes, diabetes, 8 ]
+      - [ 呼吸道感染, Respiratory infection, furtd, 9 ]
+      - [ 炎症性肠病, Inflammatory bowel disease, chronicEnteropathy, 7 ]
+      - [ 皮肤过敏, Skin Allergies, null, 10 ]
+note: 皮肤过敏连续第 15 年排犬第一，前 9 名没有变化；癫痫发作首次进入犬前 10。猫的位次按原图顺序（原图未标序号）[@nationwide26]。保险“泌尿道感染”常把特发性膀胱炎、尿石和细菌感染合在一起。

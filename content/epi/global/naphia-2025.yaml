@@ -1,0 +1,42 @@
+id: naphia-2025
+order: 70
+region: 美国 · 北美
+name: NAPHIA 北美宠物保险行业汇总
+source: naphia26
+period: 2025
+population: insurance
+n: 北美投保宠物 760 万只（行业总量）
+metric: 会员公司理赔数据的汇总排名；排名依据（次数、金额还是动物数）未说明
+kind: ranked
+series:
+  - sp: dog
+    label: 犬
+    rows:
+      - [ 消化道, GI, acuteGE ]
+      - [ 外耳炎/耳道感染, Otitis / Ear Infection, otitisExterna ]
+      - [ 皮肤病（感染、肿物、皮炎）, "Skin Conditions (Infections, Mass, Dermatitis)", null ]
+      - [ 焦虑/行为/神经问题, Anxiety / Behavioral condition / Neuro Issues, null ]
+      - [ 过敏, Allergies, atopicDermatitis ]
+      - [ 肿物, Growth / Mass, null ]
+      - [ 眼与视力, Eye and Vision Disorders, null ]
+      - [ 腹泻, Diarrhea, acuteGE ]
+      - [ 泌尿道感染, Urinary Tract Infection, uti ]
+      - [ 肌肉骨骼, Musculoskeletal, null ]
+      - [ 体检/健康管理（非疾病）, Exam / Wellness, null ]
+      - [ 呕吐, Vomiting, null ]
+  - sp: cat
+    label: 猫
+    rows:
+      - [ 消化道, GI, acuteGE ]
+      - [ 牙病, Dental Disease, periodontal ]
+      - [ 泌尿道感染, Urinary Tract Infection, fic ]
+      - [ 焦虑/行为/神经问题, Anxiety / Behavioral condition / Neuro Issues, null ]
+      - [ 呼吸道, Respiratory, furtd ]
+      - [ 肾病, Kidney, ckd ]
+      - [ 外耳炎/耳道感染, Otitis / Ear Infection, otitisExterna ]
+      - [ 内分泌（甲亢）, Endocrinology (Hyperthyroidism), hyperthyroidism ]
+      - [ 呕吐, Vomiting, null ]
+      - [ 关节炎, Arthritis / Osteoarthritis, osteoarthritis ]
+      - [ 糖尿病, Diabetes, diabetes ]
+      - [ 眼与视力, Eye and Vision Disorders, null ]
+note: 犬的列表里同时有“消化道”“腹泻”“呕吐”，还混入了非疾病的“体检/健康管理”，说明这是各公司分类合并后的结果，适合作行业参考[@naphia26]。

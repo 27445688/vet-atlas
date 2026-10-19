@@ -1,0 +1,62 @@
+# 数据页 § III 跨国位次对照与 § IV 口径说明（调研见 docs/research/2026-10-epi-global.md 第 5、6 节）。
+# 单元格：[位次, 原文名称]；位次写 null 表示原文没有位次（如“计入全身性”）；整格 null 表示不在该来源公布的前 N 名里（不代表罕见）。
+notes:
+  - 只有同一来源、同一指标的数字能放在一起比较，例如 Anicom 的犬和猫、Dog Aging Project 的混种犬和纯种犬。不同国家、不同保险公司的数据只能比位次。VetCompass 患病率、保险理赔比例、主人问卷的终生患病率、连锁医院的诊断比例之间，不能共用一条数值轴。
+  - 牙病相差 5–30 倍：Banfield 2023 年就诊犬 73%、猫 64% 诊断出“牙科相关问题”[@banfield_dental24]；VetCompass 病历中犬牙周病 12.52%、猫 15.2%[@vc_dog][@vc_cat]；Dog Aging Project 混种犬牙结石终生患病率 15.00%[@dap_ormc]；Anicom 牙齿口腔理赔犬 5.7%、猫 2.3%[@anicom25]。同一个病，定义、人群和保险范围不同，数字可以差一个数量级。
+  - 同一项目内也不一定可比：VetCompass 2016 年犬“腹泻”患病率 3.81%，2019 年“急性腹泻”发病风险 8.18%，作者认为差异主要来自编码方法[@vc_diarrhoea19]。
+  - 保险看不到的问题：肥胖在 VetCompass 犬分组诊断中排第 6、猫排第 2，指甲问题犬排第 7[@vc_dog][@vc_cat]，但所有保险榜单里都没有，因为不在保障范围内；Agria 明确写出行为问题和预防不在统计内[@agria_abp5]。
+  - 年龄结构：猫的甲亢和糖尿病在 Nationwide 排第 6、第 7[@nationwide26]，在 Anicom 内分泌只有 0.9%。Anicom 按 0–12 岁标准化，日本投保猫又偏年轻，12 岁时也只有 3.5%[@anicom25]。没有年龄调整，就不能比较国家差异。
+  - 分类粒度不同：Anicom 把误食异物归入消化系统，アイペット 单列（犬第 2、猫第 4）[@ipet26]；NAPHIA 把“消化道”和“腹泻”“呕吐”并列[@naphia26]；PetSure 把猫的肾病并入泌尿问题[@petsure26]。
+  - 时间窗不同：VetCompass 是日历年；Anicom 是 2023 年度起保的合同年；Nationwide 和 PetSure 是 2025 年理赔；Agria 是 2016–2021 年合并；Dog Aging Project 是终生曾患。
+ranks:
+  dog:
+    cols:
+      - { label: 英国 VetCompass · 2016, source: vc_dog }
+      - { label: 美国 Nationwide · 2025, source: nationwide26 }
+      - { label: 北美 NAPHIA · 2025, source: naphia26 }
+      - { label: 澳大利亚 PetSure · 2025, source: petsure26 }
+      - { label: 瑞典 Agria · 2016–21, source: agria_abp5 }
+      - { label: 日本 Anicom · 2023 年度, source: anicom25 }
+      - { label: 日本 アイペット · 2025, source: ipet26 }
+      - { label: 美国 DAP · 终生（问卷）, source: dap_ormc }
+    rows:
+      - { name: 皮肤/过敏, cells: [ [ 2, Skin disorder ], [ 1, Skin Allergies ], [ 3, Skin conditions；5 Allergies ], [ 1, Skin allergy & dermatitis ], null, [ 2, 皮膚 24.8% ], [ 1, 皮膚炎；8 かゆみ ], [ 5, Seasonal allergies ] ] }
+      - { name: 耳, cells: [ [ 5, Ear disorder ], [ 3, Ear infection ], [ 2, Otitis ], [ 3, Ear infection ], [ 5, Ear infections ], [ 3, 耳 15.4% ], [ 5, 外耳炎 ], [ 8, Ear infection ] ] }
+      - { name: 消化道, cells: [ [ 3, Enteropathy ], [ 2, Intestinal upset/diarrhea ], [ 1, GI；8 Diarrhea；12 Vomiting ], [ 2, GI ], [ 1, Vomiting and diarrhoea ], [ 1, 消化器 25.6%（含误食异物） ], [ 2, 異物誤飲；4 下痢；9 胃腸炎 ], [ 6, Giardia；10 Chocolate ingestion ] ] }
+      - { name: 牙齿/口腔, cells: [ [ 1, Dental disorder ], [ 6, Dental disease ], null, [ 4, Dental ], [ 3, Teeth ], [ 9, 歯・口腔 5.7% ], [ 7, 歯周病 ], [ 1, Dental calculus；2 Extracted teeth；4 Fractured teeth ] ] }
+      - { name: 肌肉骨骼/关节, cells: [ [ 4, Musculoskeletal ], [ 4, Arthritis ], [ 10, Musculoskeletal ], [ 6, Lameness；7 Osteoarthritis ], [ 2, Locomotor pain ], [ 5, 筋骨格 10.5% ], [ 10, 膝蓋骨脱臼 ], [ 7, Osteoarthritis ] ] }
+      - { name: 肿物/肿瘤, cells: [ [ 10, Mass；11–12 Neoplasia ], null, [ 6, Growth/Mass ], [ 5, Mass lesions ], [ 4, Skin tumours ], [ null, （参考）腫瘍 6.3% ], [ 3, 腫瘍 ], null ] }
+      - { name: 外伤/咬伤, cells: [ [ 14, Traumatic injury ], [ 5, Trauma ], null, [ 8, Wounds ], null, [ null, 计入全身性（第 4，11.9%） ], null, [ 3, Dog bite ] ] }
+      - { name: 眼, cells: [ [ 8, Ophthalmological ], null, [ 7, Eye ], [ 10, Eye ], null, [ 6, 眼 9.9% ], null, null ] }
+      - { name: 泌尿, cells: [ null, [ 7, UTI ], [ 9, UTI ], null, null, [ 8, 泌尿器 6.0% ], null, null ] }
+      - { name: 心脏, cells: [ [ null, Heart disease 2.83%（未进前 15） ], [ 8, Heart disease ], null, null, null, [ 11, 循環器 4.6% ], [ 6, 心臓病 ], [ 12, Heart murmur 4.65% ] ] }
+      - { name: 肝胆胰, cells: [ null, [ 9, Liver disease ], null, null, null, [ 7, 肝胆膵 6.1% ], null, null ] }
+      - { name: 神经/行为, cells: [ [ 11, Behaviour（11–12） ], [ 10, Seizures ], [ 4, Anxiety/Behavioral/Neuro ], null, null, [ 12, 神経 3.4% ], null, null ] }
+      - { name: 肛门囊, cells: [ [ 9, Anal sac ], null, null, [ 9, Anal sac ], null, null, null, null ] }
+      - { name: 肥胖, cells: [ [ 6, Obesity ], null, null, null, null, null, null, null ] }
+      - { name: 爪/指甲, cells: [ [ 7, Claw/nail ], null, null, null, null, [ null, 计入皮肤 ], null, [ 9, Torn/broken toenail ] ] }
+  cat:
+    cols:
+      - { label: 英国 VetCompass · 2019, source: vc_cat }
+      - { label: 美国 Nationwide · 2025, source: nationwide26 }
+      - { label: 北美 NAPHIA · 2025, source: naphia26 }
+      - { label: 澳大利亚 PetSure · 2025, source: petsure26 }
+      - { label: 日本 Anicom · 2023 年度, source: anicom25 }
+      - { label: 日本 アイペット · 2025, source: ipet26 }
+    rows:
+      - { name: 消化道, cells: [ [ 4, Enteropathy ], [ 1, Intestinal upset/diarrhea；9 IBD ], [ 1, GI；9 Vomiting ], [ 1, GI ], [ 1, 消化器 14.5% ], [ 1, 下痢；4 異物誤飲；9 嘔吐 ] ] }
+      - { name: 下泌尿道, cells: [ [ 12, Urinary system ], [ 2, UTI ], [ 3, UTI ], [ 2, Urinary tract disorder（含肾） ], [ 2, 泌尿器 11.4%（含肾） ], [ 6, 膀胱炎；10 尿石症 ] ] }
+      - { name: 肾, cells: [ [ 14, Kidney ], [ 3, Kidney failure ], [ 6, Kidney ], [ null, 并入泌尿 ], [ null, 并入泌尿 ], [ 2, 腎臓病 ] ] }
+      - { name: 牙齿/口腔, cells: [ [ 1, Dental ], [ 4, Dental ], [ 2, Dental ], [ 3, Dental ], [ 9, 歯・口腔 2.3% ], [ 7, 歯周病 ] ] }
+      - { name: 皮肤/过敏, cells: [ [ 3, Skin ], [ 10, Skin Allergies ], null, [ 4, Skin allergies/dermatitis ], [ 3, 皮膚 8.0% ], [ 8, 皮膚炎 ] ] }
+      - { name: 外伤/咬伤/脓肿, cells: [ [ 7, Trauma；13 Abscess ], null, null, [ 5, Fight or bite wounds ], [ null, 计入全身性（第 4，7.5%） ], null ] }
+      - { name: 内分泌, cells: [ [ 15, Endocrine ], [ 6, Overactive thyroid；7 Diabetes ], [ 8, Hyperthyroidism；11 Diabetes ], null, [ 12, 内分泌 0.9% ], null ] }
+      - { name: 关节, cells: [ [ 11, Musculoskeletal ], [ 5, Arthritis ], [ 10, Arthritis/OA ], [ 10, OA ], [ 10, 筋骨格 2.0% ], null ] }
+      - { name: 呼吸道, cells: [ null, [ 8, Respiratory infection ], [ 5, Respiratory ], [ 7, Respiratory（含猫流感） ], [ 6, 呼吸器 5.0% ], null ] }
+      - { name: 心脏, cells: [ [ 6, Heart disease ], null, null, [ 8, Circulatory/heart ], [ 8, 循環器 2.5% ], [ 5, 心臓病 ] ] }
+      - { name: 行为/神经, cells: [ null, null, [ 4, Anxiety/Behavioral/Neuro ], [ 6, Behavioural ], [ 13, 神経 0.7%（13–14） ], null ] }
+      - { name: 耳, cells: [ null, null, [ 7, Otitis ], [ 9, Ear ], [ 7, 耳 2.7% ], null ] }
+      - { name: 眼, cells: [ [ 10, Ophthalmological ], null, [ 12, Eye ], null, [ 5, 眼 6.1% ], null ] }
+      - { name: 肥胖/消瘦, cells: [ [ 2, Obesity；9 Thin/underweight ], null, null, null, null, null ] }
+      - { name: 寄生虫, cells: [ [ 5, Parasite infestation ], null, null, null, [ null, 外寄生虫计入皮肤 ], null ] }
+      - { name: 肿瘤, cells: [ null, null, null, null, [ null, （参考）腫瘍 2.0% ], [ 3, 腫瘍 ] ] }

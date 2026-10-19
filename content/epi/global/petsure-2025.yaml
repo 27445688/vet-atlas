@@ -1,0 +1,45 @@
+id: petsure-2025
+order: 80
+region: 澳大利亚
+name: PetSure Pet Health Monitor 2026
+source: petsure26
+period: 2025
+population: insurance
+n: 未披露
+metric: 2025 年理赔最多的前 10 种病（截至 2026-03 的数据），排名依据（次数还是动物数）未披露
+kind: ranked
+series:
+  - sp: dog
+    label: 犬
+    rows:
+      - [ 皮肤过敏与皮炎, Skin allergy and Dermatitis, atopicDermatitis ]
+      - [ 胃肠病（呕吐、腹泻）, Gastrointestinal Conditions – vomiting and diarrhoea, acuteGE ]
+      - [ 耳道感染, Ear Infection, otitisExterna ]
+      - [ 牙病, Dental Conditions, periodontal ]
+      - [ 肿物, Mass Lesions (lumps and bumps), null ]
+      - [ 肌肉骨骼（跛行）, Musculoskeletal condition – lameness, null ]
+      - [ 骨关节炎, Osteoarthritis, osteoarthritis ]
+      - [ 外伤与打斗/咬伤, Wounds from traumatic injuries and fights/bites, biteWounds ]
+      - [ 肛门囊疾病, Anal sac disorder, analSac ]
+      - [ 常见眼病（角膜溃疡、结膜炎、干眼）, "Common eye conditions – corneal ulcers, conjunctivitis and dry eyes", cornealUlcer ]
+  - sp: cat
+    label: 猫
+    rows:
+      - [ 胃肠病（呕吐、腹泻）, Gastrointestinal Conditions – vomiting and diarrhoea, acuteGE ]
+      - [ 泌尿道疾病（含肾病）, Urinary tract disorder, fic ]
+      - [ 牙病, Dental Conditions, periodontal ]
+      - [ 皮肤过敏与皮炎, Skin allergies and dermatitis, null ]
+      - [ 打斗/咬伤, Fight or bite wounds, catBiteAbscess ]
+      - [ 行为异常与治疗, Behavioural abnormality and therapy, null ]
+      - [ 呼吸道（咳嗽、喷嚏、猫流感）, Respiratory conditions – coughing sneezing and cat flu, furtd ]
+      - [ 循环/心脏病, Circulatory/heart conditions, hcm ]
+      - [ 耳道感染, Ear Infections, null ]
+      - [ 骨关节炎, Osteoarthritis, osteoarthritis ]
+tables:
+  - title: 各年龄段前 3 位
+    head: [ 年龄段, 犬, 猫 ]
+    rows:
+      - [ 1 岁以下, 消化问题 → 皮肤病 → 耳病, 消化问题 → 呼吸道与传染病 → 眼病 ]
+      - [ 1–8 岁, 皮肤病 → 消化问题 → 耳病, 消化问题 → 泌尿问题 → 牙病 ]
+      - [ 8 岁以上, 皮肤病 → 消化问题 → 关节炎, 消化问题 → 泌尿问题（含肾病） → 牙病 ]
+note: PetSure 为澳大利亚 20 多个合作品牌承保和管理保单。猫的“泌尿道疾病”包含肾病[@petsure26]。

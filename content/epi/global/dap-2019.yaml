@@ -1,0 +1,39 @@
+id: dap-2019
+order: 50
+region: 美国 · 北美
+name: Dog Aging Project 主人报告的疾病
+source: dap_ormc
+period: 2019-12 至 2020-12 入组
+population: survey
+n: 27,541 只犬（混种 13,923 · 纯种 13,618）
+metric: 主人报告“这只犬曾经患过”的终生患病率；是问卷结果，不是兽医诊断
+kind: rate
+decimals: 2
+series:
+  - sp: dog
+    label: 混种犬
+    rows:
+      - [ 牙结石, Dental calculus, 15.00, periodontal ]
+      - [ 拔过牙, Extracted teeth, 13.48, null ]
+      - [ 被犬咬伤, Dog bite, 11.94, biteWounds ]
+      - [ 牙折, Fractured teeth, 7.16, toothFracture ]
+      - [ 季节性过敏, Seasonal allergies, 7.14, atopicDermatitis ]
+      - [ 贾第虫, Giardia, 6.84, giardiasis ]
+      - [ 骨关节炎, Osteoarthritis, 6.52, osteoarthritis ]
+      - [ 耳道感染, Ear infection, 6.18, otitisExterna ]
+      - [ 指甲撕裂/断裂, Torn or broken toenail, 5.66, null ]
+      - [ 误食巧克力, Chocolate ingestion, 5.36, chocolate ]
+  - sp: dog
+    label: 纯种犬
+    rows:
+      - [ 牙结石, Dental calculus, 14.77, periodontal ]
+      - [ 拔过牙, Extracted teeth, 5.95, null ]
+      - [ 被犬咬伤, Dog bite, 9.58, biteWounds ]
+      - [ 牙折, Fractured teeth, 5.95, toothFracture ]
+      - [ 季节性过敏, Seasonal allergies, 6.49, atopicDermatitis ]
+      - [ 贾第虫, Giardia, 7.39, giardiasis ]
+      - [ 骨关节炎, Osteoarthritis, 6.38, osteoarthritis ]
+      - [ 耳道感染, Ear infection, 8.36, otitisExterna ]
+      - [ 指甲撕裂/断裂, Torn or broken toenail, 4.83, null ]
+      - [ 误食巧克力, Chocolate ingestion, 4.01, chocolate ]
+note: 按混种犬患病率排序，取前 10；论文没有全体合并的数据。主人没有报告任何疾病的比例：纯种 22.26%，混种 20.74%。原文表 2 中纯种犬“拔过牙”和“牙折”同为 5.95%，可能是笔误[@dap_ormc]。

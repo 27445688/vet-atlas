@@ -1,0 +1,38 @@
+id: ipet-2025
+order: 30
+region: 日本
+name: 第一アイペット 伤病排行 2026
+source: ipet26
+period: 2025
+population: insurance
+n: 未披露（抽样）
+metric: 按保险金请求数据抽样统计的伤病排名（门诊、住院、手术合计），只有排名，排名依据未说明
+kind: ranked
+series:
+  - sp: dog
+    label: 犬
+    rows:
+      - [ 皮炎, 皮膚炎, atopicDermatitis ]
+      - [ 误食异物, 異物誤飲, gifb ]
+      - [ 肿瘤, 腫瘍, null ]
+      - [ 腹泻, 下痢, acuteGE ]
+      - [ 外耳炎, 外耳炎, otitisExterna ]
+      - [ 心脏病, 心臓病, mmvd ]
+      - [ 牙周病, 歯周病, periodontal ]
+      - [ 瘙痒, かゆみ, null ]
+      - [ 胃肠炎, 胃腸炎, acuteGE ]
+      - [ 髌骨脱位, 膝蓋骨脱臼, mpl ]
+  - sp: cat
+    label: 猫
+    rows:
+      - [ 腹泻, 下痢, acuteGE ]
+      - [ 肾病, 腎臓病, ckd ]
+      - [ 肿瘤, 腫瘍, null ]
+      - [ 误食异物, 異物誤飲, gifb ]
+      - [ 心脏病, 心臓病, hcm ]
+      - [ 膀胱炎, 膀胱炎, fic ]
+      - [ 牙周病, 歯周病, periodontal ]
+      - [ 皮炎, 皮膚炎, null ]
+      - [ 呕吐, 嘔吐, null ]
+      - [ 尿石症, 尿石症, urolithiasis ]
+note: 手术榜犬猫第 1 都是肿瘤，第 2 都是牙周病。分年龄：犬 0–6 岁第 1 是误食异物，7 岁以上是肿瘤；猫 0 岁是腹泻，1–6 岁是误食异物，7 岁以上是肾病[@ipet26]。

@@ -1,0 +1,15 @@
+id: banfield-2023
+order: 60
+region: 美国 · 北美
+name: Banfield 连锁医院牙科报告
+source: banfield_dental24
+period: 2023
+population: hospital
+n: 300 多万只宠物 · 1,000 多家医院
+metric: 当年就诊动物中被诊断出“牙科相关问题”的比例；原文没有给出定义
+kind: single
+decimals: 0
+rows:
+  - [ 就诊犬中诊断出牙科相关问题, dog, 73, null, null, periodontal ]
+  - [ 就诊猫中诊断出牙科相关问题, cat, 64, null, null, periodontal ]
+note: 同样是“牙病”，英国 VetCompass 犬牙周病患病率 12.52%[@vc_dog]，日本 Anicom 犬牙齿口腔理赔 5.7%[@anicom25]，这里是 73%[@banfield_dental24]。定义、人群和数据来源不同，数字可以差一个数量级。

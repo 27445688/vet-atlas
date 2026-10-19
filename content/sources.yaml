@@ -11,6 +11,9 @@ tiers:
   D:
     name: D 级 · 国内标准与行业文件
     desc: 国内主管部门与行业协会发布的标准、指南。
+  E:
+    name: E 级 · 行业数据
+    desc: 保险公司、连锁医院和行业协会发布的统计。样本大、更新快，但未经同行评议，分母和排名依据常不公开，只适合看位次和趋势。
 sources:
   - id: nav
     tier: A
@@ -242,3 +245,127 @@ sources:
   - { id: prc_adl, tier: D, title: 《中华人民共和国动物防疫法》（2021 年修订）, who: 全国人民代表大会常务委员会, year: 2021, note: 2021 年 5 月 1 日起施行 }
   - { id: aaha_behavior, tier: A, title: 2015 AAHA Canine and Feline Behavior Management Guidelines, who: "Hammerle M, Horst C, Levine E, et al.", year: 2015, journal: "J Am Anim Hosp Assoc 51(4):205–221" }
   - { id: isfm_env, tier: A, title: AAFP and ISFM Feline Environmental Needs Guidelines, who: "Ellis SLH, Rodan I, Carney HC, et al.", year: 2013, journal: "J Feline Med Surg 15(3):219–230" }
+  # —— 数据页：全球流行病学（调研见 docs/research/2026-10-epi-global.md）——
+  - id: vc_diarrhoea19
+    tier: C
+    verified: true
+    title: Epidemiology and clinical management of acute diarrhoea in dogs under primary veterinary care in the UK
+    who: O'Neill DG, Prisk LJ, Brodbelt DC, Church DB, Allerton F
+    year: 2025
+    journal: PLoS ONE 20(6):e0324203
+    doi: 10.1371/journal.pone.0324203
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12156985/
+    note: VetCompass，2019 年英国 2,250,417 只在诊犬；急性腹泻 1 年发病风险 8.18%（95% CI 7.83–8.55）（CC BY 4.0）
+  - id: vc_nail19
+    tier: C
+    verified: true
+    title: Epidemiology and clinical management of nail clipping in dogs under UK primary veterinary care
+    who: Ahmed LA, Somarriba M, Brodbelt DC, Church DB, O'Neill DG
+    year: 2025
+    journal: Journal of Small Animal Practice 66(12):925–933
+    doi: 10.1111/jsap.70002
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12686259/
+    note: VetCompass，2019 年 1,224 家诊所；全年至少剪一次指甲的比例 5.64%（95% CI 5.43–5.86）（CC BY 4.0）
+  - id: vc_catdm19
+    tier: C
+    verified: true
+    title: Frequency, risk factors, and mortality for diabetes mellitus in cats under primary veterinary care in the United Kingdom in 2019
+    who: Waite O, Gostelow R, Wright E, Jepson RE, Brodbelt DC, O'Neill DG
+    year: 2025
+    journal: Journal of Veterinary Internal Medicine 39(4):e70161
+    doi: 10.1111/jvim.70161
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12171992/
+    note: VetCompass，2019 年 1,255,130 只在诊猫（论文标题误作 1,225,130）；患病率 0.39%（0.37–0.42），发病风险 0.14%（0.13–0.16）（CC BY 4.0）
+  - id: dap_ormc
+    tier: C
+    verified: true
+    title: Lifetime prevalence of owner-reported medical conditions in the 25 most common dog breeds in the Dog Aging Project pack
+    who: Forsyth KK, McCoy BM, Schmid SM, Promislow DEL, Snyder-Mackler N, DAP Consortium, Creevy KE
+    year: 2023
+    journal: Frontiers in Veterinary Science 10:1140417
+    doi: 10.3389/fvets.2023.1140417
+    url: https://www.frontiersin.org/journals/veterinary-science/articles/10.3389/fvets.2023.1140417/full
+    note: 美国 Dog Aging Project 主人问卷，2019-12 至 2020-12 入组 27,541 只犬；主人报告的终生患病率（CC BY 4.0）
+  - id: cn_flutd_ins
+    tier: C
+    verified: false
+    title: Retrospective survival analysis of feline lower urinary tract disease in China using insurance data
+    who: Zhang K, Laven R, Wang C, Li B, Li M, Yang DA
+    year: 2026
+    journal: The Veterinary Journal 317:106673
+    doi: 10.1016/j.tvjl.2026.106673
+    url: https://pubmed.ncbi.nlm.nih.gov/42000031/
+    note: 中国全国宠物保险数据（2023-09-24 至 2025-02-25）；FLUTD 发病风险 5.4%（CI 5.3–5.5），每千猫年 37.9；数字只对照了摘要，全文未获取
+  - id: agria_cats
+    tier: C
+    verified: false
+    title: "Morbidity of insured Swedish cats between 2011 and 2016: Comparing disease risk in domestic crosses and purebreds"
+    who: Hadar BN, Bonnett BN, Poljak Z, Bernardo TM
+    year: 2023
+    journal: Veterinary Record 192(12):e2778
+    doi: 10.1002/vetr.2778
+    note: Agria 投保猫 2011–2016，超过 160 万猫年；只核对了摘要（CC BY-NC）
+  - id: nationwide26
+    tier: E
+    verified: true
+    title: Chronic conditions dominate this year's list of most common and expensive pet health problems
+    who: Nationwide Mutual Insurance Company
+    year: 2026
+    url: https://news.nationwide.com/chronic-conditions-dominate-this-years-list-of-most-common-and-expensive-pet-health-problems/
+    note: 美国宠物保险，2025 年超过 330 万条犬猫理赔、超过 100 万只投保宠物；只公布前 10 排名，无比例；2024 年位次取自 2025-03-19 的上一期新闻稿
+  - id: naphia26
+    tier: E
+    verified: true
+    title: State of the Industry Report 2026 — Highlights
+    who: North American Pet Health Insurance Association (NAPHIA)
+    year: 2026
+    url: https://naphia.org/wp-content/uploads/2026/06/NAPHIA_SOI2026_Report_HIGHLIGHTS_26-06-24.pdf
+    note: 美国与加拿大 2025 日历年，会员公司理赔数据；第 28 页 Most Common Medical Conditions；排名依据未说明
+  - id: banfield_dental24
+    tier: E
+    verified: true
+    title: "State of Pet Dental Health: Significant Majority of U.S. Dogs and Cats Have Oral Health Issues"
+    who: Banfield Pet Hospital
+    year: 2024
+    url: https://www.banfield.com/about-banfield/newsroom/press-releases/2024/state-of-pet-dental-health
+    note: 美国 Banfield 连锁 1,000 多家医院、300 多万只宠物；2023 年就诊犬 73%、猫 64% 诊断出牙科相关问题；原文未给出定义
+  - id: petsure26
+    tier: E
+    verified: true
+    title: Top Dog / Top Cat Health Conditions of 2025（Pet Health Monitor 2026）
+    who: PetSure (Australia) Pty Ltd
+    year: 2026
+    url: https://petsure.com.au/pet-health-monitor/
+    note: 澳大利亚 2025 年 PetSure 理赔数据（截至 2026-03）；犬猫各前 10 及分年龄段排名；样本量与排名依据未披露
+  - id: agria_abp5
+    tier: E
+    verified: true
+    title: Agria Breed Profiles, version 5, 2016–2021
+    who: Forsberg A, Agria Djurförsäkring
+    year: 2024
+    url: https://dogwellnet.com/applications/core/interface/file/attachment.php?id=7528&key=e58d627da44ab26cbfab453ca72ebd5f
+    note: 瑞典 Agria 投保犬 2016–2021（约 67.8 万只、158 万保险年）；IDHW 2024 赫尔辛基报告第 12 页前 5 位就诊原因；Agria 对公开发布仍有保留，本站只引用文字列表
+  - id: anicom25
+    tier: E
+    verified: true
+    title: アニコム 家庭どうぶつ白書 2025
+    who: アニコム ホールディングス株式会社
+    year: 2025
+    url: https://www.anicom-page.com/hakusho/
+    note: 日本 Anicom 保险，2023 年度起保的一年期合同，犬 741,919、猫 258,436 只；疾病大类“请求割合”（0–12 岁年龄标准化），参考资料 p.78–79；『アニコム家庭どうぶつ白書2025』より
+  - id: ipet26
+    tier: E
+    verified: true
+    title: 保険金請求が多いペットの傷病ランキング2026
+    who: 第一アイペット損害保険株式会社
+    year: 2026
+    url: https://prtimes.jp/main/html/rd/p/000000233.000046213.html
+    note: 日本 2025 年 1–12 月理赔（按支付日）抽样统计；犬猫各前 10 位伤病，只有排名
+  - id: paidu_wp26
+    tier: E
+    verified: false
+    title: 《2026年中国宠物行业白皮书（消费报告）》
+    who: 派读宠物行业大数据平台
+    year: 2026
+    url: https://business.cctv.com/2026/01/05/ARTIdmv2AWmVeRVodaZYLOvQ260105.shtml
+    note: 仅见央视网转载的发布会摘要；报告全文付费，样本与口径未核对，本站不引用其数字
