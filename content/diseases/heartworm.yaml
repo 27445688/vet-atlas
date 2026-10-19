@@ -1,0 +1,33 @@
+id: heartworm
+name: 心丝虫病
+en: Heartworm disease
+system: cardiovascular
+species: [ dog, cat ]
+urgency: urgent
+order: 440
+aliases: [ 犬恶丝虫, 心丝虫, 犬心丝虫, Dirofilaria ]
+structures: [ pulmonaryArteries, heart ]
+figure: { structures: [ pulmonaryArteries, heart ] }
+summary: 由犬恶丝虫（Dirofilaria immitis）引起、经蚊虫传播的寄生虫病。成虫寄生在肺动脉和右心，造成肺动脉内膜损伤和肺动脉高压，严重时导致右心衰竭或腔静脉综合征。猫也可感染，但表现与犬不同。[@ahs_hw]
+risk: 蚊虫多的地区和季节；未规律使用预防药；户外犬。[@ahs_hw]
+signs:
+  - 轻症常无症状，多在筛查时发现[@ahs_hw]
+  - 咳嗽、运动不耐受、体重下降[@ahs_hw]
+  - 重症出现腹水等右心衰竭表现、晕厥[@ahs_hw]
+  - 腔静脉综合征：突发虚弱、血红蛋白尿、休克，属急症[@ahs_hw]
+  - 猫：咳嗽、呼吸困难、呕吐，或突然死亡[@ahs_hw]
+dx:
+  - 犬以成虫抗原检测为主，结合血液微丝蚴检查；美国心丝虫学会建议定期筛查[@ahs_hw]
+  - 胸部 X 线片和心脏超声评估肺动脉和右心改变[@ahs_hw]
+  - 猫的诊断较难，需结合抗原、抗体、胸部影像和心脏超声综合判断[@ahs_hw]
+tx:
+  - 犬按美国心丝虫学会推荐的分阶段方案治疗（先针对沃尔巴克氏体和幼虫，再杀成虫），治疗期间严格限制运动以减少肺栓塞；具体药物与剂量按指南和处方集[@ahs_hw]
+  - 腔静脉综合征需要尽快经颈静脉取出虫体[@ahs_hw]
+  - 猫目前没有获批的杀成虫治疗，以对症支持和预防为主[@ahs_hw]
+prognosis: 早期发现并规范治疗的犬预后好；重度肺动脉病变、右心衰竭或腔静脉综合征预后谨慎。[@ahs_hw]
+tips:
+  - 预防远比治疗容易：在流行地区全年规范使用预防药，开始预防前先筛查[@ahs_hw]
+  - 治疗期间限制运动是关键，出院时要和主人讲清楚[@ahs_hw]
+diff: 猫是非适宜宿主，虫体少、寿命短，但可引起严重的肺部炎症反应（心丝虫相关呼吸道疾病，HARD），且没有安全的杀成虫治疗。[@ahs_hw]
+sources: [ ahs_hw ]
+review: { status: pending, by: null, date: null }

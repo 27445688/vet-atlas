@@ -1,0 +1,31 @@
+id: demodicosis
+name: 蠕形螨病
+en: Demodicosis
+system: integument
+species: [ dog ]
+urgency: routine
+order: 490
+aliases: [ 蠕形螨, 毛囊虫, 毛囊螨, 红疥 ]
+structures: [ skin ]
+figure: { structures: [ skin ] }
+summary: 犬蠕形螨是犬皮肤毛囊内的正常寄居者，当免疫状态异常时大量繁殖，引起毛囊炎和脱毛。分为局部型和全身型；幼年发病多与遗传有关，成年才首次发病时要查找潜在疾病。[@wavd_demodex]
+risk: 幼犬（某些品种更易发）；成年犬的库欣综合征、甲状腺功能减退、肿瘤，或使用免疫抑制药。[@wavd_demodex]
+signs:
+  - 眼周、口周、前肢等处的局灶性脱毛、红斑、鳞屑[@wavd_demodex]
+  - 全身型：大面积脱毛、毛囊炎，常继发细菌感染，可伴瘙痒和疼痛[@wavd_demodex]
+  - 爪部受累时指间肿胀（蠕形螨性足皮炎）[@wavd_demodex]
+dx:
+  - 深层皮肤刮片（挤压皮肤后刮至轻微渗血）或拔毛镜检找到螨虫[@wavd_demodex]
+  - 爪部病变可用胶带压片或活检[@wavd_demodex]
+  - 成年发病时筛查内分泌病、肿瘤和用药史[@wavd_demodex]
+tx:
+  - 幼犬局部型多可自愈，可先观察复查[@wavd_demodex]
+  - 全身型使用有效的杀螨药物（如异噁唑啉类，具体药物与剂量按指南和处方集），同时治疗继发感染[@wavd_demodex]
+  - 治疗至复查刮片连续阴性后再巩固一段时间[@wavd_demodex]
+prognosis: 现代杀螨药使多数全身型病例可治愈；成年犬的预后取决于潜在疾病。[@wavd_demodex]
+tips:
+  - 犬蠕形螨不会传染给人和其他健康犬，可以安抚主人[@wavd_demodex]
+  - 幼年发病的全身型犬不建议用于繁殖[@wavd_demodex]
+diff: 猫的蠕形螨病少见，其中戈托伊蠕形螨（D. gatoi）具有传染性并引起瘙痒。[@wavd_demodex]
+sources: [ wavd_demodex ]
+review: { status: pending, by: null, date: null }

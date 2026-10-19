@@ -1,0 +1,33 @@
+id: kennelCough
+name: 犬传染性呼吸道疾病综合征
+en: Canine infectious respiratory disease complex
+system: respiratory
+species: [ dog ]
+urgency: routine
+order: 410
+aliases: [ 犬窝咳, 窝咳, 犬舍咳, CIRDC, 传染性气管支气管炎, 支气管败血鲍特菌, 犬流感 ]
+structures: [ trachea, larynx, lungs ]
+figure: { structures: [ trachea, larynx ] }
+summary: 由多种病毒和细菌（犬副流感病毒、犬腺病毒 2 型、支气管败血鲍特菌、犬呼吸道冠状病毒、犬流感病毒、支原体等）单独或混合感染引起的高度传染性呼吸道综合征，常在寄养、训练、收容等犬只聚集的场所暴发。多数病例是自限性的气管支气管炎。[@iscaid_resp][@msd]
+risk: 寄养、美容、训练班、收容所等聚集环境；幼犬；未接种相关疫苗；短头品种及有基础气道病的犬。[@msd]
+signs:
+  - 突发、响亮的干咳或“鹅叫样”咳嗽，咳后常干呕，像“嗓子里卡了东西”[@msd]
+  - 按压气管容易诱发咳嗽[@msd]
+  - 多数犬精神、食欲正常，体温正常或轻度升高[@iscaid_resp]
+  - 出现精神沉郁、厌食、发热、呼吸急促或湿啰音时，警惕继发肺炎[@iscaid_resp]
+dx:
+  - 以近期接触其他犬的病史和典型表现为主作出诊断[@iscaid_resp]
+  - 有全身症状或病程较长时，拍胸部 X 线片评估肺炎[@iscaid_resp]
+  - 聚集性暴发或病情严重时，可做呼吸道病原 PCR 组合检测[@msd]
+tx:
+  - 精神食欲好、无发热的轻症犬多为自限性，以休息、隔离和支持治疗为主；ISCAID 指南建议这类犬可先观察约 10 天，不常规使用抗菌药[@iscaid_resp]
+  - 用胸背带代替项圈，避免牵拉气管；减少兴奋和剧烈运动[@msd]
+  - 出现发热、精神沉郁、脓性鼻液或影像学提示肺炎时，按细菌性肺炎处理并复查[@iscaid_resp]
+prognosis: 多数在 1–3 周内自行恢复；幼犬、老年犬和免疫力低下的犬可能发展为肺炎。[@msd]
+tips:
+  - 接诊咳嗽犬时先问：最近一两周有没有去寄养、美容或狗狗聚集的地方[@msd]
+  - 病犬在候诊区隔离，接触后洗手、消毒台面，避免院内传播[@msd]
+  - 副流感、支气管败血鲍特菌等疫苗按生活方式选择，可减轻症状但不能完全预防[@wsava_vacc]
+diff: 猫的上呼吸道感染以疱疹病毒和杯状病毒为主，见 [[furtd]]；支气管败血鲍特菌也可感染猫。[@msd]
+sources: [ iscaid_resp, msd, wsava_vacc ]
+review: { status: pending, by: null, date: null }

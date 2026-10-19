@@ -1,0 +1,30 @@
+id: dermatophytosis
+name: 皮肤真菌病
+en: Dermatophytosis
+system: integument
+species: [ cat, dog ]
+urgency: routine
+order: 480
+aliases: [ 猫癣, 狗癣, 癣, 真菌感染, 犬小孢子菌, 皮肤真菌 ]
+structures: [ skin ]
+figure: { structures: [ skin ] }
+summary: 由皮肤癣菌（犬猫以犬小孢子菌最常见）感染毛发和角质层引起的传染性皮肤病，属于人畜共患病。猫，尤其是幼猫和长毛猫，是最主要的感染来源。[@wavd_derm]
+risk: 幼猫、长毛猫；收容所和多猫环境；免疫力低下；新近领养。[@wavd_derm]
+signs:
+  - 圆形或不规则的脱毛斑，伴鳞屑、断毛[@wavd_derm]
+  - 瘙痒程度不一[@wavd_derm]
+  - 猫可表现为粟粒状皮炎，或几乎看不到病变的带菌状态[@wavd_derm]
+dx:
+  - 伍德灯检查：犬小孢子菌感染的毛干可发出苹果绿色荧光，但并非所有病例都有[@wavd_derm]
+  - 毛发镜检、真菌培养（牙刷法采样）或 PCR；培养也用于判断治愈[@wavd_derm]
+tx:
+  - 局部治疗与全身抗真菌药联合使用（具体药物与剂量按指南和处方集）[@wavd_derm]
+  - 环境清洁同样重要：清除毛发碎屑、反复清洁和消毒[@wavd_derm]
+  - 治疗到复查培养转阴为止，而不是只看症状消失[@wavd_derm]
+prognosis: 免疫正常的动物预后良好，但治疗通常需要数周到数月。[@wavd_derm]
+tips:
+  - 提醒主人这是人畜共患病，家中儿童和皮肤有破损的人注意防护[@wavd_derm]
+  - 住院时与其他动物隔离，诊疗台和器械用后消毒[@wavd_derm]
+diff: 猫更常见，也更容易成为无症状带菌者；犬的病变常较局限。[@wavd_derm]
+sources: [ wavd_derm, msd ]
+review: { status: pending, by: null, date: null }

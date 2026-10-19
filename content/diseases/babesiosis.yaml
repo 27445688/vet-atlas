@@ -1,0 +1,31 @@
+id: babesiosis
+name: 犬巴贝斯虫病
+en: Canine babesiosis
+system: lymphatic
+species: [ dog ]
+urgency: urgent
+order: 550
+aliases: [ 巴贝斯虫, 焦虫病, 犬焦虫, 吉氏巴贝斯虫 ]
+structures: [ spleen ]
+figure: { structures: [ spleen ] }
+summary: 由巴贝斯虫寄生于红细胞内引起的原虫病，主要经蜱传播，导致溶血性贫血。吉氏巴贝斯虫等虫种也可经打斗咬伤或输血传播。[@msd][@ettinger]
+risk: 蜱暴露；打斗咬伤；输入未经筛查的血液。[@msd]
+signs:
+  - 发热、精神沉郁、厌食[@msd]
+  - 黏膜苍白或黄染，尿色深[@msd]
+  - 脾脏肿大[@msd]
+  - 重症可出现急性肾损伤、凝血障碍等多器官受累[@msd]
+dx:
+  - 血涂片（最好取外周毛细血管血）在红细胞内找到虫体[@msd]
+  - PCR 可提高检出率并鉴定虫种，指导用药[@msd]
+  - 血常规示再生性贫血、血小板减少[@msd]
+tx:
+  - 根据虫种选择抗原虫药物（具体药物与剂量按处方集）[@msd]
+  - 支持治疗，严重贫血时输血[@msd]
+prognosis: 及时治疗多数可恢复，但部分虫种难以彻底清除，动物可能长期带虫；合并器官衰竭时预后差。[@msd]
+tips:
+  - 溶血性贫血的犬一定要做血涂片并问清蜱接触史[@msd]
+  - 供血犬要筛查巴贝斯虫等血源性病原[@msd]
+diff: 本条讨论犬；猫巴贝斯虫病在国内少见。[@msd]
+sources: [ msd, ettinger ]
+review: { status: pending, by: null, date: null }

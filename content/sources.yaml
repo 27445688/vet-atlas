@@ -221,3 +221,21 @@ sources:
     who: 中国兽医协会 兽医神经（小动物）专科、兽医骨科（小动物）专科
     year: 2026
     note: 据媒体 2026 年 7–8 月报道；原文待获取后核对
+  - { id: acvim_lepto, tier: A, title: Updated ACVIM consensus statement on leptospiral infections in dogs, who: "Sykes JE, Francey T, Schuller S, et al.", year: 2023, journal: "J Vet Intern Med 37(6):1966–1982" }
+  - { id: ahs_hw, tier: A, title: "Current Canine Guidelines for the Prevention, Diagnosis, and Management of Heartworm (Dirofilaria immitis) Infection in Dogs", who: American Heartworm Society, year: 2024, url: "https://www.heartwormsociety.org/veterinary-resources/american-heartworm-society-guidelines" }
+  - { id: aafp_retro, tier: A, title: 2020 AAFP Feline Retrovirus Testing and Management Guidelines, who: "Little S, Levy J, Hartmann K, et al.", year: 2020, journal: "J Feline Med Surg 22(1):5–30" }
+  - { id: wavd_derm, tier: A, title: "Diagnosis and treatment of dermatophytosis in dogs and cats: Clinical Consensus Guidelines of the World Association for Veterinary Dermatology", who: "Moriello KA, Coyner K, Paterson S, Mignon B", year: 2017, journal: "Vet Dermatol 28(3):266–e68" }
+  - { id: wavd_demodex, tier: A, title: "Diagnosis and treatment of demodicosis in dogs and cats: Clinical consensus guidelines of the World Association for Veterinary Dermatology", who: "Mueller RS, Rosenkrantz W, Bensignor E, et al.", year: 2020, journal: "Vet Dermatol 31(1)" }
+  - { id: iscaid_pyoderma, tier: A, title: Guidelines for the diagnosis and antimicrobial therapy of canine superficial bacterial folliculitis (ISCAID), who: "Hillier A, Lloyd DH, Weese JS, et al.", year: 2014, journal: "Vet Dermatol 25(3):163–e43" }
+  - { id: iscaid_uti, tier: A, title: ISCAID guidelines for the diagnosis and management of bacterial urinary tract infections in dogs and cats, who: "Weese JS, Blondeau J, Boothe D, et al.", year: 2019, journal: "Vet J 247:8–25" }
+  - { id: iscaid_resp, tier: A, title: Antimicrobial use guidelines for treatment of respiratory tract disease in dogs and cats (ISCAID), who: "Lappin MR, Blondeau J, Boothe D, et al.", year: 2017, journal: "J Vet Intern Med 31(2):279–294" }
+  - { id: esccap_worms, tier: A, title: "ESCCAP Guideline 01: Worm Control in Dogs and Cats, 6th ed.", who: European Scientific Counsel Companion Animal Parasites, year: 2021, url: "https://www.esccap.org/guidelines/gl1/" }
+  - { id: acvim_imha_dx, tier: A, title: ACVIM consensus statement on the diagnosis of immune-mediated hemolytic anemia in dogs and cats, who: "Garden OA, Kidd L, Mexas AM, et al.", year: 2019, journal: "J Vet Intern Med 33(2):313–334" }
+  - { id: acvim_imha_tx, tier: A, title: ACVIM consensus statement on the treatment of immune-mediated hemolytic anemia in dogs, who: "Swann JW, Garden OA, Fellman CL, et al.", year: 2019, journal: "J Vet Intern Med 33(3):1141–1172" }
+  - { id: acvim_hepatitis, tier: A, title: ACVIM consensus statement on the diagnosis and treatment of chronic hepatitis in dogs, who: "Webster CRL, Center SA, Cullen JM, et al.", year: 2019, journal: "J Vet Intern Med 33(3):1173–1200" }
+  - { id: iris_aki, tier: A, title: IRIS Grading of Acute Kidney Injury, who: International Renal Interest Society, year: 2016, url: "http://www.iris-kidney.com/guidelines/grading.html" }
+  - { id: aaha_onc, tier: A, title: 2016 AAHA Oncology Guidelines for Dogs and Cats, who: "Biller B, Berg J, Garrett L, et al.", year: 2016, journal: "J Am Anim Hosp Assoc 52(4):181–204" }
+  - { id: abcd_fiss, tier: A, title: "Feline injection-site sarcoma: ABCD guidelines on prevention and management", who: "Hartmann K, Day MJ, Thiry E, et al.", year: 2015, journal: "J Feline Med Surg 17(7):606–613" }
+  - { id: esvc_dcm, tier: A, title: Proposed guidelines for the diagnosis of canine idiopathic dilated cardiomyopathy, who: "Dukes-McEwan J, Borgarelli M, Tidholm A, Vollmar AC, Häggström J", year: 2003, journal: "J Vet Cardiol 5(2):7–19" }
+  - { id: gelatt, tier: B, title: "Veterinary Ophthalmology, 6th ed.", who: "Gelatt KN, Ben-Shlomo G, Gilger BC, et al. (eds)", year: 2021, note: Wiley-Blackwell }
+  - { id: prc_adl, tier: D, title: 《中华人民共和国动物防疫法》（2021 年修订）, who: 全国人民代表大会常务委员会, year: 2021, note: 2021 年 5 月 1 日起施行 }

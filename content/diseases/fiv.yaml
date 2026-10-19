@@ -1,0 +1,30 @@
+id: fiv
+name: 猫免疫缺陷病毒感染
+en: Feline immunodeficiency virus infection
+system: lymphatic
+species: [ cat ]
+urgency: routine
+order: 460
+aliases: [ 猫艾滋, FIV, 猫免疫缺陷病毒 ]
+structures: [ lymphNodes, teeth ]
+figure: { structures: [ lymphNodes ] }
+summary: 猫免疫缺陷病毒（FIV）是一种慢病毒，主要通过打斗咬伤传播。感染后可多年无症状，随后逐渐出现免疫功能下降，表现为慢性口炎、反复感染和体重下降等。许多感染猫在良好照护下寿命接近正常。[@aafp_retro]
+risk: 未绝育的户外公猫（打斗多）；与感染猫打斗。[@aafp_retro]
+signs:
+  - 长期无症状[@aafp_retro]
+  - 慢性牙龈口炎、淋巴结肿大[@aafp_retro]
+  - 反复的皮肤、呼吸道、眼部感染，发热、体重下降[@aafp_retro]
+dx:
+  - 抗体快速检测筛查，阳性需用其他方法确认[@aafp_retro]
+  - 6 月龄以下幼猫可能因母源抗体出现假阳性，需在 6 月龄后复查[@aafp_retro]
+  - 接种过 FIV 疫苗的猫，部分抗体检测会呈阳性，解读时要问清免疫史[@aafp_retro]
+tx:
+  - 没有根治方法；以良好饲养、及时处理继发感染和定期体检为主[@aafp_retro]
+  - 室内饲养、绝育，减少打斗和传播[@aafp_retro]
+prognosis: 很多感染猫可存活多年；出现严重免疫抑制、肿瘤或慢性消耗时预后变差。[@aafp_retro]
+tips:
+  - 每次体检仔细检查口腔和淋巴结，FIV 猫的口炎很常见[@aafp_retro]
+  - 告诉主人：FIV 不会传染给人，也不容易通过日常接触传给同住的猫，主要靠咬伤传播[@aafp_retro]
+diff: 仅见于猫。[@aafp_retro]
+sources: [ aafp_retro ]
+review: { status: pending, by: null, date: null }

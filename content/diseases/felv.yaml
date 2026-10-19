@@ -1,0 +1,31 @@
+id: felv
+name: 猫白血病病毒感染
+en: Feline leukemia virus infection
+system: lymphatic
+species: [ cat ]
+urgency: routine
+order: 450
+aliases: [ 猫白血病, FeLV ]
+structures: [ lymphNodes, spleen ]
+figure: { structures: [ lymphNodes, spleen ] }
+summary: 猫白血病病毒（FeLV）是一种逆转录病毒，主要通过唾液在密切接触的猫之间传播（互相舔毛、共用食盆、打斗），也可由母猫传给幼猫。进行性感染的猫寿命明显缩短，可发生贫血、淋巴瘤、免疫抑制和继发感染。[@aafp_retro]
+risk: 户外或多猫环境；接触感染猫；幼猫比成年猫更易发生进行性感染。[@aafp_retro]
+signs:
+  - 早期可无症状[@aafp_retro]
+  - 贫血：黏膜苍白、乏力[@aafp_retro]
+  - 反复或难治的感染、口炎、发热、体重下降[@aafp_retro]
+  - 淋巴瘤等肿瘤相关表现[@aafp_retro]
+dx:
+  - 用检测 p27 抗原的快速检测筛查；阳性结果需复查或用 PCR 等方法确认，并结合临床判断[@aafp_retro]
+  - 所有猫都应明确 FeLV/FIV 状态：新领养、生病、接种疫苗前，以及有感染风险时[@aafp_retro]
+tx:
+  - 没有可清除病毒的治疗；以支持治疗、控制继发感染和定期复查为主[@aafp_retro]
+  - 感染猫室内饲养，与未感染猫分开，减少传播[@aafp_retro]
+  - 未感染且有接触风险的猫（尤其幼猫）可接种 FeLV 疫苗[@wsava_vacc]
+prognosis: 进行性感染的猫多在确诊后数年内死于相关疾病；退行性感染的猫预后较好。[@aafp_retro]
+tips:
+  - 阳性结果会改变猫的一生：先确认再告知主人，并解释“感染”不等于“马上发病”[@aafp_retro]
+  - 多猫家庭新来的猫先隔离并检测[@aafp_retro]
+diff: 仅见于猫。[@aafp_retro]
+sources: [ aafp_retro, wsava_vacc ]
+review: { status: pending, by: null, date: null }

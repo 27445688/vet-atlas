@@ -1,0 +1,29 @@
+id: giardiasis
+name: 贾第鞭毛虫病
+en: Giardiasis
+system: digestive
+species: [ dog, cat ]
+urgency: routine
+order: 520
+aliases: [ 贾第虫, 贾第鞭毛虫, Giardia ]
+structures: [ smallIntestine ]
+figure: { structures: [ smallIntestine ] }
+summary: 由十二指肠贾第鞭毛虫寄生于小肠引起的原虫病，经粪口途径传播，包囊在潮湿环境中可长期存活。许多感染动物无症状，有症状者以小肠性腹泻为主。[@esccap_worms][@msd]
+risk: 幼龄动物；犬舍、猫舍、收容所等多动物环境；饮用被污染的水。[@msd]
+signs:
+  - 软便或腹泻，常带油脂、恶臭[@msd]
+  - 体重增长不良[@msd]
+  - 很多感染动物没有症状[@msd]
+dx:
+  - 粪便抗原检测或硫酸锌离心漂浮法查包囊；包囊间歇排出，必要时多次送检[@msd]
+  - 无症状动物不建议常规筛查和治疗[@esccap_worms]
+tx:
+  - 有症状的动物使用抗原虫药物治疗（具体药物与剂量按处方集）[@msd]
+  - 疗程结束时给动物洗澡以去除被毛上的包囊，及时清理粪便、清洁环境，减少再感染[@esccap_worms]
+prognosis: 多数预后良好，但多动物环境中容易反复感染。[@msd]
+tips:
+  - 以症状消失作为治疗终点，不必为追求粪检转阴而反复用药[@msd]
+  - 犬猫的贾第虫多数基因型与人不同，人畜共患风险较低，但仍要注意卫生[@esccap_worms]
+diff: 犬猫均可感染，表现相似。[@msd]
+sources: [ esccap_worms, msd ]
+review: { status: pending, by: null, date: null }

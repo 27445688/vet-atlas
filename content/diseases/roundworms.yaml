@@ -1,0 +1,30 @@
+id: roundworms
+name: 肠道线虫感染（蛔虫、钩虫）
+en: Intestinal nematodes (roundworms, hookworms)
+system: digestive
+species: [ dog, cat ]
+urgency: routine
+order: 530
+aliases: [ 蛔虫, 钩虫, 肠道寄生虫, 体内驱虫, 驱虫, 寄生虫 ]
+structures: [ smallIntestine ]
+figure: { structures: [ smallIntestine ] }
+summary: 犬猫最常见的肠道线虫是蛔虫（犬弓首蛔虫、猫弓首蛔虫）和钩虫。幼犬可经胎盘和乳汁感染犬蛔虫，幼猫主要经乳汁感染猫蛔虫。严重感染引起发育不良、腹泻和贫血；弓首蛔虫可感染人，引起内脏或眼部幼虫移行症。[@esccap_worms]
+risk: 幼犬幼猫；未规律驱虫；户外活动、捕猎。[@esccap_worms]
+signs:
+  - 幼龄动物腹部膨大、被毛粗乱、生长缓慢[@esccap_worms]
+  - 腹泻、呕吐，呕吐物或粪便中可见虫体[@msd]
+  - 钩虫：黑色焦油样便、贫血、黏膜苍白，严重时可致幼犬死亡[@msd]
+dx:
+  - 粪便漂浮法查虫卵[@esccap_worms]
+  - 新生动物在粪便出现虫卵之前就可能发病，不能只依赖粪检[@esccap_worms]
+tx:
+  - 使用有效的驱虫药（具体药物与剂量按处方集）[@esccap_worms]
+  - 按 ESCCAP 指南：幼犬从 2 周龄、幼猫从 3 周龄起每 2 周驱虫一次，直到断奶后 2 周；成年动物按风险评估确定驱虫频率[@esccap_worms]
+  - 及时清理粪便，减少环境污染[@esccap_worms]
+prognosis: 及时驱虫预后良好；严重钩虫性贫血的幼犬需要输血等积极治疗。[@msd]
+tips:
+  - 给主人讲清人畜共患风险：及时捡便，儿童玩耍后洗手[@esccap_worms]
+  - 怀孕和哺乳的母犬、母猫也要按方案驱虫[@esccap_worms]
+diff: 犬蛔虫可经胎盘感染幼犬；猫蛔虫不经胎盘，主要经乳汁感染幼猫。[@esccap_worms]
+sources: [ esccap_worms, msd ]
+review: { status: pending, by: null, date: null }

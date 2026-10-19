@@ -1,0 +1,30 @@
+id: sarcoptic
+name: 疥螨病
+en: Sarcoptic mange
+system: integument
+species: [ dog ]
+urgency: routine
+order: 500
+aliases: [ 疥螨, 疥疮, 犬疥螨, 疥癣 ]
+structures: [ skin, earCanal ]
+figure: { structures: [ skin ] }
+summary: 由犬疥螨在表皮内挖掘隧道引起的剧烈瘙痒性皮肤病，传染性强，也可暂时感染人。[@msd]
+risk: 接触感染犬或狐狸等野生动物；收容所、流浪犬。[@msd]
+signs:
+  - 突然出现的剧烈瘙痒，夜间也抓挠[@msd]
+  - 耳缘、肘部、跗关节和腹下出现红斑、丘疹、结痂，随后脱毛、皮肤增厚[@msd]
+  - 揉搓耳缘时出现后肢搔抓动作（耳-足反射），提示疥螨[@msd]
+  - 同住的人出现瘙痒性红疹[@msd]
+dx:
+  - 多处浅层皮肤刮片，但螨虫常难找到，阴性不能排除[@msd]
+  - 临床高度怀疑时可进行诊断性治疗[@msd]
+tx:
+  - 使用有效的杀螨药物（具体药物与剂量按处方集），同住的犬一起治疗[@msd]
+  - 清洁环境和寝具；继发感染一并处理[@msd]
+prognosis: 治疗效果好，瘙痒通常在数周内明显减轻。[@msd]
+tips:
+  - 瘙痒剧烈但刮片阴性时，不要轻易排除疥螨[@msd]
+  - 提醒主人人也可能被暂时感染，犬治愈后通常自行消退，必要时就医[@msd]
+diff: 猫很少感染犬疥螨；猫背肛螨主要引起头颈部瘙痒和结痂。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

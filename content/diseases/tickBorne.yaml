@@ -1,0 +1,31 @@
+id: tickBorne
+name: 犬蜱传病（埃立克体病、无形体病）
+en: Canine tick-borne diseases (ehrlichiosis, anaplasmosis)
+system: lymphatic
+species: [ dog ]
+urgency: urgent
+order: 540
+aliases: [ 蜱传病, 埃立克体, 艾利希体, 无形体, 蜱虫病, 草爬子 ]
+structures: [ spleen, lymphNodes ]
+figure: { structures: [ spleen, lymphNodes ] }
+summary: 由蜱传播的立克次体类细菌感染，常见的有犬埃立克体（犬埃立克体病）及嗜吞噬细胞无形体、血小板无形体。病原感染血细胞，主要引起发热、血小板减少和出血倾向；犬埃立克体病可经历急性、亚临床和慢性三期。[@msd][@ettinger]
+risk: 有蜱暴露的地区和季节；户外、野外活动；未规范使用体外驱虫药。[@msd]
+signs:
+  - 发热、精神沉郁、厌食、体重下降[@msd]
+  - 出血倾向：鼻出血、皮肤瘀点瘀斑[@msd]
+  - 淋巴结和脾脏肿大，跛行或关节痛[@msd]
+  - 慢性埃立克体病可发展为全血细胞减少，预后差[@msd]
+dx:
+  - 血常规常见血小板减少，可伴贫血[@msd]
+  - 快速抗体检测、PCR；急性期抗体可能尚未出现，需要复查[@msd]
+  - 血涂片偶见细胞内包涵体（桑葚胚），但敏感性低[@msd]
+tx:
+  - 使用对立克次体有效的抗菌药（具体药物与疗程按处方集）[@msd]
+  - 支持治疗，严重出血或贫血时输血[@msd]
+prognosis: 急性期及时治疗多数恢复良好；慢性全血细胞减少期预后差。[@msd]
+tips:
+  - 不明原因的发热加血小板减少，问清蜱接触史和驱虫情况[@msd]
+  - 预防靠全年规范使用体外驱虫药，外出后检查并及时摘除蜱[@msd]
+diff: 本条主要讨论犬；猫的蜱传病较少见。[@msd]
+sources: [ msd, ettinger ]
+review: { status: pending, by: null, date: null }

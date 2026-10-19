@@ -1,0 +1,33 @@
+id: leptospirosis
+name: 钩端螺旋体病
+en: Leptospirosis
+system: urinary
+species: [ dog ]
+urgency: urgent
+order: 430
+aliases: [ 钩体病, 钩端螺旋体, 钩体, Lepto ]
+structures: [ kidneys, liver ]
+figure: { structures: [ kidneys, liver ] }
+summary: 由致病性钩端螺旋体引起的人畜共患病。犬多因接触被感染动物（尤其鼠类）尿液污染的水或土壤而感染，病菌主要损伤肾脏和肝脏，可引起急性肾损伤、肝病、出血和肺出血综合征。[@acvim_lepto]
+risk: 接触积水、河塘、泥地或鼠类多的环境；暴雨、洪水之后；户外活动多；未接种钩端螺旋体疫苗。[@acvim_lepto]
+signs:
+  - 精神沉郁、厌食、呕吐、发热、肌肉疼痛[@acvim_lepto]
+  - 多饮多尿，或少尿、无尿（急性肾损伤）[@acvim_lepto]
+  - 黄疸[@acvim_lepto]
+  - 出血倾向；呼吸急促、咯血提示肺出血，预后差[@acvim_lepto]
+dx:
+  - 血液检查常见氮质血症、肝酶升高、血小板减少；尿检可见等渗尿、糖尿、蛋白尿[@acvim_lepto]
+  - 血液和尿液 PCR（尽量在使用抗菌药前采样），结合显微凝集试验（MAT）双份血清抗体滴度变化[@acvim_lepto]
+  - 腹部超声评估肾脏和肝脏[@acvim_lepto]
+tx:
+  - 尽早使用对钩端螺旋体有效的抗菌药，并清除肾脏带菌状态；具体药物与疗程按 ACVIM 共识和处方集[@acvim_lepto]
+  - 静脉输液和支持治疗，严密监测尿量；少尿或无尿且药物无效时需要血液透析等肾脏替代治疗[@acvim_lepto]
+  - 病犬尿液具有传染性：隔离住院，处理尿液和笼具时戴手套等防护[@acvim_lepto]
+prognosis: 及时治疗时多数可存活；出现肺出血综合征或无尿性急性肾损伤时死亡率高。[@acvim_lepto]
+tips:
+  - 急性肾损伤或肝病的犬，问清近期是否接触过积水、河塘或鼠类[@acvim_lepto]
+  - 疑似病例的尿液按传染性材料处理，提醒主人家庭成员注意防护[@acvim_lepto]
+  - 按 WSAVA 指南，在流行地区钩端螺旋体疫苗属于当地核心疫苗[@wsava_vacc]
+diff: 猫感染后较少出现临床疾病。[@acvim_lepto]
+sources: [ acvim_lepto, wsava_vacc ]
+review: { status: pending, by: null, date: null }

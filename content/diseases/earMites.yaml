@@ -1,0 +1,29 @@
+id: earMites
+name: 耳螨
+en: Ear mites (Otodectes cynotis)
+system: sensory
+species: [ cat, dog ]
+urgency: routine
+order: 510
+aliases: [ 耳螨病, 耳痒螨, 耳朵黑垢 ]
+structures: [ earCanal ]
+figure: { structures: [ earCanal ] }
+summary: 由耳痒螨寄生于外耳道引起的瘙痒性外耳炎，传染性强，幼猫最常见。[@msd]
+risk: 幼猫、幼犬；多猫环境；接触感染动物。[@msd]
+signs:
+  - 剧烈甩头、抓耳[@msd]
+  - 外耳道内大量干燥、黑褐色、咖啡渣样耳垢[@msd]
+  - 耳后抓伤、继发感染[@msd]
+dx:
+  - 检耳镜下可见白色、会移动的小螨虫[@msd]
+  - 耳垢放入矿物油中镜检，找到螨虫或虫卵[@msd]
+tx:
+  - 使用有效的杀螨药（外用或全身，具体药物与剂量按处方集），同住动物一起治疗[@msd]
+  - 温和清洁耳道，处理继发的细菌或酵母菌感染[@msd]
+prognosis: 规范治疗预后良好。[@msd]
+tips:
+  - 幼猫的黑色耳垢，先查耳螨[@msd]
+  - 只治疗一只而不治疗同住的动物，容易反复[@msd]
+diff: 猫比犬常见；犬的外耳炎更多继发于过敏，见 [[otitisExterna]]。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

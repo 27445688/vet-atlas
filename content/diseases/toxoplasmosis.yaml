@@ -1,0 +1,29 @@
+id: toxoplasmosis
+name: 弓形虫病
+en: Toxoplasmosis
+system: respiratory
+species: [ cat, dog ]
+urgency: urgent
+order: 470
+aliases: [ 弓形虫, 弓形体, Toxoplasma ]
+structures: [ lungs, eye, cerebrum ]
+figure: { structures: [ lungs ] }
+summary: 由刚地弓形虫引起的人畜共患寄生虫病。猫科动物是唯一的终末宿主，初次感染后经粪便排出卵囊。犬猫感染后多数无症状；幼龄或免疫力低下的动物可出现肺炎、眼部炎症、神经症状和肝炎等。[@msd]
+risk: 吃生肉或捕猎；幼龄；免疫抑制（如 FIV/FeLV 感染、使用免疫抑制药）。[@msd]
+signs:
+  - 多数无症状[@msd]
+  - 猫：发热、厌食、呼吸急促（肺炎）、黄疸、葡萄膜炎、神经症状[@msd]
+  - 犬：神经肌肉症状，常与犬瘟热等免疫抑制因素并存[@msd]
+dx:
+  - 血清 IgM、IgG 抗体结合临床表现判断，IgG 双份滴度明显升高更有意义[@msd]
+  - 必要时对积液、脑脊液或组织做 PCR、细胞学或病理检查[@msd]
+tx:
+  - 使用对弓形虫有效的抗原虫药物（具体药物与剂量按处方集），眼部炎症同时局部治疗[@msd]
+  - 去除免疫抑制因素，支持治疗[@msd]
+prognosis: 眼部型和轻度全身型多数可控制；重症肺炎、肝炎或神经型预后谨慎。[@msd]
+tips:
+  - 给主人的建议：每天清理猫砂（卵囊排出后 1–5 天才具有感染性），清理时戴手套、事后洗手；人更常见的感染途径是吃未熟的肉和未洗净的蔬果[@msd]
+  - 不给猫喂生肉，室内饲养可减少感染[@msd]
+diff: 只有猫科动物会经粪便排出卵囊；犬只是中间宿主。[@msd]
+sources: [ msd, ettinger ]
+review: { status: pending, by: null, date: null }
