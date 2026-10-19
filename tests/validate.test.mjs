@@ -97,14 +97,33 @@ test('流行病学数据关联到不存在的疾病', async () => {
   has(errorsOf(c), '不存在的疾病 lameness');
 });
 
-test('警告：审核后有修改、未被引用的来源、无直接来源的速查块、仅条目级引用', async () => {
+test('警告：审核后有修改、未被引用的来源、仅条目级引用', async () => {
   const c = await base();
   Object.assign(c.diseases[0].review, { status: 'reviewed', by: '张医生', date: '2026-10-01' });
   c.sources.push({ id: 'unused', tier: 'B', title: 'x', who: 'y', year: 2020 });
-  c.reference[0].sources = [];
   const { errors, warnings } = validate(c, { modelIds: MODEL, reviewChanged: new Set([c.diseases[0]._file]) });
   assert.deepEqual(errors, []);
-  has(warnings, '审核后有修改'); has(warnings, '来源 unused 未被引用'); has(warnings, 'vitals 没有直接来源'); has(warnings, '仅有条目级引用');
+  has(warnings, '审核后有修改'); has(warnings, '来源 unused 未被引用'); has(warnings, '仅有条目级引用');
+});
+
+test('红旗征关联的疾病不是急症时给出警告（AI 的急症规则按“急症”标记）', async () => {
+  const c = await base();
+  const flag = (id) => ({ title: 't', text: 'x', id });
+  const block = { id: 'flags', name: '急诊红旗征', latin: 'Signa periculi', order: 80, sources: ['msd'], review: { status: 'pending', by: null, date: null }, data: { flags: [flag('mmvd'), flag(null)] } };
+  c.reference.push(Object.defineProperty(block, '_file', { value: 'tests/fixtures/content-min/reference/flags.yaml' }));
+  const { errors, warnings } = validate(c, { modelIds: MODEL });
+  assert.deepEqual(errors, []);
+  has(warnings, '红旗征 t 关联的 mmvd 不是急症');
+  c.diseases[0].urgency = 'emergency';
+  assert.ok(!validate(c, { modelIds: MODEL }).warnings.some((w) => w.includes('不是急症')));
+});
+
+test('速查块和其他条目一样必须有来源（sources 或句内引用），否则报错', async () => {
+  const c = await base();
+  c.reference[0].sources = [];
+  has(errorsOf(c), '没有任何来源');
+  c.reference[0].footnote = '参考值见 [@msd]';
+  assert.deepEqual(errorsOf(c), []);
 });
 
 test('列表字段写成单个值时报清楚的错误，而不是崩溃或拆成单个字母', async () => {

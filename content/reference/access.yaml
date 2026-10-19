@@ -3,7 +3,7 @@ name: 采血、给药与穿刺部位
 short: 采血与注射部位
 latin: Accessus vasorum
 note: 点击可在 3D 模型中定位对应结构。
-sources: []
+sources: [ msd, abcd_fiss ]
 order: 70
 review: { status: pending, by: null, date: null }
 data:

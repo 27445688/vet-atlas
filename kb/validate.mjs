@@ -244,10 +244,8 @@ export function validate(c, opts = {}) {
       inline += cites.length;
     }
     if (!inline) noInline.push(e.id);
-    if (!inline && !(e.sources ?? []).length) {
-      if (type === 'reference') warn(e, `速查块 ${e.id} 没有直接来源（依赖所链接条目的来源）`);
-      else err(e, '没有任何来源（既无 sources，也无句内引用）');
-    }
+    // Every entry, reference blocks included, needs a source of its own (not only its linked entries').
+    if (!inline && !(e.sources ?? []).length) err(e, '没有任何来源（既无 sources，也无句内引用）');
     if (e.review?.status === 'reviewed' && opts.reviewChanged?.has(fileOf(e))) warn(e, `审核后有修改（${e.review.by} ${e.review.date} 审核后又有提交，请重新审核）`);
 
     if (type === 'structure') exists(diseaseIds, '疾病', e.diseases, e);
@@ -259,7 +257,14 @@ export function validate(c, opts = {}) {
     }
     if (type === 'topic') arr(e.related).forEach((x) => { if (!seen.has(x)) err(e, `关联了不存在的条目 ${x}`); });
     if (type === 'reference') checkBlock(e, err);
-    if (type === 'reference' && e.id === 'flags') arr(e.data?.flags).forEach((f) => { if (f?.id && !diseaseIds.has(f.id)) err(e, `红旗征关联了不存在的疾病 ${f.id}`); });
+    // A red flag links to the condition to rule out first; the AI's emergency rule keys off urgency
+    // "emergency" (急症), so a link to a non-emergency entry is worth a second look.
+    if (type === 'reference' && e.id === 'flags') arr(e.data?.flags).forEach((f) => {
+      if (!f?.id) return;
+      const d = c.diseases.find((x) => x.id === f.id);
+      if (!d) err(e, `红旗征关联了不存在的疾病 ${f.id}`);
+      else if (d.urgency !== 'emergency') warn(e, `红旗征 ${f.title} 关联的 ${f.id} 不是急症（urgency: ${d.urgency}），请确认是否应链接到更具体的急症条目`);
+    });
     if (type === 'reference' && e.id === 'access') {
       exists(structureIds, '结构', arr(e.data?.venipuncture).map((v) => v?.id).filter(Boolean), e);
       exists(structureIds, '结构', arr(e.data?.injection).map((r) => r?.[2]).filter(Boolean), e);

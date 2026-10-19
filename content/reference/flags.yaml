@@ -3,14 +3,14 @@ name: 急诊红旗征
 short: 急诊红旗征
 latin: Signa periculi
 note: 电话咨询或分诊时遇到以下情况，应建议立即就诊。
-sources: []
+sources: [ msd, ettinger ]
 order: 80
 review: { status: pending, by: null, date: null }
 data:
   flags:
     - { title: 公猫排尿困难, text: 频繁蹲盆却尿不出或只有几滴：尿道梗阻，可致致命性高钾血症。, id: uo }
     - { title: 大型犬干呕吐不出、腹胀, text: 胃扩张-扭转，需立即抗休克、减压并手术。, id: gdv }
-    - { title: 猫张口呼吸 / 呼吸窘迫, text: 心衰、胸腔积液或哮喘。先吸氧、减少应激，再检查。, id: hcm }
+    - { title: 猫张口呼吸 / 呼吸窘迫, text: 心衰、胸腔积液或哮喘。先吸氧、减少应激，再检查。, id: chf }
     - { title: 猫后肢突然瘫痪、冰冷、剧痛, text: 主动脉血栓栓塞（心肌病的并发症）。, id: ate }
     - { title: 癫痫发作 >5 分钟或反复发作, text: 癫痫持续状态，需立即用药终止。, id: epilepsy }
     - { title: 未绝育母犬发情后精神差、多饮, text: 排查子宫蓄脓（闭锁型可能没有分泌物）。, id: pyometra }
