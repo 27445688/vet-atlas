@@ -6,9 +6,12 @@ const TYPE = { structure: '3D 结构', disease: '疾病', topic: '指引', refer
 
 export const title = (r, data) => data?.t.name || '临床指引';
 
+// An id the index doesn't know may be a guide published after this tab loaded: ask the server.
 export async function load(r) {
-  if (kb.get(r.arg)?.type !== 'topic') throw new ApiError(404, 'not a topic');
+  const known = kb.get(r.arg);
+  if (known && known.type !== 'topic') throw new ApiError(404, 'not a topic');
   const e = await api.entry(r.arg);
+  if (e.entry.type !== 'topic') throw new ApiError(404, 'not a topic');
   return { t: e.entry, sources: e.sources, related: e.related };
 }
 

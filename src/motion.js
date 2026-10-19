@@ -16,6 +16,10 @@ function observer() {
   return io;
 }
 
+// A new page: elements of the old one that never scrolled into view are released (the observer
+// would otherwise keep the detached page alive).
+export function forgetReveals() { io?.disconnect(); io = null; }
+
 // Elements marked [data-reveal] fade up when they enter the viewport; siblings get a stagger via --i.
 export function reveal(root) {
   const els = root.querySelectorAll('[data-reveal]');

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chipsHTML, answerHTML, footHTML, splitLive, toMessages } from '../src/ai/turn.js';
+import { chipsHTML, answerHTML, footHTML, splitLive, toMessages, savedState } from '../src/ai/turn.js';
 
 const uo = { id: 'uo', type: 'disease', name: '公猫尿道梗阻' };
 
@@ -49,4 +49,12 @@ test('病例助手：发给服务器的历史只带最近 12 条，过长的旧�
   assert.deepEqual(m.at(-1), { role: 'user', content: '最新的问题' });
   assert.ok(m.every((x) => x.content.length <= 4001), '旧回答截短');
   assert.ok(new TextEncoder().encode(JSON.stringify(m)).length < 200_000);
+});
+
+test('病例助手：会话存储里的内容格式不对时丢弃（页面照常打开），格式正确的照常恢复', () => {
+  for (const v of [{ turns: 5 }, { turns: [{ q: 1, answer: '' }] }, { turns: [{ q: '问', answer: null }] }, { turns: [null] }, [], 'x', 7]) assert.equal(savedState(v), null, JSON.stringify(v));
+  assert.equal(savedState(null), null);
+  const ok = { turns: [{ q: '问', answer: '答', status: 'done', refs: [{ id: 'uo', name: '公猫尿道梗阻' }] }], model: 'm', think: true };
+  assert.deepEqual(savedState(ok), ok);
+  assert.deepEqual(savedState({ turns: [{ q: '问', answer: '答', refs: 'bad' }] }).turns[0].refs, [], '坏掉的参考列表换成空列表');
 });

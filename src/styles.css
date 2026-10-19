@@ -596,6 +596,14 @@ video.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: 
 .sd-item small { color: var(--faint); margin-left: auto; font-size: 12px; }
 .sd-item.on, .sd-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
 .sd-empty { padding: 28px; text-align: center; color: var(--muted); font-size: 14px; }
+.sd-note { padding: 8px 12px 10px 44px; font-size: 13px; color: var(--muted); }
+/* Touch screens have no Esc key: a close button beside the search box. */
+.sd-close { display: none; position: absolute; right: 12px; top: 12px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: var(--ink-2); place-items: center; }
+.sd-close .ic { width: 18px; height: 18px; }
+@media (hover: none), (max-width: 700px) {
+  .sd-close { display: grid; }
+  .sd .search-field input { padding-right: 56px; }
+}
 .sd-foot { display: flex; gap: 16px; padding: 10px 16px; box-shadow: inset 0 1px 0 var(--line); font-size: 11.5px; color: var(--faint); }
 .sd-foot kbd { font: 11px var(--sans); box-shadow: inset 0 0 0 1px var(--line-2); border-radius: 5px; padding: 1px 5px; margin-right: 4px; }
 
@@ -822,6 +830,8 @@ sup.cite a:hover { color: #fff; }
 .ask-box { padding: 16px; }
 .ask-box textarea { width: 100%; resize: vertical; min-height: 96px; max-height: 40vh; background: transparent; border: 0; outline: none; color: #fff; font: inherit; font-size: 15.5px; line-height: 1.7; }
 .ask-box textarea::placeholder { color: var(--faint); }
+/* The textarea draws no outline of its own (it fills the card), so the card shows where focus is. */
+.ask-box:focus-within { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: 3px; }
 .ask-examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
 .ask-examples .chip { text-align: left; white-space: normal; height: auto; min-height: 32px; padding: 6px 14px; line-height: 1.5; }
 .ask-ctrl { display: flex; align-items: center; justify-content: flex-end; gap: 16px; flex-wrap: wrap; padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
@@ -861,3 +871,9 @@ sup.cite a:hover { color: #fff; }
 .stage-loading .nogl img { max-width: 100%; max-height: calc(100% - 80px); object-fit: contain; border-radius: 16px; }
 .stage-loading .nogl figcaption { font-size: 13px; color: var(--muted); text-align: center; max-width: 34em; }
 .stage-loading .nogl figcaption b { color: #fff; font-weight: 500; }
+/* Landscape phones: the hero is too short to lift the title; lifted, it slides under the nav pill. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero-v .content { transform: none; padding-top: calc(var(--top) + 24px); }
+}
+/* 临床速查: review status and last update under each block's heading. */
+.ref-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }

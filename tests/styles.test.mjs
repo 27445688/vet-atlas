@@ -101,3 +101,23 @@ test('横屏手机上 3D 舞台的最小高度不超过屏幕，页面仍可滑�
     assert.ok(mins.some((v) => v.includes('100dvh')), '要按动态视口高度（dvh）计算');
   }
 });
+
+test('病例助手输入框获得焦点时有可见的焦点框', async () => {
+  const rules = await loadRules();
+  const ring = rules.find((r) => !r.media && r.sels.some((s) => s === '.ask-box:focus-within'));
+  assert.ok(ring && (decl(ring.body, 'box-shadow') || decl(ring.body, 'outline')), '缺少 .ask-box:focus-within');
+});
+
+test('横屏手机上首页大标题不被导航胶囊挡住（矮屏不再上移）', async () => {
+  const rules = await loadRules();
+  const r = rules.find((x) => x.media?.includes('max-height') && x.sels.includes('.hero-v .content'));
+  assert.ok(r, '缺少矮屏规则');
+  assert.equal(decl(r.body, 'transform'), 'none');
+});
+
+test('搜索弹层在触屏和窄屏上有关闭按钮', async () => {
+  const rules = await loadRules();
+  assert.ok(rules.some((r) => r.sels.includes('.sd-close')), '缺少 .sd-close 样式');
+  const shown = rules.find((r) => r.media && /hover: none|max-width/.test(r.media) && r.sels.includes('.sd-close'));
+  assert.ok(shown && decl(shown.body, 'display') !== 'none');
+});

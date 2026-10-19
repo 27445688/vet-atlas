@@ -48,14 +48,16 @@ export function stripMarkup(text, nameOf = () => undefined) {
 }
 
 // ctx.cite(id, loc) -> reference number or null; ctx.link(id) -> { href, name } or null;
-// ctx.ns: id prefix of the reference list the numbers point to (default 'ref' → #ref-1).
+// ctx.ns: id prefix of the reference list the numbers point to (default 'ref' → #ref-1);
+// ctx.citeHref(anchor) → the link's href (default '#' + anchor).
 export function renderText(text, ctx) {
   return walk(text, esc, (m) => {
     if (m[1] !== undefined) return `<b>${renderText(m[1], ctx)}</b>`;
     if (m[2]) {
       const loc = m[3]?.trim() || null;
       const n = ctx.cite(m[2], loc);
-      return n ? `<sup class="cite"><a href="#${ctx.ns ?? 'ref'}-${n}"${loc ? ` title="${esc(loc)}"` : ''}>${n}</a></sup>` : '';
+      const anchor = `${ctx.ns ?? 'ref'}-${n}`;
+      return n ? `<sup class="cite"><a href="${esc(ctx.citeHref?.(anchor) ?? `#${anchor}`)}"${loc ? ` title="${esc(loc)}"` : ''}>${n}</a></sup>` : '';
     }
     const l = ctx.link(m[4]);
     const label = m[5]?.trim() || l?.name || m[4];

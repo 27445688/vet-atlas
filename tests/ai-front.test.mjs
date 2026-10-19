@@ -143,3 +143,14 @@ test('aiConfig：网络或服务器出错时标为 error（页面显示“暂时
   const off = await aiConfig();
   assert.equal(off.enabled, false); assert.ok(!off.error, '服务器明确说没开通时不是 error');
 });
+
+test('renderAnswer：写在行中间的【模型补充】，它后面的文字进标注框，前面的留在正文', () => {
+  const html = renderAnswer('- 甲状腺功能亢进的可能性最大。【模型补充】还应考虑肢端肥大症。', refs);
+  const at = html.indexOf('class="ai-extra"');
+  assert.ok(at > 0, html);
+  assert.ok(html.slice(0, at).includes('甲状腺功能亢进') && !html.slice(0, at).includes('肢端肥大症'), html);
+  assert.ok(html.slice(at).includes('还应考虑肢端肥大症'), html);
+  assert.ok(!html.includes('【模型补充】'), '标记本身不显示');
+  const bold = renderAnswer('正文。**【模型补充】**另一种说法。', refs);
+  assert.ok(bold.slice(bold.indexOf('class="ai-extra"')).includes('另一种说法') && !bold.includes('**'), bold);
+});

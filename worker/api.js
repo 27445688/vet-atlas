@@ -114,7 +114,7 @@ async function reference(db) {
       const e = fullEntry(r);
       return {
         id: e.id, name: e.name, short: e.short, latin: e.latin, note: e.note, footnote: e.footnote, data: e.data,
-        sources: cites.filter((c) => c.entry_id === e.id).map(source), review: e.review, updated: e.updated,
+        sources: cites.filter((c) => c.entry_id === e.id).map(source), review: e.review, updated: e.updated, changedAfterReview: e.changedAfterReview,
       };
     }),
   });

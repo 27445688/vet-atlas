@@ -7,7 +7,7 @@ import { icon, esc, spBadge, urgencyBadge, entryHref } from '../util.js';
 import { api, ApiError } from '../kb.js';
 import { stripMarkup } from '../kb/text.js';
 import { aiConfig, ask } from '../ai/client.js';
-import { TRUNCATED, spOf, modelOnly, chipsHTML, answerHTML, footHTML, splitLive, toMessages } from '../ai/turn.js';
+import { TRUNCATED, spOf, modelOnly, chipsHTML, answerHTML, footHTML, splitLive, toMessages, savedState } from '../ai/turn.js';
 import { pickExamples } from '../ai/examples.js';
 import { modelOptions } from '../ai/models.js';
 import { enhance } from '../motion.js';
@@ -176,7 +176,7 @@ async function retryConfig() {
 export function render(el, r, config) {
   cfg = config; host = el;
   if (!state) { // first visit since the page loaded: the conversation saved in this tab
-    state = { turns: [], model: cfg.default, think: false, ...read() };
+    state = { turns: [], model: cfg.default, think: false, ...savedState(read()) };
     state.turns = state.turns.map((t) => (t.status === 'streaming' ? { ...t, status: 'stopped' } : t)); // a reload cut it off
   }
   if (!cfg.error && !cfg.models?.some((m) => m.id === state.model)) state.model = cfg.default; // unreadable config: keep the choice

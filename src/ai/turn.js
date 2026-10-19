@@ -20,6 +20,14 @@ export function toMessages(turns) {
   return kept;
 }
 
+// The conversation kept in sessionStorage, or null when it isn't one (an older format, an edited
+// value): a bad value must not break 病例助手 for the rest of the tab's life.
+const isTurn = (t) => !!t && typeof t === 'object' && typeof t.q === 'string' && typeof t.answer === 'string';
+export function savedState(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v) || !Array.isArray(v.turns) || !v.turns.every(isTurn)) return null;
+  return { ...v, turns: v.turns.map((t) => (Array.isArray(t.refs) ? t : { ...t, refs: [] })) };
+}
+
 // A question about cats opens structures on the cat model.
 export const spOf = (q) => (/猫/.test(q) && !/犬|狗/.test(q) ? 'cat' : undefined);
 const refMap = (refs, sp) => new Map((refs ?? []).map((r) => [r.id, { href: entryHref(r, sp), name: r.name }]));

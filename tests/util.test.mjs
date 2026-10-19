@@ -1,7 +1,7 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { boot, _reset } from '../src/kb.js';
-import { richText, reviewBadge, anatomyHref, sourceList } from '../src/util.js';
+import { richText, reviewBadge, anatomyHref, sourceList, blockMeta } from '../src/util.js';
 
 before(async () => {
   _reset();
@@ -76,4 +76,24 @@ test('搜索结果是一个 listbox：每个选项有 id，只有选中项 aria-
   for (const g of groups) assert.match(g[1], /role="presentation"/);
   assert.equal((html.match(/tabindex="-1"/g) || []).length, 3, '选项用方向键选择，不进 Tab 顺序');
   assert.ok(html.includes('href="#/disease/mmvd"') && html.includes('问 AI：「猫咳嗽」'));
+});
+
+test('引用角标的链接带上当前页面（?to=），在新标签页打开也能定位到来源，而不是 404', () => {
+  const s = [{ id: 'a' }];
+  const at = (hash, f) => { globalThis.location = { hash }; try { return f(); } finally { delete globalThis.location; } };
+  assert.ok(at('#/disease/ivdd', () => richText('甲[@a]', s)).includes('href="#/disease/ivdd?to=ref-1"'));
+  assert.ok(at('#/anatomy?sp=dog&s=heart', () => richText('甲[@a]', s, undefined, 'ref-vitals')).includes('href="#/anatomy?sp=dog&amp;s=heart&amp;to=ref-vitals-1"'));
+  assert.ok(at('#/reference?to=flags', () => richText('甲[@a]', s)).includes('href="#/reference?to=ref-1"'), '已有的 to 被替换');
+});
+
+test('搜索出错时，在“问 AI”一行下面说明搜索暂时不可用', () => {
+  const html = searchResultsHTML([{ type: 'ai', href: '#/ask', name: '猫尿少', pending: '猫尿少' }], 0, { note: '搜索暂时不可用' });
+  assert.ok(html.includes('role="status"') && html.includes('搜索暂时不可用'), html);
+  assert.ok(!searchResultsHTML([{ type: 'ai', href: '#/ask', name: 'x' }], 0).includes('role="status"'));
+});
+
+test('速查块显示审核状态和最后更新日期', () => {
+  const html = blockMeta({ review: { status: 'pending' }, updated: '2026-10-19' });
+  assert.ok(html.includes('待兽医审核') && html.includes('最后更新 2026-10-19'), html);
+  assert.ok(blockMeta({ review: { status: 'reviewed', by: '王医生', date: '2026-11-01' }, changedAfterReview: true, updated: '2026-11-03' }).includes('审核后有修改'));
 });

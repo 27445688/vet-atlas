@@ -2,12 +2,15 @@
 // everything else is escaped by renderText. [[id]] becomes a link only for this answer's refs
 // (Map id → { href, name }), so an invented id can never look like a site citation; any other id
 // shows the entry's name (opts.nameOf) or the bare id, as plain text. Model knowledge is marked:
-// everything from a line starting with 【模型补充】 sits in a labelled box, a line ending in
+// everything after 【模型补充】 sits in a labelled box (the prompt puts it last; a marker written
+// mid-line splits the line there, so nothing after it passes as site knowledge), a line ending in
 // “（模型补充）” gets a small tag, and opts.modelOnly (no site knowledge at all) boxes the whole answer.
 // opts.bare leaves out the box (the caller places the text; used for the line still being streamed).
 import { renderText } from '../kb/text.js';
 
 const EXTRA = /^\s*(?:[-*•]\s*)?(?:#{1,6}\s*)?(?:\*\*)?【模型补充】(?:\*\*)?[:：]?\s*/; // also as a list item
+const MID = /(?:\*\*)?【模型补充】/;
+const splitMid = (ln) => { const m = ln.match(MID); return m && m.index > 0 && !EXTRA.test(ln) ? [ln.slice(0, m.index), ln.slice(m.index)] : [ln]; };
 const SUPPLEMENT = /\s*[（(]模型补充[）)]((?:\*\*)?[。．.！!；;]?(?:\*\*)?)\s*$/; // at the end of a line
 const BOX_TAG = '<span class="ai-extra-tag">模型补充 · 未经本站核对</span>';
 // Emergencies are marked with an icon and words, never colour alone (DESIGN.md).
@@ -33,7 +36,7 @@ export function renderAnswer(text, refs = new Map(), { modelOnly = false, nameOf
     .replace(/\[\[([A-Za-z0-9_-]+)\|[^\]\n]*\]\]/g, '[[$1]]')
     // An id outside this answer's refs is plain text: the entry's name when the site knows it.
     .replace(/\[\[([A-Za-z0-9_-]+)\]\]/g, (m, id) => (refs.has(id) ? m : nameOf(id) ?? id));
-  for (const raw of body.split('\n')) {
+  for (const raw of body.split('\n').flatMap(splitMid)) {
     let ln = raw;
     if (EXTRA.test(ln)) { close(); out = extra; ln = ln.replace(EXTRA, ''); if (!ln.trim()) continue; }
     const h = ln.match(/^\s*#{1,6}\s+(.*)$/);

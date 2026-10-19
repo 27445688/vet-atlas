@@ -87,7 +87,8 @@ export const entryHref = (e, sp) => {
 // with the arrow keys rather than Tab, and group headers are presentation only.
 const SEARCH_GROUP = { disease: '疾病', structure: '解剖结构', topic: '临床指引', reference: '临床速查' };
 export const searchOptionId = (i) => `sd-opt-${i}`;
-export function searchResultsHTML(hits, sel) {
+// opts.note: a status line after the first row (e.g. the search itself failed).
+export function searchResultsHTML(hits, sel, { note } = {}) {
   let last = '';
   return hits.map((h, i) => {
     const attrs = `id="${searchOptionId(i)}" data-i="${i}" role="option" aria-selected="${i === sel}" tabindex="-1"`;
@@ -100,8 +101,10 @@ export function searchResultsHTML(hits, sel) {
     last = h.type;
     return `${g}<a class="sd-item ${i === sel ? 'on' : ''}" href="${entryHref(h)}" ${attrs}>
         <span class="sd-main"><span>${esc(h.name)}</span>${h.snippet ? `<span class="snip">${esc(h.snippet)}</span>` : ''}</span><small>${esc(h.sub || '')}</small></a>`;
-  }).join('');
+  }).map((html, i) => (i === 0 && note ? `${html}<div class="sd-note" role="status">${esc(note)}</div>` : html)).join('');
 }
+// Review status and last update of a 临床速查 block (DESIGN: every piece of knowledge shows both).
+export const blockMeta = (b) => `<p class="ref-meta">${reviewBadge(b.review, b)}<span>最后更新 ${esc(b.updated ?? '—')}</span></p>`;
 // A red-flag card (首页 and 临床速查): an emergency carries an icon and words, never colour alone.
 // A flag without a disease (误食毒物) points at the toxin table.
 export const redFlagCard = (f, attrs = '') => `<a class="flag" href="${f.id ? diseaseHref(f.id) : '#/reference?to=toxins'}"${attrs ? ` ${attrs}` : ''}><b>${icon('alert')}${esc(f.title)}</b><span>${esc(f.text)}</span></a>`;
@@ -110,9 +113,20 @@ export const diseaseChip = (id) => { const d = kb.get(id); return d ? `<a class=
 // Knowledge text → safe HTML. Citations are numbered by their position in `sources` (the entry's
 // reference list, already in citation order); [[id]] links resolve through the index.
 // ns must match the sourceList the numbers point to; pages with several lists give each its own.
+// A citation's href is the current page with ?to=<anchor>: a click scrolls in place (main.js), and
+// opening it in a new tab loads the page at that source instead of a 404.
+export function citeHref(anchor) {
+  const hash = globalThis.location?.hash;
+  if (!hash) return `#${anchor}`;
+  const [p, qs] = hash.split('?');
+  const params = new URLSearchParams(qs ?? '');
+  params.set('to', anchor);
+  return `${p}?${params}`;
+}
+
 export function richText(text, sources = [], sp, ns = 'ref') {
   return renderText(text, {
-    ns,
+    ns, citeHref,
     cite: (id) => { const i = sources.findIndex((s) => s.id === id); return i < 0 ? null : i + 1; },
     link: (id) => { const e = kb.get(id); return e ? { href: entryHref(e, sp), name: e.name } : null; },
   });

@@ -95,7 +95,7 @@ export function render(el, r, data) {
       <p data-reveal style="--i:3">按“概述 → 症状 → 诊断 → 治疗原则 → 实习要点”组织，每种疾病都配有受累结构示意图，并链接到 3D 模型和资料来源。<b>不提供药物剂量</b>，请以最新版处方集为准。</p></div>
     <div class="card filters">
       <div class="search-field">${icon('search')}<input type="search" id="q" placeholder="搜索病名、俗称、缩写或症状，如“细小”“GDV”“猫 呕吐”" value="${esc(st.q)}" aria-label="搜索疾病"></div>
-      <div class="row"><span class="lbl">物种</span><span id="f-sp" class="chips"></span><span class="lbl" style="margin-left:12px">紧急度</span><span id="f-u" class="chips"></span><span class="count">共 <b id="count"></b> 种</span></div>
+      <div class="row"><span class="lbl">物种</span><span id="f-sp" class="chips"></span><span class="lbl" style="margin-left:12px">紧急度</span><span id="f-u" class="chips"></span><span class="count" role="status">共 <b id="count"></b> 种</span></div>
       <div class="row"><span class="lbl">系统</span><span id="f-sys" class="chips"></span></div>
     </div>
     <div class="d-grid" id="grid"></div>
@@ -103,7 +103,13 @@ export function render(el, r, data) {
   </div>${footer()}`;
   el.querySelector('#more-slot').addEventListener('click', (e) => { if (e.target.closest('[data-more]')) showMore(); });
   el.querySelector('#q').addEventListener('input', (e) => { st.q = e.target.value; draw(); });
-  el.querySelector('.filters').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; st[b.dataset.k] = b.dataset.v; draw(); });
+  // The chip rows are redrawn, so focus goes back to the chip just pressed (keyboard users stay in place).
+  el.querySelector('.filters').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-k]'); if (!b) return;
+    const { k, v } = b.dataset, hadFocus = document.activeElement === b;
+    st[k] = v; draw();
+    if (hadFocus) el.querySelector(`.filters [data-k="${k}"][data-v="${CSS.escape(v)}"]`)?.focus();
+  });
   el.querySelector('#grid').addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) { Object.assign(st, { q: '', sp: 'all', sys: 'all', u: 'all' }); el.querySelector('#q').value = ''; draw(); } });
   draw();
 }

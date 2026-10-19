@@ -39,13 +39,16 @@ const refArt = () => `<div class="svc-art vitals">${VITALS.map((v) => `<div clas
   <span class="v"><b>${v.dog.join('–')}</b><small>犬</small></span><span class="v"><b>${v.cat.join('–')}</b><small>猫</small></span><span class="u">${v.unit}</span></div>`).join('')}</div>`;
 
 export const title = () => '';
-export const load = () => Promise.all([api.epi(), api.reference()]).then(([epi, ref]) => ({ epi, ref }));
+// Both are optional: without them the page leaves out the rank cards or the red flags, not the whole page.
+export const load = () => Promise.all([api.epi().catch(() => null), api.reference().catch(() => null)]).then(([epi, ref]) => ({ epi, ref }));
 
 export function render(el, r, { epi, ref }) {
-  ({ precise: DOG_PRECISE, meta: DOG_META } = epi.dog);
-  ({ precise: CAT_PRECISE, meta: CAT_META } = epi.cat);
-  const block = (id) => ref.blocks.find((b) => b.id === id).data;
-  RED_FLAGS = block('flags').flags; VITALS = block('vitals').vitals;
+  if (epi) {
+    ({ precise: DOG_PRECISE, meta: DOG_META } = epi.dog);
+    ({ precise: CAT_PRECISE, meta: CAT_META } = epi.cat);
+  }
+  const block = (id) => ref?.blocks.find((b) => b.id === id)?.data;
+  RED_FLAGS = block('flags')?.flags ?? []; VITALS = block('vitals')?.vitals ?? [];
   const counts = kb.meta.counts ?? {};
   const nStruct = counts.structure, nSrc = counts.source, nDisease = counts.disease;
   el.innerHTML = `
@@ -135,19 +138,19 @@ export function render(el, r, { epi, ref }) {
     </div>
   </section>
 
-  <section class="home-sec">
+  ${epi ? `<section class="home-sec">
     <div class="in-wrap">
       <div class="sec-head" ${ri(0)}><div><span class="k">初级诊疗数据</span><h2>门诊里最常见的诊断</h2></div><a href="#/data">完整数据 →</a></div>
       <div class="two-col">${rankCard('dog', DOG_PRECISE, DOG_META)}${rankCard('cat', CAT_PRECISE, CAT_META)}</div>
     </div>
-  </section>
+  </section>` : ''}
 
-  <section class="home-sec">
+  ${RED_FLAGS.length ? `<section class="home-sec">
     <div class="in-wrap">
       <div class="sec-head" ${ri(0)}><div><span class="k">急诊信号</span><h2>遇到这些情况，不能等</h2></div><a href="#/reference?to=flags">全部红旗征 →</a></div>
       <div class="flags">${RED_FLAGS.slice(0, 6).map((f, i) => redFlagCard(f, ri(i))).join('')}</div>
     </div>
-  </section>
+  </section>` : ''}
   ${footer()}`;
 
   el.querySelector('#gal-sp').addEventListener('click', (e) => {
@@ -184,7 +187,8 @@ function heroLoop(video) {
   video.addEventListener('timeupdate', onTime);
   video.addEventListener('ended', onEnded);
   if (video.readyState >= 3) onCanPlay();
-  return () => { clearTimeout(timer); video.removeEventListener('timeupdate', onTime); video.removeEventListener('ended', onEnded); video.pause(); };
+  // canplay too: a slow video must not start playing after the visitor has left the page.
+  return () => { clearTimeout(timer); video.removeEventListener('canplay', onCanPlay); video.removeEventListener('timeupdate', onTime); video.removeEventListener('ended', onEnded); video.pause(); };
 }
 
 // Section videos only decode while on screen.

@@ -1,4 +1,4 @@
-import { icon, esc, anatomyHref, sourceList, richText, redFlagCard } from '../util.js';
+import { icon, esc, anatomyHref, sourceList, richText, redFlagCard, blockMeta } from '../util.js';
 import { api } from '../kb.js';
 import { footer } from './footer.js';
 
@@ -11,7 +11,7 @@ export const load = () => api.reference();
 let B = {}, VITALS, VITAL_TABLE, VACCINES, BCS, MCS, DEHYDRATION, PAIN, TOXINS, VENIPUNCTURE, INJECTION_SITES, RED_FLAGS, CPR, IRIS;
 const head = (id, roman) => {
   const b = B[id], note = b.note ?? b.data?.note;
-  return `<div class="sec-head" data-reveal><div><span class="k">§ ${roman}</span><h2>${esc(b.name)}</h2><span class="latin">${esc(b.latin)}</span></div></div>${note ? `<p class="note">${richText(note, b.sources, undefined, `ref-${id}`)}</p>` : ''}`;
+  return `<div class="sec-head" data-reveal><div><span class="k">§ ${roman}</span><h2>${esc(b.name)}</h2><span class="latin">${esc(b.latin)}</span>${blockMeta(b)}</div></div>${note ? `<p class="note">${richText(note, b.sources, undefined, `ref-${id}`)}</p>` : ''}`;
 };
 const foot = (id) => (B[id].footnote ? `<p class="note" style="margin-top:8px">${richText(B[id].footnote, B[id].sources, undefined, `ref-${id}`)}</p>` : '');
 const srcs = (id) => (B[id].sources.length ? `<div style="margin-top:12px">${sourceList(B[id].sources, `ref-${id}`)}</div>` : '');
@@ -94,7 +94,7 @@ export function render(el, r, data) {
   // Links to another section of this page (the 误食毒物 flag): scroll, even if the address already says ?to=.
   el.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#/reference?to="]');
-    if (!a || a.closest('.toc') || e.metaKey || e.ctrlKey) return;
+    if (!a || a.closest('.toc') || a.closest('sup.cite') || e.metaKey || e.ctrlKey) return; // citations: main.js
     e.preventDefault();
     history.replaceState(history.state, '', a.getAttribute('href'));
     document.getElementById(new URLSearchParams(a.getAttribute('href').split('?')[1]).get('to'))?.scrollIntoView({ behavior: 'smooth' });
@@ -105,8 +105,7 @@ export function render(el, r, data) {
     history.replaceState(history.state, '', `#/reference?to=${a.dataset.to}`);
     document.getElementById(a.dataset.to)?.scrollIntoView({ behavior: 'smooth' });
   });
-  const to = r.params.get('to');
-  if (to) requestAnimationFrame(() => document.getElementById(to)?.scrollIntoView()); // any ?to= text is safe here
+  // ?to= on arrival is handled by the router (and skipped on back/forward, which restores the scroll).
   // highlight the section currently in view
   const links = [...el.querySelectorAll('.toc a')];
   spy?.disconnect();

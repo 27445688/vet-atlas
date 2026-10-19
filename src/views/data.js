@@ -229,9 +229,11 @@ function regionCards(studies) {
   const regions = [...new Set(studies.map((s) => s.region))];
   return regions.map((reg, ri) => {
     const list = studies.filter((s) => s.region === reg);
-    const tabs = list.length > 1 ? `<div class="st-tabs seg" role="tablist">${list.map((s, i) => `<button role="tab" data-tab="${i}" class="${i ? '' : 'on'}" aria-selected="${!i}">${esc(s.tab ?? s.name)}</button>`).join('')}</div>` : '';
+    const id = (kind, i) => `${kind}-${ri}-${i}`, many = list.length > 1;
+    // Tabs follow the ARIA tabs pattern: one tab stop, arrow keys move between tabs.
+    const tabs = many ? `<div class="st-tabs seg" role="tablist" aria-label="${esc(reg)}的研究">${list.map((s, i) => `<button role="tab" id="${id('st-tab', i)}" aria-controls="${id('st-panel', i)}" data-tab="${i}" class="${i ? '' : 'on'}" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${esc(s.tab ?? s.name)}</button>`).join('')}</div>` : '';
     return `<article class="card region" data-reveal style="--i:${ri % 3}"><header class="region-head"><h3>${esc(reg)}</h3>${tabs}</header>
-      ${list.map((s, i) => `<div class="st-panel" data-panel="${i}"${i ? ' hidden' : ''}>${study(s)}</div>`).join('')}</article>`;
+      ${list.map((s, i) => `<div class="st-panel" data-panel="${i}"${many ? ` id="${id('st-panel', i)}" role="tabpanel" aria-labelledby="${id('st-tab', i)}"` : ''}${i ? ' hidden' : ''}>${study(s)}</div>`).join('')}</article>`;
   }).join('');
 }
 
@@ -263,7 +265,7 @@ export function render(el, r, { epi, ref, src }) {
     </div>
 
     <div class="sec-head" style="margin-top:28px"><div><span class="k">§ I</span><h2>英国 VetCompass · 方法学基准</h2><span class="latin">Diagnoses frequentissimae</span></div>
-      <div class="seg" id="lvl" role="group" aria-label="诊断精度"><button data-l="precise" class="${level === 'precise' ? 'on' : ''}">精确诊断</button><button data-l="grouped" class="${level === 'grouped' ? 'on' : ''}">分组诊断</button></div></div>
+      <div class="seg" id="lvl" role="group" aria-label="诊断精度"><button data-l="precise" class="${level === 'precise' ? 'on' : ''}" aria-pressed="${level === 'precise'}">精确诊断</button><button data-l="grouped" class="${level === 'grouped' ? 'on' : ''}" aria-pressed="${level === 'grouped'}">分组诊断</button></div></div>
     <div class="two-col" id="ranked"></div>
     <div class="card chart-card" data-reveal>
       <header><div><h3>犬猫对比 · 分组诊断患病率</h3><div class="cap">两项研究年份与人群不同，仅作趋势参考</div></div>
@@ -277,7 +279,7 @@ export function render(el, r, { epi, ref, src }) {
     <div class="regions">${regionCards(world)}</div>
 
     <div class="sec-head" style="margin-top:56px"><div><span class="k">§ III</span><h2>跨国位次对照</h2><span class="latin">Ordines comparati</span></div>
-      <div class="seg" id="rk-sp" role="group" aria-label="物种">${Object.keys(epi.ranks).map((sp) => `<button data-sp="${sp}" class="${sp === rankSp ? 'on' : ''}">${SP[sp]}</button>`).join('')}</div></div>
+      <div class="seg" id="rk-sp" role="group" aria-label="物种">${Object.keys(epi.ranks).map((sp) => `<button data-sp="${sp}" class="${sp === rankSp ? 'on' : ''}" aria-pressed="${sp === rankSp}">${SP[sp]}</button>`).join('')}</div></div>
     <p class="note heat-note">只比较位次，不比较数值。数字是该类别在各来源中的最高位次，下面是原文名称；空白表示不在该来源公布的前 N 名里，<b>不代表罕见</b>。颜色越深越靠前。</p>
     <div id="heat"></div>
 
@@ -310,23 +312,33 @@ export function render(el, r, { epi, ref, src }) {
   el.querySelector('#lvl').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     level = b.dataset.l;
-    el.querySelectorAll('#lvl button').forEach((x) => x.classList.toggle('on', x === b));
+    el.querySelectorAll('#lvl button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
     drawRanked();
   });
   el.querySelector('#rk-sp').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     rankSp = b.dataset.sp;
-    el.querySelectorAll('#rk-sp button').forEach((x) => x.classList.toggle('on', x === b));
+    el.querySelectorAll('#rk-sp button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
     drawHeat();
   });
+  const selectTab = (card, tab) => {
+    card.querySelectorAll('[data-tab]').forEach((x) => { const on = x === tab; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
+    card.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== tab.dataset.tab; });
+    mountRates(card);
+  };
+  el.querySelectorAll('.region').forEach((card) => card.addEventListener('keydown', (e) => {
+    const tab = e.target.closest('[role="tab"]');
+    if (!tab) return;
+    const all = [...card.querySelectorAll('[role="tab"]')], i = all.indexOf(tab);
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    const to = all[(next + all.length) % all.length];
+    selectTab(card, to); to.focus();
+  }));
   el.querySelectorAll('.region').forEach((card) => card.addEventListener('click', (e) => {
     const tab = e.target.closest('[data-tab]');
-    if (tab) {
-      card.querySelectorAll('[data-tab]').forEach((x) => { x.classList.toggle('on', x === tab); x.setAttribute('aria-selected', String(x === tab)); });
-      card.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== tab.dataset.tab; });
-      mountRates(card);
-      return;
-    }
+    if (tab) { selectTab(card, tab); return; }
     const tb = e.target.closest('[data-rate-table]');
     if (tb) {
       const st = epi.studies.find((s) => s.id === tb.dataset.rateTable), host = card.querySelector(`[data-rate="${st.id}"]`);

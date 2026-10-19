@@ -3,7 +3,7 @@ import '@fontsource/instrument-serif/400-italic.css';
 import './styles.css';
 import { icon, PAW, entryHref, searchResultsHTML, searchOptionId } from './util.js';
 import { kb, api, boot, ApiError } from './kb.js';
-import { enhance, reducedMotion } from './motion.js';
+import { enhance, forgetReveals, reducedMotion } from './motion.js';
 import { renderView, isStaleChunk } from './render.js';
 import { transition } from './transition.js';
 import { looksLikeAsk } from './ai/intent.js';
@@ -84,6 +84,7 @@ const FAILED = {
 function show(view, r, data, restoreY = null) {
   const swap = () => {
     current?.view?.destroy?.();
+    forgetReveals();
     main.innerHTML = '';
     window.scrollTo(0, 0);
     document.body.dataset.page = r.path.slice(1) || 'home';
@@ -92,7 +93,11 @@ function show(view, r, data, restoreY = null) {
     setTitle(shown, r, data);
     enhance(main);
     setMenu(false); onScroll(); refreshNav();
-    if (restoreY) window.scrollTo(0, restoreY); // back/forward returns to where the visitor was
+    // Back/forward returns to where the visitor was; otherwise ?to= names the part of the page to show.
+    if (restoreY != null) window.scrollTo(0, restoreY);
+    else if (r.params.get('to')) requestAnimationFrame(() => scrollToPart(r.params.get('to'), 'auto'));
+    // Focus moves to the new content, unless the page focused something itself (病例助手's question box).
+    if (shown !== LOADING && !main.contains(document.activeElement)) main.focus({ preventScroll: true });
   };
   const first = !current || current.view === LOADING;
   if (!first && document.startViewTransition && !reducedMotion()) {
@@ -147,11 +152,18 @@ async function route() {
   done();
   if (token !== navToken) return;
   show(view, r, data, restoreY);
-  if (current && current.view !== LOADING) main.focus({ preventScroll: true });
 }
 window.addEventListener('hashchange', route);
-// Citation numbers point at an item in the same page's reference list. The router owns the hash, so
-// scroll there without touching the URL (otherwise "#ref-1" would be routed as a page and show 404).
+// A section (临床速查) or a source in a reference list; a source is centred and briefly highlighted.
+function scrollToPart(id, behavior) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const item = el.tagName === 'LI';
+  el.scrollIntoView({ behavior, block: item ? 'center' : 'start' });
+  if (item) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+}
+// Citation numbers link to this page with ?to=ref-N (util.js citeHref), so one opened in a new tab
+// lands on the source. A plain click just scrolls there, leaving the address alone.
 // The skip link targets #main, which the router would treat as a page: focus the content instead.
 document.addEventListener('click', (e) => {
   if (!e.target.closest?.('a[href="#main"]')) return;
@@ -159,13 +171,11 @@ document.addEventListener('click', (e) => {
   main.focus(); main.scrollIntoView();
 });
 document.addEventListener('click', (e) => {
-  const a = e.target.closest?.('a[href^="#ref-"]');
+  const a = e.target.closest?.('sup.cite > a');
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
-  const li = document.getElementById(a.getAttribute('href').slice(1));
-  if (!li) return;
-  li.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
-  li.classList.remove('hit'); void li.offsetWidth; li.classList.add('hit');
+  const href = a.getAttribute('href');
+  scrollToPart(href.startsWith('#/') ? new URLSearchParams(href.split('?')[1]).get('to') : href.slice(1), reducedMotion() ? 'auto' : 'smooth');
 });
 route();
 
@@ -196,13 +206,13 @@ function openSearch(initial = '') {
   if (searchRoot.innerHTML) { const box = searchRoot.querySelector('#sd-q'); box.focus(); box.select(); return; } // already open (⌘K again): keep it, and where focus came from
   prevFocus = document.activeElement;
   searchRoot.innerHTML = `<div class="sd-back" role="dialog" aria-modal="true" aria-label="全站搜索"><div class="sd">
-    <div class="search-field">${icon('search')}<input type="search" id="sd-q" placeholder="搜索疾病、结构，或描述病例、直接提问…" autocomplete="off" role="combobox" aria-label="搜索疾病、结构，或描述病例" aria-autocomplete="list" aria-expanded="false" aria-controls="sd-res"></div>
+    <div class="search-field">${icon('search')}<input type="search" id="sd-q" placeholder="搜索疾病、结构，或描述病例、直接提问…" autocomplete="off" role="combobox" aria-label="搜索疾病、结构，或描述病例" aria-autocomplete="list" aria-expanded="false" aria-controls="sd-res"><button type="button" class="sd-close" aria-label="关闭搜索">${icon('close')}</button></div>
     <div class="sd-res" id="sd-res" role="listbox" aria-label="搜索结果"></div>
     <div class="sd-foot"><span><kbd>↑</kbd><kbd>↓</kbd>选择</span><span><kbd>Enter</kbd>打开</span><span><kbd>Esc</kbd>关闭</span><span class="sd-hint">支持中英文、缩写与症状，多个词用空格分开</span></div></div></div>`;
   document.body.style.overflow = 'hidden';
   setInert(true);
   const back = searchRoot.firstElementChild, q = back.querySelector('#sd-q'), res = back.querySelector('#sd-res');
-  let sel = 0, hits = [], seq = 0, timer = 0, shown = null, pendingEnter = false;
+  let sel = 0, hits = [], seq = 0, timer = 0, shown = null, pendingEnter = false, note = '';
   cancelSearch = () => { ++seq; clearTimeout(timer); pendingEnter = false; }; // closing drops a pending search and Enter
   const open = (h) => go(h.href ?? entryHref(h), h.pending);
   const defaults = () => [...kb.all('reference'), ...kb.all('disease').slice(0, 8)].map((e) => ({ ...e, sub: e.type === 'reference' ? '' : e.en }));
@@ -210,12 +220,13 @@ function openSearch(initial = '') {
   // The text travels in sessionStorage (not the URL), so only this site can start a question.
   const aiRow = (text) => ({ type: 'ai', href: '#/ask', name: text, pending: text });
   const resume = { type: 'ai', href: '#/ask', name: '', resume: true };
-  const paint = (items, empty) => {
-    hits = items;
+  // note: a status line under the first row (the search failed); kept while the selection moves.
+  const paint = (items, empty = '', n = '') => {
+    hits = items; note = n;
     sel = Math.min(sel, Math.max(hits.length - 1, 0));
     q.setAttribute('aria-expanded', String(hits.length > 0));
-    if (!hits.length) { q.removeAttribute('aria-activedescendant'); res.innerHTML = `<div class="sd-empty">${empty}</div>`; return; }
-    res.innerHTML = searchResultsHTML(hits, sel);
+    if (!hits.length) { q.removeAttribute('aria-activedescendant'); res.innerHTML = empty ? `<div class="sd-empty">${empty}</div>` : ''; return; }
+    res.innerHTML = searchResultsHTML(hits, sel, { note });
     q.setAttribute('aria-activedescendant', searchOptionId(sel)); // screen readers announce the selection
     res.querySelector('.sd-item.on')?.scrollIntoView({ block: 'nearest' });
   };
@@ -236,13 +247,15 @@ function openSearch(initial = '') {
         shown = text;
         paint([aiRow(text), ...items], '');
         if (pendingEnter) { pendingEnter = false; if (hits[sel]) open(hits[sel]); }
-      } catch (e) { if (mine === seq) { shown = text; paint([aiRow(text)], ''); if (pendingEnter) { pendingEnter = false; if (looksLikeAsk(text)) open(hits[0]); } } }
+      } catch (e) { if (mine === seq) { shown = text; paint([aiRow(text)], '', '搜索暂时不可用，可以直接问 AI，或稍后再试。'); if (pendingEnter) { pendingEnter = false; if (looksLikeAsk(text)) open(hits[0]); } } }
     }, now ? 0 : 150);
   };
   q.addEventListener('input', () => { sel = 0; draw(); });
   q.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, hits.length - 1); paint(hits); e.preventDefault(); }
-    if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); paint(hits); e.preventDefault(); }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length) {
+      sel = e.key === 'ArrowDown' ? Math.min(sel + 1, hits.length - 1) : Math.max(sel - 1, 0);
+      paint(hits, '', note); e.preventDefault();
+    }
     if (e.key === 'Enter' && !e.isComposing) { // Enter while the IME is composing only confirms the characters
       e.preventDefault();
       // Results still belong to earlier text (typing or paste within the debounce): search now, then open.
@@ -251,6 +264,7 @@ function openSearch(initial = '') {
     }
   });
   back.addEventListener('click', (e) => {
+    if (e.target.closest('.sd-close')) { closeSearch(); return; }
     const item = e.target.closest('.sd-item');
     if (item) { e.preventDefault(); const h = hits[Number(item.dataset.i)]; if (h) open(h); else go(item.getAttribute('href')); return; }
     if (e.target === back) closeSearch();
@@ -263,4 +277,5 @@ document.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
   if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement?.tagName || '') && !searchRoot.innerHTML) { e.preventDefault(); openSearch(); }
   if (e.key === 'Escape' && searchRoot.innerHTML) closeSearch();
+  else if (e.key === 'Escape' && !sheet.hidden) { setMenu(false); menuBtn.focus(); }
 });
