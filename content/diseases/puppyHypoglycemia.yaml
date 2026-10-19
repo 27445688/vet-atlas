@@ -1,0 +1,29 @@
+id: puppyHypoglycemia
+name: 幼犬低血糖
+en: Juvenile hypoglycemia
+system: endocrine
+species: [ dog ]
+urgency: emergency
+order: 1480
+aliases: [ 低血糖, 幼犬抽搐, 小型犬低血糖, 幼犬昏迷 ]
+structures: [ liver ]
+figure: { structures: [ liver ] }
+summary: 玩具犬幼犬糖原储备少、糖异生能力不足，在进食不足、受凉、应激或呕吐腹泻时容易发生低血糖，可在短时间内危及生命。[@msd]
+risk: 3 月龄以下的玩具犬（吉娃娃、约克夏、博美、贵宾）；进食不规律、寄生虫、受凉、运输应激。[@msd]
+signs:
+  - 精神沉郁、虚弱、发抖[@msd]
+  - 共济失调、抽搐、昏迷[@msd]
+  - 体温偏低[@msd]
+dx:
+  - 血糖仪测血糖[@msd]
+  - 同时查找原因：寄生虫、感染、门体分流[@msd]
+tx:
+  - 立即补糖：意识清醒的在口腔黏膜涂葡萄糖或蜂蜜；昏迷或抽搐的静脉补糖（具体剂量按处方集）[@msd]
+  - 保温[@msd]
+  - 之后少食多餐[@msd]
+prognosis: 及时处理多数迅速恢复；反复发作要排除门体分流等原因。[@msd]
+tips:
+  - 告诉新领养玩具犬的主人：少食多餐、注意保暖；出现发抖无力时，先在牙龈上抹糖水，再立即就医[@msd]
+diff: 幼猫也可发生，较少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

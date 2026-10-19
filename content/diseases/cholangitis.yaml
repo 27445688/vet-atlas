@@ -1,0 +1,30 @@
+id: cholangitis
+name: 猫胆管炎
+en: Feline cholangitis
+system: digestive
+species: [ cat ]
+urgency: urgent
+order: 1400
+aliases: [ 胆管炎, 胆管肝炎, 三体炎, 猫肝病, 黄疸 ]
+structures: [ liver, gallbladder, pancreas ]
+figure: { structures: [ liver, gallbladder ] }
+summary: 猫最常见的炎症性肝病，分为中性粒细胞性（细菌上行感染）和淋巴细胞性（免疫介导）。猫的胆管和胰管在十二指肠开口处汇合，因此常同时伴有胰腺炎和肠炎（“三体炎”）。[@ettinger]
+risk: 中老年猫；同时存在胰腺炎或慢性肠病。[@ettinger]
+signs:
+  - 厌食、呕吐、体重下降[@ettinger]
+  - 黄疸[@ettinger]
+  - 中性粒细胞性可有发热、急性发作[@ettinger]
+dx:
+  - 血液检查肝酶和胆红素升高[@ettinger]
+  - 腹部超声评估胆道、胰腺和肠道[@ettinger]
+  - 胆汁穿刺做细胞学和培养，肝活检确诊分型[@ettinger]
+tx:
+  - 中性粒细胞性：依据培养结果使用抗菌药（具体药物与疗程按处方集）[@ettinger]
+  - 淋巴细胞性：免疫调节治疗[@ettinger]
+  - 营养支持：厌食的猫尽早放置饲管，预防肝脂质沉积症[@ettinger]
+prognosis: 多数可以控制；淋巴细胞性常需长期管理。[@ettinger]
+tips:
+  - 厌食的猫不能“等它自己吃”，要尽早营养支持[@ettinger]
+diff: 犬的慢性肝病以肝炎为主，见 [[chronicHepatitis]]。[@ettinger]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

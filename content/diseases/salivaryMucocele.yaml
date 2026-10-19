@@ -1,0 +1,27 @@
+id: salivaryMucocele
+name: 唾液腺囊肿
+en: Salivary mucocele
+system: digestive
+species: [ dog, cat ]
+urgency: routine
+order: 1440
+aliases: [ 舌下囊肿, 唾液囊肿, 下颌下肿块 ]
+structures: [ salivaryGlands ]
+figure: { structures: [ salivaryGlands ] }
+summary: 唾液腺或其导管破裂，唾液漏入周围组织，形成充满黏稠液体的囊肿，多来自舌下腺和下颌腺，最常见于下颌下方或舌下。[@msd]
+risk: 贵宾、腊肠、德牧等品种；咬伤或外伤。[@msd]
+signs:
+  - 下颌下方柔软、无痛、有波动感的肿胀[@msd]
+  - 舌下囊肿：舌头一侧的肿物，可影响进食[@msd]
+  - 咽部囊肿可导致呼吸困难[@msd]
+dx:
+  - 穿刺抽出黏稠、能拉丝的透明或带血液体，细胞学支持诊断[@msd]
+tx:
+  - 手术切除受累的下颌腺和舌下腺[@msd]
+  - 单纯反复抽吸容易复发[@msd]
+prognosis: 手术切除后预后很好。[@msd]
+tips:
+  - 穿刺液“能拉丝”是唾液的典型特征[@msd]
+diff: 猫较少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

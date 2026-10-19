@@ -1,0 +1,28 @@
+id: perinealHernia
+name: 会阴疝
+en: Perineal hernia
+system: digestive
+species: [ dog ]
+urgency: urgent
+order: 1380
+aliases: [ 屁股旁边鼓包, 直肠憩室, 会阴部肿胀 ]
+structures: [ colon, pelvis, bladder ]
+figure: { structures: [ colon, pelvis ] }
+summary: 盆膈肌肉萎缩、分离，使直肠、脂肪甚至膀胱从肛门旁突出形成疝，几乎只见于中老年未去势公犬。[@msd]
+risk: 中老年未去势公犬；前列腺增大；长期排便用力。[@msd]
+signs:
+  - 肛门一侧或两侧肿胀[@msd]
+  - 排便困难、便秘、里急后重[@msd]
+  - 膀胱疝入时无法排尿，属急症[@msd]
+dx:
+  - 直肠指检可摸到直肠偏移和盆膈缺损[@msd]
+  - 超声确定疝内容物，尤其是否有膀胱[@msd]
+tx:
+  - 手术修补，同时去势[@msd]
+  - 膀胱嵌顿时先减压（膀胱穿刺或导尿），再手术[@msd]
+prognosis: 手术修补效果较好，部分复发；去势可以降低复发率。[@msd]
+tips:
+  - 会阴疝的犬无法排尿时，要想到膀胱疝入，按急症处理[@msd]
+diff: 猫罕见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

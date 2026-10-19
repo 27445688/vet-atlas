@@ -1,0 +1,27 @@
+id: toothFracture
+name: 牙齿折断
+en: Fractured teeth
+system: digestive
+species: [ dog, cat ]
+urgency: routine
+order: 1420
+aliases: [ 牙折, 断牙, 露髓, 牙齿断了 ]
+structures: [ teeth ]
+figure: { structures: [ teeth ] }
+summary: 牙齿折断很常见：犬多因啃咬硬物（骨头、鹿角、硬尼龙玩具），猫多为犬齿尖端折断。牙髓暴露后细菌进入，牙髓坏死并引起根尖周脓肿；即使动物照常吃饭，也很疼。[@wsava_dental]
+risk: 啃咬骨头、鹿角、硬玩具；外伤。[@wsava_dental]
+signs:
+  - 牙冠缺损，可见粉红或黑色的牙髓点[@wsava_dental]
+  - 单侧咀嚼、不愿啃咬[@wsava_dental]
+  - 面部肿胀或瘘管（根尖脓肿）[@wsava_dental]
+dx:
+  - 口腔检查加口内 X 线片[@wsava_dental]
+tx:
+  - 露髓的牙齿必须处理：根管治疗或拔除[@wsava_dental]
+  - 不处理会持续疼痛并感染[@wsava_dental]
+prognosis: 及时处理预后良好。[@wsava_dental]
+tips:
+  - 建议主人：用指甲压不出痕迹的硬东西不要给狗啃[@wsava_dental]
+diff: 犬猫均常见。[@wsava_dental]
+sources: [ wsava_dental ]
+review: { status: pending, by: null, date: null }

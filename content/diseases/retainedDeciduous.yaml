@@ -1,0 +1,25 @@
+id: retainedDeciduous
+name: 乳牙滞留
+en: Persistent deciduous teeth
+system: digestive
+species: [ dog, cat ]
+urgency: routine
+order: 1430
+aliases: [ 双排牙, 乳牙不掉, 换牙 ]
+structures: [ teeth ]
+figure: { structures: [ teeth ] }
+summary: 恒牙萌出后乳牙仍未脱落，最常见于小型犬的乳犬齿，会造成恒牙错位、咬合不正和牙周病。[@wsava_dental]
+risk: 玩具犬和小型犬（约克夏、博美、吉娃娃、贵宾）。[@wsava_dental]
+signs:
+  - 同一位置出现两颗牙（“双排牙”）[@wsava_dental]
+  - 牙齿拥挤、食物残渣堆积、牙龈红肿[@wsava_dental]
+dx:
+  - 口腔检查加口内 X 线片[@wsava_dental]
+tx:
+  - 一旦恒牙已萌出而乳牙未掉，应尽早完整拔除乳牙，避免断根[@wsava_dental]
+prognosis: 及时拔除预后好。[@wsava_dental]
+tips:
+  - 4–6 月龄的幼犬复诊时，专门检查换牙情况[@wsava_dental]
+diff: 猫少见。[@wsava_dental]
+sources: [ wsava_dental ]
+review: { status: pending, by: null, date: null }

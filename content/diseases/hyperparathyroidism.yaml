@@ -1,0 +1,30 @@
+id: hyperparathyroidism
+name: 原发性甲状旁腺功能亢进
+en: Primary hyperparathyroidism
+system: endocrine
+species: [ dog, cat ]
+urgency: routine
+order: 1500
+aliases: [ 甲旁亢, 高钙血症, 甲状旁腺腺瘤, PHPT ]
+structures: [ thyroid ]
+figure: { structures: [ thyroid ] }
+summary: 甲状旁腺（多为单个良性腺瘤）自主分泌过多甲状旁腺激素，导致高钙血症。多见于老年犬，荷兰毛狮犬有遗传性。[@ettinger]
+risk: 老年犬；荷兰毛狮犬。[@ettinger]
+signs:
+  - 很多病例没有症状，体检时血检发现高钙[@ettinger]
+  - 多饮多尿、尿失禁[@ettinger]
+  - 乏力、食欲下降[@ettinger]
+  - 含钙尿结石、尿路感染[@ettinger]
+dx:
+  - 离子钙升高，同时甲状旁腺激素正常或偏高[@ettinger]
+  - 颈部超声寻找甲状旁腺肿块[@ettinger]
+  - 排除其他高钙原因：淋巴瘤、肛门囊腺癌等肿瘤，艾迪生病，维生素 D 中毒[@ettinger]
+tx:
+  - 手术切除异常的甲状旁腺，或超声引导下消融[@ettinger]
+  - 术后约 1 周内密切监测血钙，防止低钙血症[@ettinger]
+prognosis: 治疗后预后很好。[@ettinger]
+tips:
+  - 高钙血症的犬，先找肿瘤（淋巴瘤、肛门囊腺癌），这是更常见的原因[@ettinger]
+diff: 猫少见。[@ettinger]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

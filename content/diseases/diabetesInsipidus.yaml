@@ -1,0 +1,29 @@
+id: diabetesInsipidus
+name: 尿崩症
+en: Diabetes insipidus
+system: endocrine
+species: [ dog, cat ]
+urgency: routine
+order: 1490
+aliases: [ 多饮多尿, 中枢性尿崩症, 肾性尿崩症 ]
+structures: [ pituitary, kidneys ]
+figure: { structures: [ pituitary ] }
+summary: 抗利尿激素分泌不足（中枢性）或肾脏对它无反应（肾性），导致无法浓缩尿液，出现严重多饮多尿。原发性尿崩症少见，诊断前必须先排除更常见的多饮多尿原因。[@ettinger]
+risk: 头部外伤、垂体肿瘤；先天性。[@ettinger]
+signs:
+  - 大量饮水，排出大量极稀的尿液[@ettinger]
+  - 尿失禁、夜尿[@ettinger]
+  - 限制饮水时很快脱水[@ettinger]
+dx:
+  - 尿比重持续很低[@ettinger]
+  - 先排除更常见的原因：肾病、糖尿病、库欣综合征、高钙血症、肝病、子宫蓄脓等[@ettinger]
+  - 去氨加压素治疗试验[@ettinger]
+tx:
+  - 中枢性尿崩症使用去氨加压素（具体剂量按处方集）[@ettinger]
+  - 随时提供充足饮水[@ettinger]
+prognosis: 特发性中枢性尿崩症治疗效果好；垂体肿瘤所致者取决于肿瘤。[@ettinger]
+tips:
+  - 不要随便做禁水试验：操作不当会造成严重脱水，必须住院严密监护下进行[@ettinger]
+diff: 犬猫均少见。[@ettinger]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

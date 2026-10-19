@@ -1,0 +1,29 @@
+id: insulinoma
+name: 胰岛素瘤
+en: Insulinoma
+system: endocrine
+species: [ dog ]
+urgency: urgent
+order: 1470
+aliases: [ 胰岛β细胞瘤, 低血糖, 反复抽搐 ]
+structures: [ pancreas ]
+figure: { structures: [ pancreas ] }
+summary: 胰岛 β 细胞的恶性肿瘤，不受调控地分泌胰岛素，引起反复低血糖。多见于中老年中大型犬，诊断时常已有转移，但积极治疗可获得较长的生存期。[@ettinger]
+risk: 中老年中大型犬。[@ettinger]
+signs:
+  - 间歇性虚弱、发抖、共济失调、行为异常[@ettinger]
+  - 抽搐、昏迷，常在空腹、运动或兴奋后出现[@ettinger]
+  - 进食后好转[@ettinger]
+dx:
+  - 低血糖时同时测胰岛素：血糖低而胰岛素正常或偏高，提示本病[@ettinger]
+  - 腹部超声或 CT 寻找胰腺肿块和转移[@ettinger]
+tx:
+  - 手术切除肿瘤，可显著延长生存期[@ettinger]
+  - 内科：少食多餐、避免剧烈运动，必要时用药提高血糖（具体药物与剂量按处方集）[@ettinger]
+  - 低血糖发作时补糖，但避免大剂量快速推注，以免刺激更多胰岛素分泌[@ettinger]
+prognosis: 手术加内科管理者中位生存期常超过一年；仅内科治疗者较短。[@ettinger]
+tips:
+  - 成年犬反复低血糖、抽搐，低血糖时抽的血要同时留样测胰岛素[@ettinger]
+diff: 猫罕见。[@ettinger]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

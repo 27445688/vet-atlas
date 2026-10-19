@@ -1,0 +1,31 @@
+id: gastricUlcer
+name: 胃溃疡
+en: Gastroduodenal ulceration
+system: digestive
+species: [ dog, cat ]
+urgency: urgent
+order: 1410
+aliases: [ 消化道溃疡, 吐血, 黑便, 胃出血 ]
+structures: [ stomach ]
+figure: { structures: [ stomach ] }
+summary: 胃或十二指肠黏膜的深层损伤。最常见的原因是非甾体抗炎药（尤其与皮质类固醇合用或过量），其次是肥大细胞瘤、肝病、肾病、严重应激等。[@msd]
+risk: 使用非甾体抗炎药，尤其剂量过大或与皮质类固醇联用；肥大细胞瘤；严重疾病。[@msd]
+signs:
+  - 呕吐，可带血或呈咖啡渣样[@msd]
+  - 黑便[@msd]
+  - 腹痛、厌食、贫血[@msd]
+  - 穿孔时出现腹膜炎和休克[@msd]
+dx:
+  - 详细用药史[@msd]
+  - 血常规示失血性贫血[@msd]
+  - 内镜确诊；超声评估穿孔和其他病因[@msd]
+tx:
+  - 停用致溃疡的药物[@msd]
+  - 使用胃酸抑制剂和胃黏膜保护药（具体药物与剂量按处方集）[@msd]
+  - 穿孔时手术[@msd]
+prognosis: 未穿孔者多数预后良好；穿孔性腹膜炎预后谨慎。[@msd]
+tips:
+  - 开非甾体抗炎药前，问清是否正在用皮质类固醇或其他止痛药；主人自行给人用止痛药非常危险[@msd]
+diff: 猫也可发生，较犬少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

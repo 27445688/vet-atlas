@@ -1,0 +1,31 @@
+id: colitis
+name: 急性结肠炎
+en: Acute colitis (large-bowel diarrhea)
+system: digestive
+species: [ dog, cat ]
+urgency: routine
+order: 1370
+aliases: [ 结肠炎, 大肠性腹泻, 黏液便, 里急后重, 便血 ]
+structures: [ colon ]
+figure: { structures: [ colon ] }
+summary: 大肠的炎症，特点是频繁排出少量带黏液和鲜血的软便、里急后重。急性多与饮食不当、应激、寄生虫（鞭虫、贾第虫等）和细菌有关。[@msd]
+risk: 乱吃东西、换粮过快；寄养、搬家等应激。[@msd]
+signs:
+  - 排便次数明显增多，每次量少[@msd]
+  - 粪便带黏液和鲜血[@msd]
+  - 排便费力、里急后重，容易被误认为便秘[@msd]
+  - 精神和食欲多正常[@msd]
+dx:
+  - 病史和粪便性状[@msd]
+  - 粪检查寄生虫；直肠指检[@msd]
+  - 慢性或反复发作者按慢性肠病检查[@msd]
+tx:
+  - 短期调整饮食（易消化或高纤维），可补充益生菌[@msd]
+  - 驱虫[@msd]
+  - 多数不需要抗菌药[@msd]
+prognosis: 急性病例多数在数天内好转。[@msd]
+tips:
+  - 主人说“便秘、一直蹲”，要问清是排不出，还是排出少量黏液血便[@msd]
+diff: 猫的慢性大肠性腹泻要考虑三毛滴虫，见 [[tritrichomonas]]。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

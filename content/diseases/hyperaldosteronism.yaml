@@ -1,0 +1,29 @@
+id: hyperaldosteronism
+name: 猫原发性醛固酮增多症
+en: Feline primary hyperaldosteronism
+system: endocrine
+species: [ cat ]
+urgency: urgent
+order: 1510
+aliases: [ 醛固酮增多症, 康恩综合征, 低钾血症, 低钾性肌病 ]
+structures: [ adrenals ]
+figure: { structures: [ adrenals ] }
+summary: 肾上腺皮质肿瘤或增生自主分泌过多醛固酮，导致低钾血症和高血压，是老年猫中常被漏诊的疾病。[@ettinger]
+risk: 中老年猫。[@ettinger]
+signs:
+  - 低钾性肌病：低头（颈部腹屈）、四肢无力、站立困难[@ettinger]
+  - 突然失明（高血压性视网膜脱离）[@ettinger]
+  - 多饮多尿[@ettinger]
+dx:
+  - 低钾血症加高血压[@ettinger]
+  - 血浆醛固酮升高（结合肾素评估）[@ettinger]
+  - 腹部超声评估肾上腺[@ettinger]
+tx:
+  - 单侧肾上腺肿瘤：手术切除，可以治愈[@ettinger]
+  - 内科：补钾、醛固酮拮抗剂和降压药（具体药物与剂量按处方集）[@ettinger]
+prognosis: 单侧肿瘤切除后预后好；内科管理也可长期控制。[@ettinger]
+tips:
+  - 低头、无力的老年猫，查血钾和血压[@ettinger]
+diff: 犬罕见。[@ettinger]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

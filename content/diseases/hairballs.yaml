@@ -1,0 +1,31 @@
+id: hairballs
+name: 毛球症
+en: Trichobezoars (hairballs)
+system: digestive
+species: [ cat ]
+urgency: routine
+order: 1450
+aliases: [ 毛球, 吐毛球, 化毛, 毛球堵塞 ]
+structures: [ stomach ]
+figure: { structures: [ stomach ] }
+summary: 猫理毛时吞下的毛发在胃内聚集成团。偶尔吐出毛球可以是正常的，但频繁吐毛球常提示胃肠动力问题、过度理毛（瘙痒、焦虑）或慢性肠病；大的毛球偶尔会造成肠梗阻。[@msd]
+risk: 长毛猫；过度理毛（跳蚤、过敏、疼痛、焦虑）；慢性肠病。[@msd]
+signs:
+  - 呕吐出长条状的毛团[@msd]
+  - 干呕[@msd]
+  - 梗阻时持续呕吐、厌食、便秘[@msd]
+dx:
+  - 病史[@msd]
+  - 频繁发生时检查皮肤（过度理毛的原因）和胃肠道（慢性肠病）[@msd]
+  - 与咳嗽区分[@msd]
+tx:
+  - 定期梳毛；必要时使用化毛膏或高纤维日粮[@msd]
+  - 处理过度理毛的原因[@msd]
+  - 发生梗阻时手术[@msd]
+prognosis: 良好。[@msd]
+tips:
+  - 频繁吐毛球不应视为“正常”，要查原因[@msd]
+  - “老想吐毛球但吐不出来”可能是咳嗽，见 [[felineAsthma]][@msd]
+diff: 主要见于猫。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

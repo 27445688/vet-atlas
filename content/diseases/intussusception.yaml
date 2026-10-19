@@ -1,0 +1,28 @@
+id: intussusception
+name: 肠套叠
+en: Intussusception
+system: digestive
+species: [ dog, cat ]
+urgency: emergency
+order: 1360
+aliases: [ 回结肠套叠, 肠梗阻 ]
+structures: [ smallIntestine, cecum ]
+figure: { structures: [ smallIntestine, cecum ] }
+summary: 一段肠管套入相邻的肠管内，造成肠梗阻和肠壁缺血，多见于幼犬幼猫，常继发于肠炎、寄生虫、异物等引起的肠蠕动紊乱；回结肠交界处最常见。[@msd]
+risk: 幼龄动物；细小病毒等肠炎、严重寄生虫感染；近期腹部手术。[@msd]
+signs:
+  - 呕吐、腹痛、厌食[@msd]
+  - 少量带血、带黏液的稀便[@msd]
+  - 腹部可摸到香肠样肿块；回结肠套叠可能从肛门脱出[@msd]
+dx:
+  - 腹部超声见典型的多层同心圆（“靶环征”）[@msd]
+tx:
+  - 手术复位，或切除坏死肠段并吻合[@msd]
+  - 处理原发病：驱虫、治疗肠炎[@msd]
+prognosis: 及时手术多数预后良好，部分会复发。[@msd]
+tips:
+  - 细小或腹泻的幼犬突然呕吐加剧、腹痛，要做超声排除肠套叠[@msd]
+  - 从肛门脱出的组织要和直肠脱垂鉴别：肠套叠时探针可以在脱出物与肛门之间插入[@msd]
+diff: 犬猫均可发生，幼犬更常见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

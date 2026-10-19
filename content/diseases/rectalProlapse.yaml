@@ -1,0 +1,28 @@
+id: rectalProlapse
+name: 直肠脱垂
+en: Rectal prolapse
+system: digestive
+species: [ dog, cat ]
+urgency: urgent
+order: 1390
+aliases: [ 脱肛, 直肠脱出, 肛门脱出 ]
+structures: [ colon ]
+figure: { structures: [ colon ] }
+summary: 直肠黏膜或全层从肛门脱出，常继发于持续用力：严重腹泻、寄生虫、难产、尿路梗阻等，多见于幼龄动物。[@msd]
+risk: 幼龄动物；严重腹泻或寄生虫；排尿或排便用力。[@msd]
+signs:
+  - 肛门外露出红色、圆柱形的组织[@msd]
+  - 反复用力排便[@msd]
+dx:
+  - 外观诊断，并与肠套叠鉴别：直肠脱垂时探针无法在脱出物与肛门之间插入[@msd]
+  - 查找用力的原因[@msd]
+tx:
+  - 保持脱出组织湿润，复位后做荷包缝合[@msd]
+  - 组织坏死时切除[@msd]
+  - 治疗根本原因[@msd]
+prognosis: 原因去除后多数预后良好。[@msd]
+tips:
+  - 脱出的组织用湿纱布保护，尽快就医[@msd]
+diff: 犬猫均可发生。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

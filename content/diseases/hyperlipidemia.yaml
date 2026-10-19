@@ -1,0 +1,29 @@
+id: hyperlipidemia
+name: 高脂血症
+en: Hyperlipidemia
+system: endocrine
+species: [ dog, cat ]
+urgency: routine
+order: 1460
+aliases: [ 血脂高, 脂血, 高甘油三酯血症 ]
+structures: [ pancreas, liver ]
+figure: { structures: [ pancreas, liver ] }
+summary: 血液中甘油三酯和/或胆固醇异常升高。迷你雪纳瑞常见遗传性的原发性高甘油三酯血症；继发性更常见，原因包括甲状腺功能减退、库欣综合征、糖尿病、胰腺炎和肥胖。[@msd]
+risk: 迷你雪纳瑞、喜乐蒂牧羊犬；内分泌病；高脂饮食。[@msd]
+signs:
+  - 常无症状，抽血时发现血清呈乳白色[@msd]
+  - 可诱发胰腺炎、胆囊黏液囊肿[@msd]
+  - 可见视网膜血管呈乳白色（视网膜脂血）[@msd]
+dx:
+  - 空腹约 12 小时后测甘油三酯和胆固醇[@msd]
+  - 排除继发原因：甲状腺、肾上腺、血糖[@msd]
+tx:
+  - 治疗原发病[@msd]
+  - 低脂日粮[@msd]
+  - 饮食无效时考虑药物（具体按处方集）[@msd]
+prognosis: 控制良好时预后好；与胰腺炎、胆囊黏液囊肿风险相关。[@msd]
+tips:
+  - 空腹仍是脂血的迷你雪纳瑞，需要长期低脂饮食并监测[@msd]
+diff: 猫少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }
