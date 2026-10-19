@@ -7,7 +7,9 @@ import { texts } from './fields.mjs';
 const SPECIES = ['dog', 'cat'];
 const URGENCY = ['emergency', 'urgent', 'routine'];
 const KINDS = ['workflow', 'exam', 'lab', 'imaging', 'procedure', 'anesthesia', 'inpatient', 'emergency', 'drug', 'nutrition', 'behavior', 'prevention', 'biosecurity', 'communication', 'regulation'];
-const TIERS = ['A', 'B', 'C', 'D'];
+const TIERS = ['A', 'B', 'C', 'D', 'E'];
+const POPULATIONS = ['clinic', 'insurance', 'survey', 'hospital'];
+const STUDY_KINDS = ['rate', 'ranked', 'single'];
 
 // Field kinds; a trailing '?' marks an optional field.
 const SCHEMA = {
@@ -18,6 +20,8 @@ const SCHEMA = {
   system: { id: 'id', name: 'str', en: 'str', latin: 'str', color: 'color', desc: 'str', order: 'int' },
   source: { id: 'id', tier: 'tier', title: 'str', who: 'str', year: 'int', journal: 'str?', doi: 'str?', url: 'url?', note: 'str?', verified: 'bool?' },
   epi: { id: 'id', source: 'id', species: 'species', year: 'int', n: 'int', clinics: 'int?', withDisorder: 'int', precise: 'rows', grouped: 'rows' },
+  // One card on the data page (content/epi/global/). Row shapes depend on kind, see checkStudy.
+  study: { id: 'id', order: 'int', region: 'str', name: 'str', source: 'id', period: 'label', population: 'population', n: 'label', metric: 'str', kind: 'studyKind', anchor: 'bool?', decimals: 'int?', series: 'list?', rows: 'list?', note: 'text?', tables: 'list?' },
 };
 
 // What the 速查 page reads from each block's data (src/views/reference.js, home.js). A block missing
@@ -49,6 +53,7 @@ function checkKind(kind, k, v, ctx) {
     case 'id': return /^[A-Za-z0-9_-]+$/.test(v ?? '') ? null : `字段 ${k} 应为只含字母、数字、-、_ 的 id`;
     case 'str': return !isStr(v) ? `字段 ${k} 应为非空文字` : hasTag(v) ? `字段 ${k} 不允许 HTML 标签` : null;
     case 'text': return isStr(v) ? null : `字段 ${k} 应为非空文字`; // markup and HTML are checked per text below
+    case 'label': return Number.isInteger(v) || (isStr(v) && !hasTag(v)) ? null : `字段 ${k} 应为文字或年份`; // e.g. period: 2025
     case 'url': return typeof v === 'string' && /^https?:\/\/[^\s"'<>]+$/.test(v) ? null : `字段 ${k} 必须以 http:// 或 https:// 开头`;
     case 'color': return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? null : `字段 ${k} 应为 #RRGGBB 颜色`;
     case 'int': return Number.isInteger(v) ? null : `字段 ${k} 应为整数`;
@@ -68,6 +73,9 @@ function checkKind(kind, k, v, ctx) {
     case 'urgency': return URGENCY.includes(v) ? null : enumMsg(k, v, URGENCY);
     case 'kind': return KINDS.includes(v) ? null : enumMsg(k, v, KINDS);
     case 'tier': return TIERS.includes(v) ? null : enumMsg(k, v, TIERS);
+    case 'population': return POPULATIONS.includes(v) ? null : enumMsg(k, v, POPULATIONS);
+    case 'studyKind': return STUDY_KINDS.includes(v) ? null : enumMsg(k, v, STUDY_KINDS);
+    case 'list': return Array.isArray(v) && v.length ? null : `字段 ${k} 应为非空列表`;
     case 'rows': return Array.isArray(v) && v.every(Array.isArray) ? null : `字段 ${k} 应为表格行列表`;
     case 'review': {
       if (!isRecord(v) || !['pending', 'reviewed'].includes(v.status)) return `字段 ${k} 应为 { status: pending|reviewed, by, date }`;
@@ -112,6 +120,48 @@ function checkBlock(e, err) {
   }
 }
 
+// Data-page study cards. rate: series rows [中文, 原文, 数值, 疾病 id|null]; ranked: series rows in rank
+// order [中文, 原文, 疾病 id|null, 上期位次?]; single: rows [指标, dog|cat, 数值, 下限|null, 上限|null, 疾病 id|null, 来源?]
+// (a card can combine several papers, so a single row may name its own source).
+function checkStudy(st, diseaseIds, err, sourceOk) {
+  const num = (v) => typeof v === 'number' && Number.isFinite(v);
+  const idOrNull = (v) => v === null || (typeof v === 'string' && /^[A-Za-z0-9_-]+$/.test(v));
+  const plain = (v) => (typeof v === 'string' ? !hasTag(v) : true);
+  const link = (id) => { if (id !== null && !diseaseIds.has(id)) err(st, `链接到不存在的疾病 ${id}`); };
+  if (st.kind === 'single') {
+    if (!Array.isArray(st.rows)) return err(st, 'kind 为 single 时需要 rows');
+    st.rows.forEach((r, i) => {
+      const ok = Array.isArray(r) && (r.length === 6 || r.length === 7) && isStr(r[0]) && plain(r[0]) && SPECIES.includes(r[1]) && num(r[2]) && (r[3] === null || num(r[3])) && (r[4] === null || num(r[4])) && idOrNull(r[5]);
+      if (!ok) return err(st, `rows 第 ${i + 1} 行应为 [指标, dog|cat, 数值, 下限或 null, 上限或 null, 疾病 id 或 null, 来源 id（可省略）]`);
+      link(r[5]);
+      if (r[6] !== undefined && !sourceOk(r[6])) err(st, `rows 第 ${i + 1} 行引用了不存在的来源 ${r[6]}`);
+    });
+  } else if (!Array.isArray(st.series)) {
+    err(st, `kind 为 ${st.kind} 时需要 series`);
+  } else {
+    st.series.forEach((g, gi) => {
+      if (!isRecord(g) || !SPECIES.includes(g.sp) || !isStr(g.label) || !Array.isArray(g.rows) || !g.rows.length) return err(st, `series 第 ${gi + 1} 组应为 { sp: dog|cat, label, rows }`);
+      g.rows.forEach((r, i) => {
+        const at = `series 第 ${gi + 1} 组第 ${i + 1} 行`;
+        const names = Array.isArray(r) && isStr(r[0]) && isStr(r[1]) && plain(r[0]) && plain(r[1]);
+        if (st.kind === 'rate') {
+          if (names && r.length === 4 && num(r[2]) && idOrNull(r[3])) link(r[3]); else err(st, `${at}应为 [中文, 原文, 数值, 疾病 id 或 null]`);
+        } else {
+          const prev = r?.[3];
+          if (names && r.length >= 3 && r.length <= 4 && idOrNull(r[2]) && (prev === undefined || prev === null || prev === 'new' || Number.isInteger(prev))) link(r[2]);
+          else err(st, `${at}应为 [中文, 原文, 疾病 id 或 null, 上期位次（可省略；新进榜写 new）]`);
+        }
+      });
+    });
+  }
+  arr(st.tables).forEach((t, ti) => {
+    if (!isRecord(t) || !isStr(t.title) || !Array.isArray(t.head) || !t.head.every(isStr) || !Array.isArray(t.rows)) return err(st, `tables 第 ${ti + 1} 个应为 { title, head: [列名…], rows: [[…]] }`);
+    t.rows.forEach((r, i) => {
+      if (!Array.isArray(r) || r.length !== t.head.length || !r.every((x) => (isStr(x) && plain(x)) || num(x))) err(st, `tables 第 ${ti + 1} 个第 ${i + 1} 行应有 ${t.head.length} 个文字或数字`);
+    });
+  });
+}
+
 // Returns false when the object is too broken for relational checks.
 function checkShape(type, obj, ctx, err) {
   const schema = SCHEMA[type];
@@ -154,6 +204,14 @@ export function validate(c, opts = {}) {
   }
   const structureIds = new Set(c.structures.map((s) => s.id)), diseaseIds = new Set(c.diseases.map((d) => d.id));
   const exists = (ids, kind, list, o) => arr(list).forEach((x) => { if (!ids.has(x)) err(o, `引用了不存在的${kind} ${x}`); });
+
+  // Free text outside entries (study notes, comparability notes): same markup and citation rules.
+  const checkProse = (o, label, text) => {
+    for (const m of findMarkupErrors(text)) err(o, `${label}：${m}`);
+    const { cites, links } = parseMarkers(text);
+    for (const ci of cites) { if (!sourceIds.has(ci.id)) err(o, `${label}：句内引用了未知来源 ${ci.id}`); cite(ci.id); }
+    for (const l of links) if (!seen.has(l.id)) err(o, `${label}：链接到不存在的条目 ${l.id}`);
+  };
 
   const noInline = [];
   for (const [type, e] of entries) {
@@ -200,6 +258,35 @@ export function validate(c, opts = {}) {
   for (const d of c.epi.datasets) {
     if (d.source && !sourceIds.has(d.source)) err(d, `引用了不存在的来源 ${d.source}`); else cite(d.source);
     for (const r of d.precise ?? []) if (r[5] && !diseaseIds.has(r[5])) err(d, `流行病学数据关联到不存在的疾病 ${r[5]}`);
+  }
+
+  // Data page: study cards, the cross-country rank matrix and the comparability notes.
+  const studySeen = new Map();
+  for (const st of c.epi.studies ?? []) {
+    checkShape('study', st, ctx, err); // later checks only look at fields that passed their own type check
+    if (!isStr(st.id)) continue;
+    if (studySeen.has(st.id)) err(st, `id ${st.id} 重复（另见 ${studySeen.get(st.id)}）`); else studySeen.set(st.id, fileOf(st));
+    if (st._file && path.basename(st._file) !== `${st.id}.yaml`) err(st, `文件名应为 ${st.id}.yaml`);
+    if (isStr(st.source)) { if (!sourceIds.has(st.source)) err(st, `引用了不存在的来源 ${st.source}`); else cite(st.source); }
+    if (STUDY_KINDS.includes(st.kind)) checkStudy(st, diseaseIds, err, (id) => (sourceIds.has(id) ? (cite(id), true) : false));
+    if (isStr(st.note)) checkProse(st, '说明', st.note);
+  }
+  const g = c.epi.global ?? { notes: [], ranks: {} };
+  arr(g.notes).forEach((t, i) => (isStr(t) ? checkProse(g, `口径说明第 ${i + 1} 条`, t) : err(g, `口径说明第 ${i + 1} 条应为文字`)));
+  for (const [sp, m] of Object.entries(isRecord(g.ranks) ? g.ranks : {})) {
+    if (!SPECIES.includes(sp) || !isRecord(m) || !Array.isArray(m.cols) || !Array.isArray(m.rows)) { err(g, `ranks.${sp} 应为 dog 或 cat，含 cols 和 rows`); continue; }
+    m.cols.forEach((col, j) => {
+      if (!isRecord(col) || !isStr(col.label) || hasTag(col.label)) return err(g, `${sp} 第 ${j + 1} 列应为 { label, source }`);
+      if (!sourceIds.has(col.source)) err(g, `${sp} 第 ${j + 1} 列引用了不存在的来源 ${col.source}`); else cite(col.source);
+    });
+    m.rows.forEach((row, i) => {
+      if (!isRecord(row) || !isStr(row.name) || !Array.isArray(row.cells)) return err(g, `${sp} 第 ${i + 1} 行应为 { name, cells }`);
+      if (row.cells.length !== m.cols.length) return err(g, `${sp} 第 ${i + 1} 行应有 ${m.cols.length} 列（现有 ${row.cells.length} 列）`);
+      row.cells.forEach((cell, j) => {
+        const ok = cell === null || (Array.isArray(cell) && cell.length === 2 && (cell[0] === null || Number.isInteger(cell[0])) && isStr(cell[1]) && !hasTag(cell[1]));
+        if (!ok) err(g, `${sp} 第 ${i + 1} 行第 ${j + 1} 列应为 [位次或 null, 原文名称] 或 null`);
+      });
+    });
   }
 
   if (opts.modelIds) {

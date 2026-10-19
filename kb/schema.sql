@@ -22,4 +22,7 @@ CREATE TABLE citations (entry_id TEXT NOT NULL, source_id TEXT NOT NULL, pos INT
 CREATE TABLE epi_datasets (id TEXT PRIMARY KEY, source_id TEXT, species TEXT, year INTEGER, n INTEGER, clinics INTEGER, with_disorder INTEGER);
 CREATE TABLE epi_rows (dataset_id TEXT, kind TEXT, rank INTEGER, name TEXT, en TEXT, pct REAL, lo REAL, hi REAL, disease_id TEXT);
 CREATE TABLE epi_compare (ord INTEGER PRIMARY KEY, name TEXT, dog_pct REAL, cat_pct REAL);
+-- Data page: one row per study card (body = the YAML minus id/order), plus the rank matrix and notes.
+CREATE TABLE epi_studies (id TEXT PRIMARY KEY, ord INTEGER, body TEXT);
+CREATE TABLE epi_global (key TEXT PRIMARY KEY, body TEXT);
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);

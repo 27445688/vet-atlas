@@ -54,3 +54,12 @@ test('sources.yaml 里的条目写成纯文字时报出文件和位置', async (
   const dir = await copyFixtureWith({ 'sources.yaml': 'tiers: {}\nsources:\n  - msd\n' });
   await assert.rejects(loadContent(dir), (e) => e.issues.some((i) => i.file.endsWith('sources.yaml') && i.message.includes('第 1 项')));
 });
+
+test('读取全球流行病学：研究卡片、位次对照和口径说明', async () => {
+  const c = await loadContent(FIX);
+  assert.deepEqual(c.epi.studies.map((s) => s.id), ['sample-jp', 'sample-us']);
+  assert.equal(c.epi.studies[0]._file, 'tests/fixtures/content-min/epi/global/sample-jp.yaml');
+  assert.equal(c.epi.datasets.length, 1, 'global.yaml 不是数据集');
+  assert.equal(c.epi.global.ranks.dog.cols.length, 2);
+  assert.equal(c.epi.global.notes.length, 1);
+});

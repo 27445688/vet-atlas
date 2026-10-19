@@ -82,10 +82,15 @@ async function sources(db) {
 }
 
 async function epi(db) {
-  const [sets, rows, compare] = await Promise.all([
+  const [sets, rows, compare, studies, global] = await Promise.all([
     all(db, 'SELECT * FROM epi_datasets'), all(db, 'SELECT * FROM epi_rows ORDER BY dataset_id, kind, rank'), all(db, 'SELECT * FROM epi_compare ORDER BY ord'),
+    all(db, 'SELECT id, body FROM epi_studies ORDER BY ord'), all(db, 'SELECT key, body FROM epi_global'),
   ]);
-  const out = { compare: compare.map((r) => [r.name, r.dog_pct, r.cat_pct]) };
+  const g = Object.fromEntries(global.map((r) => [r.key, JSON.parse(r.body)]));
+  const out = {
+    compare: compare.map((r) => [r.name, r.dog_pct, r.cat_pct]),
+    studies: studies.map((r) => ({ id: r.id, ...JSON.parse(r.body) })), ranks: g.ranks ?? {}, notes: g.notes ?? [],
+  };
   for (const d of sets) {
     const mine = rows.filter((r) => r.dataset_id === d.id);
     out[d.species] = {

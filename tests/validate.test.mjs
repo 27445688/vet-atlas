@@ -114,3 +114,38 @@ test('系统、来源里的 HTML 和非 http 链接被拒绝', async () => {
   c.systems[0].desc = '<img src=x onerror=alert(1)>'; c.sources[0].url = 'javascript:alert(1)'; c.systems[1].color = 'red;background:url(x)';
   const e = errorsOf(c); has(e, '不允许 HTML 标签'); has(e, 'url 必须以 http:// 或 https:// 开头'); has(e, 'color 应为 #RRGGBB');
 });
+
+test('全球研究卡片：字段、类型、行格式和疾病链接', async () => {
+  const c = await base(); const [jp, us] = c.epi.studies;
+  jp.population = 'blog'; jp.series[0].rows[0] = ['循环系统', '循環器疾患', '4.6%', 'mmvd'];
+  us.series[0].rows[0] = ['心脏病', 'Heart disease', 'nope', 8];
+  c.epi.studies.push({ id: 'one', order: 30, region: '英国', name: 'x', source: 'msd', period: '2019', population: 'clinic', n: '1', metric: 'm', kind: 'single', rows: [['急性腹泻', 'horse', 8.18, 7.83, 8.55, null]] });
+  const e = errorsOf(c);
+  has(e, 'sample-jp.yaml: 字段 population'); has(e, 'series 第 1 组第 1 行'); has(e, '链接到不存在的疾病 nope'); has(e, 'rows 第 1 行');
+});
+
+test('全球研究卡片：来源、说明里的引用要存在', async () => {
+  const c = await base(); const [jp] = c.epi.studies;
+  jp.source = 'nosuch'; jp.note = '见[@nosuch2]';
+  const e = errorsOf(c); has(e, '引用了不存在的来源 nosuch'); has(e, '未知来源 nosuch2');
+});
+
+test('位次对照：列来源、单元格格式与列数', async () => {
+  const c = await base(); const { dog } = c.epi.global.ranks;
+  dog.cols[1].source = 'zz'; dog.rows[0].cells = [['one', 'x']];
+  const e = errorsOf(c);
+  has(e, 'global.yaml'); has(e, '引用了不存在的来源 zz'); has(e, '应有 2 列');
+  dog.rows[0].cells = [['one', 'x'], null];
+  has(errorsOf(c), 'dog 第 1 行第 1 列');
+});
+
+test('单值卡片每行可单独注明来源，来源必须存在；可选 decimals 为整数', async () => {
+  const c = await base();
+  c.epi.studies.push({ id: 'uk', order: 30, region: '英国', name: 'x', source: 'msd', period: 2019, population: 'clinic', n: '1', metric: 'm', kind: 'single', decimals: 2,
+    rows: [['急性腹泻', 'dog', 8.18, 7.83, 8.55, null, 'msd'], ['糖尿病', 'cat', 0.39, 0.37, 0.42, null, 'nosuch']] });
+  const e = errorsOf(c);
+  assert.ok(!e.some((x) => x.includes('rows 第 1 行')), e.join('\n'));
+  has(e, '引用了不存在的来源 nosuch');
+  c.epi.studies.at(-1).decimals = 'two';
+  has(errorsOf(c), '字段 decimals');
+});

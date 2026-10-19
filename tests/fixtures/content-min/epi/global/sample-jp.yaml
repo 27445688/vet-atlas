@@ -1,0 +1,15 @@
+id: sample-jp
+order: 10
+region: 日本
+name: 样例保险白皮书
+source: msd
+period: 2023 年度起保的一年期合同
+population: insurance
+n: 犬 741,919 只
+metric: 请求割合：获得赔付的动物数 ÷ 投保动物数
+kind: rate
+series:
+  - { sp: dog, label: 犬, rows: [ [ 循环系统, 循環器疾患, 4.6, mmvd ] ] }
+note: 0–12 岁年龄标准化[@msd]。
+tables:
+  - { title: 年龄变化（%）, head: [ 大类, 犬 0 岁, 犬 12 岁 ], rows: [ [ 循环系统, 0.4, 16.1 ] ] }

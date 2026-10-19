@@ -61,16 +61,23 @@ export async function loadContent(dir) {
   }
 
   const sysFile = path.join(dir, 'systems.yaml'), srcFile = path.join(dir, 'sources.yaml');
-  const [systemsDoc, sourcesDoc, epiDocs, ...cols] = await Promise.all([read(sysFile, ['systems']), read(srcFile, ['sources']), list('epi'), ...COLLECTIONS.map(list)]);
+  const [systemsDoc, sourcesDoc, epiDocs, studies, ...cols] = await Promise.all([read(sysFile, ['systems']), read(srcFile, ['sources']), list('epi'), list('epi/global'), ...COLLECTIONS.map(list)]);
   if (issues.length) throw new ContentError(issues);
 
   const systems = (systemsDoc.systems ?? []).map((s) => tag(s, sysFile)).sort(byOrder);
   const sources = (sourcesDoc.sources ?? []).map((s) => tag(s, srcFile));
   const [structures, diseases, topics, reference] = cols.map((c) => c.sort(byOrder));
-  const compareDoc = epiDocs.find((d) => path.basename(d._file) === 'compare.yaml');
+  // epi/: VetCompass datasets, plus two special files: compare.yaml (dog vs cat) and global.yaml
+  // (cross-country rank matrix and notes). epi/global/: one file per study card on the data page.
+  const special = (name) => epiDocs.find((d) => path.basename(d._file) === name);
+  const compareDoc = special('compare.yaml'), globalDoc = special('global.yaml');
   return {
     systems, tiers: sourcesDoc.tiers ?? {}, sources, structures, diseases, topics, reference,
-    epi: { datasets: epiDocs.filter((d) => d !== compareDoc), compare: compareDoc?.rows ?? [] },
+    epi: {
+      datasets: epiDocs.filter((d) => d !== compareDoc && d !== globalDoc), compare: compareDoc?.rows ?? [],
+      studies: studies.sort(byOrder),
+      global: globalDoc ? Object.defineProperty({ notes: globalDoc.notes ?? [], ranks: globalDoc.ranks ?? {} }, '_file', { value: globalDoc._file }) : { notes: [], ranks: {} },
+    },
   };
 }
 

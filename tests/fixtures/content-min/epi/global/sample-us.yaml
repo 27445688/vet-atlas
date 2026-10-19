@@ -1,0 +1,12 @@
+id: sample-us
+order: 20
+region: 美国
+name: 样例理赔排行
+source: msd
+period: 2025
+population: insurance
+n: 未披露
+metric: 按理赔排名，不公布比例
+kind: ranked
+series:
+  - { sp: dog, label: 犬, rows: [ [ 心脏病, Heart disease, mmvd, 8 ], [ 癫痫发作, Seizures, null, new ] ] }

@@ -82,3 +82,14 @@ test('只在疾病侧声明的结构关联，也出现在结构的相关疾病�
   assert.deepEqual((await body('lungs')).diseases, ['lungx']);
   assert.deepEqual((await body('lungx')).structures, ['lungs', 'heart']);
 });
+
+test('全球研究卡片和位次对照写入数据库', async () => {
+  const db = await dbOf(await min());
+  const { results } = await db.prepare('SELECT id, ord, body FROM epi_studies ORDER BY ord').all();
+  assert.deepEqual(results.map((r) => r.id), ['sample-jp', 'sample-us']);
+  assert.deepEqual(JSON.parse(results[0].body).series[0].rows[0], ['循环系统', '循環器疾患', 4.6, 'mmvd']);
+  const g = await db.prepare("SELECT body FROM epi_global WHERE key='ranks'").first();
+  assert.equal(JSON.parse(g.body).dog.rows[0].name, '心脏');
+  const s = await db.prepare("SELECT cited_by FROM sources WHERE id='msd'").first();
+  assert.ok(s.cited_by >= 1);
+});

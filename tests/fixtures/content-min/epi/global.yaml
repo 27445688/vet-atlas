@@ -1,0 +1,14 @@
+notes:
+  - 同一种病在不同来源里可以相差一个数量级[@msd]。
+ranks:
+  dog:
+    cols:
+      - { label: 英国 VetCompass 2016, source: msd }
+      - { label: 日本 Anicom 2025, source: msd }
+    rows:
+      - { name: 心脏, cells: [ [ 12, Heart murmur ], null ] }
+  cat:
+    cols:
+      - { label: 英国 VetCompass 2019, source: msd }
+    rows:
+      - { name: 心脏, cells: [ [ 6, Heart disease ] ] }

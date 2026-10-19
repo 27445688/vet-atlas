@@ -86,7 +86,7 @@ test('特殊字符不报错，也不被当作通配符', async () => {
 test('sources 含被引用次数与分级', async () => {
   const j = await get('/api/sources');
   assert.equal(j.tiers.A.name, 'A 级 · 指南共识');
-  assert.equal(j.sources.find((s) => s.id === 'msd').citedBy, 7);
+  assert.equal(j.sources.find((s) => s.id === 'msd').citedBy, 8); // 7 条条目 + 数据页
 });
 
 test('reference 返回速查块与解析后的来源', async () => {
@@ -121,4 +121,12 @@ test('摘要命中排在只在症状等后文命中的前面', async () => {
 test('分组按最佳匹配排序：名称命中的速查块排在正文命中的疾病之前', async () => {
   const j = await get('/api/search?q=生命体征');
   assert.deepEqual(j.groups.map((g) => g.type), ['reference', 'disease']);
+});
+
+test('epi 附带全球研究卡片、位次对照和口径说明', async () => {
+  const j = await get('/api/epi');
+  assert.deepEqual(j.studies.map((s) => s.id), ['sample-jp', 'sample-us']);
+  assert.equal(j.studies[1].series[0].rows[1][3], 'new');
+  assert.equal(j.ranks.dog.cols[0].label, '英国 VetCompass 2016');
+  assert.ok(j.notes[0].includes('[@msd]'));
 });

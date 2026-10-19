@@ -3,7 +3,7 @@ import { parseMarkers, stripMarkup } from '../src/kb/text.js';
 import { normalize } from '../src/kb/normalize.js';
 import { texts } from './fields.mjs';
 
-const TABLES = ['entries', 'links', 'systems', 'tiers', 'sources', 'citations', 'epi_datasets', 'epi_rows', 'epi_compare', 'meta'];
+const TABLES = ['entries', 'links', 'systems', 'tiers', 'sources', 'citations', 'epi_datasets', 'epi_rows', 'epi_compare', 'epi_studies', 'epi_global', 'meta'];
 const INDEX_KEYS = ['id', 'name', 'en', 'latin', 'system', 'species', 'only', 'sex', 'kind', 'urgency', 'order', 'aliases', 'summary', 'review'];
 const SEP = '\u0001'; // keeps a query from matching across two fields (normalize() leaves control chars alone)
 
@@ -66,7 +66,14 @@ export function buildRows(c, { dates = new Map(), reviewChanged = new Set(), ver
 
   c.systems.forEach((s) => rows.systems.push({ id: s.id, name: s.name, en: s.en, latin: s.latin, color: s.color, descr: s.desc, ord: s.order }));
   for (const [tier, t] of Object.entries(c.tiers)) rows.tiers.push({ tier, name: t.name, descr: t.desc });
-  const citedBy = (id) => new Set(rows.citations.filter((r) => r.source_id === id).map((r) => r.entry_id)).size;
+  // Sources shown on the data page count once more ("cited by the data page").
+  const g = c.epi.global ?? { notes: [], ranks: {} };
+  const onDataPage = new Set([
+    ...c.epi.datasets.map((d) => d.source), ...(c.epi.studies ?? []).flatMap((s) => [s.source, ...(s.kind === 'single' ? (s.rows ?? []).map((r) => r[6]).filter(Boolean) : [])]),
+    ...Object.values(g.ranks).flatMap((m) => m.cols.map((col) => col.source)),
+    ...[...(c.epi.studies ?? []).map((s) => s.note), ...g.notes].flatMap((t) => (t ? parseMarkers(t).cites.map((ci) => ci.id) : [])),
+  ]);
+  const citedBy = (id) => new Set(rows.citations.filter((r) => r.source_id === id).map((r) => r.entry_id)).size + (onDataPage.has(id) ? 1 : 0);
   c.sources.forEach((s, i) => rows.sources.push({
     id: s.id, tier: s.tier, title: s.title, who: s.who, year: s.year, journal: s.journal ?? null, doi: s.doi ?? null,
     url: s.url ?? null, note: s.note ?? null, verified: s.verified ? 1 : 0, ord: i, cited_by: citedBy(s.id),
@@ -78,6 +85,8 @@ export function buildRows(c, { dates = new Map(), reviewChanged = new Set(), ver
     d.grouped.forEach((r, i) => rows.epi_rows.push({ dataset_id: d.id, kind: 'grouped', rank: i + 1, name: r[0], en: r[1], pct: r[2], lo: null, hi: null, disease_id: null }));
   }
   c.epi.compare.forEach((r, i) => rows.epi_compare.push({ ord: i, name: r[0], dog_pct: r[1], cat_pct: r[2] }));
+  (c.epi.studies ?? []).forEach((st, i) => rows.epi_studies.push({ id: st.id, ord: i, body: JSON.stringify(omit(st, ['id', 'order'])) }));
+  rows.epi_global.push({ key: 'ranks', body: JSON.stringify(g.ranks) }, { key: 'notes', body: JSON.stringify(g.notes) });
 
   const count = (type) => rows.entries.filter((e) => e.type === type).length;
   const meta = {
