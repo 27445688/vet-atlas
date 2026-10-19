@@ -19,8 +19,16 @@ export function getViewer() {
   return pending;
 }
 
+// Checked once per tab (a failure is checked again next time); the test context is released at once,
+// so repeated visits don't pile up WebGL contexts.
+let glOK = false;
 export function webglOK() {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
+  if (glOK) return true;
+  try {
+    const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return (glOK = !!gl);
+  } catch (e) { return false; }
 }
 
 export const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));

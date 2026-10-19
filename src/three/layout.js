@@ -54,3 +54,6 @@ export function cutPlane(mode, value, center, target = new Plane()) {
 export function meshCutPlane(base, offset, target = new Plane()) {
   return target.copy(base).translate(offset);
 }
+
+// A part whose bounding sphere lies wholly on the cut-away side of its plane is not drawn at all.
+export const cutAway = (plane, center, radius) => plane.distanceToPoint(center) < -radius;

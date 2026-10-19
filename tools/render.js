@@ -25,6 +25,8 @@ async function save(path, dataUrl) {
 }
 function reset(sp, sex) {
   v.load(sp, sex);
+  // load() keeps the meshes when the model is the same, so undo plateFocus's tints from the last figure.
+  for (const m of v.meshes) if (m.userData.baseColor) m.material.color.setHex(m.userData.baseColor);
   v.select(null, { silent: true });
   v.setExplode(0); v.explode = 0; v.meshes.forEach((m) => m.position.set(0, 0, 0));
   v.setClip('none'); v.setSkinOpacity(1); v.setFocusMode(true); v.setAutoRotate(false);
@@ -63,6 +65,7 @@ function plateFocus(ids) {
       mat.transparent = ud.baseTransparent; mat.opacity = ud.baseOpacity; mat.depthWrite = !ud.baseTransparent; mat.needsUpdate = true;
       // pale tissues (bone, cartilage, nerve) get a warm tint so they read against the faint skeleton
       if (mat.emissive) mat.emissiveIntensity = 0;
+      ud.baseColor ??= mat.color.getHex();
       if (ud.kind === 'bone' || ud.kind === 'cart') mat.color.set(0xd39a5a);
       else if (ud.sys === 'nervous') mat.color.set(0xe0a316);
       continue;

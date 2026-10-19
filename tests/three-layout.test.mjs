@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { buildAnimal } from '../src/three/animal.js';
-import { explodeOffset, restBounds, cutPlane, meshCutPlane } from '../src/three/layout.js';
+import { explodeOffset, restBounds, cutPlane, meshCutPlane, cutAway } from '../src/three/layout.js';
 
 // The model as the viewer builds it: one mesh per part under a root group, pushed out by `explode`.
 const built = new Map();
@@ -63,4 +63,11 @@ test('模型的取景范围不受拆解程度影响（换模型时拆解着也�
         `${species} 拆解 ${explode}: ${box.min.toArray()} ${box.max.toArray()} ≠ ${rest.min.toArray()} ${rest.max.toArray()}`);
     }
   }
+});
+
+test('剖切把一个结构整个切掉时能判断出来（这时不再显示它的名称标签）', () => {
+  const keepFront = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0); // kept side: z >= 0
+  assert.equal(cutAway(keepFront, new THREE.Vector3(0, 0, -1), 0.5), true);
+  assert.equal(cutAway(keepFront, new THREE.Vector3(0, 0, -0.3), 0.5), false, '只切掉一部分');
+  assert.equal(cutAway(keepFront, new THREE.Vector3(0, 0, 1), 0.5), false);
 });

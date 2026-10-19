@@ -22,6 +22,15 @@ const RELOAD_KEY = 'va-reloaded';
 const recentReload = () => { try { return Date.now() - Number(sessionStorage.getItem(RELOAD_KEY) || 0) < 60000; } catch { return true; } };
 const markReload = () => { try { sessionStorage.setItem(RELOAD_KEY, String(Date.now())); } catch { /* reload anyway */ } };
 
+// The layout puts the list below the model up to 900 px wide (styles.css: @media (max-width: 900px)).
+const narrow = () => matchMedia('(max-width: 900px)').matches;
+// The model a selection needs: a structure that exists in one species or sex only switches to it.
+function fitModel() {
+  const s = st.sel && kb.get(st.sel);
+  if (s?.only) st.sp = s.only;
+  if (s?.sex) st.sex = s.sex;
+}
+
 const VIEWS = [['left', '左侧'], ['right', '右侧'], ['dorsal', '背侧'], ['ventral', '腹侧'], ['cranial', '头侧'], ['oblique', '斜视']];
 const SPN = { dog: '犬', cat: '猫' }, SEXN = { male: '公', female: '母' };
 
@@ -57,7 +66,7 @@ function panelHTML() {
     const present = new Set(viewer ? viewer.ids().map((id) => viewer.systemOf(id)) : kb.systems.map((x) => x.id));
     return `<div class="panel-in empty-panel">
       <div class="intro"><div class="eyebrow">3D 解剖图谱</div><h2>${SPN[st.sp]} · ${SEXN[st.sex]}</h2><span class="latin">${st.sp === 'dog' ? 'Canis familiaris' : 'Felis catus'}</span></div>
-      <div class="hint"><span class="n">1</span><span>在模型上<b>点击</b>任意结构，或在${innerWidth < 960 ? '下方' : '左侧'}列表里选择。</span></div>
+      <div class="hint"><span class="n">1</span><span>在模型上<b>点击</b>任意结构，或在${narrow() ? '下方' : '左侧'}列表里选择。</span></div>
       <div class="hint"><span class="n">2</span><span>拖动旋转、滚轮或双指缩放、右键平移。底部工具栏可以<b>拆解</b>和<b>剖切</b>；右上角罗盘显示当前方位。</span></div>
       <div class="p-sec"><h4>按系统浏览</h4><div class="mini-plates">${kb.systems.filter((x) => present.has(x.id)).map((x) => `<button class="mini-plate" data-only="${x.id}"><img class="img-fade" src="${plateSrc(st.sp, x.id)}" alt="" loading="lazy" width="1200" height="720">${x.name}</button>`).join('')}</div></div>
       <div class="p-sec"><h4>颜色约定</h4><div class="color-key">
@@ -113,7 +122,7 @@ function layersHTML() {
     return `<div class="layer ${on ? '' : 'off'}">
       <span class="dot" style="background:${esc(sy.color)}"></span>
       <button class="nm" data-only="${sy.id}" title="只看${sy.name}">${sy.name}</button><span class="ct">${n}</span>
-      <button class="tg" data-toggle="${sy.id}" aria-pressed="${on}" aria-label="${on ? '隐藏' : '显示'}${sy.name}">${icon(on ? 'eye' : 'eyeOff')}</button></div>`;
+      <button class="tg" data-toggle="${sy.id}" aria-pressed="${on}" aria-label="显示${sy.name}">${icon(on ? 'eye' : 'eyeOff')}</button></div>`;
   }).join('');
 }
 
@@ -164,7 +173,16 @@ function refresh(part) {
   root.querySelectorAll('#sp-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sp === st.sp)));
   root.querySelectorAll('#sex-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sex === st.sex)));
   document.title = `${st.sel && kb.get(st.sel) ? kb.get(st.sel).name + ' · ' : ''}3D 解剖 · 宠医图谱`;
+  announce();
   restoreFocus(focused);
+}
+// Screen readers hear the name of what was selected, not the whole panel (which fills in as it loads).
+let announced = null;
+function announce() {
+  const live = root?.querySelector('#atlas-live');
+  if (!live || st.sel === announced) return;
+  announced = st.sel;
+  live.textContent = st.sel && kb.get(st.sel) ? `已选择：${kb.get(st.sel).name}` : '';
 }
 
 function writeURL() {
@@ -184,15 +202,15 @@ function showPlate() {
 
 async function applyModel() {
   const myVisit = visit;
-  const s = st.sel && kb.get(st.sel);
-  if (s?.only) st.sp = s.only;
-  if (s?.sex) st.sex = s.sex;
+  fitModel();
   if (!viewer) { writeURL(); refresh(); showPlate(); return; }
   if (viewer.species !== st.sp || viewer.sex !== st.sex) {
     const ld = root.querySelector('#atlas-loading');
     ld.hidden = false; await nextFrame();
     if (!alive || myVisit !== visit) return;
     viewer.load(st.sp, st.sex);
+    await viewer.warm();
+    if (!alive || myVisit !== visit) return;
     if (!viewer.contextLost) ld.hidden = true;
   }
   if (st.sys) { viewer.setOnlySystem(st.sys); st.sys = null; }
@@ -218,8 +236,10 @@ export function render(el, r) {
   st.sp = r.params.get('sp') === 'cat' ? 'cat' : 'dog';
   st.sex = r.params.get('sex') === 'female' ? 'female' : 'male';
   st.sel = structureParam(r);
+  fitModel(); // ?s=uterus without &sex: build the female model once, not the male one first
   st.sys = kb.system(r.params.get('sys')) ? r.params.get('sys') : null;
   st.q = '';
+  announced = st.sel; // arriving on a structure is not news; the page title already names it
   el.innerHTML = `<div class="atlas">
     <aside class="atlas-side" aria-label="图层与结构">
       <div class="side-head"><div class="search-field">${icon('search')}<input type="search" id="st-q" placeholder="查找结构（中/英/拉丁名）"></div></div>
@@ -254,7 +274,8 @@ export function render(el, r) {
         </div>
       </div>
     </section>
-    <aside class="atlas-panel" id="panel" aria-live="polite" tabindex="-1"></aside>
+    <aside class="atlas-panel" id="panel" tabindex="-1"></aside>
+    <div class="sr-only" id="atlas-live" role="status"></div>
   </div>`;
   refresh();
   bindUI();
@@ -286,6 +307,8 @@ async function start3D(el, myVisit, { retried = false } = {}) {
   // The toolbar works while the 3D code downloads; take over whatever the visitor set meanwhile.
   applyControls(el);
   viewer.setView('oblique', false);
+  await viewer.warm();
+  if (!alive || myVisit !== visit || !el.isConnected) return;
   ld.hidden = true;
   // Lost WebGL context: cover the dead canvas until the browser gives it back.
   const lost = () => { ld.innerHTML = RESTORING; ld.hidden = false; };
@@ -343,7 +366,7 @@ function bindUI() {
       viewer.select(st.sel, { fly: true, silent: true });
     }
     writeURL(); refresh('panel'); refresh('list');
-    if (innerWidth < 960) el.querySelector('.atlas-stage').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    if (narrow()) el.querySelector('.atlas-stage').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   });
   el.querySelector('#layers').addEventListener('click', (e) => {
     if (!viewer) return;
@@ -377,7 +400,7 @@ function bindUI() {
   });
   el.querySelector('#panel').addEventListener('click', (e) => {
     const only = e.target.closest('[data-only]');
-    if (only && !viewer) { st.plate = only.dataset.only; showPlate(); if (innerWidth < 960) root.querySelector('.atlas-stage').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); return; }
+    if (only && !viewer) { st.plate = only.dataset.only; showPlate(); if (narrow()) root.querySelector('.atlas-stage').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); return; }
     if (only && viewer) { onlySystem(only.dataset.only); viewer.setView('left'); return; }
     const b = e.target.closest('[data-act]'); if (!b || !st.sel) return;
     if (b.dataset.act === 'retry') { details.delete(st.sel); refresh('panel'); return; }
@@ -408,6 +431,7 @@ export function update(r) {
 export function destroy() {
   alive = false;
   off.forEach((f) => f()); off = [];
-  if (viewer) { viewer.select(null, { silent: true }); viewer.setExplode(0); viewer.setClip('none'); viewer.setAutoRotate(false); viewer.unmount(); viewer = null; }
+  // Instant: the loop stops with unmount, so an eased explode would only play out on the next visit.
+  if (viewer) { viewer.select(null, { silent: true }); viewer.setExplode(0, { instant: true }); viewer.setClip('none'); viewer.setAutoRotate(false); viewer.unmount(); viewer = null; }
   root = null;
 }

@@ -121,3 +121,12 @@ test('搜索弹层在触屏和窄屏上有关闭按钮', async () => {
   const shown = rules.find((r) => r.media && /hover: none|max-width/.test(r.media) && r.sels.includes('.sd-close'));
   assert.ok(shown && decl(shown.body, 'display') !== 'none');
 });
+
+test('3D 页判断“窄屏”（列表排在模型下方）用的宽度，与样式表里切换布局的断点一致', async () => {
+  const js = await readFile('src/views/anatomy.js', 'utf8');
+  assert.doesNotMatch(js, /innerWidth\s*<\s*\d+/, '不再用 innerWidth 写死宽度');
+  const m = js.match(/matchMedia\('\(max-width: (\d+)px\)'\)/);
+  assert.ok(m, 'anatomy.js 用 matchMedia 判断窄屏');
+  const rules = await loadRules();
+  assert.ok(rules.some((r) => r.media === `@media (max-width: ${m[1]}px)` && r.sels.some((x) => x.startsWith('.atlas'))), `样式表在 ${m[1]}px 切换 3D 页布局`);
+});

@@ -24,3 +24,11 @@ export function fitDistance(box, center, dir, fovDeg, aspect) {
   for (let i = 0; i < 24; i++) { const mid = (near + far) / 2; if (fits(mid)) far = mid; else near = mid; }
   return far;
 }
+
+// Camera distance to frame one structure (bounding radius r): the narrower of the two view angles
+// decides, so on a portrait phone a long structure isn't cut off at the sides. Landscape framing is
+// unchanged; the distance stays within what zooming allows.
+export function focusDistance(r, fovDeg, aspect, factor = 1.9, { min = 0.75, max = 9 } = {}) {
+  const half = Math.tan((fovDeg * Math.PI) / 360);
+  return Math.min(Math.max((r / Math.min(half, half * aspect)) * factor, min), max);
+}

@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildAnimal } from './animal.js';
-import { fitDistance } from './fit.js';
-import { explodeOffset, restBounds, cutPlane, meshCutPlane } from './layout.js';
+import { fitDistance, focusDistance } from './fit.js';
+import { explodeOffset, restBounds, cutPlane, meshCutPlane, cutAway } from './layout.js';
 import { TapTracker, pickCandidates, skinAlpha } from './input.js';
 import { stepExplode } from './anim.js';
 import { reducedMotion } from '../motion.js';
@@ -305,7 +305,7 @@ export class AnatomyViewer {
     const c = box.getCenter(new THREE.Vector3());
     const r = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 0.08);
     const d = dir ? new THREE.Vector3(...dir).normalize() : this.camera.position.clone().sub(this.controls.target).normalize();
-    const dist = Math.min(Math.max(r / Math.tan((this.camera.fov * Math.PI) / 360) * factor, 0.75), 5);
+    const dist = focusDistance(r, this.camera.fov, this.camera.aspect, factor, { max: this.controls.maxDistance });
     this._flyTo(c, c.clone().addScaledVector(d, dist), animate);
   }
 
@@ -433,9 +433,16 @@ export class AnatomyViewer {
     }
   }
 
+  // The selected structure, when the cut has removed all of it (its label would point at nothing).
+  _selectedCutAway() {
+    if (this.clip.mode === 'none') return false;
+    const c = new THREE.Vector3();
+    return this.byId.get(this.selected).every((m) => cutAway(m.userData.clipPlane, c.copy(m.userData.center).add(m.position), m.userData.radius));
+  }
+
   _updateLabel() {
     if (!this.labelEl) return;
-    if (!this.selected || !this.anchor || !this.container) { this.labelEl.hidden = true; this.leadEl.style.display = 'none'; return; }
+    if (!this.selected || !this.anchor || !this.container || this._selectedCutAway()) { this.labelEl.hidden = true; this.leadEl.style.display = 'none'; return; }
     const w = this.container.clientWidth, h = this.container.clientHeight;
     const p = this.anchor.mesh.localToWorld(this.anchor.local.clone()).project(this.camera);
     if (p.z > 1 || Math.abs(p.x) > 1.2 || Math.abs(p.y) > 1.2) { this.labelEl.hidden = true; this.leadEl.style.display = 'none'; return; }
@@ -455,21 +462,38 @@ export class AnatomyViewer {
     dot.setAttribute('cx', x); dot.setAttribute('cy', y);
   }
 
+  // The six axis ends are built once; each rendered frame only moves them (and reorders them when
+  // their depth order changes), instead of rebuilding the SVG on every frame of an orbit.
   _updateCompass() {
     if (!this.compassEl) return;
+    if (!this._compass) {
+      this.compassEl.innerHTML = AXES.flatMap((a) => [a.pos, a.neg].map((label, i) => `<g class="${i ? 'neg' : 'pos'}" data-k="${label}"><line x1="0" y1="0"/><text>${label}</text></g>`)).join('');
+      this._compass = new Map([...this.compassEl.children].map((g) => [g.dataset.k, { g, line: g.firstElementChild, text: g.lastElementChild }]));
+      this._compassOrder = '';
+    }
     const inv = this.camera.matrixWorldInverse;
     const items = [];
     for (const a of AXES) {
       const d = a.v.clone().transformDirection(inv);
-      items.push({ x: d.x, y: -d.y, z: d.z, label: a.pos, main: true }, { x: -d.x, y: d.y, z: -d.z, label: a.neg, main: false });
+      items.push({ x: d.x, y: -d.y, z: d.z, label: a.pos }, { x: -d.x, y: d.y, z: -d.z, label: a.neg });
     }
     items.sort((p, q) => p.z - q.z);
-    this.compassEl.innerHTML = items.map((it) => {
-      const len = Math.hypot(it.x, it.y);
-      const x = it.x * 30, y = it.y * 30, lx = it.x * 41, ly = it.y * 41;
-      const op = 0.35 + 0.65 * Math.min(1, len);
-      return `<g opacity="${op.toFixed(2)}" class="${it.main ? 'pos' : 'neg'}"><line x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}">${it.label}</text></g>`;
-    }).join('');
+    for (const it of items) {
+      const { g, line, text } = this._compass.get(it.label);
+      g.setAttribute('opacity', (0.35 + 0.65 * Math.min(1, Math.hypot(it.x, it.y))).toFixed(2));
+      line.setAttribute('x2', (it.x * 30).toFixed(1)); line.setAttribute('y2', (it.y * 30).toFixed(1));
+      text.setAttribute('x', (it.x * 41).toFixed(1)); text.setAttribute('y', (it.y * 41 + 3.5).toFixed(1));
+    }
+    const order = items.map((it) => it.label).join('');
+    if (order !== this._compassOrder) { this._compassOrder = order; for (const it of items) this.compassEl.appendChild(this._compass.get(it.label).g); }
+  }
+
+  // Compiles every material's shaders without drawing, so the first frame after a model switch doesn't
+  // stall with the loading cover already gone. Resolves at once where the browser can't compile in parallel.
+  // Never waits more than 2 s (a lost context can keep shaders from ever reporting ready).
+  async warm() {
+    const cap = new Promise((r) => setTimeout(r, 2000));
+    try { await Promise.race([this.renderer.compileAsync(this.scene, this.camera), cap]); } catch { /* the first render compiles instead */ }
   }
 
   _loop(now) {
