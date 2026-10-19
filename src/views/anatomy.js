@@ -138,14 +138,33 @@ function listHTML() {
     : `<p class="note" style="padding:8px">没有匹配“${esc(st.q)}”的结构</p>`;
 }
 
+// Re-rendering the list, the layers or the panel replaces the button that had keyboard focus, and
+// focus falls back to <body>. Remember which button it was and focus its replacement afterwards.
+function focusKey() {
+  const a = document.activeElement;
+  const box = a?.closest?.('#struct-list, #layers, #panel');
+  if (!box || !root?.contains(box)) return null;
+  const cssStr = (v) => (window.CSS?.escape ? CSS.escape(v) : v);
+  if (a.matches('summary') && a.parentElement?.dataset.sys) return `#${box.id} [data-sys="${cssStr(a.parentElement.dataset.sys)}"] > summary`;
+  const k = ['id', 'toggle', 'only', 'act'].find((x) => a.dataset[x] != null);
+  return k ? `#${box.id} [data-${k}="${cssStr(a.dataset[k])}"]` : null;
+}
+function restoreFocus(key) {
+  const a = document.activeElement;
+  if (!key || !root || (a && a !== document.body && a.isConnected)) return;
+  root.querySelector(key)?.focus({ preventScroll: true });
+}
+
 function refresh(part) {
   if (!root) return;
+  const focused = focusKey();
   if (!part || part === 'panel') { const p = root.querySelector('#panel'); p.innerHTML = panelHTML(); p.scrollTop = 0; imgFade(p); }
   if (!part || part === 'layers') root.querySelector('#layers').innerHTML = viewer ? layersHTML() : '';
   if (!part || part === 'list') root.querySelector('#struct-list').innerHTML = listHTML();
   root.querySelectorAll('#sp-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sp === st.sp)));
   root.querySelectorAll('#sex-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sex === st.sex)));
   document.title = `${st.sel && kb.get(st.sel) ? kb.get(st.sel).name + ' · ' : ''}3D 解剖 · 宠医图谱`;
+  restoreFocus(focused);
 }
 
 function writeURL() {
@@ -232,7 +251,7 @@ export function render(el, r) {
         </div>
       </div>
     </section>
-    <aside class="atlas-panel" id="panel" aria-live="polite"></aside>
+    <aside class="atlas-panel" id="panel" aria-live="polite" tabindex="-1"></aside>
   </div>`;
   refresh();
   bindUI();
@@ -279,6 +298,17 @@ async function start3D(el, myVisit, { retried = false } = {}) {
   await applyModel();
 }
 
+// 只看X: show one system. A selected structure from another system would stay solid over the
+// dimmed layer, so the selection goes too.
+function onlySystem(sys) {
+  viewer.setOnlySystem(sys);
+  if (st.sel && viewer.systemOf(st.sel) !== sys) {
+    viewer.select(null, { silent: true });
+    st.sel = null; writeURL(); refresh('panel'); refresh('list');
+  }
+  refresh('layers');
+}
+
 // Push the toolbar's current values to the viewer (which may still hold another visit's settings).
 function applyControls(el) {
   const pct = (sel) => Number(el.querySelector(sel).value) / 100;
@@ -314,9 +344,8 @@ function bindUI() {
   el.querySelector('#layers').addEventListener('click', (e) => {
     if (!viewer) return;
     const t = e.target.closest('[data-toggle]'), o = e.target.closest('[data-only]');
-    if (t) viewer.setSystemVisible(t.dataset.toggle, !viewer.visible.has(t.dataset.toggle));
-    else if (o) viewer.setOnlySystem(o.dataset.only);
-    refresh('layers');
+    if (t) { viewer.setSystemVisible(t.dataset.toggle, !viewer.visible.has(t.dataset.toggle)); refresh('layers'); }
+    else if (o) onlySystem(o.dataset.only);
   });
   el.querySelector('#atlas-loading').addEventListener('click', (e) => {
     if (!e.target.closest('[data-act="retry-3d"]') || viewer) return;
@@ -345,13 +374,21 @@ function bindUI() {
   el.querySelector('#panel').addEventListener('click', (e) => {
     const only = e.target.closest('[data-only]');
     if (only && !viewer) { st.plate = only.dataset.only; showPlate(); if (innerWidth < 960) root.querySelector('.atlas-stage').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); return; }
-    if (only && viewer) { viewer.setOnlySystem(only.dataset.only); refresh('layers'); viewer.setView('left'); return; }
+    if (only && viewer) { onlySystem(only.dataset.only); viewer.setView('left'); return; }
     const b = e.target.closest('[data-act]'); if (!b || !st.sel) return;
     if (b.dataset.act === 'retry') { details.delete(st.sel); refresh('panel'); return; }
+    if (b.dataset.act === 'clear') {
+      // Works without WebGL too. The button disappears with the selection; keyboard focus stays in the
+      // panel (now the intro), so Tab continues to the system plates instead of starting over.
+      const panel = root.querySelector('#panel'), hadFocus = panel.contains(document.activeElement);
+      viewer?.select(null, { silent: true });
+      st.sel = null; writeURL(); refresh('panel'); refresh('list');
+      if (hadFocus) panel.focus({ preventScroll: true });
+      return;
+    }
     if (!viewer) return;
     if (b.dataset.act === 'fly') viewer.focusOn(st.sel);
-    if (b.dataset.act === 'isolate') { viewer.setOnlySystem(viewer.systemOf(st.sel)); refresh('layers'); viewer.focusOn(st.sel); }
-    if (b.dataset.act === 'clear') { viewer.select(null, { silent: true }); st.sel = null; writeURL(); refresh('panel'); refresh('list'); }
+    if (b.dataset.act === 'isolate') { onlySystem(viewer.systemOf(st.sel)); viewer.focusOn(st.sel); }
   });
 }
 
