@@ -520,3 +520,29 @@ jobs:
 - [ ] **Step 1:** `npm run deploy`（本机，wrangler 已登录）→ 依次通过校验、测试、导入远程 D1、构建、部署
 - [ ] **Step 2:** 线上验证：`/api/meta` 的 `counts.disease ≥ 100`；`/api/search?q=细小`、`?q=GDV`、`?q=猫 呕吐` 有结果；首页、3D、疾病库、详情、数据、速查、来源各页正常；`/video/hero.mp4` 仍返回 206；`amoroneself.com` 不受影响
 - [ ] **Step 3:** 推送分支，开 PR，按 superpowers:finishing-a-development-branch 收尾
+
+---
+
+## 追加：AI 问答（设计第 8 节）
+
+### Task 18: 检索与提示词
+**Files:** Create `worker/ai/retrieve.js`, `worker/ai/prompt.js`, `tests/ai-retrieve.test.mjs`
+- `grams(text) → string[]`：中文连续两字、英文/数字单词（小写，≥2 字符）。
+- `retrieve(db, question, { limit = 6 }) → [{ id, type, name, text }]`：读 entries（id, type, name, aliases, search_text, summary, body），按“问题词在名称/别名中命中 ×5、在 search_text 命中 ×1”打分取前 limit；`text` 为该条目可读正文（`texts()` + `stripMarkup`，每条截断 1500 字）。
+- `SYSTEM_PROMPT`（常量）与 `buildUserTurn(question, refs) → string`（“<knowledge>…</knowledge>”块 + 问题）。
+- 测试：“猫张口呼吸怎么办”命中 hcm；“GDV”命中 gdv；无关问题返回空数组；正文不含 `[@`。
+
+### Task 19: 服务端接口、口令、限额、两家模型
+**Files:** Create `worker/ai/models.js`, `worker/ai/anthropic.js`, `worker/ai/dashscope.js`, `worker/ai/handler.js`, `tests/ai-handler.test.mjs`；Modify `worker/index.js`, `tests/helpers/d1.mjs`（加 `run()`），`package.json`（依赖 `@anthropic-ai/sdk`）
+- `GET /api/ai/config → { enabled, models: [{ id, label, provider }], default }`（只列已配置密钥的服务商；未设 `AI_PASSCODE` 时 `enabled:false`）。
+- `POST /api/ai/chat`，头 `x-ai-passcode`，体 `{ model, messages: [{ role, content }] }` → `text/event-stream`：`meta`（model、refs）、`delta`（text）、`done`（stop）、`error`（message）。口令错 401；模型不在清单 400；超限 429。
+- `streamClaude({ apiKey, fetch?, model, system, messages, onText }) → { stop }`；`streamQwen({ apiKey, baseUrl, fetch?, model, system, messages, onText }) → { stop }`。
+- 测试（假 fetch）：口令错误 401；未知模型 400；超每日上限 429；Claude 与千问的流都转成同样的 SSE 事件；Claude 的 `refusal` 转成 error 事件；口令和密钥不出现在任何响应里。
+
+### Task 20: 前端 AI 问答页
+**Files:** Create `src/views/ai.js`；Modify `src/main.js`（路由与导航）、`src/styles.css`、`worker/ai/handler.js`（`AI_MOCK=1` 时返回模拟流，仅本地）
+- 口令输入 → 保存到 localStorage；模型下拉（默认 `default`）；对话气泡；流式显示；`[[id|名称]]` 渲染为站内链接，“【模型补充】”段落用不同底色并注明“未经本站核对”；每条回答下列出参考条目；免责声明；清空对话。
+- 浏览器验证（`AI_MOCK=1`）：口令错误提示、流式显示、链接可点、切换模型、手机宽度。
+
+### Task 21: 上线
+- `npm run deploy`；你设置三个机密后，线上用真实问题各测一次 Claude 与千问；确认响应中无密钥。
