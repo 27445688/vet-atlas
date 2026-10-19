@@ -26,6 +26,18 @@ test('搜索词 keywords 是可选的文字列表', async () => {
   has(errorsOf(c), 'keywords 应为文字列表');
 });
 
+test('不写药物剂量：mg/kg、q12h、bid 等报错；化验和生理单位不算', async () => {
+  const dosed = async (text, where = (c) => c.diseases[0].tx) => { const c = await base(); where(c).push(text); return errorsOf(c); };
+  for (const t of ['美洛昔康 0.2 mg/kg SC q24h', '每 q12h 复查一次', '0.1–0.2 mg/kg 静脉', '胰岛素 0.5 U/kg', '卡铂 300 mg/m2', '25 μg/kg', '每日 bid 口服', '按 10 IU/kg']) {
+    has(await dosed(t), '药物剂量');
+  }
+  has(await dosed('维持 2 mg/kg', (c) => c.structures[0].clinical), '药物剂量');
+  has(await dosed('剂量 5 mg/kg', (c) => c.reference[0].data.table[0]), '药物剂量');
+  for (const t of ['尿量 1–2 mL/kg/h', '血糖 5 mmol/L', '肌酐 > 250 μmol/L', 'ALT 120 U/L', '总蛋白 60 g/L', '胆固醇 300 mg/dL', '血容量约 90 mL/kg', '尿比重 1.035', 'Rapid 检测']) {
+    assert.ok(!(await dosed(t)).some((e) => e.includes('药物剂量')), t);
+  }
+});
+
 test('枚举值不合法', async () => {
   const c = await base(); c.diseases[0].urgency = 'later'; c.diseases[0].species = ['dog', 'horse'];
   const e = errorsOf(c); has(e, 'urgency'); has(e, 'horse');

@@ -41,6 +41,17 @@ const BLOCKS = {
   iris: { creatinine: { rows: 3 }, sdma: { rows: 3 } },
 };
 
+// The site gives no drug doses (CONTENT.md §5). Caught: a number with a drug amount per kg or per m²
+// (0.2 mg/kg, 300 mg/m2, 0.5 U/kg), a dosing interval (q12h) and sid/bid/tid/qid. Lab and physiology
+// units (mg/dL, mmol/L, U/L, g/L, mL/kg, mL/kg/h) do not match.
+const DOSE = [
+  /\d\s*(?:mg|μg|µg|mcg|ug|iu|u|meq|mmol|毫克|微克|国际单位|单位)\s*\/\s*(?:kg|m2|m²|千克|公斤)/i,
+  /(?<![a-z])q\s?\d{1,2}\s?h(?![a-z])/i,
+  /(?<![a-z])(?:sid|bid|tid|qid)(?![a-z])/i,
+];
+const doseIn = (text) => DOSE.map((re) => text.match(re)?.[0]).find(Boolean);
+const doseMsg = (label, dose) => `${label}：疑似药物剂量“${dose}”（本站不写剂量，只写药物类别和原则）`;
+
 const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isStr = (v) => typeof v === 'string' && v.trim() !== '';
 const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
@@ -207,6 +218,8 @@ export function validate(c, opts = {}) {
 
   // Free text outside entries (study notes, comparability notes): same markup and citation rules.
   const checkProse = (o, label, text) => {
+    const dose = doseIn(text);
+    if (dose) err(o, doseMsg(label, dose));
     for (const m of findMarkupErrors(text)) err(o, `${label}：${m}`);
     const { cites, links } = parseMarkers(text);
     for (const ci of cites) { if (!sourceIds.has(ci.id)) err(o, `${label}：句内引用了未知来源 ${ci.id}`); cite(ci.id); }
@@ -219,6 +232,8 @@ export function validate(c, opts = {}) {
     for (const s of arr(e.sources)) { if (!sourceIds.has(s)) err(e, `引用了不存在的来源 ${s}`); cite(s); }
     let inline = 0;
     for (const { label, text } of texts(type, e)) {
+      const dose = doseIn(text);
+      if (dose) err(e, doseMsg(label, dose));
       for (const m of findMarkupErrors(text)) err(e, `${label}：${m}`);
       const { cites, links } = parseMarkers(text);
       // Data cells are shown as plain text; only the block's 说明 and 脚注 render markup.
