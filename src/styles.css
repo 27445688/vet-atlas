@@ -807,6 +807,8 @@ sup.cite a:hover { color: #fff; }
 .ai-answer a.u { color: var(--signal); text-decoration: underline; text-decoration-color: rgba(155, 231, 210, 0.35); text-underline-offset: 3px; }
 .ai-extra { margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--muted); }
 .ai-extra-tag { display: inline-block; font-size: 11.5px; letter-spacing: 0.08em; color: var(--faint); margin-bottom: 4px; }
+/* A single line of model knowledge inside the site-backed answer (“（模型补充）” at its end). */
+.ai-extra-mark { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; font-size: 12px; line-height: 18px; color: var(--ink-2); background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px var(--line-2); white-space: nowrap; vertical-align: 1px; }
 .ask-status { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); margin-top: 10px; }
 .ask-status.err { color: var(--warning); }
 .ask-status .ic { width: 16px; height: 16px; }

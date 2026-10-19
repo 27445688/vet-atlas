@@ -21,11 +21,13 @@ export function parseSSE(chunk, carry = '') {
 // Readable text for failures the server didn't explain (never raw codes like server_error).
 const STATUS_TEXT = { 400: '请求格式不对，请刷新页面后再试。', 403: '请在本站页面里提问。', 404: 'AI 接口不存在，请刷新页面。', 429: '提问太频繁，请稍等片刻再试。', 503: 'AI 暂未开通。' };
 
+// A config that could not be read (network, 5xx) is not "AI 暂未开通": it carries error: true, so the
+// page can say so and offer 重试; the failure is not memoized, so the next call asks again.
 let config = null;
 export function aiConfig() {
   config ||= fetch('/api/ai/config', { headers: { accept: 'application/json' } })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-    .catch(() => { config = null; return { enabled: false, models: [], default: null }; });
+    .catch(() => { config = null; return { enabled: false, error: true, models: [], default: null }; });
   return config;
 }
 
