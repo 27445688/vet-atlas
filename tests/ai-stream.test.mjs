@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { streamChat, AiError } from '../worker/ai/dashscope.js';
+import { streamChat, AiError } from '../worker/ai/stream.js';
+import { PROVIDERS } from '../worker/ai/models.js';
 
 const enc = new TextEncoder();
 const sse = (chunks, status = 200) => async (url, init) => {
@@ -8,7 +9,7 @@ const sse = (chunks, status = 200) => async (url, init) => {
   return new Response(new ReadableStream({ start(c) { for (const x of chunks) c.enqueue(enc.encode(x)); c.close(); } }), { status });
 };
 const collect = async (it) => { const out = []; for await (const e of it) out.push(e); return out; };
-const base = { baseUrl: 'https://ds.test/compatible-mode/v1/', key: 'test-key', model: 'qwen3.8-max', messages: [{ role: 'user', content: 'hi' }], think: false };
+const base = { baseUrl: 'https://ds.test/compatible-mode/v1/', key: 'test-key', model: 'qwen3.8-max', messages: [{ role: 'user', content: 'hi' }], extra: PROVIDERS.dashscope.body(false) };
 
 test('解析流式回答：跨块的事件、思考提示只发一次、[DONE] 结束', async () => {
   const fetchImpl = sse([
@@ -25,9 +26,9 @@ test('解析流式回答：跨块的事件、思考提示只发一次、[DONE] �
   assert.equal(body.max_tokens, 2400); assert.equal(body.thinking_budget, undefined);
 });
 
-test('深度思考打开时带上思考预算', async () => {
+test('深度思考打开时带上思考预算（通义千问）', async () => {
   const fetchImpl = sse(['data: [DONE]\n\n']);
-  await collect(streamChat({ ...base, think: true, fetchImpl }));
+  await collect(streamChat({ ...base, extra: PROVIDERS.dashscope.body(true), fetchImpl }));
   const body = JSON.parse(sse.last.init.body);
   assert.equal(body.enable_thinking, true); assert.equal(body.thinking_budget, 4000);
 });

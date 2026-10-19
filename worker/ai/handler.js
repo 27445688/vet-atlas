@@ -1,16 +1,15 @@
 // /api/ai/config and /api/ai/chat. No passcode and no usage limits (owner's decision); only
 // per-request bounds so one request can't run away: 2,000 characters per message, the last 12
-// messages, a capped answer length (dashscope.js). The key lives only in env.DASHSCOPE_API_KEY.
-import { parseModels } from './models.js';
+// messages, a capped answer length (stream.js). Keys live only in env (DASHSCOPE_API_KEY, GEMINI_API_KEY).
+import { availableModels, PROVIDERS, providerOf, upstreamId } from './models.js';
 import { retrieve } from './retrieve.js';
 import { buildMessages } from './prompt.js';
-import { streamChat, AiError } from './dashscope.js';
+import { streamChat, AiError } from './stream.js';
 import { stripMarkup } from '../../src/kb/text.js';
 
 const MAX_CHARS = 2000, MAX_HISTORY = 12;
-const DEFAULT_BASE = 'https://dashscope.aliyuncs.com/compatible-mode/v1';
 const MESSAGES = {
-  auth: 'AI 服务的密钥无效或已过期，请管理员检查阿里云百炼的 API Key。',
+  auth: 'AI 服务拒绝了访问：密钥无效或已过期，或这个模型需要开通付费。可以换一个模型试试。',
   busy: 'AI 服务暂时繁忙，请稍等片刻再试。',
   bad_request: 'AI 服务没有接受这次请求，换个说法再试试。',
   upstream: 'AI 服务暂时不可用，请稍后再试。',
@@ -19,7 +18,6 @@ const MESSAGES = {
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const mock = (env) => env.AI_MOCK === '1';
-const enabled = (env) => !!env.DASHSCOPE_API_KEY || mock(env);
 
 // Only pages of this site (and local development) may call the chat endpoint.
 function originOk(request) {
@@ -58,12 +56,12 @@ async function* mockAnswer(refs, delay) {
 
 export async function handleAi(request, env, deps = {}) {
   const { pathname } = new URL(request.url);
-  const models = parseModels(env.AI_MODELS);
-  if (pathname === '/api/ai/config') return json({ enabled: enabled(env), models, default: models[0].id });
+  const models = availableModels(env);
+  if (pathname === '/api/ai/config') return json({ enabled: models.length > 0, models, default: models[0]?.id ?? null });
   if (pathname !== '/api/ai/chat') return json({ error: 'not_found' }, 404);
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   if (!originOk(request)) return json({ error: 'forbidden_origin' }, 403);
-  if (!enabled(env)) return json({ error: 'not_configured', message: 'AI 暂未开通' }, 503);
+  if (!models.length) return json({ error: 'not_configured', message: 'AI 暂未开通' }, 503);
   let body;
   try { body = await request.json(); } catch { return json({ error: 'bad_request' }, 400); }
   if (!validMessages(body?.messages)) return json({ error: 'bad_request' }, 400);
@@ -71,6 +69,7 @@ export async function handleAi(request, env, deps = {}) {
 
   const history = body.messages.slice(-MAX_HISTORY);
   const model = models.find((m) => m.id === body.model)?.id ?? models[0].id;
+  const provider = PROVIDERS[providerOf(model)];
   // Follow-ups ("那需要做什么检查？") lean on the previous question for retrieval.
   const query = history.filter((m) => m.role === 'user').slice(-2).map((m) => m.content).join('\n');
   const refs = await retrieve(env.DB, query);
@@ -83,7 +82,10 @@ export async function handleAi(request, env, deps = {}) {
       await send('meta', { model, refs: refs.map((r) => ({ id: r.id, type: r.type, name: r.name, urgency: r.urgency, species: r.species, summary: stripMarkup(r.summary ?? '') })) });
       const events = mock(env)
         ? mockAnswer(refs, Number(env.AI_MOCK_DELAY ?? 25))
-        : streamChat({ baseUrl: env.DASHSCOPE_BASE_URL || DEFAULT_BASE, key: env.DASHSCOPE_API_KEY, model, messages: buildMessages(history, refs), think: !!body.think, fetchImpl: deps.fetchImpl ?? fetch, signal: request.signal });
+        : streamChat({
+          baseUrl: env[provider.baseVar] || provider.base, key: env[provider.keyVar], model: upstreamId(model),
+          messages: buildMessages(history, refs), extra: provider.body(!!body.think), fetchImpl: deps.fetchImpl ?? fetch, signal: request.signal,
+        });
       for await (const ev of events) {
         if (ev.type === 'delta') await send('delta', { t: ev.text });
         else if (ev.type === 'thinking') await send('thinking', {});

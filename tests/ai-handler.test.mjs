@@ -82,3 +82,20 @@ test('Worker：/api/ai/chat 走 AI 接口，不进缓存', async () => {
     assert.equal(puts, 0);
   } finally { globalThis.caches = prev; }
 });
+
+test('Gemini：只有设置了 GEMINI_API_KEY 才出现；走谷歌的兼容接口，带自己的思考参数', async () => {
+  const both = { DB: db, DASHSCOPE_API_KEY: SECRET, GEMINI_API_KEY: 'g-secret', AI_MODELS: 'qwen3.8-max:Qwen,gemini/gemini-4-argon:Gemini 4 Argon' };
+  const c1 = await (await handleAi(new Request(`${ORIGIN}/api/ai/config`), { ...both, GEMINI_API_KEY: undefined })).json();
+  assert.deepEqual(c1.models.map((m) => m.id), ['qwen3.8-max']);
+  const c2 = await (await handleAi(new Request(`${ORIGIN}/api/ai/config`), both)).json();
+  assert.deepEqual(c2.models.map((m) => m.id), ['qwen3.8-max', 'gemini/gemini-4-argon']);
+  const c3 = await (await handleAi(new Request(`${ORIGIN}/api/ai/config`), { ...both, DASHSCOPE_API_KEY: undefined })).json();
+  assert.equal(c3.default, 'gemini/gemini-4-argon');
+  let url, init;
+  const fetchImpl = async (u, i) => { url = u; init = i; return new Response('data: [DONE]\n\n', { status: 200 }); };
+  await (await handleAi(post({ ...ask('猫呕吐'), model: 'gemini/gemini-4-argon', think: true }), both, { fetchImpl })).text();
+  assert.equal(url, 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
+  assert.equal(init.headers.authorization, 'Bearer g-secret');
+  const body = JSON.parse(init.body);
+  assert.equal(body.model, 'gemini-4-argon'); assert.equal(body.reasoning_effort, 'high'); assert.equal(body.enable_thinking, undefined);
+});

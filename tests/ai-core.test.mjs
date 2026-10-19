@@ -14,6 +14,7 @@ const realDb = makeD1(toSQL(buildRows(await loadContent('content'), { dates: new
 test('模型清单：默认最新旗舰，可由配置覆盖', () => {
   assert.equal(parseModels(undefined)[0].id, 'qwen3.8-max');
   assert.deepEqual(parseModels('a:A,b:B'), [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]);
+  assert.ok(parseModels(undefined).some((m) => m.id === 'gemini/gemini-4-argon'));
 });
 
 test('检索：病例描述找到相关疾病，每条带 [[id]] 开头的上下文，最多 8 条', async () => {

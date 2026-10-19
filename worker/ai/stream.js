@@ -1,4 +1,5 @@
-// Alibaba Cloud Model Studio (DashScope), OpenAI-compatible streaming chat. Yields
+// Streaming chat over the OpenAI-compatible API that Alibaba Cloud (DashScope) and Google Gemini
+// both offer; `extra` carries the provider's own fields (how thinking is switched). Yields
 // { type: 'thinking' } once when the model starts reasoning, { type: 'delta', text } for answer
 // text, then { type: 'done' }. Failures throw AiError with a short code the handler turns into
 // a readable message.
@@ -6,18 +7,14 @@ export class AiError extends Error {
   constructor(code, message = '') { super(message || code); this.code = code; }
 }
 
-const MAX_TOKENS = 2400, THINKING_BUDGET = 4000;
+const MAX_TOKENS = 2400;
 const codeOf = (status) => (status === 401 || status === 403 ? 'auth' : status === 429 ? 'busy' : status === 400 ? 'bad_request' : 'upstream');
 
-export async function* streamChat({ baseUrl, key, model, messages, think, fetchImpl = fetch, signal }) {
+export async function* streamChat({ baseUrl, key, model, messages, extra = {}, fetchImpl = fetch, signal }) {
   const res = await fetchImpl(`${String(baseUrl).replace(/\/+$/, '')}/chat/completions`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-    // The current Qwen models think by default, so enable_thinking is always sent explicitly.
-    body: JSON.stringify({
-      model, messages, stream: true, stream_options: { include_usage: true },
-      enable_thinking: !!think, max_tokens: MAX_TOKENS, ...(think ? { thinking_budget: THINKING_BUDGET } : {}),
-    }),
+    body: JSON.stringify({ model, messages, stream: true, stream_options: { include_usage: true }, max_tokens: MAX_TOKENS, ...extra }),
     signal,
   });
   if (!res.ok) {
