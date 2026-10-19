@@ -525,6 +525,8 @@ jobs:
 
 ## 追加：AI 问答（设计第 8 节）
 
+> **已被取代，未实施**：Task 18–21（口令、每日上限、Claude、`#/ai` 页面、D1 的 `ai_usage` 表）由 AI 搜索设计（`docs/superpowers/specs/2026-10-19-ai-search-design.md`）和计划（`docs/superpowers/plans/2026-10-19-ai-search.md`）取代。下面保留原文仅作记录。
+
 ### Task 18: 检索与提示词
 **Files:** Create `worker/ai/retrieve.js`, `worker/ai/prompt.js`, `tests/ai-retrieve.test.mjs`
 - `grams(text) → string[]`：中文连续两字、英文/数字单词（小写，≥2 字符）。
