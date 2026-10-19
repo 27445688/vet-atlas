@@ -1,0 +1,22 @@
+# 仅用于本地预览临床指引页面（node tools/build-data.mjs --extra tests/fixtures/topics），不会发布。
+id: triage-sample
+kind: workflow
+name: 接诊分诊的第一分钟（预览样例）
+en: Triage — the first minute
+species: [dog, cat]
+scenario: [接诊, 急诊]
+order: 10
+summary: 分诊的目的不是确诊，而是在最短时间内判断“能不能等”。先看气道、呼吸、循环和意识，再问主诉。[@msd]
+sections:
+  - heading: 一眼判断
+    items:
+      - 呼吸：是否张口呼吸、呼吸用力或发出异常声音；猫张口呼吸按急症处理。[@msd]
+      - 循环：黏膜颜色和毛细血管再充盈时间，脉搏强弱。[@msd]
+      - 意识：对周围是否有反应，能否站立。[@msd]
+  - heading: 立刻转入急诊的情况
+    items:
+      - 公猫反复蹲盆却尿不出，见 [[uo|公猫尿道梗阻]]。[@msd]
+      - 大型犬干呕吐不出、腹部迅速膨胀，见 [[gdv]]。[@msd]
+related: [uo, gdv, hcm]
+sources: [msd]
+review: { status: pending, by: null, date: null }

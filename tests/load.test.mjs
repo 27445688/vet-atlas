@@ -41,3 +41,11 @@ test('空文件和非键值结构被报出', async () => {
   const dir = await copyFixtureWith({ 'structures/lungs.yaml': '', 'topics/triage.yaml': '- a\n- b\n' });
   await assert.rejects(loadContent(dir), (e) => e.issues.length === 2);
 });
+
+test('loadDir 读取单独一个目录里的条目（本地预览用）', async () => {
+  const { loadDir } = await import('../kb/load.mjs');
+  const list = await loadDir('tests/fixtures/topics');
+  assert.equal(list.length, 1);
+  assert.equal(list[0].id, 'triage-sample');
+  assert.equal(list[0]._file, 'tests/fixtures/topics/triage-sample.yaml');
+});

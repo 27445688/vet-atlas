@@ -62,3 +62,16 @@ export async function loadContent(dir) {
     epi: { datasets: epiDocs.filter((d) => d !== compareDoc), compare: compareDoc?.rows ?? [] },
   };
 }
+
+// One folder of entries on its own (used to preview extra content locally, e.g. sample guides).
+export async function loadDir(dir) {
+  const issues = [], docs = [];
+  for (const n of (await readdir(dir)).filter((x) => x.endsWith('.yaml')).sort()) {
+    const file = path.join(dir, n);
+    const doc = parseDocument(await readFile(file, 'utf8'), { uniqueKeys: true, prettyErrors: true });
+    if (doc.errors.length) { for (const e of doc.errors) issues.push({ file, line: e.linePos?.[0]?.line ?? 1, message: e.message.split('\n')[0] }); continue; }
+    docs.push(Object.defineProperty(doc.toJS(), '_file', { value: path.relative(process.cwd(), file) }));
+  }
+  if (issues.length) throw new ContentError(issues);
+  return docs.sort(byOrder);
+}
