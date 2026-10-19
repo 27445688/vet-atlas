@@ -650,7 +650,8 @@ html.reveal-on [data-reveal].in { opacity: 1; transform: none; }
   .footer .cols > :first-child { grid-column: 1 / -1; }
   .filters { position: static; }
   .atlas { display: flex; flex-direction: column; height: auto; }
-  .atlas-stage { height: 66vh; height: 66dvh; min-height: 420px; order: 1; margin: 0 8px 8px; }
+  /* The canvas takes every touch, so on a short (landscape) phone the stage must leave a strip of page to swipe. */
+  .atlas-stage { height: 66vh; height: 66dvh; min-height: min(420px, calc(100vh - var(--top) - 48px)); min-height: min(420px, calc(100dvh - var(--top) - 48px)); order: 1; margin: 0 8px 8px; }
   .atlas-panel { order: 2; border-left: 0; }
   .atlas-side { order: 3; border-right: 0; border-top: 1px solid var(--line); }
   .atlas-side .side-scroll { overflow: visible; }

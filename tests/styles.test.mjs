@@ -27,3 +27,17 @@ test('圆形图标按钮自己把 padding 设为 0（iPhone 上图标才会居�
     assert.match(rule[2], /(^|;)\s*padding:\s*0\s*(;|$)/, `${sel} 没有 padding: 0`);
   }
 });
+
+// A phone in landscape (740×360): a fixed 420 px minimum made the 3D stage taller than the screen,
+// and the canvas takes every touch (touch-action: none), so the page could no longer be scrolled
+// past it. The minimum must give way to the viewport height, leaving a strip of page to swipe.
+test('横屏手机上 3D 舞台的最小高度不超过屏幕，页面仍可滑动', async () => {
+  const css = (await readFile('src/styles.css', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1].trim() === '.atlas-stage' && /min-height/.test(m[2]));
+  assert.ok(rules.length, '.atlas-stage 没有 min-height 规则');
+  for (const [, , body] of rules) {
+    const mins = [...body.matchAll(/min-height:\s*([^;]+)/g)].map((m) => m[1].trim());
+    assert.ok(mins.every((v) => /^min\(\s*420px\s*,\s*calc\(100d?vh - var\(--top\) - \d+px\)\s*\)$/.test(v)), `min-height: ${mins.join(' / ')}`);
+    assert.ok(mins.some((v) => v.includes('100dvh')), '要按动态视口高度（dvh）计算');
+  }
+});
