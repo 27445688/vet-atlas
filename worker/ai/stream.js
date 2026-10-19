@@ -18,8 +18,13 @@ export async function* streamChat({ baseUrl, key, model, messages, extra = {}, f
     signal,
   });
   if (!res.ok) {
+    // Providers word errors differently: {error:{message}}, [{error:{message}}] (Gemini) or plain text.
     let detail = '';
-    try { const j = await res.json(); detail = j?.error?.message ?? j?.message ?? ''; } catch { /* not JSON */ }
+    try {
+      const text = await res.text();
+      try { const j = JSON.parse(text), e = Array.isArray(j) ? j[0] : j; detail = e?.error?.message ?? e?.message ?? text; } catch { detail = text; }
+    } catch { /* no body */ }
+    detail = String(detail).slice(0, 300);
     throw new AiError(codeOf(res.status), detail, res.status);
   }
   const reader = res.body.getReader(), dec = new TextDecoder();

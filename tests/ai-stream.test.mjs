@@ -43,3 +43,10 @@ test('没有 [DONE] 但收到了 finish_reason（Gemini 兼容接口）也算正
   const fetchImpl = sse(['data: {"choices":[{"delta":{"content":"好"},"finish_reason":null}]}\n\n', 'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\n']);
   assert.deepEqual(await collect(streamChat({ ...base, fetchImpl })), [{ type: 'delta', text: '好' }, { type: 'done' }]);
 });
+
+test('读取服务商的错误说明：对象、数组（Gemini）或纯文本', async () => {
+  const msg = async (body) => { try { await collect(streamChat({ ...base, fetchImpl: sse([body], 429) })); } catch (e) { return e.message; } };
+  assert.match(await msg('[{"error":{"code":429,"message":"Quota exceeded, limit: 0","status":"RESOURCE_EXHAUSTED"}}]'), /Quota exceeded/);
+  assert.match(await msg('{"error":{"message":"Throttling"}}'), /Throttling/);
+  assert.match(await msg('upstream overloaded'), /upstream overloaded/);
+});
