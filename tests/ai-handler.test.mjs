@@ -202,11 +202,17 @@ test('失败或中断的问题留下连续两条 user 消息时，合并成一�
   assert.ok(sent.messages[1].content.includes('猫尿少') && sent.messages[1].content.includes('还呕吐'));
 });
 
-test('chat：localhost 来源只在本地开发（请求本身发往本机）时接受，线上拒绝', async () => {
+test('chat：localhost 来源只在本地开发（npm run dev 设置 LOCAL_DEV）时接受，线上拒绝', async () => {
   const env = { DB: db, AI_MOCK: '1', AI_MOCK_DELAY: '0' };
   assert.equal((await handleAi(post(ask('猫尿少'), 'http://localhost:5173'), env)).status, 403);
-  const local = new Request('http://127.0.0.1:8787/api/ai/chat', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost:5173' }, body: JSON.stringify(ask('猫尿少')) });
-  assert.equal((await handleAi(local, env)).status, 200);
+  // wrangler dev rewrites the request URL to the route's host, so only the flag can tell local from live.
+  assert.equal((await handleAi(post(ask('猫尿少'), 'http://localhost:5173'), { ...env, LOCAL_DEV: '1' })).status, 200);
+  assert.equal((await handleAi(post(ask('猫尿少'), 'https://evil.example'), { ...env, LOCAL_DEV: '1' })).status, 403);
+});
+
+test('npm run dev 给本地 Worker 设置 LOCAL_DEV；wrangler.toml 的线上变量里没有它', async () => {
+  assert.match(await readFile('tools/dev.mjs', 'utf8'), /'--var', 'LOCAL_DEV:1'/);
+  assert.doesNotMatch(await readFile('wrangler.toml', 'utf8'), /LOCAL_DEV/);
 });
 
 test('chat：请求体过大（413）或消息条数过多（400）时直接拒绝，不解析', async () => {

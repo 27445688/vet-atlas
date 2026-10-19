@@ -22,15 +22,16 @@ const MESSAGES = {
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const mock = (env) => env.AI_MOCK === '1';
 
-// Only pages of this site may call the chat endpoint. In local development the page (Vite) and the
-// Worker run on different ports, so a local page may call a local Worker — never the live site.
+// Only pages of this site may call the chat endpoint. In local development the page (Vite) runs on
+// another port; `npm run dev` sets LOCAL_DEV for the local Worker (wrangler dev rewrites the request
+// URL to the live host, so the URL can't tell), and the live site never accepts a localhost page.
 const LOCAL = ['localhost', '127.0.0.1'];
-function originOk(request) {
+function originOk(request, env) {
   const origin = request.headers.get('origin');
   if (!origin) return false;
   try {
-    const o = new URL(origin), self = new URL(request.url);
-    return o.host === self.host || (LOCAL.includes(o.hostname) && LOCAL.includes(self.hostname));
+    const o = new URL(origin);
+    return o.host === new URL(request.url).host || (env.LOCAL_DEV === '1' && LOCAL.includes(o.hostname));
   } catch { return false; }
 }
 
@@ -99,7 +100,7 @@ export async function handleAi(request, env, deps = {}) {
   if (pathname === '/api/ai/config') return json({ enabled: models.length > 0, models, default: models[0]?.id ?? null });
   if (pathname !== '/api/ai/chat') return json({ error: 'not_found' }, 404);
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
-  if (!originOk(request)) return json({ error: 'forbidden_origin' }, 403);
+  if (!originOk(request, env)) return json({ error: 'forbidden_origin' }, 403);
   if (!models.length) return json({ error: 'not_configured', message: 'AI 暂未开通' }, 503);
   const text = await readCapped(request, MAX_BODY);
   if (text === null) return json({ error: 'too_large', message: '这次对话太长了，请点“新对话”重新开始。' }, 413);
