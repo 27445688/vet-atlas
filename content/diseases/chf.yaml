@@ -1,0 +1,32 @@
+id: chf
+name: 充血性心力衰竭
+en: Congestive heart failure
+system: cardiovascular
+species: [ dog, cat ]
+urgency: emergency
+order: 1670
+aliases: [ 心衰, 心力衰竭, 肺水肿, CHF ]
+structures: [ heart, lungs ]
+figure: { structures: [ heart, lungs ] }
+summary: 心脏无法满足机体需要，导致液体在肺部（左心衰，肺水肿）或腹腔、胸腔（右心衰）积聚。犬最常见的病因是二尖瓣病和扩张型心肌病，猫是心肌病。[@acvim_mmvd][@acvim_cm]
+risk: 二尖瓣病、扩张型心肌病、肥厚型心肌病等心脏病。[@acvim_mmvd]
+signs:
+  - 呼吸急促、呼吸困难，安静时呼吸频率升高[@acvim_mmvd]
+  - 咳嗽（犬）、运动不耐受、晕厥[@acvim_mmvd]
+  - 腹水或胸腔积液[@acvim_cm]
+  - 猫常表现为突然的张口呼吸，很少咳嗽[@acvim_cm]
+dx:
+  - 胸部 X 线片：肺水肿、心影增大[@acvim_mmvd]
+  - 床旁肺部超声和心脏超声[@acvim_cm]
+  - NT-proBNP 辅助判断[@acvim_cm]
+tx:
+  - 急性期：吸氧、利尿剂、减少应激，必要时镇静（具体药物与剂量按处方集）[@acvim_mmvd]
+  - 按 ACVIM 分期长期药物管理[@acvim_mmvd]
+  - 大量胸腔积液时穿刺引流[@acvim_cm]
+prognosis: 首次心衰后需要长期治疗和不断调整，预后取决于病因和对治疗的反应。[@acvim_mmvd]
+tips:
+  - 教主人在家数睡眠呼吸频率：持续超过 30 次/分钟要及时复诊[@acvim_mmvd]
+  - 呼吸窘迫的动物：先吸氧、少折腾[@acvim_cm]
+diff: 猫心衰很少咳嗽，常以呼吸急促或胸腔积液为首发表现。[@acvim_cm]
+sources: [ acvim_mmvd, acvim_cm ]
+review: { status: pending, by: null, date: null }

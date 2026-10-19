@@ -1,0 +1,29 @@
+id: testicularTumor
+name: 睾丸肿瘤
+en: Testicular tumors
+system: reproductive
+species: [ dog ]
+urgency: routine
+order: 1580
+aliases: [ 支持细胞瘤, 间质细胞瘤, 精原细胞瘤, 隐睾癌变, 雌性化 ]
+structures: [ testes ]
+figure: { structures: [ testes ] }
+summary: 老年未去势公犬常见的肿瘤，包括支持细胞瘤、间质细胞瘤和精原细胞瘤；隐睾犬风险显著升高。支持细胞瘤可分泌雌激素，引起雌性化综合征和骨髓抑制。[@msd]
+risk: 老年未去势公犬；隐睾，尤其腹腔隐睾。[@msd]
+signs:
+  - 一侧睾丸增大、变硬，另一侧萎缩[@msd]
+  - 雌性化：乳头增大、对称性脱毛、吸引其他公犬[@msd]
+  - 骨髓抑制：贫血、出血、感染[@msd]
+dx:
+  - 触诊，阴囊和腹部超声（查找隐睾）[@msd]
+  - 血常规查骨髓抑制[@msd]
+  - 去势后病理确诊[@msd]
+tx:
+  - 双侧去势是主要治疗[@msd]
+  - 转移少见，必要时分期[@msd]
+prognosis: 多数去势即可治愈；严重骨髓抑制者预后差。[@msd]
+tips:
+  - 隐睾犬建议尽早手术去势，预防肿瘤[@msd]
+diff: 猫罕见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,30 @@
+id: prostatitis
+name: 前列腺炎
+en: Bacterial prostatitis
+system: reproductive
+species: [ dog ]
+urgency: urgent
+order: 1560
+aliases: [ 前列腺脓肿, 前列腺感染 ]
+structures: [ prostate ]
+figure: { structures: [ prostate ] }
+summary: 前列腺的细菌感染，几乎只见于未去势公犬，常在良性前列腺增生的基础上发生；急性可形成脓肿，慢性常表现为反复尿路感染。[@msd]
+risk: 中老年未去势公犬；良性前列腺增生。[@msd]
+signs:
+  - 急性：发热、精神沉郁、腹痛、拱背、步态僵硬[@msd]
+  - 尿道口滴血或脓、血尿[@msd]
+  - 慢性：反复尿路感染，症状轻微[@msd]
+dx:
+  - 直肠指检前列腺疼痛、不对称[@msd]
+  - 前列腺液或尿液培养[@msd]
+  - 超声评估有无脓肿[@msd]
+tx:
+  - 使用能穿透前列腺的抗菌药，疗程较长（具体药物与疗程按处方集）[@msd]
+  - 去势或用药物缩小前列腺[@msd]
+  - 脓肿需引流或手术[@msd]
+prognosis: 急性者及时治疗预后较好；脓肿或慢性感染需要长期治疗。[@msd]
+tips:
+  - 未去势老年公犬反复尿路感染，要查前列腺[@msd]
+diff: 猫罕见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

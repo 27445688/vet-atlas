@@ -1,0 +1,27 @@
+id: pulmonicStenosis
+name: 肺动脉瓣狭窄
+en: Pulmonic stenosis
+system: cardiovascular
+species: [ dog ]
+urgency: urgent
+order: 1650
+aliases: [ 肺动脉狭窄, PS, 先天性心脏病 ]
+structures: [ heart, pulmonaryArteries ]
+figure: { structures: [ heart, pulmonaryArteries ] }
+summary: 肺动脉瓣（多为瓣叶发育不良或融合）狭窄，右心室射血受阻，导致右心室肥厚，重度可致右心衰和猝死。常见于小型和短头品种。[@msd]
+risk: 英国斗牛犬、法国斗牛犬、比格、雪纳瑞、吉娃娃、萨摩耶等。[@msd]
+signs:
+  - 左侧心基部收缩期杂音[@msd]
+  - 重度：运动不耐受、晕厥、腹水[@msd]
+dx:
+  - 心脏超声测量压差，判断严重程度和瓣膜形态[@msd]
+  - 英国斗牛犬等需检查冠状动脉有无异常（影响介入治疗）[@msd]
+tx:
+  - 重度者做球囊瓣膜成形术[@msd]
+  - β 受体阻滞剂（具体按处方集）[@msd]
+prognosis: 轻中度预后好；重度经球囊扩张后多数改善。[@msd]
+tips:
+  - 短头品种幼犬有心脏杂音，做心脏超声评估[@msd]
+diff: 猫罕见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,28 @@
+id: bph
+name: 良性前列腺增生
+en: Benign prostatic hyperplasia
+system: reproductive
+species: [ dog ]
+urgency: routine
+order: 1570
+aliases: [ 前列腺增生, 前列腺肥大, BPH ]
+structures: [ prostate ]
+figure: { structures: [ prostate ] }
+summary: 未去势公犬随年龄增长、在雄激素作用下前列腺对称性增大，6 岁以上的未去势公犬大多存在，多数没有症状。[@msd]
+risk: 中老年未去势公犬。[@msd]
+signs:
+  - 尿道口滴血或血尿，不排尿时也可滴血[@msd]
+  - 排便费力、粪便变扁[@msd]
+  - 多数没有症状[@msd]
+dx:
+  - 直肠指检：前列腺对称性增大、不痛[@msd]
+  - 超声检查；排除前列腺炎和前列腺癌[@msd]
+tx:
+  - 无症状者可不治疗[@msd]
+  - 有症状者去势（最有效，数周内明显缩小）或药物治疗（具体按处方集）[@msd]
+prognosis: 极好。[@msd]
+tips:
+  - 已去势公犬的前列腺增大，要高度怀疑前列腺癌[@msd]
+diff: 仅见于公犬。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

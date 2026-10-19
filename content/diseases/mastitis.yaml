@@ -1,0 +1,29 @@
+id: mastitis
+name: 乳腺炎
+en: Mastitis
+system: reproductive
+species: [ dog, cat ]
+urgency: urgent
+order: 1600
+aliases: [ 乳房发炎, 哺乳期乳腺炎, 乳腺脓肿 ]
+structures: [ mammary ]
+figure: { structures: [ mammary ] }
+summary: 乳腺的细菌感染，多发生在哺乳期，可由环境污染、幼崽抓伤乳头或乳汁淤积引起，严重者形成脓肿或坏疽。[@msd]
+risk: 哺乳期；卫生条件差；断奶过程中乳汁淤积。[@msd]
+signs:
+  - 一个或多个乳腺红、肿、热、痛[@msd]
+  - 乳汁颜色异常（带血、脓性）[@msd]
+  - 母体发热、精神沉郁、不愿哺乳；幼崽体重增长不良[@msd]
+dx:
+  - 临床检查[@msd]
+  - 乳汁细胞学和细菌培养[@msd]
+tx:
+  - 全身使用对母体和幼崽都较安全的抗菌药（具体药物与剂量按处方集）[@msd]
+  - 热敷，挤出患病乳腺的乳汁[@msd]
+  - 脓肿或坏疽时清创引流[@msd]
+prognosis: 及时治疗预后良好。[@msd]
+tips:
+  - 选药时要考虑对正在吃奶的幼崽的影响[@msd]
+diff: 犬猫均可发生。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

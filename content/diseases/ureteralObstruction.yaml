@@ -1,0 +1,31 @@
+id: ureteralObstruction
+name: 猫输尿管梗阻
+en: Feline ureteral obstruction
+system: urinary
+species: [ cat ]
+urgency: emergency
+order: 1550
+aliases: [ 输尿管结石, 肾积水, 大肾小肾 ]
+structures: [ ureters, kidneys ]
+figure: { structures: [ ureters, kidneys ] }
+summary: 猫的输尿管很细，常被草酸钙结石或干燥凝固的血块阻塞，引起肾积水和急性肾损伤。往往一侧先梗阻而未被发现，另一侧再梗阻时才出现严重症状。[@ettinger]
+risk: 中年猫；草酸钙结石；慢性肾病。[@ettinger]
+signs:
+  - 厌食、呕吐、精神沉郁[@ettinger]
+  - 腹部或腰部疼痛[@ettinger]
+  - 触诊“一个大肾、一个小肾”[@ettinger]
+  - 少尿或无尿[@ettinger]
+dx:
+  - 腹部超声见肾盂和近端输尿管扩张[@ettinger]
+  - X 线片寻找不透射线的结石[@ettinger]
+  - 血检：氮质血症、高钾血症[@ettinger]
+tx:
+  - 稳定病情：谨慎输液防止液体过量，处理高钾血症[@ettinger]
+  - 单靠内科排石成功率有限[@ettinger]
+  - 多数需要介入或手术：皮下输尿管旁路、输尿管支架或输尿管切开取石[@ettinger]
+prognosis: 及时解除梗阻后，多数肾功能可部分恢复；长期预后取决于剩余肾功能。[@ettinger]
+tips:
+  - 慢性肾病的猫“突然加重”，一定做超声看有没有输尿管梗阻[@ettinger]
+diff: 犬少见。[@ettinger]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

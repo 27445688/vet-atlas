@@ -1,0 +1,30 @@
+id: pseudopregnancy
+name: 假孕
+en: Pseudopregnancy
+system: reproductive
+species: [ dog ]
+urgency: routine
+order: 1610
+aliases: [ 假怀孕, 假妊娠, 偷玩具做窝 ]
+structures: [ mammary, uterus ]
+figure: { structures: [ mammary ] }
+summary: 未怀孕的母犬在发情后约 6–12 周，因孕酮下降、催乳素升高，出现类似妊娠和分娩后的生理与行为变化，属于正常的激素现象。[@msd]
+risk: 未绝育母犬；可在每次发情后反复出现。[@msd]
+signs:
+  - 乳腺增大、泌乳[@msd]
+  - 做窝，收集玩具当作幼崽并护着[@msd]
+  - 食欲改变、焦躁或保护性攻击[@msd]
+dx:
+  - 发情史和典型表现[@msd]
+  - 排除真妊娠（超声或 X 线）和子宫蓄脓[@msd]
+tx:
+  - 多数在 2–3 周内自行消退，无需治疗[@msd]
+  - 避免刺激乳腺（舔舐、挤奶）[@msd]
+  - 症状严重时药物治疗（具体按处方集）[@msd]
+  - 反复发生可考虑绝育，在症状消退后进行[@msd]
+prognosis: 良好。[@msd]
+tips:
+  - 假孕期间不要做绝育手术，可能使症状延长[@msd]
+diff: 猫少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

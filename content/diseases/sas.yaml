@@ -1,0 +1,28 @@
+id: sas
+name: 主动脉瓣下狭窄
+en: Subaortic stenosis
+system: cardiovascular
+species: [ dog ]
+urgency: urgent
+order: 1640
+aliases: [ 主动脉狭窄, SAS, 先天性心脏病, 收缩期杂音 ]
+structures: [ heart, aorta ]
+figure: { structures: [ heart ] }
+summary: 主动脉瓣下方的纤维环或纤维肌性脊使左心室流出道狭窄，是大型犬常见的先天性心脏病，重度病例有猝死风险。[@msd]
+risk: 纽芬兰、金毛、拳师犬、罗威纳等大型犬；遗传。[@msd]
+signs:
+  - 幼犬左侧心基部收缩期杂音，可向颈部传导[@msd]
+  - 重度：运动不耐受、晕厥、猝死[@msd]
+  - 股动脉脉搏弱[@msd]
+dx:
+  - 心脏超声测量主动脉血流速度和压差，判断严重程度[@msd]
+tx:
+  - 轻度无需治疗[@msd]
+  - 中重度使用 β 受体阻滞剂（具体按处方集），限制剧烈运动[@msd]
+  - 不建议用于繁殖[@msd]
+prognosis: 轻度者寿命基本正常；重度预后谨慎，猝死风险高。[@msd]
+tips:
+  - 大型犬幼犬听到心基部杂音，建议做心脏超声，不要直接说是“生理性杂音”[@msd]
+diff: 猫罕见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

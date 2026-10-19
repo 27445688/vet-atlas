@@ -1,0 +1,32 @@
+id: pln
+name: 蛋白丢失性肾病
+en: Protein-losing nephropathy
+system: urinary
+species: [ dog, cat ]
+urgency: urgent
+order: 1540
+aliases: [ 肾小球肾病, 蛋白尿, 肾病综合征, PLN, UPC 升高 ]
+structures: [ kidneys ]
+figure: { structures: [ kidneys ] }
+summary: 肾小球损伤导致大量蛋白从尿中丢失，可由感染、肿瘤、慢性炎症或遗传性肾小球病引起，进而出现低白蛋白、血栓、高血压和肾衰竭。[@ettinger]
+risk: 软毛麦色㹴、伯恩山、可卡等品种；蜱传病等感染；慢性炎症和肿瘤。[@ettinger]
+signs:
+  - 早期只有蛋白尿，没有症状[@ettinger]
+  - 体重下降、乏力[@ettinger]
+  - 水肿、腹水（低白蛋白）[@ettinger]
+  - 血栓：突然呼吸困难或瘫痪[@ettinger]
+dx:
+  - 尿检排除尿路感染和出血后，测尿蛋白/肌酐比（UPC）：犬 >0.5、猫 >0.4 为蛋白尿[@iris]
+  - 查找原因：感染病筛查、影像学[@ettinger]
+  - 必要时肾活检[@ettinger]
+tx:
+  - 使用肾素-血管紧张素系统抑制剂减少蛋白尿（具体药物与剂量按处方集）[@ettinger]
+  - 肾病日粮（适量高质量蛋白、富含 ω-3）[@ettinger]
+  - 控制血压，预防血栓[@ettinger]
+  - 治疗潜在病因[@ettinger]
+prognosis: 取决于病因和肾功能；出现氮质血症后预后变差。[@ettinger]
+tips:
+  - UPC 要在尿沉渣正常时解读；有活动性炎症或血尿时结果不可靠[@iris]
+diff: 猫的蛋白尿多与慢性肾病和高血压相关。[@iris]
+sources: [ ettinger, iris ]
+review: { status: pending, by: null, date: null }

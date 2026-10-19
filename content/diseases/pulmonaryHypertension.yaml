@@ -1,0 +1,29 @@
+id: pulmonaryHypertension
+name: 肺动脉高压
+en: Pulmonary hypertension
+system: cardiovascular
+species: [ dog, cat ]
+urgency: urgent
+order: 1620
+aliases: [ 肺高压, 右心衰 ]
+structures: [ pulmonaryArteries, heart ]
+figure: { structures: [ pulmonaryArteries, heart ] }
+summary: 肺动脉压力升高，最终导致右心衰。犬常继发于左心病（如二尖瓣病）、慢性呼吸道和肺部疾病、肺血栓栓塞和心丝虫病。[@ettinger]
+risk: 晚期二尖瓣病；慢性呼吸道和肺部疾病；心丝虫病。[@ettinger]
+signs:
+  - 运动不耐受、呼吸急促[@ettinger]
+  - 晕厥[@ettinger]
+  - 腹水（右心衰）[@ettinger]
+dx:
+  - 心脏超声估测肺动脉压，并评估右心改变[@ettinger]
+  - 查找原发病：胸部影像、心丝虫检测[@ettinger]
+tx:
+  - 治疗原发病[@ettinger]
+  - 使用肺血管扩张药物（具体药物与剂量按处方集）[@ettinger]
+  - 需要时吸氧[@ettinger]
+prognosis: 取决于原发病和严重程度；出现右心衰后预后谨慎。[@ettinger]
+tips:
+  - 二尖瓣病的犬出现晕厥，要评估是否合并肺动脉高压[@ettinger]
+diff: 猫较少诊断。[@ettinger]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

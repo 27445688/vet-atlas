@@ -1,0 +1,27 @@
+id: cryptorchidism
+name: 隐睾
+en: Cryptorchidism
+system: reproductive
+species: [ dog, cat ]
+urgency: routine
+order: 1590
+aliases: [ 睾丸未降, 单睾, 隐睾症 ]
+structures: [ testes ]
+figure: { structures: [ testes ] }
+summary: 一侧或两侧睾丸未降入阴囊，留在腹腔或腹股沟，是遗传性缺陷。隐睾犬发生睾丸肿瘤和精索扭转的风险显著升高。[@msd]
+risk: 玩具犬和小型犬（约克夏、博美、贵宾、吉娃娃）。[@msd]
+signs:
+  - 阴囊内只能摸到一个睾丸，或一个都摸不到[@msd]
+  - 单侧隐睾仍有生育能力和公犬行为[@msd]
+dx:
+  - 犬到 6 月龄睾丸仍未降入阴囊即可诊断[@msd]
+  - 触诊腹股沟，超声定位[@msd]
+tx:
+  - 去势，切除双侧睾丸（包括正常一侧）[@msd]
+  - 不建议用于繁殖[@msd]
+prognosis: 手术后预后好。[@msd]
+tips:
+  - 体检时数一数睾丸，并记录在病历中[@msd]
+diff: 猫也可发生，较少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

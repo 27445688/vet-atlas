@@ -1,0 +1,27 @@
+id: sss
+name: 病态窦房结综合征
+en: Sick sinus syndrome
+system: cardiovascular
+species: [ dog ]
+urgency: urgent
+order: 1630
+aliases: [ 病窦综合征, SSS, 心动过缓, 晕厥, 起搏器 ]
+structures: [ heart ]
+figure: { structures: [ heart ] }
+summary: 窦房结功能障碍导致严重心动过缓、窦性停搏，常与阵发性心动过速交替出现，引起反复晕厥。多见于老年迷你雪纳瑞、西高地白㹴等品种。[@ettinger]
+risk: 老年迷你雪纳瑞、西高地白㹴、可卡、腊肠。[@ettinger]
+signs:
+  - 反复晕厥、虚弱，常在兴奋或运动时发生[@ettinger]
+  - 部分没有症状，体检时发现心动过缓[@ettinger]
+dx:
+  - 心电图或 Holter 记录到长时间窦性停搏[@ettinger]
+  - 阿托品试验评估反应[@ettinger]
+tx:
+  - 有症状者植入永久性心脏起搏器是最有效的治疗[@ettinger]
+  - 部分可暂时用药物控制（具体按处方集）[@ettinger]
+prognosis: 植入起搏器后预后好。[@ettinger]
+tips:
+  - 老年小型犬晕厥，先做心电图或 Holter，不要只当成癫痫[@ettinger]
+diff: 猫罕见。[@ettinger]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

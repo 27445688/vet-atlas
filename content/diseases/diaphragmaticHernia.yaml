@@ -1,0 +1,28 @@
+id: diaphragmaticHernia
+name: 膈疝
+en: Diaphragmatic hernia
+system: respiratory
+species: [ dog, cat ]
+urgency: emergency
+order: 1660
+aliases: [ 横膈膜破裂, 外伤性膈疝, 腹膜心包膈疝 ]
+structures: [ diaphragm, stomach, liver ]
+figure: { structures: [ diaphragm ] }
+summary: 膈肌破裂使腹腔脏器（肝、胃、小肠、脾）进入胸腔、压迫肺脏，多由车祸、高处坠落等钝性外伤引起；另有先天性的腹膜心包膈疝。[@msd]
+risk: 车祸、坠落等外伤；猫的高处坠落。[@msd]
+signs:
+  - 呼吸困难、浅快呼吸[@msd]
+  - 腹部空瘪[@msd]
+  - 胸部一侧听诊音减弱，或听到肠鸣音[@msd]
+  - 胃疝入胸腔并扩张时迅速恶化[@msd]
+dx:
+  - 胸部 X 线片（必要时造影）或超声[@msd]
+tx:
+  - 先稳定：吸氧、处理休克，再手术修补[@msd]
+  - 胃疝入胸腔并扩张时需要紧急手术[@msd]
+prognosis: 病情稳定后手术，预后较好。[@msd]
+tips:
+  - 外伤后数天甚至数周才出现呼吸困难，也要想到膈疝[@msd]
+diff: 犬猫均可发生。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

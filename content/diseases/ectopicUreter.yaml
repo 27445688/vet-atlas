@@ -1,0 +1,28 @@
+id: ectopicUreter
+name: 异位输尿管
+en: Ectopic ureter
+system: urinary
+species: [ dog, cat ]
+urgency: routine
+order: 1520
+aliases: [ 幼犬尿失禁, 先天性尿失禁, 尿不干 ]
+structures: [ ureters, bladder, urethra ]
+figure: { structures: [ ureters, bladder ] }
+summary: 先天性畸形，输尿管没有开口在膀胱三角区，而是开口在尿道、阴道等更远端的位置，导致幼犬持续漏尿。母犬远多于公犬。[@msd]
+risk: 西伯利亚雪橇犬、拉布拉多、金毛、贵宾、纽芬兰等品种；母犬。[@msd]
+signs:
+  - 从出生或断奶起就持续或间歇漏尿，同时也能正常排尿[@msd]
+  - 外阴周围潮湿、皮炎[@msd]
+  - 反复尿路感染[@msd]
+dx:
+  - CT 尿路造影或膀胱镜确诊[@msd]
+  - 超声检查肾脏和输尿管有无扩张[@msd]
+tx:
+  - 膀胱镜下激光切开（壁内型）或手术重建[@msd]
+  - 术后部分犬仍有括约肌功能不全，需要药物辅助[@msd]
+prognosis: 多数改善，但部分术后仍有一定程度的漏尿。[@msd]
+tips:
+  - 幼年母犬一直“尿不干”，要想到异位输尿管，不要当成行为问题[@msd]
+diff: 猫罕见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

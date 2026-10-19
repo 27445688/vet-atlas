@@ -1,0 +1,29 @@
+id: pyelonephritis
+name: 肾盂肾炎
+en: Pyelonephritis
+system: urinary
+species: [ dog, cat ]
+urgency: urgent
+order: 1530
+aliases: [ 上尿路感染, 肾感染, 肾盂炎 ]
+structures: [ kidneys, ureters ]
+figure: { structures: [ kidneys, ureters ] }
+summary: 细菌感染上行累及肾盂和肾实质，可引起急性肾损伤，或使慢性肾病急性加重。[@iscaid_uti]
+risk: 下尿路感染、尿结石、输尿管梗阻；慢性肾病、糖尿病、库欣综合征；免疫抑制。[@iscaid_uti]
+signs:
+  - 发热、精神沉郁、厌食、呕吐[@iscaid_uti]
+  - 腰部（肾区）疼痛[@iscaid_uti]
+  - 多饮多尿；可以没有下尿路症状[@iscaid_uti]
+dx:
+  - 尿检和膀胱穿刺尿培养是必需的[@iscaid_uti]
+  - 血液检查：氮质血症、白细胞增多[@iscaid_uti]
+  - 超声可见肾盂扩张[@iscaid_uti]
+tx:
+  - 尽早使用能在肾脏达到有效浓度的抗菌药，再依据培养调整，疗程较长（具体药物与疗程按处方集）[@iscaid_uti]
+  - 输液支持；处理梗阻和诱因[@iscaid_uti]
+prognosis: 及时治疗多数可以控制，但可能留下永久性肾损伤。[@iscaid_uti]
+tips:
+  - 慢性肾病的猫突然恶化，要做尿培养排除肾盂肾炎[@iscaid_uti]
+diff: 犬猫均可发生。[@iscaid_uti]
+sources: [ iscaid_uti ]
+review: { status: pending, by: null, date: null }
