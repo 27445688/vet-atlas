@@ -1,0 +1,15 @@
+id: ribs
+name: 肋骨与肋软骨
+latin: Costae
+en: Ribs
+system: skeletal
+order: 120
+summary: 犬猫均有 13 对肋骨：前 9 对为真肋，经肋软骨直接连接胸骨；第 10–12 对为假肋，肋软骨依次相连形成肋弓；第 13 对通常为浮肋。
+dog: 深胸犬（大丹犬、德国牧羊犬）胸廓窄而深；斗牛犬等为桶状胸。胸型会影响心肺复苏时的按压位置。
+cat: 猫的胸廓顺应性好，触诊胸廓的可压缩性有助于发现前纵隔肿物。
+clinical:
+  - 胸腔穿刺一般在第 7–9 肋间进针，贴肋骨前缘，避开沿肋骨后缘走行的肋间血管和神经。
+  - 肋骨骨折要警惕气胸和连枷胸。
+diseases: [ hcm ]
+sources: [ millers, recover ]
+review: { status: pending, by: null, date: null }

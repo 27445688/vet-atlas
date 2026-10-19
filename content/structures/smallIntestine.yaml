@@ -1,0 +1,14 @@
+id: smallIntestine
+name: 小肠
+latin: Intestinum tenue
+en: Small intestine
+system: digestive
+order: 390
+summary: 由十二指肠、空肠和回肠组成。空肠最长，盘曲在腹腔腹侧中部。
+dog: 异物性肠梗阻很常见（袜子、玩具、果核）；犬细小病毒主要破坏小肠隐窝上皮。
+cat: 猫的线性异物（线、绳）常一端缠在舌根下，检查舌下是必要步骤。老年猫的慢性肠病需要靠活检与小细胞淋巴瘤区分。
+clinical:
+  - 腹部触诊感到肠管“成串皱缩”，提示线性异物。
+diseases: [ gifb, parvo, panleukopenia, acuteGE, lymphoma, pancreatitis ]
+sources: [ ettinger, msd ]
+review: { status: pending, by: null, date: null }

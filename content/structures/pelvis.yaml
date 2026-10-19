@@ -1,0 +1,14 @@
+id: pelvis
+name: 骨盆（髋骨）
+latin: Os coxae
+en: Pelvis
+system: skeletal
+order: 190
+summary: 每侧髋骨由髂骨、坐骨、耻骨融合而成，三骨交汇处形成髋臼。左右髋骨在腹侧以骨盆联合相连，背侧与荐骨相接。
+dog: 髋关节发育不良与髋臼浅、股骨头半脱位有关，多见于大型犬。
+cat: 猫骨盆骨折多由车祸或坠落导致；骨盆腔愈合后变窄，可能引起慢性便秘和巨结肠。
+clinical:
+  - 骨盆骨折必须评估膀胱和尿道是否完整，以及坐骨神经功能。
+diseases: [ hipDysplasia, osteoarthritis ]
+sources: [ millers, msd ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,15 @@
+id: uterus
+name: 子宫
+latin: Uterus
+en: Uterus
+system: reproductive
+sex: female
+order: 500
+summary: 双角子宫：两条细长的子宫角在后方汇合成短的子宫体，经子宫颈连接阴道。
+dog: 子宫蓄脓多见于未绝育母犬发情后 4–8 周（间情期，孕酮水平高）。
+cat: 猫的子宫蓄脓较犬少见。
+clinical:
+  - 未绝育母犬出现多饮多尿、精神差、食欲下降或阴道有分泌物，要立即排查子宫蓄脓。
+diseases: [ pyometra ]
+sources: [ ettinger, msd ]
+review: { status: pending, by: null, date: null }

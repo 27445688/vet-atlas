@@ -1,0 +1,34 @@
+id: hcm
+name: 猫肥厚型心肌病
+en: Hypertrophic cardiomyopathy
+system: cardiovascular
+species: [ cat ]
+urgency: urgent
+order: 120
+structures: [ heart, coronary, aorta, femoralVessels, lungs ]
+figure: { structures: [ heart, coronary ] }
+epi:
+  - { sp: cat, rank: 6, pct: 4.4, label: 心杂音 }
+summary: 左心室壁对称或不对称增厚，舒张功能受损，左心房逐渐扩大。猫最常见的心脏病，许多猫在出现心衰或血栓之前没有任何症状。
+risk: 缅因猫、布偶猫（MYBPC3 基因突变）、英国短毛猫、斯芬克斯猫；公猫多见。
+signs:
+  - 很多猫无症状，仅在体检时听到心杂音或奔马律
+  - 充血性心衰：呼吸急促、张口呼吸（肺水肿或胸腔积液）
+  - ⚠️ 动脉血栓栓塞：后肢突然瘫痪、冰冷、剧痛、股动脉搏动消失、肉垫苍白或发绀
+  - 猝死
+dx:
+  - 心脏超声是确诊手段（舒张末期左室壁厚度 ≥6 mm 提示肥厚）
+  - NT-proBNP 可用于筛查
+  - 胸片评估心衰（肺水肿、胸腔积液）
+  - 测量血压、T4，排除高血压、甲亢引起的继发性肥厚
+tx:
+  - 按 ACVIM 分期（A–D）管理
+  - 左心房扩大（B2 期）：使用抗血栓药物（如氯吡格雷）
+  - 充血性心衰：利尿剂等，呼吸困难时先吸氧稳定
+  - 家庭监测睡眠呼吸频率（持续 >30 次/分要复诊）
+prognosis: 差异很大：无症状的轻度病例可长期稳定；出现心衰或血栓后预后谨慎。
+tips:
+  - ⚠️ 呼吸困难的猫先吸氧、减少应激，不要急着拍片保定，否则可能致死。
+  - 听到心杂音或奔马律时，要建议心脏超声，并向主人解释麻醉风险。
+sources: [ acvim_cm, vc_cat ]
+review: { status: pending, by: null, date: null }

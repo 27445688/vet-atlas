@@ -1,0 +1,14 @@
+id: sympatheticTrunk
+name: 交感干与神经节
+latin: Truncus sympathicus
+en: Sympathetic trunk
+system: nervous
+order: 840
+summary: 沿椎体腹外侧排列的链状神经节。颈部与迷走神经合并为迷走交感干，颈前神经节位于颅底附近，颈胸神经节（星状神经节）位于第 1 肋附近。
+dog: 金毛寻回犬常见特发性霍纳综合征，多数可自行恢复。
+cat: 猫中耳炎或鼻咽息肉切除术后常出现霍纳综合征。
+clinical:
+  - 霍纳综合征（瞳孔缩小、上眼睑下垂、第三眼睑突出、眼球内陷）提示眼部交感通路受损，可见于中耳炎、颈部或前纵隔肿物、臂神经丛撕脱。
+diseases: []
+sources: [ ettinger, millers ]
+review: { status: pending, by: null, date: null }

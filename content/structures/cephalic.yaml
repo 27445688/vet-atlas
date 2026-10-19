@@ -1,0 +1,14 @@
+id: cephalic
+name: 头静脉
+latin: V. cephalica
+en: Cephalic vein
+system: cardiovascular
+order: 280
+summary: 头静脉沿前臂背侧（前面）上行，在肘部前方转到臂部外侧，最后汇入颈外静脉。
+dog: 犬最常用的外周静脉留置针部位。
+cat: 猫的头静脉较细，留置针常选 22–24G。
+clinical:
+  - 保定者在肘部前方压迫血管，并把皮肤轻轻向外旋，以固定静脉。
+diseases: [ gdv, parvo ]
+sources: [ millers, msd ]
+review: { status: pending, by: null, date: null }

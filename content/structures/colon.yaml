@@ -1,0 +1,14 @@
+id: colon
+name: 结肠与直肠
+latin: Colon et rectum
+en: Colon & rectum
+system: digestive
+order: 410
+summary: 结肠分升结肠、横结肠和降结肠，整体呈“问号”形；直肠位于骨盆腔内，止于肛门。
+dog: 大肠性腹泻的特点：排便次数多、每次量少、里急后重，粪便带黏液或鲜血。
+cat: 猫巨结肠症（特发性，或继发于骨盆骨折后骨盆腔变窄）会导致顽固性便秘。
+clinical:
+  - 直肠指检可评估骨盆、前列腺（公犬）、肛门囊和尿道。
+diseases: [ acuteGE ]
+sources: [ millers, ettinger ]
+review: { status: pending, by: null, date: null }

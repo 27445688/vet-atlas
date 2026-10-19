@@ -1,0 +1,14 @@
+id: brachialPlexus
+name: 臂神经丛与桡神经
+latin: Plexus brachialis; N. radialis
+en: Brachial plexus & radial nerve
+system: nervous
+order: 560
+summary: 臂神经丛由第 6 颈神经到第 2 胸神经的腹支组成，支配前肢。其中桡神经支配肘、腕和指的伸肌，是前肢负重的关键。
+dog: 车祸后前肢拖地、用指背着地且没有痛觉，提示臂神经丛撕脱。
+cat: 猫的臂神经丛损伤同样多由车祸造成。
+clinical:
+  - 评估前肢的痛觉分布和有无霍纳综合征，有助于判断神经根损伤的位置和预后。
+diseases: []
+sources: [ millers, ettinger ]
+review: { status: pending, by: null, date: null }

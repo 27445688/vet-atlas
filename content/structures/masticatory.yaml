@@ -1,0 +1,14 @@
+id: masticatory
+name: 咀嚼肌（颞肌、咬肌）
+latin: M. temporalis; M. masseter
+en: Masticatory muscles
+system: muscular
+order: 940
+summary: 颞肌覆盖颅顶两侧，咬肌位于下颌支外侧，二者共同完成闭口和咀嚼。
+dog: 咀嚼肌肌炎是针对 2M 型肌纤维的自身免疫病：急性期张口疼痛，慢性期颞肌严重萎缩，血清 2M 抗体检测可确诊。
+cat: 颞肌是猫肌肉状况评分时最容易观察到萎缩的部位之一。
+clinical:
+  - WSAVA 肌肉状况评分需触诊颞骨、肩胛骨、腰椎和髂骨翼周围的肌肉。
+diseases: []
+sources: [ wsava_nutrition, ettinger ]
+review: { status: pending, by: null, date: null }

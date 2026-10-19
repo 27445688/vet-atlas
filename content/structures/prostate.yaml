@@ -1,0 +1,15 @@
+id: prostate
+name: 前列腺
+latin: Prostata
+en: Prostate
+system: reproductive
+sex: male
+order: 530
+summary: 包绕尿道起始部。犬的前列腺很发达，而且是公犬唯一的副性腺；猫的前列腺小，另有尿道球腺。
+dog: 未去势的老年公犬几乎都会发生良性前列腺增生，可表现为里急后重、血尿或尿道滴血。
+cat: 猫的前列腺疾病罕见。
+clinical:
+  - 直肠指检评估前列腺大小、对称性和有无疼痛。已去势公犬的前列腺增大要警惕前列腺癌。
+diseases: []
+sources: [ ettinger, dyce ]
+review: { status: pending, by: null, date: null }

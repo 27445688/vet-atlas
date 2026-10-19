@@ -1,0 +1,14 @@
+id: azygos
+name: 右奇静脉
+latin: V. azygos dextra
+en: Right azygos vein
+system: cardiovascular
+order: 750
+summary: 沿胸椎腹侧右侧上行，收集肋间静脉血，在心基部绕过右主支气管汇入前腔静脉。
+dog: 少数犬有后腔静脉中断（肝后段缺如），此时奇静脉代偿性增粗，承担后半身的静脉回流。
+cat: 猫的奇静脉走行与犬相同。
+clinical:
+  - 右侧开胸手术时注意辨认和保护奇静脉。
+diseases: []
+sources: [ millers ]
+review: { status: pending, by: null, date: null }

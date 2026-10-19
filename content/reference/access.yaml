@@ -1,0 +1,21 @@
+id: access
+name: 采血、给药与穿刺部位
+short: 采血与注射部位
+latin: Accessus vasorum
+note: 点击可在 3D 模型中定位对应结构。
+sources: []
+order: 70
+review: { status: pending, by: null, date: null }
+data:
+  venipuncture:
+    - { site: 头静脉, id: cephalic, dog: ✔ 最常用的留置针部位, cat: ✔ 常用（静脉较细） }
+    - { site: 颈外静脉, id: jugular, dog: ✔ 采集大量血样, cat: ✔ 最常用的采血部位之一 }
+    - { site: 外侧隐静脉, id: saphenous, dog: ✔ 常用采血部位, cat: — }
+    - { site: 内侧隐静脉, id: saphenous, dog: —, cat: ✔ 侧卧保定下容易采血 }
+    - { site: 股动脉, id: femoralVessels, dog: 动脉血气 / 脉搏评估, cat: 脉搏评估（主动脉血栓栓塞时搏动消失） }
+  injection:
+    - [ 皮下注射, 颈背部和肩胛间区的松弛皮肤；猫疫苗推荐四肢远端或尾部（便于必要时完整切除 FISS）, skin ]
+    - [ 肌内注射, 腰部轴上肌、股四头肌、臂三头肌；避开股后肌群（坐骨神经）, epaxial ]
+    - [ 胸腔穿刺, 第 7–9 肋间，贴肋骨前缘进针，避开后缘的血管神经束, intercostal ]
+    - [ 膀胱穿刺, 腹后部触及并固定膀胱，从腹侧进针；用于无菌采尿, bladder ]
+    - [ 骨内通路（幼年急救）, 胫骨近端或股骨, tibiaFibula ]

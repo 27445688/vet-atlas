@@ -1,0 +1,14 @@
+id: pulmonaryArteries
+name: 肺动脉干与肺动脉
+latin: Truncus pulmonalis; Aa. pulmonales
+en: Pulmonary arteries
+system: cardiovascular
+order: 650
+summary: 肺动脉干起自右心室的动脉圆锥，在心基部分为左、右肺动脉，把静脉血送到肺进行气体交换。
+dog: 犬心丝虫成虫寄生于肺动脉和右心，引起肺动脉内膜增生和肺动脉高压。肺动脉瓣狭窄是犬常见的先天性心脏病之一（法国斗牛犬、英国斗牛犬、比格等）。
+cat: 猫感染心丝虫后，常表现为“心丝虫相关呼吸道疾病”（HARD），症状类似哮喘。
+clinical:
+  - 阅读胸片：侧位片上肺动脉位于伴行支气管的背侧，肺静脉在腹侧；背腹位片上动脉在外侧，静脉在内侧。
+diseases: []
+sources: [ millers, ettinger ]
+review: { status: pending, by: null, date: null }

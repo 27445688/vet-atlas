@@ -1,0 +1,31 @@
+id: hepaticLipidosis
+name: 猫肝脂质沉积症
+en: Feline hepatic lipidosis
+system: digestive
+species: [ cat ]
+urgency: emergency
+order: 290
+structures: [ liver, gallbladder ]
+figure: { structures: [ liver, gallbladder ] }
+summary: 猫在厌食（尤其是肥胖猫）后，外周脂肪大量动员，超过肝脏的处理能力，导致肝细胞内脂肪堆积和肝衰竭。可以是原发性，也可继发于胰腺炎、肠病、糖尿病等。
+risk: 肥胖猫厌食数天以上、应激事件（搬家、换粮）、各种导致厌食的疾病。
+signs:
+  - 厌食、体重快速下降
+  - 黄疸（皮肤、巩膜、耳廓发黄）
+  - 呕吐、流涎、精神沉郁
+  - 肝脏肿大
+dx:
+  - 生化：ALP 显著升高，而 GGT 相对正常（合并胰腺炎或胆管炎时例外），胆红素升高
+  - 超声：肝脏弥漫性高回声
+  - 肝脏细针抽吸：肝细胞内大量脂肪空泡
+tx:
+  - 营养支持是核心：放置饲管（如食管造口管）进行肠内营养
+  - 警惕再喂养综合征：监测并补充钾、磷
+  - 补液、止吐，补充维生素 B12 等
+  - 治疗原发病
+prognosis: 积极营养支持的多数猫可以康复，通常需数周管饲。
+tips:
+  - ⚠️ 不要让肥胖猫“饿几天看看”，也不要给猫快速节食减肥。
+  - 强行灌食会造成食物厌恶，饲管喂养更安全有效。
+sources: [ ettinger, msd ]
+review: { status: pending, by: null, date: null }

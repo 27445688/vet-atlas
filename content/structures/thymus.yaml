@@ -1,0 +1,14 @@
+id: thymus
+name: 胸腺
+latin: Thymus
+en: Thymus
+system: lymphatic
+order: 790
+summary: 位于前纵隔，幼年时发达，是 T 淋巴细胞成熟的场所；性成熟后逐渐退化，被脂肪组织取代。
+dog: 老年犬的胸腺瘤可伴发重症肌无力和巨食道症。
+cat: 年轻猫的前纵隔淋巴瘤常与猫白血病病毒（FeLV）感染有关，表现为呼吸困难、胸腔积液，触诊胸廓前部压缩性降低。
+clinical:
+  - 幼年动物胸片上的“帆样征”是正常胸腺影。
+diseases: [ lymphoma ]
+sources: [ ettinger, dyce ]
+review: { status: pending, by: null, date: null }

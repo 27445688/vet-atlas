@@ -1,0 +1,15 @@
+id: tongue
+name: 舌
+latin: Lingua
+en: Tongue
+system: digestive
+order: 880
+summary: 由横纹肌构成，表面有多种乳头，参与采食、饮水和吞咽；犬靠伸舌喘气散热，猫靠舌面的倒钩状角质乳头理毛。
+dog: 舌是犬重要的散热器官。
+cat: 猫舌乳头倒钩朝后，使猫容易把线绳、毛发吞下去。
+clinical:
+  - 检查线性异物时一定要把舌头抬起看舌根下方。
+  - 黏膜颜色（发绀、苍白、黄疸）可以在舌部观察；舌下静脉可在麻醉中采血。
+diseases: [ gifb, furtd ]
+sources: [ dyce, msd ]
+review: { status: pending, by: null, date: null }

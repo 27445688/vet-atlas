@@ -1,0 +1,34 @@
+id: uo
+name: 公猫尿道梗阻
+en: Urethral obstruction (male cat)
+system: urinary
+species: [ cat ]
+urgency: emergency
+order: 190
+structures: [ urethra, bladder, penis, kidneys ]
+figure: { structures: [ urethra, bladder, penis ] }
+summary: 公猫远端尿道（阴茎段）非常细，容易被尿道栓子、结石或痉挛阻塞。尿液无法排出，导致急性肾后性氮质血症和高钾血症，可在短时间内致死。
+risk: 公猫（尤其是去势公猫）、FIC 病史、肥胖、饮水少。
+signs:
+  - 频繁蹲盆但没有尿或仅滴出几滴
+  - 舔生殖器、嚎叫
+  - 膀胱膨大、坚硬、疼痛
+  - 呕吐、精神沉郁；严重时虚弱、低体温
+  - 心动过缓（高钾血症的危险信号）
+dx:
+  - 腹部触诊膀胱
+  - 立即测血钾、肌酐、血气
+  - 心电图：高钾血症表现为 P 波消失、T 波高尖、心动过缓
+  - 稳定后做影像学检查，排查结石
+tx:
+  - 先稳定：静脉通路、输液、镇痛
+  - 纠正高钾血症（葡萄糖酸钙保护心肌，胰岛素加葡萄糖等）
+  - 镇静或麻醉下导尿解除梗阻，必要时留置导尿管
+  - 监测梗阻解除后的多尿期（尿量很大，需相应补液）
+  - 反复梗阻可考虑会阴尿道造口术
+prognosis: 及时处理多数可存活，但复发率较高。
+tips:
+  - ⚠️ 这是“不能等到明天”的急症。电话咨询中，凡是公猫排尿困难，都应建议立即就诊。
+  - 心动过缓的猫比心动过速的猫更危险：说明高钾已经影响心脏。
+sources: [ ettinger, msd ]
+review: { status: pending, by: null, date: null }

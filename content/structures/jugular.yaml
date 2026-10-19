@@ -1,0 +1,15 @@
+id: jugular
+name: 颈外静脉
+latin: V. jugularis externa
+en: External jugular vein
+system: cardiovascular
+order: 270
+summary: 位于颈部腹外侧的颈静脉沟内，位置表浅，在胸廓入口处汇入前腔静脉。
+dog: 需要较多血量时（如同时做全血细胞计数、生化和凝血），犬常首选颈静脉采血。
+cat: 颈静脉是猫最常用的采血部位之一，多数猫能耐受坐姿或侧卧保定。
+clinical:
+  - 有凝血障碍的动物应避免颈静脉穿刺。
+  - 危重动物可经颈静脉放置中心静脉导管。
+diseases: []
+sources: [ millers, msd ]
+review: { status: pending, by: null, date: null }

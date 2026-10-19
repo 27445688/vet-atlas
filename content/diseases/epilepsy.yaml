@@ -1,0 +1,27 @@
+id: epilepsy
+name: 犬特发性癫痫
+en: Canine idiopathic epilepsy
+system: nervous
+species: [ dog ]
+urgency: urgent
+order: 390
+structures: [ cerebrum ]
+figure: { structures: [ cerebrum, cerebellum, brainstem ] }
+summary: 没有可识别结构性病因的反复癫痫发作，推测与遗传有关。属于排除性诊断。
+risk: 首次发作多在 6 月龄至 6 岁；比格、边牧、澳牧、拉布拉多、金毛等。
+signs:
+  - 全身性强直-阵挛发作最常见
+  - 发作前可有前驱期（不安、黏人），发作后可有发作后期（定向障碍、暂时失明）
+  - 两次发作之间神经学检查正常
+dx:
+  - IVETF 置信度分级：一级——发病年龄合适，发作间期检查和实验室检查正常；二级——加上 MRI 与脑脊液正常；三级——有脑电图证据
+  - 排除反应性病因（低血糖、肝病、中毒等）和结构性病因
+tx:
+  - 开始用药的时机（IVETF 2015）：6 个月内发作 ≥2 次；出现癫痫持续状态或丛集发作；发作后期症状严重；发作频率或严重程度增加
+  - 常用药物：苯巴比妥、依匹妥英、溴化钾、左乙拉西坦
+  - 主人记录发作日记
+prognosis: 多数犬可减少发作频率；完全无发作较少。
+tips:
+  - ⚠️ 发作持续超过 5 分钟，或两次发作之间没有恢复意识，就是癫痫持续状态，需要立即用药终止。
+sources: [ ivetf, ettinger ]
+review: { status: pending, by: null, date: null }

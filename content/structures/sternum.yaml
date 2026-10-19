@@ -1,0 +1,14 @@
+id: sternum
+name: 胸骨
+latin: Sternum
+en: Sternum
+system: skeletal
+order: 130
+summary: 由 8 节胸骨节组成，前端为胸骨柄，后端为剑突和剑状软骨。
+dog: 漏斗胸等胸骨畸形偶见于幼犬。
+cat: 猫也偶见漏斗胸，严重时影响心肺功能。
+clinical:
+  - 心肺复苏（RECOVER）：多数中大型犬侧卧按压胸廓最宽处；桶状胸犬可仰卧按压胸骨；猫和小型犬在心脏正上方按压。
+diseases: []
+sources: [ recover, dyce ]
+review: { status: pending, by: null, date: null }

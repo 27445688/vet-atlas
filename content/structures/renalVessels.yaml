@@ -1,0 +1,14 @@
+id: renalVessels
+name: 肾动静脉
+latin: A./V. renalis
+en: Renal vessels
+system: cardiovascular
+order: 740
+summary: 肾动脉直接起自腹主动脉，从肾门入肾；肾静脉汇入后腔静脉。左肾静脉还接收左侧卵巢或睾丸静脉。
+dog: 犬的肾动脉有时为双支。
+cat: 猫肾表面有明显的被膜下静脉，是猫肾的特征。
+clinical:
+  - 肾脏接受约 20–25% 的心输出量，对低血压很敏感；麻醉中将平均动脉压维持在约 60–70 mmHg 以上，有助于保护肾灌注。
+diseases: [ ckd ]
+sources: [ millers, ettinger ]
+review: { status: pending, by: null, date: null }

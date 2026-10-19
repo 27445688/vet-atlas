@@ -1,0 +1,14 @@
+id: cerebellum
+name: 小脑
+latin: Cerebellum
+en: Cerebellum
+system: nervous
+order: 610
+summary: 位于大脑后方、脑干背侧，负责协调运动的幅度、节律和身体平衡。
+dog: 小脑病变的犬表现为辨距过度（“鹅步”）、意向性震颤和宽基站姿，但肌力正常。
+cat: 母猫怀孕期间感染猫泛白细胞减少症病毒，可导致幼猫小脑发育不全：出生后即出现非进行性共济失调。
+clinical:
+  - 威胁反射消失而视力正常，也可能是小脑病变。
+diseases: [ panleukopenia ]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

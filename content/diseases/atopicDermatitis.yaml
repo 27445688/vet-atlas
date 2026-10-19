@@ -1,0 +1,32 @@
+id: atopicDermatitis
+name: 犬特应性皮炎
+en: Canine atopic dermatitis
+system: integument
+species: [ dog ]
+urgency: routine
+order: 60
+structures: [ skin, earCanal ]
+figure: { structures: [ skin, earCanal, manus ] }
+summary: 有遗传倾向的炎症性、瘙痒性过敏性皮肤病，多数与环境过敏原（尘螨、花粉等）的 IgE 反应有关，伴有皮肤屏障功能缺陷。
+risk: 多在 6 月龄至 3 岁首次发病；法国斗牛犬、西高地白㹴、拉布拉多、金毛、柴犬等易发。
+signs:
+  - 瘙痒是首要症状
+  - 好发于面部、耳廓凹面、爪部（舔爪）、腋下、腹股沟、会阴部
+  - 反复外耳炎和继发性脓皮病、马拉色菌皮炎
+  - 慢性期出现苔藓样变和色素沉着
+dx:
+  - 属于排除性诊断：先排除外寄生虫（跳蚤、疥螨等）和感染
+  - 严格的食物排除试验（至少 8 周）以排除食物不良反应
+  - 参考 Favrot 临床诊断标准
+  - 过敏原检测（皮内试验或血清 IgE）用于选择免疫疗法的过敏原，不能单独用来确诊
+tx:
+  - 多模式管理（ICADA 指南）：急性发作期快速止痒（如奥拉替尼、抗 IL-31 单抗、糖皮质激素）
+  - 长期控制可选环孢素、过敏原特异性免疫疗法
+  - 修复皮肤屏障：药浴、必需脂肪酸
+  - 治疗并预防继发感染，全年驱虫
+prognosis: 无法根治，需终身管理，大多数犬可以控制良好。
+tips:
+  - 先把“止痒”和“控制感染”分开评估，复诊时用瘙痒评分量表记录。
+  - 和主人讲清楚这是慢性病，目标是控制而不是治愈，能显著提高依从性。
+sources: [ icada, msd ]
+review: { status: pending, by: null, date: null }

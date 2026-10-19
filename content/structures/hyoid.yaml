@@ -1,0 +1,14 @@
+id: hyoid
+name: 舌骨器
+latin: Apparatus hyoideus
+en: Hyoid apparatus
+system: skeletal
+order: 920
+summary: 由茎舌骨、上舌骨、角舌骨、底舌骨和甲舌骨连成的骨链，从颅底悬挂舌和喉。
+dog: 犬咬伤或项圈勒颈可造成舌骨骨折。
+cat: 猫的舌骨器结构与犬相同。
+clinical:
+  - 颈部 X 线片上，舌骨要与异物区分。
+diseases: []
+sources: [ millers ]
+review: { status: pending, by: null, date: null }

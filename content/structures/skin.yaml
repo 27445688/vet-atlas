@@ -1,0 +1,16 @@
+id: skin
+name: 皮肤与被毛
+latin: Integumentum commune
+en: Skin & coat
+system: integument
+order: 10
+summary: 皮肤是体表面积最大的器官，由表皮、真皮和皮下组织构成，负责屏障防护、体温调节和感觉。犬猫皮肤合成维生素 D 的能力很弱，主要依赖日粮供给。
+dog: 皮肤病是犬初级诊疗最常见的就诊原因之一：VetCompass 2016 年数据中，犬“皮肤疾病”分组患病率为 12.58%。
+cat: 猫的皮肤病常表现为几种固定的反应模式：粟粒状皮炎、嗜酸性肉芽肿复合征、自损性对称脱毛（多为过度舔毛）。
+clinical:
+  - 皮肤科基础检查：被毛梳检（找跳蚤/跳蚤粪便）、皮肤刮片、胶带粘贴细胞学，必要时做伍德灯检查和真菌培养。
+  - 皮下注射常选颈背部和肩胛间区的松弛皮肤。
+  - 猫注射部位肉瘤（FISS）：现行指南建议避免在肩胛间区注射疫苗，宜选四肢远端或尾部，以便必要时完整切除。
+diseases: [ atopicDermatitis, fleaAllergy, mammaryTumor, distemper, cushings ]
+sources: [ dyce, vc_dog, msd ]
+review: { status: pending, by: null, date: null }

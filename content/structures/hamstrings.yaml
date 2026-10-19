@@ -1,0 +1,14 @@
+id: hamstrings
+name: 股后肌群
+latin: Mm. biceps femoris, semitendinosus, semimembranosus
+en: Hamstring muscles
+system: muscular
+order: 1030
+summary: 包括股二头肌、半腱肌和半膜肌，起自坐骨结节，伸髋、屈膝；坐骨神经走行于其深面。
+dog: 德国牧羊犬等可见股薄肌或半腱肌的纤维化性肌病，表现为特征性的后肢步态异常。
+cat: 猫的股后肌群与犬相同。
+clinical:
+  - 不要在股后部肌注，以免损伤坐骨神经。
+diseases: []
+sources: [ millers, ettinger ]
+review: { status: pending, by: null, date: null }

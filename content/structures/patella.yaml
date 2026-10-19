@@ -1,0 +1,14 @@
+id: patella
+name: 髌骨
+latin: Patella
+en: Patella
+system: skeletal
+order: 210
+summary: 体内最大的籽骨，位于股四头肌腱内，在股骨滑车沟中上下滑动。
+dog: 小型和玩具犬多发内侧髌骨脱位；大型犬也可发生，外侧脱位相对多一些。
+cat: 猫髌骨脱位较少见，阿比西尼亚猫、德文卷毛猫等品种有报道。
+clinical:
+  - 通过触诊按 I–IV 级判断髌骨脱位的严重程度。
+diseases: [ mpl, ccl ]
+sources: [ millers, msd ]
+review: { status: pending, by: null, date: null }

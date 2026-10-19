@@ -1,0 +1,14 @@
+id: phrenic
+name: 膈神经
+latin: N. phrenicus
+en: Phrenic nerve
+system: nervous
+order: 830
+summary: 起自第 5–7 颈神经，进入胸腔后沿心包两侧下行到膈，是膈的唯一运动神经。
+dog: 高位颈髓（C5 之前）严重损伤可导致膈肌麻痹、呼吸衰竭。
+cat: 猫的膈神经走行与犬相同。
+clinical:
+  - 开胸手术和心包切除时要辨认并保护膈神经。
+diseases: []
+sources: [ millers ]
+review: { status: pending, by: null, date: null }

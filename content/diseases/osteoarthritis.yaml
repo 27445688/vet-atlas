@@ -1,0 +1,33 @@
+id: osteoarthritis
+name: 骨关节炎
+en: Osteoarthritis
+system: skeletal
+species: [ dog, cat ]
+urgency: routine
+order: 80
+structures: [ femur, humerus, tibiaFibula, pelvis ]
+figure: { structures: [ femur, pelvis, tibiaFibula ] }
+epi:
+  - { sp: dog, rank: 9, pct: 2.34 }
+  - { sp: cat, rank: 20, pct: 1.4 }
+summary: 进行性退行性关节病，伴慢性疼痛。犬多继发于发育性关节病（髋、肘发育不良）或十字韧带断裂；猫非常普遍，但严重漏诊。
+risk: 年龄、肥胖、关节发育不良、既往关节损伤。
+signs:
+  - 犬：起身困难、运动后跛行、不愿上下楼梯
+  - 猫：不愿跳高、理毛减少、在猫砂盆外排泄、性格变化（主人常以为“只是老了”）
+  - 关节增厚、活动范围减小、捻发音
+dx:
+  - 骨科与疼痛评估，可借助主人填写的慢性疼痛量表
+  - X 线片：骨赘、软骨下骨硬化（影像严重程度与疼痛不一定一致）
+  - 猫需在家中观察行为，必要时让主人拍视频
+tx:
+  - 多模式管理（WSAVA 疼痛指南）：控制体重是基础
+  - 药物镇痛：非甾体抗炎药（评估肾功能后使用）；抗神经生长因子单抗——犬用贝丁韦单抗、猫用夫罗韦单抗
+  - 康复理疗与适度运动
+  - 改造环境：防滑地面、矮边猫砂盆、加台阶
+prognosis: 无法逆转，但规范管理可显著改善生活质量。
+tips:
+  - 老年猫体检时主动问“它还跳得上沙发/窗台吗？”
+  - 开 NSAIDs 前检查肾功能，并告诉主人出现呕吐或食欲下降要停药复诊。
+sources: [ wsava_pain, vc_dog, vc_cat ]
+review: { status: pending, by: null, date: null }

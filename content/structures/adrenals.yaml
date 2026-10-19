@@ -1,0 +1,14 @@
+id: adrenals
+name: 肾上腺
+latin: Glandula adrenalis
+en: Adrenal glands
+system: endocrine
+order: 590
+summary: 位于两肾前内侧。皮质分泌糖皮质激素和盐皮质激素，髓质分泌肾上腺素和去甲肾上腺素。
+dog: 肾上腺皮质功能亢进（库欣综合征）是犬常见的内分泌病，约 80–85% 为垂体依赖性；肾上腺皮质功能减退（艾迪生病）可突发危象。
+cat: 猫原发性醛固酮增多症可引起低钾血症和高血压。
+clinical:
+  - 超声测量肾上腺厚度，可辅助判断垂体依赖性还是肾上腺肿瘤。
+diseases: [ cushings, addisons ]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

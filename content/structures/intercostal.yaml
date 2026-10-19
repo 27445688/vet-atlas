@@ -1,0 +1,15 @@
+id: intercostal
+name: 肋间血管神经束与胸廓内血管
+latin: Vasa et nn. intercostalia; A./V. thoracica interna
+en: Intercostal bundles
+system: cardiovascular
+order: 700
+summary: 每个肋间隙内，肋间静脉、动脉和神经沿肋骨后缘由前向后排列。胸廓内动静脉沿胸骨背侧两旁走行，向后延续为腹壁前动静脉。
+dog: 犬胸腔引流管通常在第 7–9 肋间放置，经皮下隧道斜向进入胸腔。
+cat: 猫的胸壁薄，穿刺时进针要浅而稳。
+clinical:
+  - 胸腔穿刺和放置引流管时贴肋骨前缘进针，以避开后缘的血管神经束。
+  - 肋间神经阻滞可用于开胸手术和肋骨骨折的镇痛。
+diseases: []
+sources: [ millers, wsava_pain ]
+review: { status: pending, by: null, date: null }

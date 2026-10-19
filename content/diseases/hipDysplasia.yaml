@@ -1,0 +1,28 @@
+id: hipDysplasia
+name: 髋关节发育不良
+en: Hip dysplasia
+system: skeletal
+species: [ dog, cat ]
+urgency: routine
+order: 260
+structures: [ pelvis, femur, gluteals ]
+figure: { structures: [ pelvis, femur ] }
+summary: 遗传与环境因素共同导致髋关节松弛、发育异常，继发骨关节炎。
+risk: 大型犬（德国牧羊犬、拉布拉多、金毛等）；幼年期生长过快、肥胖。
+signs:
+  - 幼犬：髋部疼痛、起身困难、“兔跳”步态
+  - 成年犬：骨关节炎导致慢性跛行、后躯肌肉萎缩
+  - 髋关节活动范围减小
+dx:
+  - Ortolani 试验（幼犬，评估关节松弛）
+  - 标准体位 X 线片（OFA/FCI 评分），PennHIP 牵张指数
+tx:
+  - 保守：控制体重、适度运动、镇痛、康复
+  - 幼犬（约 20 周龄前）：幼年耻骨联合融合术
+  - 年轻且尚无骨关节炎：三重/双重骨盆截骨术
+  - 晚期：全髋关节置换或股骨头颈切除
+prognosis: 多数通过保守管理可维持较好的生活质量。
+tips:
+  - 种犬筛查和控制幼犬生长速度是预防的关键。
+sources: [ msd, ettinger ]
+review: { status: pending, by: null, date: null }

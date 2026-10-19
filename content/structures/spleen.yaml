@@ -1,0 +1,14 @@
+id: spleen
+name: 脾
+latin: Lien (Splen)
+en: Spleen
+system: lymphatic
+order: 430
+summary: 位于胃大弯左侧，呈舌状，参与造血、免疫防御和储存血液。
+dog: 老年大型犬常见脾脏肿物，其中血管肉瘤破裂可导致腹腔出血和休克。
+cat: 猫脾肿大常见于肥大细胞瘤和淋巴瘤。
+clinical:
+  - 怀疑腹腔积血时，先做床旁超声（FAST）快速扫查，再做腹腔穿刺确认。
+diseases: [ hsa, lymphoma, gdv ]
+sources: [ ettinger, msd ]
+review: { status: pending, by: null, date: null }

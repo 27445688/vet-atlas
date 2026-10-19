@@ -1,0 +1,34 @@
+id: parvo
+name: 犬细小病毒病
+en: Canine parvovirus
+system: digestive
+species: [ dog ]
+urgency: emergency
+order: 140
+structures: [ smallIntestine, cephalic ]
+figure: { structures: [ smallIntestine ] }
+summary: 犬细小病毒 2 型（CPV-2a/2b/2c）攻击快速分裂的细胞，破坏小肠隐窝上皮和骨髓，导致出血性肠炎、白细胞减少和败血症。
+risk: 6 周龄至 6 月龄、未完成免疫的幼犬；高密度饲养环境。
+signs:
+  - 精神沉郁、厌食
+  - 剧烈呕吐，恶臭的出血性腹泻
+  - 脱水、发热或低体温
+  - 白细胞减少
+  - 败血症或休克
+dx:
+  - 粪便抗原快速检测（发病早期可能假阴性；刚接种活疫苗后可能弱阳性）
+  - PCR 检测
+  - 血常规：白细胞（中性粒细胞）减少
+tx:
+  - 住院隔离
+  - 积极静脉输液，纠正低血糖和低钾
+  - 止吐、镇痛
+  - 早期肠内营养（尽早少量喂食）
+  - 中性粒细胞减少或败血症时使用抗菌药
+  - 部分国家已有犬细小病毒单克隆抗体产品
+prognosis: 积极住院治疗的存活率可达 80–90% 以上；不治疗死亡率高。
+tips:
+  - 严格隔离，使用对细小病毒有效的消毒剂（如次氯酸钠）。病毒在环境中可存活数月。
+  - 核心疫苗接种程序见“临床速查 → 疫苗程序”（WSAVA 2024）。
+sources: [ wsava_vacc, ettinger ]
+review: { status: pending, by: null, date: null }

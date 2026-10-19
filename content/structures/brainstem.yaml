@@ -1,0 +1,14 @@
+id: brainstem
+name: 脑干
+latin: Truncus encephali
+en: Brainstem
+system: nervous
+order: 620
+summary: 包括中脑、脑桥和延髓，含大部分脑神经核团以及呼吸和心血管中枢，向后延续为脊髓。
+dog: 老年犬常见特发性前庭综合征（外周性），急性头倾斜、眼球震颤，通常数周内明显好转。
+cat: 猫也常见特发性前庭综合征，预后良好。
+clinical:
+  - 区分中枢性和外周性前庭疾病：垂直性眼球震颤、本体感觉缺失、意识改变或多对脑神经缺失，提示中枢（脑干/小脑）病变。
+diseases: []
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

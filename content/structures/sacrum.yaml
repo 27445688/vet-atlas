@@ -1,0 +1,14 @@
+id: sacrum
+name: 荐骨
+latin: Os sacrum
+en: Sacrum
+system: skeletal
+order: 100
+summary: 由 3 枚荐椎融合而成，两侧与髂骨形成荐髂关节，把后肢的推力传递给脊柱。
+dog: 车祸伤中常见荐髂关节脱位。
+cat: 猫的“拉尾伤”可造成荐尾部骨折或脱位，伤及马尾神经，导致尾巴瘫软、排尿和排便障碍。
+clinical:
+  - 骨盆或荐部外伤后，要评估排尿功能、会阴反射和肛门张力。
+diseases: []
+sources: [ dyce, msd ]
+review: { status: pending, by: null, date: null }

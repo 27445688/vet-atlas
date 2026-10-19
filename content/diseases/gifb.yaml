@@ -1,0 +1,30 @@
+id: gifb
+name: 消化道异物
+en: Gastrointestinal foreign body
+system: digestive
+species: [ dog, cat ]
+urgency: emergency
+order: 300
+structures: [ stomach, smallIntestine, esophagus, tongue, mesenteric ]
+figure: { structures: [ smallIntestine, stomach ], species: cat }
+summary: 误食的异物导致消化道部分或完全梗阻，可引起肠壁缺血、穿孔和腹膜炎。线性异物会让肠管“串珠样”皱缩，切割肠系膜缘。
+risk: 幼年犬猫、爱咬东西的犬（袜子、玩具、果核、骨头）、猫（线、绳、发圈、带线的针）。
+signs:
+  - 反复呕吐、厌食
+  - 腹痛、精神沉郁
+  - 完全梗阻时病情迅速恶化
+  - 猫线性异物：舌根下可见缠绕的线
+dx:
+  - 问诊：家里少了什么？
+  - 翻起舌头检查舌根下（猫必做）
+  - 腹部 X 线（线性异物可见肠管皱缩和小气泡）、超声
+  - 必要时造影或内镜
+tx:
+  - 胃内异物：可考虑内镜取出或胃切开
+  - 肠道异物：肠切开；肠壁坏死时做肠切除吻合
+  - ⚠️ 绝不要强行拉出口腔或肛门处露出的线状异物
+prognosis: 及时手术预后好；发生穿孔或腹膜炎时风险增加。
+tips:
+  - 确认是线性异物时，切忌催吐。
+sources: [ ettinger, msd ]
+review: { status: pending, by: null, date: null }

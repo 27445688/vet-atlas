@@ -1,0 +1,33 @@
+id: cornealUlcer
+name: 角膜溃疡
+en: Corneal ulcer
+system: sensory
+species: [ dog, cat ]
+urgency: urgent
+order: 400
+structures: [ eye, facialNerve ]
+figure: { structures: [ eye ] }
+summary: 角膜上皮缺损，可进一步深入基质层，严重时发展为后弹力层膨出甚至穿孔。
+risk: 短头犬（眼球突出、闭眼不全）、眼睑或睫毛异常、干眼症、外伤、FHV-1（猫）。
+signs:
+  - 眯眼、流泪、畏光
+  - 频繁揉眼
+  - 角膜混浊
+  - 反射性葡萄膜炎导致瞳孔缩小
+dx:
+  - 荧光素染色确认溃疡
+  - 评估深度：浅表、基质层、后弹力层膨出
+  - 寻找病因：睫毛异常、眼睑内翻、Schirmer 泪液试验（排查干眼）
+  - 溶解性溃疡（角膜呈胶冻样）是急症
+tx:
+  - 外用抗菌药防止感染
+  - 阿托品缓解睫状肌痉挛引起的疼痛
+  - 戴伊丽莎白圈，防止抓挠
+  - ⚠️ 禁用皮质类固醇滴眼液
+  - 深层或溶解性溃疡：外用自体血清，必要时手术（结膜瓣移植等）
+  - 拳师犬等的“惰性溃疡”需清创
+prognosis: 浅表溃疡多在 1 周内愈合；超过 1 周不愈合，需寻找原因。
+tips:
+  - 每次复查都重新做荧光素染色。
+sources: [ msd, ettinger ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,31 @@
+id: boas
+name: 短头气道阻塞综合征
+en: Brachycephalic obstructive airway syndrome
+system: respiratory
+species: [ dog, cat ]
+urgency: urgent
+order: 310
+structures: [ nasalCavity, softPalate, larynx, trachea, skull ]
+figure: { structures: [ softPalate, nasalCavity, larynx ] }
+summary: 短头品种的一组上呼吸道结构异常：鼻孔狭窄、软腭过长增厚、鼻甲异常、喉小囊外翻、喉塌陷、气管发育不全等，导致吸气阻力明显增加。
+risk: 英国斗牛犬、法国斗牛犬、巴哥、波士顿㹴、西施等；肥胖和炎热环境会加重。
+signs:
+  - 打鼾、吸气性喘鸣
+  - 运动和高温不耐受，易中暑
+  - 睡眠呼吸暂停
+  - 反流、呕吐（胃肠道症状常合并存在）
+  - 严重时发绀、晕厥
+dx:
+  - 临床检查和功能分级
+  - 麻醉下检查软腭长度和喉部
+  - CT 评估鼻甲和气管
+tx:
+  - 手术：鼻孔成形术、软腭缩短术、喉小囊切除等，越早做效果越好
+  - 控制体重，避免高温和剧烈运动
+  - 处理胃肠道症状
+prognosis: 早期手术可明显改善生活质量；已发生喉塌陷者预后较差。
+tips:
+  - ⚠️ 麻醉风险高：预给氧、快速插管，苏醒期延迟拔管并严密监护。
+  - 体温过高的短头犬属于急症，需要立即降温。
+sources: [ ettinger, msd ]
+review: { status: pending, by: null, date: null }

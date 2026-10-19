@@ -1,0 +1,14 @@
+id: urethra
+name: 尿道
+latin: Urethra
+en: Urethra
+system: urinary
+order: 480
+summary: 公犬尿道较长，穿过前列腺和骨盆腔，在坐骨弓处转向前方进入阴茎；公猫尿道末端（阴茎段）非常细；母畜尿道短，开口于阴道前庭腹侧。
+dog: 公犬的尿道结石常卡在阴茎骨后方。
+cat: 公猫尿道梗阻是急症：尿液排不出，血钾升高，可引起致命的心律失常。
+clinical:
+  - 公猫频繁蹲猫砂盆却排不出尿，应按急诊处理，不能当成便秘观察。
+diseases: [ uo, fic, urolithiasis ]
+sources: [ ettinger, msd ]
+review: { status: pending, by: null, date: null }

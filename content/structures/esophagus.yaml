@@ -1,0 +1,14 @@
+id: esophagus
+name: 食管
+latin: Oesophagus
+en: Oesophagus
+system: digestive
+order: 340
+summary: 分颈段、胸段和腹段，在颈部偏向气管左侧，穿过膈的食管裂孔后连接胃的贲门。犬的食管全长为横纹肌；猫的食管后 1/3 为平滑肌。
+dog: 巨食道症会引起反流。反流是被动的、没有前驱恶心表现，可据此与呕吐区分。食管异物常卡在胸廓入口、心基部和膈前方这三个位置。
+cat: 猫食管后段的平滑肌黏膜皱褶，在钡餐造影上呈“鱼骨样”纹理，属正常表现。
+clinical:
+  - 多西环素、克林霉素等药片可导致猫食管炎和狭窄。投药后应喂少量水或食物，帮助药片通过。
+diseases: [ gifb ]
+sources: [ millers, dyce, msd ]
+review: { status: pending, by: null, date: null }

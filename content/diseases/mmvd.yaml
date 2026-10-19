@@ -1,0 +1,32 @@
+id: mmvd
+name: 犬黏液瘤性二尖瓣病
+en: Myxomatous mitral valve disease
+system: cardiovascular
+species: [ dog ]
+urgency: routine
+order: 130
+structures: [ heart, pulmonaryVeins, lungs, coronary ]
+figure: { structures: [ heart, pulmonaryVeins ] }
+epi:
+  - { sp: dog, rank: 12, pct: 2.13, label: 心杂音 }
+summary: 二尖瓣（有时三尖瓣）发生黏液瘤样退行性变，导致关闭不全和反流，左心逐渐扩大，最终发展为充血性心衰。犬最常见的获得性心脏病。
+risk: 中老年小型犬，骑士查理王小猎犬发病早且普遍；吉娃娃、贵宾、腊肠等。
+signs:
+  - 左侧心尖部收缩期杂音（多为首个发现）
+  - 咳嗽、运动耐量下降
+  - 心衰时呼吸急促、呼吸困难、晕厥
+dx:
+  - ACVIM 分期：A（高风险）、B1（无心扩大）、B2（心扩大）、C（出现过心衰）、D（难治性心衰）
+  - B2 期常用标准：杂音 ≥3/6、左房/主动脉根比 ≥1.6、标准化左室舒张末内径 ≥1.7、VHS >10.5
+  - 心脏超声 + 胸片
+  - NT-proBNP 辅助评估
+tx:
+  - B1：定期复查，无需用药
+  - B2：使用匹莫苯丹，可延缓心衰发生
+  - C/D：利尿剂、匹莫苯丹、ACE 抑制剂、螺内酯等联合治疗
+  - 家庭监测睡眠呼吸频率
+prognosis: 很多犬终生停留在 B1 期；进入 C 期后需要长期用药。
+tips:
+  - 教主人在家数“睡眠时每分钟呼吸次数”，这是最便宜也最有效的早期心衰监测方法。
+sources: [ acvim_mmvd, vc_dog ]
+review: { status: pending, by: null, date: null }

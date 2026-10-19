@@ -1,0 +1,28 @@
+id: hypothyroidism
+name: 犬甲状腺功能减退
+en: Canine hypothyroidism
+system: endocrine
+species: [ dog ]
+urgency: routine
+order: 350
+structures: [ thyroid ]
+figure: { structures: [ thyroid ] }
+summary: 多由淋巴细胞性甲状腺炎或特发性甲状腺萎缩引起，甲状腺激素不足，导致代谢率下降。
+risk: 中年中大型犬（金毛、杜宾、拉布拉多等）。
+signs:
+  - 嗜睡、不耐寒、体重增加但食量不变
+  - 双侧对称性躯干脱毛、“鼠尾”、复发性脓皮病
+  - 心动过缓
+  - 神经肌肉症状（较少见）
+dx:
+  - 总 T4 降低 + 游离 T4（平衡透析法）降低 + TSH 升高
+  - ⚠️ 注意“甲状腺功能正常的病态综合征”：其他疾病和某些药物（糖皮质激素、苯巴比妥、磺胺类）会降低 T4
+  - 高胆固醇血症支持诊断
+tx:
+  - 口服左甲状腺素
+  - 用药 4 周后，在给药后 4–6 小时测 T4，据此调整剂量
+prognosis: 终身补充，预后好。
+tips:
+  - 不要仅凭单次总 T4 偏低就确诊，尤其是正在生病或服药的犬。
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

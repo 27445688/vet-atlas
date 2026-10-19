@@ -1,0 +1,35 @@
+id: periodontal
+name: 牙周病
+en: Periodontal disease
+system: digestive
+species: [ dog, cat ]
+urgency: routine
+order: 10
+structures: [ teeth, mandible ]
+figure: { structures: [ teeth, mandible ] }
+epi:
+  - { sp: dog, rank: 1, pct: 12.52 }
+  - { sp: cat, rank: 1, pct: 15.2 }
+summary: 牙菌斑中的细菌引起牙龈炎，并进一步破坏牙周膜、牙槽骨等牙齿支持组织（牙周炎）。犬猫初级诊疗中最常见的疾病。
+risk: 小型犬与玩具犬、短头品种、年龄增长、缺乏家庭口腔护理。
+signs:
+  - 口臭
+  - 牙结石、牙龈红肿或出血
+  - 咀嚼困难、单侧咀嚼、掉食
+  - 牙齿松动、牙根暴露
+  - 重度时可见下颌骨病理性骨折、口鼻瘘（上颌犬齿）
+dx:
+  - 全麻下逐牙探诊，测量牙周袋深度和附着丧失
+  - 口内 X 线片评估牙槽骨吸收（单靠肉眼会严重低估病情）
+  - 按 AVDC 标准分期：PD1 仅牙龈炎；PD2 附着丧失 <25%；PD3 为 25–50%；PD4 >50%
+tx:
+  - 全麻下全面口腔评估与治疗（COHAT）：龈上、龈下洁治和抛光
+  - 根据 X 线和探诊结果做牙周治疗或拔牙
+  - 术后建立家庭口腔护理：每日刷牙为金标准，可辅以经认证的口腔护理产品
+prognosis: 早期（PD1–PD2）可逆或可控；牙槽骨一旦丧失不可逆，需要终身维护。
+tips:
+  - 不推荐无麻醉洁牙：只能刮掉看得见的牙结石，不能处理龈下病变，还会给主人“已经治好”的错觉。
+  - 体检时把翻唇看牙作为常规步骤，并在病历中记录牙结石与牙龈炎分级。
+diff: 猫还常见牙吸收和慢性龈口炎（FCGS），二者都需要口内 X 线片评估；FCGS 的治疗常以拔牙为主。
+sources: [ wsava_dental, vc_dog, vc_cat ]
+review: { status: pending, by: null, date: null }

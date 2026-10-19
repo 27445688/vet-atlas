@@ -1,0 +1,14 @@
+id: larynx
+name: 喉
+latin: Larynx
+en: Larynx
+system: respiratory
+order: 300
+summary: 由会厌软骨、甲状软骨、环状软骨和一对杓状软骨组成，调节气流、发声，并在吞咽时保护气道。
+dog: 老年大型犬（如拉布拉多）易发获得性喉麻痹，常伴全身多发性神经病；短头犬可见喉小囊外翻和喉塌陷。
+cat: 猫的喉部受刺激时容易痉挛，插管前常在喉部喷涂少量利多卡因。
+clinical:
+  - 气管插管时用喉镜压住舌根暴露会厌，看清声门后再送入导管；猫插管动作要轻柔。
+diseases: [ boas ]
+sources: [ millers, msd ]
+review: { status: pending, by: null, date: null }

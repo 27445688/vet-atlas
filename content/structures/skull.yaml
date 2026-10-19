@@ -1,0 +1,15 @@
+id: skull
+name: 颅骨
+latin: Cranium
+en: Skull
+system: skeletal
+order: 40
+summary: 颅骨保护脑并构成面部骨架。按颅型可分为长头型、中头型和短头型，颅型直接影响气道、牙齿和眼的结构。
+dog: 犬的颅型差异极大：灵缇为长头型，比格为中头型，巴哥和法国斗牛犬为短头型。短头品种常伴上呼吸道结构异常，即短头气道阻塞综合征（BOAS）。
+cat: 多数猫为中头型；波斯猫、异国短毛猫等短头型猫易出现溢泪、上呼吸道问题和牙齿拥挤。
+clinical:
+  - 头部外伤需评估意识状态、瞳孔大小与对光反射以及脑神经功能。
+  - 短头动物麻醉：充分预给氧，快速诱导并插管，拔管延迟到完全清醒。
+diseases: [ boas ]
+sources: [ millers, dyce ]
+review: { status: pending, by: null, date: null }

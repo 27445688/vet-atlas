@@ -1,0 +1,30 @@
+id: panleukopenia
+name: 猫泛白细胞减少症
+en: Feline panleukopenia
+system: digestive
+species: [ cat ]
+urgency: emergency
+order: 160
+structures: [ smallIntestine, cerebellum ]
+figure: { structures: [ smallIntestine ] }
+summary: 猫细小病毒（FPV）引起的高度传染性疾病，破坏肠道隐窝上皮和骨髓；母猫孕期感染可导致幼猫小脑发育不全。
+risk: 未免疫的幼猫；收容所、多猫环境。
+signs:
+  - 发热、精神极度沉郁、厌食
+  - 呕吐、腹泻（可带血）
+  - 严重脱水
+  - 白细胞显著减少
+  - 部分幼猫猝死
+dx:
+  - 粪便抗原检测（可使用犬细小病毒检测试剂盒）
+  - PCR 检测
+  - 血常规：白细胞减少
+tx:
+  - 隔离住院
+  - 支持治疗：输液、止吐、营养支持、纠正低血糖和电解质紊乱
+  - 中性粒细胞减少时使用抗菌药
+prognosis: 幼猫死亡率高；度过急性期后多能完全康复。
+tips:
+  - FPV 对环境抵抗力极强，需使用有效消毒剂；新猫进入曾有病例的环境前必须完成免疫。
+sources: [ wsava_vacc, ettinger ]
+review: { status: pending, by: null, date: null }

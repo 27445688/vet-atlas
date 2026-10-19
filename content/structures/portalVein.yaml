@@ -1,0 +1,14 @@
+id: portalVein
+name: 门静脉
+latin: V. portae
+en: Portal vein
+system: cardiovascular
+order: 730
+summary: 由肠系膜前、后静脉、脾静脉和胃十二指肠静脉汇合而成，把胃肠、脾、胰的静脉血送入肝脏处理，约占肝脏血流的 70–80%。
+dog: 先天性门体分流：小型犬（约克夏、马尔济斯、西高地等）多为肝外单支分流，大型犬多为肝内分流。表现为生长迟缓、餐后神经症状（肝性脑病）和尿酸铵结石。
+cat: 猫门体分流较少见，常表现为流涎、癫痫样发作，部分猫虹膜呈铜色。
+clinical:
+  - 餐前、餐后血清胆汁酸是筛查门体分流和肝功能的常用检测。
+diseases: []
+sources: [ ettinger, millers ]
+review: { status: pending, by: null, date: null }

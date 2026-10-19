@@ -1,0 +1,30 @@
+id: gdv
+name: 胃扩张-扭转
+en: Gastric dilatation–volvulus
+system: digestive
+species: [ dog ]
+urgency: emergency
+order: 210
+structures: [ stomach, spleen, celiac, cephalic ]
+figure: { structures: [ stomach, spleen ] }
+summary: 胃内充满气体后沿长轴扭转，阻断出口并压迫后腔静脉，迅速导致梗阻性休克、胃壁坏死和心律失常。
+risk: 大型和巨型深胸犬（大丹犬、德国牧羊犬、标准贵宾、圣伯纳等）、一级亲属有病史、每日一顿、进食过快、年龄增长。
+signs:
+  - 干呕却吐不出东西
+  - 腹部（尤其左前腹）迅速膨胀，叩诊鼓音
+  - 流涎、不安、腹痛
+  - 休克：心动过速、脉搏微弱、黏膜苍白、毛细血管再充盈时间延长
+dx:
+  - 右侧卧位腹部 X 线片：胃内被软组织带分隔成两个气室（“双泡征”或“大力水手手臂征”）
+  - 血乳酸、电解质、心电图（室性心律失常常见）
+tx:
+  - 抗休克：在前肢头静脉放置粗留置针，快速输液
+  - 胃减压：经皮套管针穿刺或插入胃管
+  - 尽快手术复位，并做胃固定术；评估胃壁和脾脏活力，必要时切除坏死部分
+  - 术后监测心律失常
+prognosis: 及时手术的存活率较高；出现胃壁坏死、需要脾切除或就诊延迟时预后变差。
+tips:
+  - ⚠️ 大型犬“想吐吐不出、肚子胀”——立即就诊，不能观察。
+  - 高风险品种可在绝育时同时做预防性胃固定术。
+sources: [ ettinger, msd ]
+review: { status: pending, by: null, date: null }

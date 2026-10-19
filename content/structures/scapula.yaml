@@ -1,0 +1,14 @@
+id: scapula
+name: 肩胛骨
+latin: Scapula
+en: Scapula
+system: skeletal
+order: 140
+summary: 三角形扁骨，外侧有肩胛冈，冈的末端为肩峰。肩胛骨不通过骨关节、而是靠肌肉附着在躯干上（肌性连接）。
+dog: 犬没有功能性锁骨，前肢与躯干完全靠肌肉连接。
+cat: 猫肩部活动范围很大，使其能钻过狭窄空间和攀爬。
+clinical:
+  - 肩胛骨前方可触及颈浅淋巴结（肩前淋巴结）。
+diseases: []
+sources: [ millers, dyce ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,14 @@
+id: bladder
+name: 膀胱
+latin: Vesica urinaria
+en: Urinary bladder
+system: urinary
+order: 470
+summary: 位于腹腔后部，充盈时向前伸入腹腔；排空时大部分缩回骨盆入口附近。
+dog: 尿石症（鸟粪石、草酸钙等）和细菌性尿路感染较常见；绝育母犬可因尿道括约肌功能不全而漏尿。
+cat: 特发性膀胱炎（FIC）是 10 岁以下猫出现下泌尿道症状最常见的原因；年轻猫的细菌性膀胱炎相对少见。
+clinical:
+  - 做尿培养首选膀胱穿刺采尿。膀胱过小或有凝血障碍时要谨慎。
+diseases: [ fic, urolithiasis, uo ]
+sources: [ acvim_urolith, ettinger ]
+review: { status: pending, by: null, date: null }

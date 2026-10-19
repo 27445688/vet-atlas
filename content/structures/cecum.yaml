@@ -1,0 +1,14 @@
+id: cecum
+name: 盲肠
+latin: Caecum
+en: Caecum
+system: digestive
+order: 400
+summary: 位于回结肠连接处。犬的盲肠呈螺旋或逗号状，猫的盲肠很短，呈逗号状。
+dog: 犬鞭虫（Trichuris vulpis）寄生于盲肠和结肠，可引起慢性大肠性腹泻。
+cat: 猫盲肠病变少见。
+clinical:
+  - 慢性大肠性腹泻的犬应做粪便漂浮检查，排查鞭虫。
+diseases: []
+sources: [ millers, dyce ]
+review: { status: pending, by: null, date: null }

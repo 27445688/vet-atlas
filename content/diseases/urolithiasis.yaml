@@ -1,0 +1,30 @@
+id: urolithiasis
+name: 尿石症
+en: Urolithiasis
+system: urinary
+species: [ dog, cat ]
+urgency: urgent
+order: 200
+structures: [ bladder, urethra, kidneys, ureters ]
+figure: { structures: [ bladder, ureters, kidneys ] }
+summary: 泌尿道内形成结石。犬猫最常见的是鸟粪石（磷酸铵镁）和草酸钙；尿酸盐结石见于大麦町犬和门体分流的动物，胱氨酸结石为遗传性。
+risk: 犬鸟粪石多由产脲酶细菌感染引起；猫鸟粪石多为无菌性；草酸钙常见于中老年小型犬和猫。
+signs:
+  - 血尿、尿频、排尿困难
+  - 尿道结石可导致梗阻（急症）
+  - 肾或输尿管结石可无症状，也可能导致肾积水和急性肾损伤
+  - 部分在影像检查时偶然发现
+dx:
+  - X 线片（草酸钙和鸟粪石不透射线；尿酸盐常透射线，需超声）
+  - 尿检和尿培养
+  - 结石取出后做定量成分分析，用于指导预防
+tx:
+  - 鸟粪石：处方粮溶石（感染相关的要同时使用抗菌药）
+  - 草酸钙：不能溶解，需微创取石或手术，之后饮食预防
+  - 尿道结石：逆行冲洗回膀胱
+  - 输尿管梗阻（猫多为草酸钙）：输尿管支架或皮下输尿管旁路（SUB）
+prognosis: 取决于结石类型和预防依从性；复发常见。
+tips:
+  - ACVIM 共识推荐优先选择微创方法，避免对可溶解的结石常规开刀。
+sources: [ acvim_urolith ]
+review: { status: pending, by: null, date: null }

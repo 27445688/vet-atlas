@@ -1,0 +1,15 @@
+id: ovaries
+name: 卵巢
+latin: Ovarium
+en: Ovaries
+system: reproductive
+sex: female
+order: 490
+summary: 位于肾脏后方，由卵巢悬韧带固定在最后肋骨附近的腹壁上。
+dog: 犬每年发情 1–2 次，属自发排卵。
+cat: 猫为季节性多次发情、诱导排卵的动物，交配刺激才排卵。
+clinical:
+  - 绝育时必须完整切除卵巢组织，否则可能出现卵巢残留综合征（术后仍有发情表现）。
+diseases: [ pyometra, mammaryTumor ]
+sources: [ dyce, ettinger ]
+review: { status: pending, by: null, date: null }

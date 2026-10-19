@@ -1,0 +1,31 @@
+id: distemper
+name: 犬瘟热
+en: Canine distemper
+system: nervous
+species: [ dog ]
+urgency: urgent
+order: 150
+structures: [ lungs, cerebrum, skin, eye ]
+figure: { structures: [ lungs, cerebrum ] }
+summary: 犬瘟热病毒（CDV，副黏病毒科）引起的多系统感染，可累及呼吸道、消化道、皮肤和中枢神经系统。
+risk: 未免疫或免疫不全的幼犬；收容所、繁殖场。
+signs:
+  - 发热、眼鼻浆液性至脓性分泌物、咳嗽（可继发肺炎）
+  - 呕吐、腹泻
+  - 鼻镜和脚垫角化过度（“硬脚垫”）
+  - 神经症状：肌阵挛、“咀嚼口香糖样”抽搐、共济失调
+  - 幼年感染可致牙釉质发育不全
+dx:
+  - RT-PCR（结膜拭子、尿液、全血等多种样本联合）
+  - 抗原检测
+  - 近期接种疫苗可能干扰结果判读
+tx:
+  - 目前没有特效抗病毒药，以支持治疗为主
+  - 治疗继发细菌性肺炎
+  - 控制癫痫发作
+  - 营养支持与护理
+prognosis: 出现神经症状者预后谨慎至差，可能遗留终身肌阵挛。
+tips:
+  - 预防靠核心疫苗；住院病例严格隔离。
+sources: [ wsava_vacc, ettinger ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,15 @@
+id: cerebrum
+name: 大脑（含嗅球）
+latin: Cerebrum
+en: Cerebrum
+system: nervous
+order: 600
+summary: 由左右大脑半球构成，皮层有沟回，前端为嗅球。负责意识、行为、视觉与躯体感觉的整合，以及随意运动的启动。
+dog: 特发性癫痫是犬最常见的慢性神经系统疾病之一，多在 6 月龄至 6 岁之间首次发作。
+cat: 猫的癫痫更多由结构性病变（肿瘤、炎症）或代谢性原因引起。
+clinical:
+  - 前脑病变可表现为癫痫、行为改变、向病变侧转圈，以及对侧视觉缺失但瞳孔对光反射正常。
+  - 癫痫发作持续超过 5 分钟即为急症（癫痫持续状态）。
+diseases: [ epilepsy, distemper, fip ]
+sources: [ ivetf, ettinger ]
+review: { status: pending, by: null, date: null }

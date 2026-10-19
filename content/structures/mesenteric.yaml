@@ -1,0 +1,14 @@
+id: mesenteric
+name: 肠系膜动脉
+latin: A. mesenterica cranialis et caudalis
+en: Mesenteric arteries
+system: cardiovascular
+order: 720
+summary: 肠系膜前动脉在腹腔动脉之后起自腹主动脉，经肠系膜根发出空肠动脉、回结肠动脉等，供应大部分小肠和前段结肠；肠系膜后动脉供应降结肠和直肠。
+dog: 肠系膜扭转多见于大型犬（如德国牧羊犬），整段肠管迅速缺血坏死，进展极快，预后差。
+cat: 猫消化道淋巴瘤时，沿肠系膜根分布的淋巴结常肿大。
+clinical:
+  - 肠切除吻合术中要保留供应吻合口的弓状血管。
+diseases: [ gifb ]
+sources: [ millers, ettinger ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,36 @@
+id: ckd
+name: 慢性肾病
+en: Chronic kidney disease
+system: urinary
+species: [ cat, dog ]
+urgency: routine
+order: 90
+structures: [ kidneys, renalVessels ]
+figure: { structures: [ kidneys, renalVessels ] }
+epi:
+  - { sp: cat, rank: 15, pct: 1.8 }
+summary: 肾脏结构或功能持续受损超过 3 个月，进行性发展且不可逆。是老年猫最常见的疾病之一。
+risk: 高龄（尤其是猫）、某些品种（如波斯猫多囊肾）、既往急性肾损伤、高血压。
+signs:
+  - 多饮多尿
+  - 体重下降、肌肉流失、毛发粗乱
+  - 食欲下降、恶心、呕吐、口臭
+  - 晚期：贫血、口腔溃疡、高血压导致的突然失明
+dx:
+  - IRIS 分期依据稳定（禁食、补足水分后）的血肌酐和 SDMA
+  - 亚分期依据尿蛋白/肌酐比（UPC）和收缩压
+  - 尿检：尿比重不足（犬 <1.030，猫 <1.035）
+  - 腹部超声评估肾脏结构
+tx:
+  - 肾脏处方粮（研究证实可延长 IRIS 2–4 期猫的生存期）
+  - 控制血压和蛋白尿
+  - 控制血磷（饮食 ± 磷结合剂）
+  - 处理脱水、恶心、食欲差和贫血
+  - 按分期定期复查
+prognosis: 取决于分期和蛋白尿；早期发现、规范管理的猫可存活数年。
+tips:
+  - 老年猫每年至少一次血检 + 尿检 + 血压。
+  - 肌酐要在动物水合良好、稳定的状态下解读。
+diff: 猫远比犬常见；犬 CKD 更常伴明显蛋白尿（肾小球疾病）。
+sources: [ iris, vc_cat, ettinger ]
+review: { status: pending, by: null, date: null }

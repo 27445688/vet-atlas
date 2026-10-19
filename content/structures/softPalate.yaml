@@ -1,0 +1,14 @@
+id: softPalate
+name: 软腭
+latin: Palatum molle
+en: Soft palate
+system: digestive
+order: 890
+summary: 硬腭后方的软组织帘，分隔鼻咽和口咽。正常时游离缘刚好接触会厌尖。
+dog: 短头犬的软腭过长且增厚，遮挡喉口，是 BOAS 的主要组成部分，常需手术缩短。
+cat: 猫的鼻咽息肉可从鼻咽部垂下，检查时需用钩子把软腭向前拉开。
+clinical:
+  - 软腭过长的动物吸气时有鼾音、喘鸣，麻醉苏醒期气道阻塞风险高。
+diseases: [ boas ]
+sources: [ ettinger, msd ]
+review: { status: pending, by: null, date: null }

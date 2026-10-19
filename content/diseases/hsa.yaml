@@ -1,0 +1,30 @@
+id: hsa
+name: 脾脏肿物 / 血管肉瘤
+en: Splenic mass / Haemangiosarcoma
+system: lymphatic
+species: [ dog ]
+urgency: emergency
+order: 340
+structures: [ spleen, heart ]
+figure: { structures: [ spleen ] }
+summary: 老年大型犬常见脾脏肿物，其中相当一部分为血管肉瘤——一种高度恶性的血管内皮肿瘤，破裂后导致腹腔大出血。右心耳也是血管肉瘤的好发部位。
+risk: 老年大型犬（德国牧羊犬、金毛、拉布拉多）。
+signs:
+  - 突然虚弱、虚脱
+  - 黏膜苍白、心动过速
+  - 腹部膨大（腹腔积血）
+  - 可呈间歇性发作（反复小出血）
+dx:
+  - 床旁超声（FAST）发现腹腔积液，腹腔穿刺抽出不凝血
+  - 腹部超声评估脾脏，心脏超声检查右心耳
+  - 胸部影像排查转移
+  - 确诊依靠组织病理学
+tx:
+  - 抗休克：输液，必要时输血
+  - 脾切除术
+  - 术后可考虑化疗（如多柔比星）
+prognosis: 血管肉瘤预后差，单纯手术的中位生存期约 1–3 个月，配合化疗可有所延长。良性肿物（血肿、结节性增生）切除后可治愈。
+tips:
+  - 术前与主人充分沟通：术前无法确定良恶性，手术是诊断也是治疗。
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

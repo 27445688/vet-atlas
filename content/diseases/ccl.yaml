@@ -1,0 +1,30 @@
+id: ccl
+name: 前十字韧带断裂
+en: Cranial cruciate ligament rupture
+system: skeletal
+species: [ dog ]
+urgency: routine
+order: 240
+structures: [ tibiaFibula, femur, patella, quadriceps ]
+figure: { structures: [ tibiaFibula, femur, patella ] }
+summary: 犬后肢跛行最常见的原因之一。多为韧带长期退行性变后的断裂，而非单纯外伤；常合并内侧半月板损伤。
+risk: 中大型犬（拉布拉多、罗威纳、纽芬兰等）、肥胖、绝育、胫骨平台角度大。
+signs:
+  - 后肢跛行（突然出现或逐渐加重）
+  - 坐姿时患肢向外伸（“坐姿试验”阳性）
+  - 膝关节内侧增厚、积液
+  - 半月板损伤时可听到弹响
+dx:
+  - 前抽屉试验、胫骨推力试验（慢性或部分断裂时可能为阴性）
+  - X 线片：关节积液、骨赘
+  - 必要时关节镜检查
+tx:
+  - 手术为主：TPLO、TTA，或关节外缝合（小型犬）
+  - 同时检查并处理半月板
+  - 体重 <15 kg 的犬可考虑保守治疗：控制体重、镇痛、康复
+  - 术后系统康复
+prognosis: 手术后多数功能良好；相当比例的犬日后会发生对侧断裂。
+tips:
+  - 检查时让犬放松（必要时镇静），否则肌肉紧张会掩盖抽屉试验。
+sources: [ msd, ettinger ]
+review: { status: pending, by: null, date: null }

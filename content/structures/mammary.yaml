@@ -1,0 +1,15 @@
+id: mammary
+name: 乳腺
+latin: Mamma
+en: Mammary glands
+system: reproductive
+sex: female
+order: 510
+summary: 犬通常有 5 对乳腺（胸部 2 对、腹部 2 对、腹股沟 1 对），猫通常有 4 对。
+dog: 乳腺肿瘤是未绝育母犬最常见的肿瘤之一，大约一半为恶性。
+cat: 猫的乳腺肿瘤 80% 以上为恶性，侵袭性强。
+clinical:
+  - 淋巴引流：前部乳腺主要引流到腋淋巴结，后部引流到腹股沟浅淋巴结，这是手术范围和分期的依据。
+diseases: [ mammaryTumor ]
+sources: [ ettinger, overley ]
+review: { status: pending, by: null, date: null }

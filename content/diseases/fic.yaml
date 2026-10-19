@@ -1,0 +1,31 @@
+id: fic
+name: 猫下泌尿道疾病 / 特发性膀胱炎
+en: FLUTD / Feline idiopathic cystitis
+system: urinary
+species: [ cat ]
+urgency: urgent
+order: 180
+structures: [ bladder, urethra ]
+figure: { structures: [ bladder, urethra ] }
+summary: 猫下泌尿道疾病（FLUTD）泛指尿频、排尿困难、血尿等症状。10 岁以下的猫中，最常见的原因是特发性膀胱炎（FIC），与应激和神经内分泌异常有关；其次是尿石症和尿道栓子。
+risk: 室内饲养、肥胖、饮水少、多猫家庭、环境应激；年轻至中年猫。
+signs:
+  - 频繁蹲猫砂盆、每次尿量少
+  - 排尿疼痛、血尿
+  - 在猫砂盆外排尿
+  - ⚠️ 公猫出现排尿困难需立即排除尿道梗阻
+dx:
+  - 尿检（采尿后尽快检查，结晶可在体外形成）
+  - 尿培养（年轻猫细菌感染相对少见）
+  - 影像学排查结石
+  - 排除性诊断 FIC
+tx:
+  - 多模式环境改善（MEMO）：增加饮水（湿粮、饮水机）、减少应激、提供足够的猫砂盆（猫数 +1）
+  - 急性期镇痛
+  - 处方粮
+  - 有结石或梗阻时按相应方案处理
+prognosis: FIC 容易复发，环境管理是关键。
+tips:
+  - ⚠️ 接诊时先问：是公猫吗？能尿出来吗？膀胱是否又硬又大？
+sources: [ acvim_urolith, ettinger ]
+review: { status: pending, by: null, date: null }

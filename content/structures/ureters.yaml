@@ -1,0 +1,14 @@
+id: ureters
+name: 输尿管
+latin: Ureter
+en: Ureters
+system: urinary
+order: 460
+summary: 把尿液从肾盂输送到膀胱，在膀胱颈背侧斜穿膀胱壁进入，这种斜穿结构可防止尿液反流。
+dog: 异位输尿管多见于母犬（拉布拉多、金毛、哈士奇等），表现为幼年起持续漏尿。
+cat: 猫的输尿管很细，草酸钙结石引起的输尿管梗阻越来越常见，可导致急性肾损伤。
+clinical:
+  - 超声见肾盂扩张合并输尿管扩张，提示输尿管梗阻。
+diseases: [ urolithiasis ]
+sources: [ acvim_urolith, ettinger ]
+review: { status: pending, by: null, date: null }

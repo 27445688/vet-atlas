@@ -1,0 +1,14 @@
+id: celiac
+name: 腹腔动脉
+latin: A. coeliaca
+en: Coeliac artery
+system: cardiovascular
+order: 710
+summary: 腹主动脉在膈后方发出的第一个不成对分支，分为肝动脉、胃左动脉和脾动脉，供应肝、胃、脾、胰和十二指肠前段。
+dog: 胃扩张-扭转时，胃短动脉可能被撕裂，或因扭转导致脾脏淤血、胃壁坏死。
+cat: 猫的分支方式与犬基本相同。
+clinical:
+  - 肝动脉提供肝脏约 20–30% 的血流，其余来自门静脉。
+diseases: [ gdv ]
+sources: [ millers ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,15 @@
+id: cervical
+name: 颈椎
+latin: Vertebrae cervicales
+en: Cervical vertebrae
+system: skeletal
+order: 70
+summary: 犬猫均有 7 枚颈椎。第 1 颈椎（寰椎）有宽大的寰椎翼；第 2 颈椎（枢椎）有齿突和高耸的棘突。
+dog: 玩具犬易患寰枢椎不稳；大型犬可见颈椎脊髓病（Wobbler 综合征）；颈段椎间盘突出以 C2–C3 最常见。
+cat: 猫颈椎疾病少见。长期大量喂食动物肝脏导致的维生素 A 过多症，可引起颈椎和前肢关节周围骨赘。
+clinical:
+  - 颈部疼痛的犬常低头、不愿抬头或转头。
+  - 颈部病变的动物应改用胸背带，避免牵拉项圈。
+diseases: [ ivdd ]
+sources: [ millers, dyce ]
+review: { status: pending, by: null, date: null }

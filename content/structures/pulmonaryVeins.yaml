@@ -1,0 +1,14 @@
+id: pulmonaryVeins
+name: 肺静脉
+latin: Vv. pulmonales
+en: Pulmonary veins
+system: cardiovascular
+order: 660
+summary: 把肺内的富氧血汇集后送回左心房。
+dog: 二尖瓣病犬的胸片上，肺静脉比伴行的肺动脉粗，是左心充血的征象。
+cat: 肥厚型心肌病猫左心房扩大，常伴肺静脉扩张。
+clinical:
+  - 肺静脉扩张提示左心房压力升高；若伴肺间质/肺泡影，要考虑心源性肺水肿。
+diseases: [ mmvd, hcm ]
+sources: [ acvim_mmvd, acvim_cm ]
+review: { status: pending, by: null, date: null }

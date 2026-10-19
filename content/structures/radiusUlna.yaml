@@ -1,0 +1,14 @@
+id: radiusUlna
+name: 桡骨与尺骨
+latin: Radius et ulna
+en: Radius & ulna
+system: skeletal
+order: 170
+summary: 前臂由桡骨（主要承重）和尺骨构成。尺骨近端的鹰嘴是肱三头肌的附着点。
+dog: 玩具犬从高处跳下易发生桡尺骨远端骨折，且骨折不愈合的风险较高；幼犬生长板损伤可导致前肢成角畸形。
+cat: 猫的桡尺骨骨折多由坠落或车祸造成。
+clinical:
+  - 头静脉沿前臂背侧（前面）走行，是最常用的静脉采血和留置针部位。
+diseases: []
+sources: [ millers, msd ]
+review: { status: pending, by: null, date: null }

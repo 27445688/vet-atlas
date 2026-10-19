@@ -1,0 +1,14 @@
+id: forelimbVessels
+name: 前肢深部动静脉
+latin: A./V. subclavia, axillaris, brachialis, mediana
+en: Forelimb arteries & veins
+system: cardiovascular
+order: 690
+summary: 左锁骨下动脉直接起自主动脉弓，右锁骨下动脉起自臂头干；绕过第 1 肋后依次延续为腋动脉、臂动脉、正中动脉，供应前肢。伴行的臂静脉、腋静脉回流入颈外静脉。
+dog: 犬的臂动脉在肘关节内侧可以摸到搏动。
+cat: 猫的臂动脉和正中神经一起穿过肱骨远端的髁上孔。
+clinical:
+  - 腋窝区手术（如腋淋巴结切除）要注意保护腋动静脉和臂神经丛。
+diseases: []
+sources: [ millers, dyce ]
+review: { status: pending, by: null, date: null }

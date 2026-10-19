@@ -1,0 +1,14 @@
+id: kidneys
+name: 肾
+latin: Ren
+en: Kidneys
+system: urinary
+order: 450
+summary: 腹膜后器官，位于腰椎腹侧。犬的右肾比左肾靠前，约在第 13 胸椎到第 3 腰椎之间；猫的肾位置更靠后，活动度大，体检容易摸到。
+dog: 犬的慢性肾病比猫少见；钩端螺旋体病、某些中毒（葡萄、乙二醇）可引起急性肾损伤。
+cat: 慢性肾病是老年猫最常见的疾病之一（VetCompass 2019 全年龄段猫患病率 1.8%，老年猫更高）。猫肾表面有特征性的被膜下静脉。
+clinical:
+  - 慢性肾病按 IRIS 标准分期（依据稳定的肌酐和 SDMA），并按尿蛋白/肌酐比（UPC）和血压做亚分期。
+diseases: [ ckd, urolithiasis, uo, fip ]
+sources: [ iris, vc_cat, millers ]
+review: { status: pending, by: null, date: null }

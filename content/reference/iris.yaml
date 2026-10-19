@@ -1,0 +1,19 @@
+id: iris
+name: IRIS 慢性肾病分期
+short: IRIS 肾病分期
+latin: Morbus renalis chronicus
+sources: [ iris ]
+order: 100
+review: { status: pending, by: null, date: null }
+data:
+  creatinine:
+    - [ 1 期, <125 μmol/L（<1.4 mg/dL）, <140 μmol/L（<1.6 mg/dL） ]
+    - [ 2 期, 125–250 μmol/L（1.4–2.8 mg/dL）, 140–250 μmol/L（1.6–2.8 mg/dL） ]
+    - [ 3 期, 251–440 μmol/L（2.9–5.0 mg/dL）, 251–440 μmol/L（2.9–5.0 mg/dL） ]
+    - [ 4 期, ">440 μmol/L（>5.0 mg/dL）", ">440 μmol/L（>5.0 mg/dL）" ]
+  sdma:
+    - [ 1 期, <18 μg/dL, <18 μg/dL ]
+    - [ 2 期, 18–35 μg/dL, 18–25 μg/dL ]
+    - [ 3 期, 36–54 μg/dL, 26–38 μg/dL ]
+    - [ 4 期, ">54 μg/dL", ">38 μg/dL" ]
+  note: IRIS 分期须在动物稳定、水合良好时进行，基于至少两次检测；SDMA 持续 ≥18 μg/dL 即使肌酐正常也可能提示 1 期以上，需结合临床判断。另按尿蛋白/肌酐比（UPC）和收缩压做亚分期。

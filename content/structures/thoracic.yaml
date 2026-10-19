@@ -1,0 +1,14 @@
+id: thoracic
+name: 胸椎
+latin: Vertebrae thoracicae
+en: Thoracic vertebrae
+system: skeletal
+order: 80
+summary: 犬猫均有 13 枚胸椎，各与一对肋骨相连。前段胸椎棘突高大，构成鬐甲。
+dog: 犬第 11 胸椎为直立椎：其前方的棘突向后倾，其后方的棘突向前倾，是 X 线定位的标志。胸腰段（T3–L3）是椎间盘突出最常见的区域，T12–L2 尤其多见。
+cat: 猫胸腰椎柔韧性大，胸腰段椎间盘疾病远少于犬。
+clinical:
+  - 椎骨心脏评分（VHS）以 T4 前缘为起点，用胸椎椎体长度来衡量心影大小。
+diseases: [ ivdd ]
+sources: [ millers, acvim_ivde ]
+review: { status: pending, by: null, date: null }

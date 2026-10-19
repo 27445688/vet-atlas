@@ -1,0 +1,14 @@
+id: tonsils
+name: 腭扁桃体
+latin: Tonsilla palatina
+en: Palatine tonsils
+system: lymphatic
+order: 800
+summary: 位于口咽侧壁的扁桃体窝内，是上消化道和呼吸道入口处的淋巴组织。
+dog: 犬扁桃体鳞状细胞癌恶性程度高，常早期转移。
+cat: 猫扁桃体可在上呼吸道感染时肿大。
+clinical:
+  - 口腔检查时用压舌板暴露扁桃体；单侧扁桃体肿大应活检排除肿瘤。
+diseases: [ lymphoma ]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

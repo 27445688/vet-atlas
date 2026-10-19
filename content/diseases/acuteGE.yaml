@@ -1,0 +1,32 @@
+id: acuteGE
+name: 急性呕吐与腹泻
+en: Acute vomiting & diarrhoea
+system: digestive
+species: [ dog, cat ]
+urgency: urgent
+order: 70
+structures: [ stomach, smallIntestine, colon ]
+figure: { structures: [ stomach, smallIntestine, colon ] }
+epi:
+  - { sp: dog, rank: 6, pct: 3.81, label: 腹泻 }
+  - { sp: cat, rank: 8, pct: 3.2, label: 呕吐 }
+summary: 初级诊疗最常见的主诉之一。多数病例是自限性的（饮食不当等），但要通过“红旗征”快速识别需要积极检查的病例。
+risk: 乱吃东西、突然换粮、寄生虫、病毒感染（幼年动物）、应激。
+signs:
+  - 呕吐、腹泻、食欲下降
+  - ⚠️ 红旗征：精神沉郁、明显脱水、发热或低体温、血便伴全身症状、腹痛、反复呕吐不止、幼年且未免疫、可能误食异物或毒物
+dx:
+  - 详细问诊：饮食、驱虫和免疫史、有无误食
+  - 轻症：体检和粪便检查（寄生虫）即可
+  - 有红旗征：血常规、生化、电解质、细小病毒抗原检测、腹部影像（排查异物和梗阻）
+  - 要考虑胃肠道以外的病因：胰腺炎、肾病、肝病、艾迪生病等
+tx:
+  - 轻症：少量多餐的易消化食物，补充水分，必要时止吐
+  - 中重度：静脉输液，纠正电解质紊乱，止吐，镇痛，早期肠内营养
+  - 没有全身症状的急性腹泻，一般不常规使用抗菌药
+prognosis: 多数在数天内好转；持续超过 2–3 周属于慢性，需系统检查。
+tips:
+  - 先区分“呕吐”还是“反流”，再区分“小肠性”还是“大肠性”腹泻，方向就清楚了一半。
+  - 幼犬呕吐、血便，先排除细小病毒，并做好隔离。
+sources: [ ettinger, vc_dog, vc_cat ]
+review: { status: pending, by: null, date: null }

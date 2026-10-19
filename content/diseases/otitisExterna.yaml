@@ -1,0 +1,36 @@
+id: otitisExterna
+name: 外耳炎
+en: Otitis externa
+system: sensory
+species: [ dog, cat ]
+urgency: routine
+order: 20
+structures: [ earCanal, tympanicBulla, facialNerve ]
+figure: { structures: [ earCanal, tympanicBulla ] }
+epi:
+  - { sp: dog, rank: 2, pct: 7.3 }
+summary: 外耳道的炎症，病因可分为原发因素、诱发因素、继发感染和持续因素四类。治好的关键是找到并控制原发病。
+risk: 过敏性皮肤病（最常见的原发因素）、垂耳、耳道多毛或狭窄、游泳、耳螨（猫和幼犬）、异物（草籽）。
+signs:
+  - 甩头、抓耳
+  - 耳道分泌物增多、有异味
+  - 耳廓红肿、疼痛
+  - 慢性病例耳道增生、狭窄
+  - 若伴头倾斜、眼球震颤、面神经麻痹或霍纳综合征，提示已累及中耳或内耳
+dx:
+  - 检耳镜检查耳道和鼓膜
+  - 每例都做耳道分泌物细胞学：球菌、杆菌、马拉色菌、炎性细胞
+  - 检查到杆菌或反复复发时做细菌培养和药敏
+  - 慢性或怀疑中耳炎时做 CT
+tx:
+  - 清洁耳道（鼓膜情况不明时避免使用有耳毒性的产品）
+  - 依据细胞学结果选用外用制剂
+  - 控制原发病（如特应性皮炎、食物不良反应）
+  - 终末期增生性外耳炎可考虑全耳道切除术加鼓泡截骨术（TECA-LBO）
+prognosis: 原发病控制良好时预后好；反复发作会导致耳道不可逆增生。
+tips:
+  - 用药前先做细胞学，用药后复诊再做一次，用来评估疗效。
+  - 教会主人正确的洗耳方法和用量，这往往决定治疗成败。
+diff: 猫外耳炎更多与耳螨和鼻咽/中耳息肉有关；犬更多继发于过敏。
+sources: [ vc_dog, msd, ettinger ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,15 @@
+id: analSacs
+name: 肛门囊
+latin: Sinus paranales
+en: Anal sacs
+system: digestive
+order: 420
+summary: 位于肛门两侧约 4 点钟和 8 点钟方向，囊壁内的腺体分泌有强烈气味的液体，排便时被挤出。
+dog: VetCompass 2016 年数据中，肛门囊阻塞在犬精确诊断中排第 5 位（4.80%）。肛门囊腺癌可伴发高钙血症。
+cat: 猫的肛门囊疾病较少见。
+clinical:
+  - 挤肛门囊采用内挤法：戴手套，食指伸入肛门，拇指在外，对挤排空。
+  - 反复发作时要寻找原发病：软便、过敏、肥胖。
+diseases: [ analSac ]
+sources: [ vc_dog, msd ]
+review: { status: pending, by: null, date: null }

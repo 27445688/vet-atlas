@@ -1,0 +1,15 @@
+id: saphenous
+name: 隐静脉
+latin: V. saphena
+en: Saphenous vein
+system: cardiovascular
+order: 290
+summary: 犬常用外侧隐静脉（在跗关节上方外侧斜行）；猫常用内侧隐静脉（沿小腿和股部内侧走行，较粗直）。
+dog: 外侧隐静脉位置表浅，但活动度大，穿刺时要固定好。
+cat: 侧卧保定下，猫的内侧隐静脉容易采血，适合不耐受颈部保定的猫。
+clinical:
+  - 外侧隐静脉位于跗关节近端外侧、皮下浅表处，按压膝关节后方即可使其充盈；内侧隐静脉在小腿和股内侧，侧卧保定、轻压腹股沟区即可显露。
+  - 3D 模型中，犬显示外侧隐静脉，猫显示内侧隐静脉。
+diseases: []
+sources: [ millers, msd ]
+review: { status: pending, by: null, date: null }

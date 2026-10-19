@@ -1,0 +1,31 @@
+id: ivdd
+name: 椎间盘疾病
+en: Intervertebral disc disease
+system: nervous
+species: [ dog ]
+urgency: emergency
+order: 230
+structures: [ thoracic, lumbar, cervical, spinalCord, epaxial, femoralNerve ]
+figure: { structures: [ spinalCord, thoracic, lumbar ] }
+summary: 椎间盘退变后突出或脱出，压迫脊髓或神经根。软骨发育不良品种多为 Hansen I 型急性脱出。
+risk: 腊肠犬、法国斗牛犬、比格、西施、北京犬、柯基等软骨发育不良品种；3–7 岁高发。
+signs:
+  - 背部或颈部疼痛、弓背、不愿走动
+  - 后肢共济失调、轻瘫至瘫痪
+  - 尿失禁或尿潴留
+  - 颈段病变：颈痛、四肢不同程度受累
+dx:
+  - 先做完整神经学检查并定位（C1–C5、C6–T2、T3–L3、L4–S3），再决定影像检查
+  - 深痛觉是最关键的预后指标
+  - CT 或 MRI 确诊，并为手术定位
+tx:
+  - 尚能行走：严格限制活动（笼养休息约 4 周）加镇痛
+  - 不能行走、深痛觉仍在、反复发作或疼痛难控：手术减压（如半椎板切除术）
+  - 深痛觉消失：尽快手术
+  - 术后康复理疗；做好膀胱管理
+prognosis: 深痛觉存在者，手术后恢复率较高；深痛觉消失者恢复率明显下降，少数发生进行性脊髓软化（致死）。
+tips:
+  - ⚠️ 每次复查都要记录深痛觉。从“有”变“无”是急诊手术指征。
+  - 中国兽医协会 2026 年指南也强调：完成病灶定位后再安排 CT/MRI。
+sources: [ acvim_ivde, cvma_motor ]
+review: { status: pending, by: null, date: null }

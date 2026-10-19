@@ -1,0 +1,16 @@
+id: heart
+name: 心脏
+latin: Cor
+en: Heart
+system: cardiovascular
+order: 240
+summary: 四腔心，位于纵隔内，大约在第 3–6 肋间。心基朝向背侧前方，心尖指向左后下方，贴近胸骨。
+dog: 黏液瘤性二尖瓣病（MMVD）是犬最常见的获得性心脏病，小型犬（尤其骑士查理王小猎犬）高发；大型犬更多见扩张型心肌病。
+cat: 肥厚型心肌病（HCM）是猫最常见的心脏病，很多病例没有症状。VetCompass 2019 年数据中，心杂音在猫精确诊断中排第 6 位（4.4%）。
+clinical:
+  - 二尖瓣听诊区在左侧第 5 肋间、肋骨与肋软骨连接处附近（心尖搏动最强的位置）。
+  - 静息心率参考：犬约 60–140 次/分（小型犬和幼犬可更高），猫约 140–220 次/分。
+  - 椎骨心脏评分（VHS）参考：犬约 9.7 ± 0.5（品种差异大），猫约 7.5 ± 0.3。
+diseases: [ mmvd, hcm, hyperthyroidism, hsa ]
+sources: [ acvim_mmvd, acvim_cm, vc_cat, ettinger ]
+review: { status: pending, by: null, date: null }

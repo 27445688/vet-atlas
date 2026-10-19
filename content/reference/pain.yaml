@@ -1,0 +1,20 @@
+id: pain
+name: 疼痛评估
+short: 疼痛评估
+latin: Dolor
+note: WSAVA 2022 疼痛指南推荐使用经过验证的量表，并在给予镇痛后复评。
+sources: [ wsava_pain, cmps, fgs ]
+order: 40
+review: { status: pending, by: null, date: null }
+data:
+  scales:
+    - name: 格拉斯哥综合疼痛量表简表（CMPS-SF）
+      species: 犬
+      text: 评估 6 个方面：发声、对伤口的关注、活动能力、对触碰的反应、精神状态、姿势与活动度。满分 24 分（无法评估活动能力时满分 20 分）。
+      threshold: ≥6/24 或 ≥5/20 时建议给予镇痛（干预阈值）。
+      src: cmps
+    - name: 猫鬼脸量表（Feline Grimace Scale）
+      species: 猫
+      text: 评估 5 个面部动作单元：耳朵位置、眼眶紧缩、口鼻部紧张、胡须变化、头部位置，每项 0–2 分，总分 0–10 分。
+      threshold: ≥4/10 时考虑给予镇痛。
+      src: fgs

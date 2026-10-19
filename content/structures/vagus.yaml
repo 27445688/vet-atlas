@@ -1,0 +1,14 @@
+id: vagus
+name: 迷走神经
+latin: N. vagus (CN X)
+en: Vagus nerve
+system: nervous
+order: 810
+summary: 第 X 对脑神经。出颅后在颈部与交感干合并成迷走交感干，伴颈总动脉下行；入胸后分出喉返神经，沿食管形成背侧、腹侧迷走干，穿过膈，支配咽、喉、心、肺和大部分消化道。
+dog: 犬的呼吸性窦性心律不齐（吸气时心率加快、呼气时减慢）是迷走张力造成的正常现象。
+cat: 猫在诊室应激状态下心率通常较快，窦性心律不齐少见。
+clinical:
+  - 迷走张力过高可引起心动过缓；眼心反射、刺激咽喉部或插管都可能诱发迷走反射。
+diseases: []
+sources: [ millers, ettinger ]
+review: { status: pending, by: null, date: null }

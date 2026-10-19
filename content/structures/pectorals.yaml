@@ -1,0 +1,14 @@
+id: pectorals
+name: 胸肌群
+latin: Mm. pectorales superficiales et profundus
+en: Pectoral muscles
+system: muscular
+order: 990
+summary: 浅胸肌和深胸肌起自胸骨，止于肱骨，负责内收前肢并支撑躯干。
+dog: 大型犬卧地时，胸骨区域受压，易形成胼胝和水囊瘤。
+cat: 猫的胸肌相对薄。
+clinical:
+  - 前肢内收无力或胸肌萎缩，可见于臂神经丛损伤。
+diseases: []
+sources: [ millers ]
+review: { status: pending, by: null, date: null }

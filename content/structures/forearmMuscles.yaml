@@ -1,0 +1,14 @@
+id: forearmMuscles
+name: 前臂肌群
+latin: Mm. antebrachii
+en: Forearm muscles
+system: muscular
+order: 980
+summary: 前外侧为伸肌群（腕桡侧伸肌、指总伸肌等，受桡神经支配）；后内侧为屈肌群（受正中神经和尺神经支配）。
+dog: 前臂远端是放置留置针和缠绷带的区域。
+cat: 猫前臂细，绷带要特别注意松紧。
+clinical:
+  - 绷带过紧可导致远端肿胀，甚至缺血性挛缩，需定时检查趾端。
+diseases: []
+sources: [ millers ]
+review: { status: pending, by: null, date: null }

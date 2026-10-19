@@ -1,0 +1,15 @@
+id: epaxial
+name: 轴上肌（背最长肌等）
+latin: Mm. epaxiales
+en: Epaxial muscles
+system: muscular
+order: 950
+summary: 位于脊柱两侧、棘突与横突之间，包括背最长肌、髂肋肌和多裂肌等，负责伸展和稳定脊柱。
+dog: 椎间盘疾病时，病变节段附近的轴上肌常紧张、痉挛，触诊疼痛。
+cat: 老年猫腰背部肌肉萎缩，是肌肉状况评分下降的早期信号。
+clinical:
+  - 腰部轴上肌是常用的肌内注射部位（避开中线）。
+  - 这里也是肌肉状况评分的重要触诊部位。
+diseases: [ ivdd, obesity ]
+sources: [ wsava_nutrition, millers ]
+review: { status: pending, by: null, date: null }

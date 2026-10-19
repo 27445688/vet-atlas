@@ -1,0 +1,14 @@
+id: pituitary
+name: 垂体
+latin: Hypophysis
+en: Pituitary gland
+system: endocrine
+order: 630
+summary: 位于脑底的蝶鞍内，分泌促肾上腺皮质激素（ACTH）、促甲状腺激素（TSH）、生长激素、抗利尿激素（ADH）等。
+dog: 约 80–85% 的犬库欣综合征由垂体腺瘤引起（垂体依赖性）。
+cat: 猫肢端肥大症（垂体生长激素腺瘤）是胰岛素抵抗性糖尿病的重要原因。
+clinical:
+  - 中枢性尿崩症与 ADH 分泌不足有关，表现为严重多饮多尿和极低的尿比重。
+diseases: [ cushings, diabetes ]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

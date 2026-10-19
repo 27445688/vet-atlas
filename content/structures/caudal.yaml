@@ -1,0 +1,15 @@
+id: caudal
+name: 尾椎
+latin: Vertebrae caudales
+en: Caudal vertebrae
+system: skeletal
+order: 110
+summary: 尾椎数目个体差异大，犬约 20–23 枚，猫通常 20 枚左右。前几枚尾椎有小的椎弓和突起，越往后越简化为短柱状。
+dog: 许多国家和地区已限制或禁止以美容为目的的断尾。
+cat: 曼岛猫的无尾基因与脊柱裂、荐尾部发育不全有关（曼岛猫综合征）。
+clinical:
+  - 尾根背侧是跳蚤叮咬和跳蚤过敏性皮炎的好发部位。
+  - 尾部也是猫疫苗推荐的接种部位之一。
+diseases: [ fleaAllergy ]
+sources: [ millers, dyce ]
+review: { status: pending, by: null, date: null }

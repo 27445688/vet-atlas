@@ -1,0 +1,14 @@
+id: femoralNerve
+name: 股神经
+latin: N. femoralis
+en: Femoral nerve
+system: nervous
+order: 850
+summary: 起自第 4–6 腰神经，穿过髂腰肌，支配股四头肌，是膝反射（髌腱反射）的传出通路；其分支隐神经支配股内侧到小腿内侧的皮肤。
+dog: 犬的膝反射是神经学检查中最可靠的脊髓反射之一。
+cat: 猫的膝反射检查方法与犬相同。
+clinical:
+  - 膝反射减弱或消失，提示 L4–L6 脊髓节段或股神经病变（下运动神经元体征）。
+diseases: [ ivdd ]
+sources: [ millers, ettinger ]
+review: { status: pending, by: null, date: null }

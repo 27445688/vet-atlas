@@ -1,0 +1,16 @@
+id: earCanal
+name: 外耳道
+latin: Meatus acusticus externus
+en: External ear canal
+system: sensory
+order: 30
+summary: 外耳道由先向下的垂直段和转向内侧的水平段组成，呈 “L” 形，止于鼓膜。管壁由耳廓软骨和环状软骨支撑，内衬含腺体的皮肤。
+dog: 耳廓下垂、耳道多毛或狭窄（如沙皮犬）以及常游泳的犬更易患外耳炎。VetCompass 2016 年数据中，外耳炎在犬精确诊断里排第 2 位（7.30%）。
+cat: 猫外耳炎常与耳螨（Otodectes cynotis）有关；年轻猫的单侧慢性耳病要考虑中耳/鼻咽部炎性息肉。
+clinical:
+  - 用检耳镜检查时，把耳廓向外上方牵拉，以拉直垂直段。
+  - 每一例外耳炎都应做耳道分泌物细胞学检查，据此选择外用药物。
+  - 鼓膜是否完整未明确前，避免使用有耳毒性的药物或洗耳液。
+diseases: [ otitisExterna, atopicDermatitis ]
+sources: [ millers, vc_dog, msd ]
+review: { status: pending, by: null, date: null }

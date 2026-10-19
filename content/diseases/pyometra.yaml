@@ -1,0 +1,32 @@
+id: pyometra
+name: 子宫蓄脓
+en: Pyometra
+system: reproductive
+species: [ dog, cat ]
+urgency: emergency
+order: 220
+structures: [ uterus, ovaries ]
+figure: { structures: [ uterus, ovaries ] }
+summary: 在孕酮作用下，子宫内膜囊性增生并继发细菌感染（多为大肠杆菌），子宫内蓄积脓液，可引起败血症和内毒素血症。
+risk: 未绝育的中老年母犬，多发生在发情后 4–8 周；使用过孕激素类药物。
+signs:
+  - 精神沉郁、食欲下降
+  - 多饮多尿
+  - 开放型：阴道有脓性分泌物
+  - 闭锁型：没有分泌物，腹部膨大，病情更凶险
+  - 呕吐、发热或低体温、休克
+dx:
+  - 病史：近期发情
+  - 腹部超声：子宫扩张、腔内有液体
+  - 血常规：中性粒细胞增多（核左移）；可有氮质血症
+tx:
+  - 稳定后尽快做卵巢子宫切除术（首选）
+  - 输液、使用抗菌药
+  - 仅限开放型、全身状况稳定的种用犬，在严密监测下尝试药物治疗（如阿来司酮联合前列腺素）
+prognosis: 及时手术的预后良好；子宫破裂或败血症时风险显著增加。
+tips:
+  - ⚠️ “没绝育 + 发情过后不舒服 + 多喝水”，先排查子宫蓄脓。
+  - 闭锁型没有阴道分泌物，容易漏诊。
+diff: 猫较少见，因为猫是诱导排卵动物。
+sources: [ ettinger, msd ]
+review: { status: pending, by: null, date: null }

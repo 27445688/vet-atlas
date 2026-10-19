@@ -1,0 +1,14 @@
+id: pancreas
+name: 胰
+latin: Pancreas
+en: Pancreas
+system: digestive
+order: 380
+summary: 呈 V 形：右叶沿十二指肠走行，左叶沿胃大弯后方伸向脾。胰腺既分泌消化酶（外分泌），也分泌胰岛素、胰高血糖素（内分泌）。
+dog: 急性胰腺炎常与高脂饮食、迷你雪纳瑞的高甘油三酯血症有关；胰腺外分泌功能不全多见于德国牧羊犬。
+cat: 猫胰腺炎多为慢性，症状不典型，常只表现为精神沉郁和食欲下降。
+clinical:
+  - 诊断需结合特异性胰脂肪酶（Spec cPL/fPL）检测和腹部超声。
+diseases: [ pancreatitis, diabetes ]
+sources: [ acvim_fpanc, ettinger ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,14 @@
+id: lungs
+name: 肺
+latin: Pulmo
+en: Lungs
+system: respiratory
+order: 320
+summary: 左肺分前叶（含前部和后部）和后叶；右肺分前叶、中叶、后叶和副叶。犬猫分叶方式相同。
+dog: 吸入性肺炎常见于巨食道症、喉麻痹或麻醉后误吸的犬，多累及右中叶和前叶的腹侧部分。
+cat: 呼吸困难的猫要先稳定（吸氧、减少应激），再做检查；张口呼吸是危急信号。
+clinical:
+  - 安静睡眠时呼吸频率持续超过 30 次/分，提示心脏病动物可能出现肺水肿。可教主人在家监测。
+diseases: [ mmvd, hcm, distemper ]
+sources: [ millers, acvim_mmvd, acvim_cm ]
+review: { status: pending, by: null, date: null }

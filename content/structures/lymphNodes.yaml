@@ -1,0 +1,14 @@
+id: lymphNodes
+name: 体表淋巴结
+latin: Lymphonodi superficiales
+en: Superficial lymph nodes
+system: lymphatic
+order: 440
+summary: 体检时常规触诊的浅表淋巴结：下颌淋巴结、颈浅（肩前）淋巴结、腋淋巴结（不一定能摸到）、腹股沟浅淋巴结和腘淋巴结。
+dog: 多中心型淋巴瘤的典型表现是全身浅表淋巴结无痛、对称性肿大。
+cat: 猫最常见的是消化道淋巴瘤，体表淋巴结往往不肿大。
+clinical:
+  - 淋巴结肿大首选细针抽吸（FNA）做细胞学检查。
+diseases: [ lymphoma, mammaryTumor ]
+sources: [ millers, ettinger ]
+review: { status: pending, by: null, date: null }

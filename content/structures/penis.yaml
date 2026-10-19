@@ -1,0 +1,15 @@
+id: penis
+name: 阴茎
+latin: Penis
+en: Penis
+system: reproductive
+sex: male
+order: 540
+summary: 犬阴茎内有阴茎骨，阴茎头球在交配时膨大形成“锁结”。猫的阴茎朝向后方，表面有受睾酮影响的角化小棘。
+dog: 公犬导尿时，阴茎骨后方是导尿管和结石最容易受阻的部位。
+cat: 公猫的阴茎段尿道最窄，是尿道栓子和结石最常堵塞的部位。
+clinical:
+  - 公猫导尿时把阴茎向后背侧拉直，以减小尿道的弯曲。
+diseases: [ uo ]
+sources: [ dyce, msd ]
+review: { status: pending, by: null, date: null }

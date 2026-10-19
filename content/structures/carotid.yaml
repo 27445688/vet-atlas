@@ -1,0 +1,14 @@
+id: carotid
+name: 颈总动脉及头部动脉
+latin: A. carotis communis; A. carotis externa
+en: Carotid & head arteries
+system: cardiovascular
+order: 680
+summary: 左右颈总动脉起自臂头干，在颈动脉鞘内沿气管背外侧上行（与迷走交感干伴行），在喉附近发出颈外动脉，再分出舌动脉、面动脉，并延续为上颌动脉。
+dog: 犬头部侧支循环丰富，单侧颈总动脉结扎通常不会导致脑缺血。
+cat: 成年猫的颈内动脉基本退化，脑主要通过上颌动脉形成的动脉网（异网）供血。
+clinical:
+  - 颈部手术（如甲状腺切除）需辨认颈动脉鞘内的颈总动脉、迷走交感干和颈内静脉。
+diseases: []
+sources: [ millers, dyce ]
+review: { status: pending, by: null, date: null }

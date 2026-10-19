@@ -1,0 +1,26 @@
+id: mpl
+name: 髌骨脱位
+en: Patellar luxation
+system: skeletal
+species: [ dog, cat ]
+urgency: routine
+order: 250
+structures: [ patella, femur, quadriceps ]
+figure: { structures: [ patella, femur ] }
+summary: 髌骨脱离股骨滑车沟，小型犬多为内侧脱位，常与股骨、胫骨的发育性排列异常有关。
+risk: 博美、约克夏、吉娃娃、贵宾等小型犬；常双侧发生。
+signs:
+  - 间歇性“跳步”，几步后恢复正常
+  - 持续跛行（高等级）
+  - 弓形腿姿势
+dx:
+  - 触诊分级：I 级——可推出，松手后自行复位；II 级——会自行脱出，可推回；III 级——常态脱位，可推回但会再脱出；IV 级——持续脱位，无法复位
+  - X 线评估骨骼排列和关节炎
+tx:
+  - I–II 级且无症状：控制体重，加强肌肉
+  - 有症状或 III–IV 级：手术（滑车沟加深、胫骨结节移位、软组织重建）
+prognosis: 手术效果通常良好；IV 级合并严重骨骼畸形者较复杂。
+tips:
+  - “跳步”是主人最常描述的症状，问诊时要主动询问。
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,29 @@
+id: furtd
+name: 猫上呼吸道感染
+en: Feline upper respiratory tract disease
+system: respiratory
+species: [ cat ]
+urgency: routine
+order: 170
+structures: [ nasalCavity, eye, tongue ]
+figure: { structures: [ nasalCavity, eye ] }
+summary: 主要由猫疱疹病毒 1 型（FHV-1）和猫杯状病毒（FCV）引起，猫衣原体、支气管败血波氏杆菌、支原体可参与或继发感染。
+risk: 幼猫、多猫环境、收容所、应激、免疫不全。
+signs:
+  - 打喷嚏、鼻和眼分泌物
+  - FHV-1：结膜炎、角膜炎，可出现树枝状角膜溃疡
+  - FCV：口腔和舌溃疡、发热，部分出现“跛行综合征”
+  - 食欲下降（嗅觉减弱）
+dx:
+  - 多依据临床症状诊断
+  - 复杂或群发病例做 PCR（结膜和口咽拭子）
+tx:
+  - 支持治疗：雾化、清洁分泌物、刺激食欲、补液
+  - FHV-1 可使用抗病毒药物（如泛昔洛韦）
+  - 怀疑继发细菌感染时使用抗菌药（如多西环素，服药后要喂水）
+prognosis: 多数可康复，但 FHV-1 会终身潜伏，应激时可复发。
+tips:
+  - 核心疫苗可以减轻症状，但不能完全防止感染。
+  - 猫因嗅觉差而不吃东西时，把食物稍微加温可以增强气味。
+sources: [ wsava_vacc, ettinger ]
+review: { status: pending, by: null, date: null }

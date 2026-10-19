@@ -1,0 +1,15 @@
+id: deepLymphNodes
+name: 深部淋巴结
+latin: Lnn. profundi
+en: Deep lymph nodes
+system: lymphatic
+order: 780
+summary: 包括咽后内侧淋巴结、气管支气管淋巴结、胸骨淋巴结、空肠（肠系膜）淋巴结和髂内侧淋巴结等，体表摸不到，需靠影像学评估。
+dog: 多中心型淋巴瘤时，深部淋巴结也常肿大。
+cat: 消化道淋巴瘤时，肠系膜淋巴结常肿大。
+clinical:
+  - 胸骨淋巴结主要引流腹腔和胸壁，肿大时侧位胸片上见胸骨背侧软组织影。
+  - 髂内侧淋巴结是肛门囊腺癌、前列腺癌转移的第一站。
+diseases: [ lymphoma, fip ]
+sources: [ millers, ettinger ]
+review: { status: pending, by: null, date: null }

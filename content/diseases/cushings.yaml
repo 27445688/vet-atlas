@@ -1,0 +1,30 @@
+id: cushings
+name: 犬肾上腺皮质功能亢进（库欣综合征）
+en: Hyperadrenocorticism
+system: endocrine
+species: [ dog ]
+urgency: routine
+order: 360
+structures: [ adrenals, pituitary, liver, skin ]
+figure: { structures: [ adrenals, pituitary ] }
+summary: 皮质醇长期过多。约 80–85% 为垂体依赖性（垂体腺瘤），其余为肾上腺皮质肿瘤；长期使用糖皮质激素可导致医源性库欣。
+risk: 中老年犬；贵宾、腊肠、㹴类、拳师犬等。
+signs:
+  - 多饮多尿、多食
+  - 腹部下垂（“壶腹”）、喘气
+  - 对称性脱毛、皮肤变薄、皮肤钙质沉着
+  - 肌肉无力、反复尿路感染
+dx:
+  - 碱性磷酸酶（ALP）升高、应激白细胞象、尿比重低
+  - 筛查：尿皮质醇/肌酐比（阴性可基本排除）
+  - 确诊：低剂量地塞米松抑制试验（LDDST）或 ACTH 刺激试验
+  - 腹部超声比较两侧肾上腺大小，辅助区分垂体性和肾上腺性
+tx:
+  - 曲洛司坦（定期监测皮质醇和电解质）
+  - 肾上腺肿瘤：肾上腺切除术
+  - 垂体大腺瘤：可考虑放疗或垂体切除
+prognosis: 规范治疗可显著改善症状。
+tips:
+  - 症状不明显时不要“为了检查而检查”，假阳性很常见。
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

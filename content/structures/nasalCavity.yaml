@@ -1,0 +1,14 @@
+id: nasalCavity
+name: 鼻腔与鼻甲
+latin: Cavum nasi; Conchae nasales
+en: Nasal cavity & conchae
+system: respiratory
+order: 900
+summary: 被鼻中隔分为左右两侧，内有卷曲的鼻甲骨，增加黏膜面积来加温、湿化空气；后部的筛鼻甲覆盖嗅上皮。
+dog: 长头型犬较多见鼻腔肿瘤（腺癌）和鼻曲霉病，表现为单侧慢性鼻出血或鼻分泌物；短头犬可有异常鼻甲阻塞气道。
+cat: 猫的慢性鼻炎多继发于病毒感染（FHV-1/FCV）；鼻腔淋巴瘤是猫最常见的鼻腔肿瘤。
+clinical:
+  - 慢性鼻病的确诊通常需要 CT、鼻镜和活检相结合。
+diseases: [ furtd, boas ]
+sources: [ ettinger, millers ]
+review: { status: pending, by: null, date: null }

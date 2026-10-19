@@ -1,0 +1,15 @@
+id: clavicle
+name: 锁骨（猫）
+latin: Clavicula
+en: Clavicle
+system: skeletal
+only: cat
+order: 150
+summary: 猫保留一枚细小的锁骨，埋在臂头肌内，不与其他骨形成关节。犬的锁骨已退化，常为结缔组织中的小骨片或完全缺失。
+dog: 犬通常没有可见的锁骨。
+cat: 猫的 X 线片上，肩关节前方的细小线状骨影是正常锁骨，不要误判为骨折或异物。
+clinical:
+  - 阅片时注意区分正常锁骨与异常结构。
+diseases: []
+sources: [ dyce ]
+review: { status: pending, by: null, date: null }

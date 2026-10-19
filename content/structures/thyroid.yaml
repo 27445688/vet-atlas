@@ -1,0 +1,14 @@
+id: thyroid
+name: 甲状腺
+latin: Glandula thyroidea
+en: Thyroid gland
+system: endocrine
+order: 580
+summary: 左右两叶分别贴在气管前段两侧，正常时一般摸不到。
+dog: 甲状腺功能减退多见于中年中大型犬。犬的甲状腺肿物多为恶性。
+cat: 甲状腺功能亢进是老年猫最常见的内分泌病（VetCompass 2019 猫患病率 1.9%），多为良性腺瘤样增生，常可在颈部摸到结节。
+clinical:
+  - 猫甲状腺触诊：让猫头稍后仰，用指尖沿气管两侧从喉向胸廓入口轻轻滑动。
+diseases: [ hyperthyroidism, hypothyroidism ]
+sources: [ aafp_thyroid, vc_cat, ettinger ]
+review: { status: pending, by: null, date: null }

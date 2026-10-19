@@ -1,0 +1,14 @@
+id: femur
+name: 股骨
+latin: Os femoris
+en: Femur
+system: skeletal
+order: 200
+summary: 全身最长最粗的长骨。股骨头位于髋臼内，远端的滑车沟容纳髌骨。
+dog: 小型犬可见股骨头缺血性坏死（Legg-Calvé-Perthes 病），多在 5–8 月龄发病。
+cat: 超重、早期去势的年轻公猫可见股骨头骨骺滑脱。
+clinical:
+  - 坐骨神经在股骨大转子与坐骨结节之间走行，臀部肌注时应避开这一区域。
+diseases: [ hipDysplasia, osteoarthritis, ccl, mpl ]
+sources: [ millers, msd ]
+review: { status: pending, by: null, date: null }

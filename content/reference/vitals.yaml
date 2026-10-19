@@ -1,0 +1,42 @@
+id: vitals
+name: 生命体征与常用参考值
+short: 生命体征
+latin: Signa vitalia
+note: 来源：MSD Veterinary Manual；血压分级：ACVIM 2018 高血压共识；IRIS。
+sources: [ msd, acvim_htn, iris ]
+order: 10
+review: { status: pending, by: null, date: null }
+data:
+  vitals:
+    - key: temp
+      name: 直肠温度
+      unit: °C
+      dog: [ 38.3, 39.2 ]
+      cat: [ 38.1, 39.2 ]
+      axis: [ 37, 40.5 ]
+      src: msd
+    - key: hr
+      name: 静息心率
+      unit: 次/分
+      dog: [ 60, 140 ]
+      cat: [ 140, 220 ]
+      axis: [ 0, 260 ]
+      note: 玩具犬与幼犬可达 180–220
+      src: msd
+    - key: rr
+      name: 静息呼吸频率
+      unit: 次/分
+      dog: [ 10, 30 ]
+      cat: [ 20, 30 ]
+      axis: [ 0, 45 ]
+      note: 心脏病动物居家监测：睡眠时 <30 次/分
+      src: msd
+  table:
+    - [ 毛细血管再充盈时间（CRT）, <2 秒, <2 秒, 延长提示外周灌注不足 ]
+    - [ 黏膜颜色, 粉红、湿润, 粉红、湿润（略浅）, 苍白、发绀、黄染、砖红均为异常 ]
+    - [ 收缩压（ACVIM 2018）, <140 mmHg 为正常, <140 mmHg 为正常, 140–159 高血压前期；160–179 高血压；≥180 重度，靶器官损伤风险高 ]
+    - [ 尿量, 1–2 mL/kg/h, 1–2 mL/kg/h, <0.5 mL/kg/h 为少尿（补液充足后） ]
+    - [ 尿比重（浓缩能力足够）, ≥1.030, ≥1.035, 氮质血症时尿比重不足提示肾性原因 ]
+    - [ 血容量（约）, 80–90 mL/kg, 55–65 mL/kg, 用于估算安全采血量与输血量 ]
+    - [ 妊娠期（约）, 63 天（自排卵起算）, 63–65 天, 犬以配种日计算时为 57–72 天 ]
+    - [ 恒齿数 / 乳齿数, 42 / 28, 30 / 26, 犬 2×(I3/3 C1/1 P4/4 M2/3)；猫 2×(I3/3 C1/1 P3/2 M1/1) ]

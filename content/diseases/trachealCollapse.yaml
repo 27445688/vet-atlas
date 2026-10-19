@@ -1,0 +1,27 @@
+id: trachealCollapse
+name: 气管塌陷
+en: Tracheal collapse
+system: respiratory
+species: [ dog ]
+urgency: routine
+order: 320
+structures: [ trachea ]
+figure: { structures: [ trachea, larynx ] }
+summary: 气管软骨环软化、背侧气管膜松弛，导致气管在呼吸时塌陷变扁，引起慢性咳嗽，严重时出现呼吸困难。
+risk: 中老年玩具犬（约克夏、博美、吉娃娃、玩具贵宾）；肥胖、二手烟、使用项圈。
+signs:
+  - “鹅叫样”干咳，兴奋、饮水或牵拉项圈时加重
+  - 运动不耐受
+  - 严重时发绀、呼吸窘迫
+dx:
+  - 触诊气管容易诱发咳嗽
+  - 吸气相和呼气相 X 线片
+  - 透视（动态评估）或支气管镜
+tx:
+  - 内科管理为主：减重、改用胸背带、镇咳、治疗合并的气道炎症
+  - 难治性病例：气管内支架或气管外环
+prognosis: 多数可通过内科管理控制症状。
+tips:
+  - 第一条建议就是“把项圈换成胸背带”。
+sources: [ ettinger, msd ]
+review: { status: pending, by: null, date: null }

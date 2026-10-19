@@ -1,0 +1,14 @@
+id: recurrentLaryngeal
+name: 喉返神经
+latin: N. laryngeus recurrens
+en: Recurrent laryngeal nerve
+system: nervous
+order: 820
+summary: 左侧喉返神经绕过主动脉弓（动脉韧带处），右侧绕过右锁骨下动脉，两侧都沿气管上行，支配除环甲肌以外的全部喉肌。
+dog: 老年大型犬的获得性喉麻痹与喉返神经变性有关，常作为全身多发性神经病的一部分。
+cat: 猫甲状腺切除术同样有损伤喉返神经的风险。
+clinical:
+  - 甲状腺手术、颈部手术和 PDA 结扎术中要辨认并保护喉返神经。
+diseases: []
+sources: [ millers, ettinger ]
+review: { status: pending, by: null, date: null }

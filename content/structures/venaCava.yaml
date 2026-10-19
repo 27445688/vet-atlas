@@ -1,0 +1,14 @@
+id: venaCava
+name: 前、后腔静脉
+latin: V. cava cranialis et caudalis
+en: Venae cavae
+system: cardiovascular
+order: 260
+summary: 前腔静脉收集头颈、前肢和胸壁的静脉血，后腔静脉收集腹部、骨盆和后肢的静脉血，二者都汇入右心房。后腔静脉穿过膈的腔静脉孔并经过肝脏。
+dog: 犬心丝虫重度感染时，虫体可阻塞右心和后腔静脉，引起腔静脉综合征。
+cat: 猫右心衰竭多表现为胸腔积液，腹水相对少见。
+clinical:
+  - 床旁超声评估后腔静脉的直径和随呼吸的变化，可辅助判断容量状态。
+diseases: []
+sources: [ millers, ettinger ]
+review: { status: pending, by: null, date: null }

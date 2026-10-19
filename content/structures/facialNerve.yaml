@@ -1,0 +1,14 @@
+id: facialNerve
+name: 面神经
+latin: N. facialis (CN VII)
+en: Facial nerve
+system: nervous
+order: 870
+summary: 经颞骨内的面神经管在中耳附近穿行，从茎乳孔出颅，支配面部表情肌（眼睑、唇、耳）和泪腺。
+dog: 特发性面神经麻痹多见于可卡犬等，表现为唇下垂、不能眨眼，需人工泪液保护角膜。
+cat: 中耳炎或鼻咽息肉手术（腹侧鼓泡切开术）后，猫常出现面神经麻痹和霍纳综合征。
+clinical:
+  - 用眼睑反射（轻触内、外眼角看能否眨眼）评估面神经功能。
+diseases: [ otitisExterna, cornealUlcer ]
+sources: [ ettinger, millers ]
+review: { status: pending, by: null, date: null }

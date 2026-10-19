@@ -1,0 +1,15 @@
+id: shoulderMuscles
+name: 肩带肌群
+latin: Mm. trapezius, brachiocephalicus, latissimus dorsi, supra-/infraspinatus, deltoideus
+en: Shoulder girdle muscles
+system: muscular
+order: 960
+summary: 包括斜方肌、臂头肌、背阔肌、冈上肌、冈下肌和三角肌等。犬猫没有锁骨关节，前肢完全靠这些肌肉与躯干相连。
+dog: 工作犬可见冈下肌挛缩，表现为特征性的前肢外展、划圈步态。
+cat: 猫的肩部肌肉发达，便于攀爬和扑击。
+clinical:
+  - 臂头肌构成颈静脉沟的背侧界，是颈静脉采血的定位标志。
+  - 肩胛骨周围肌肉萎缩，提示肩胛上神经损伤或废用。
+diseases: []
+sources: [ millers, dyce ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,14 @@
+id: humerus
+name: 肱骨
+latin: Humerus
+en: Humerus
+system: skeletal
+order: 160
+summary: 前肢最大的长骨。近端的肱骨头与肩胛骨关节盂构成肩关节，远端与桡骨、尺骨构成肘关节。
+dog: 大型犬幼年期常见肘关节发育不良（内侧冠状突碎裂、肘突不愈合等）和肱骨头骨软骨病。
+cat: 猫肱骨远端内侧有髁上孔，正中神经和肱动脉从中穿过；犬没有这一结构。
+clinical:
+  - 桡神经在肱骨外侧走行，肱骨骨折可能伤及桡神经。
+diseases: [ osteoarthritis ]
+sources: [ millers, dyce ]
+review: { status: pending, by: null, date: null }

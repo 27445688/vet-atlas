@@ -1,0 +1,15 @@
+id: abdominalWall
+name: 腹壁肌与腹白线
+latin: Mm. abdominis; Linea alba
+en: Abdominal wall & linea alba
+system: muscular
+order: 1000
+summary: 由腹外斜肌、腹内斜肌、腹横肌和腹直肌组成；两侧腱膜在腹中线汇合成腹白线。
+dog: 犬脐疝多为先天性。
+cat: 猫绝育手术常经腹中线或侧腹切口进行。
+clinical:
+  - 剖腹术经腹白线切开，出血少；关腹时缝合腹直肌外鞘是保证强度的关键。
+  - 腹股沟疝、脐疝和外伤性腹壁疝需与肿物鉴别。
+diseases: [ obesity, fip ]
+sources: [ millers, msd ]
+review: { status: pending, by: null, date: null }

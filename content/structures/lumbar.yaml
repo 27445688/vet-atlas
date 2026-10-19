@@ -1,0 +1,14 @@
+id: lumbar
+name: 腰椎
+latin: Vertebrae lumbales
+en: Lumbar vertebrae
+system: skeletal
+order: 90
+summary: 犬猫均有 7 枚腰椎，横突长而扁，向前外下方伸出，为腰部肌肉提供附着。
+dog: 腰荐部（L7–S1）退行性狭窄可引起马尾综合征，多见于中大型工作犬（如德国牧羊犬）。
+cat: 猫腰椎相对更长，脊柱非常柔韧，是其出色跳跃和空中翻正能力的基础。
+clinical:
+  - X 线评估肾脏大小常以第 2 腰椎椎体长度为参照：犬肾长约为其 2.5–3.5 倍，猫约为 2.0–3.0 倍。
+diseases: [ ivdd, ckd ]
+sources: [ millers, dyce ]
+review: { status: pending, by: null, date: null }

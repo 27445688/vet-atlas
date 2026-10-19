@@ -1,0 +1,14 @@
+id: stomach
+name: 胃
+latin: Ventriculus (Gaster)
+en: Stomach
+system: digestive
+order: 350
+summary: 单室胃，位于腹腔前部偏左，从左到右分为贲门、胃底、胃体、幽门窦和幽门。
+dog: 大型深胸犬易发胃扩张-扭转（GDV），属于急症；高风险品种可以做预防性胃固定术。
+cat: 慢性呕吐的猫不能简单归因于毛球，需排查慢性肠病、肾病、甲亢等。
+clinical:
+  - GDV 的典型 X 线表现：右侧卧位片上可见胃被分隔成两个气室（“双泡征”）。
+diseases: [ gdv, gifb, acuteGE ]
+sources: [ millers, ettinger ]
+review: { status: pending, by: null, date: null }

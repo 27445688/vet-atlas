@@ -1,0 +1,14 @@
+id: ductus
+name: 动脉韧带（动脉导管）
+latin: Lig. arteriosum (Ductus arteriosus)
+en: Ligamentum arteriosum
+system: cardiovascular
+order: 670
+summary: 胎儿时期连接肺动脉与主动脉的血管通道，出生后数天内功能性关闭，逐渐闭锁成纤维性的动脉韧带。
+dog: 动脉导管未闭（PDA）是犬最常见的先天性心脏病之一，多见于贵宾、博美、马尔济斯、约克夏，母犬更多。典型体征为左侧心基部连续性“机器样”杂音和股动脉“水冲脉”。
+cat: 猫 PDA 较少见。
+clinical:
+  - 持久性右主动脉弓（PRAA）时，动脉韧带与异常的主动脉弓形成血管环压迫食管，幼犬断奶改吃固体食物后开始反流。
+diseases: []
+sources: [ ettinger, millers ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,14 @@
+id: sciatic
+name: 坐骨神经
+latin: N. ischiadicus
+en: Sciatic nerve
+system: nervous
+order: 570
+summary: 由第 6 腰神经到第 2 荐神经组成，经坐骨大切迹出骨盆，在股骨大转子与坐骨结节之间下行，到膝关节附近分为胫神经和腓总神经。
+dog: 骨盆骨折或股骨骨折可伤及坐骨神经。
+cat: 幼猫后肢肌注不当易损伤坐骨神经。
+clinical:
+  - 肌内注射宜选腰背部肌肉或股四头肌，避开股后部肌群，以免伤及坐骨神经。
+diseases: []
+sources: [ millers, msd ]
+review: { status: pending, by: null, date: null }

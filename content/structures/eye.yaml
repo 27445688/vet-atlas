@@ -1,0 +1,15 @@
+id: eye
+name: 眼球
+latin: Bulbus oculi
+en: Eye
+system: sensory
+order: 20
+summary: 犬猫眼球结构与人相似，但有第三眼睑（瞬膜）及其腺体；视网膜后方有反光的照膜（tapetum lucidum），弱光视觉较好。
+dog: 短头品种眼球突出、眼睑闭合不全，易发暴露性角膜炎和角膜溃疡；年轻犬可见第三眼睑腺脱出（俗称“樱桃眼”）。
+cat: 猫眼球相对头部更大，瞳孔呈竖向裂隙状；猫疱疹病毒 1 型（FHV-1）是猫结膜炎和角膜炎最常见的病因之一。
+clinical:
+  - 眼科检查顺序：威胁反射与瞳孔对光反射 → Schirmer 泪液试验（必须在滴任何药之前做）→ 荧光素染色 → 眼压测量（犬猫正常约 10–25 mmHg）。
+  - 角膜溃疡禁用含皮质类固醇的滴眼液。
+diseases: [ cornealUlcer, furtd, distemper, fip ]
+sources: [ dyce, msd ]
+review: { status: pending, by: null, date: null }

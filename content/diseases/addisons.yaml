@@ -1,0 +1,28 @@
+id: addisons
+name: 犬肾上腺皮质功能减退（艾迪生病）
+en: Hypoadrenocorticism
+system: endocrine
+species: [ dog ]
+urgency: emergency
+order: 370
+structures: [ adrenals ]
+figure: { structures: [ adrenals ] }
+summary: 肾上腺皮质激素（糖皮质激素 ± 盐皮质激素）分泌不足，多为免疫介导性破坏。症状多变，被称为“伟大的模仿者”，可突发危象。
+risk: 年轻至中年母犬；标准贵宾、葡萄牙水犬、新斯科舍诱鸭寻回犬等。
+signs:
+  - 时好时坏的呕吐、腹泻、精神沉郁、体重下降
+  - 危象：休克、严重心动过缓（高钾血症）、低血糖
+  - 应激时症状加重
+dx:
+  - 电解质：钠/钾比降低（非典型病例可正常）
+  - 生病的犬却没有应激白细胞象（淋巴细胞不低）是重要线索
+  - 确诊：ACTH 刺激试验
+tx:
+  - 危象：积极输液，纠正高钾和低血糖，静脉补充糖皮质激素
+  - 长期：盐皮质激素替代（DOCP 或氟氢可的松）+ 小剂量泼尼松龙
+  - 应激时临时增加糖皮质激素剂量
+prognosis: 确诊并规范治疗的犬预后良好，可正常生活。
+tips:
+  - ⚠️ 年轻犬反复胃肠道症状、生病时淋巴细胞却不低，要想到艾迪生病。
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

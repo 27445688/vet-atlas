@@ -1,0 +1,14 @@
+id: pes
+name: 后脚骨（跗骨、跖骨、趾骨）
+latin: Ossa pedis
+en: Pes (hindpaw)
+system: skeletal
+order: 230
+summary: 跗骨中的跟骨结节是跟腱的附着点。后脚通常有 4 个着地趾。
+dog: 部分犬后脚有悬趾，某些品种（如大白熊犬）常见遗传性双悬趾。
+cat: 糖尿病猫可出现“跖行”姿势（跗关节着地行走），提示糖尿病性周围神经病。
+clinical:
+  - 犬的外侧隐静脉在跗关节上方外侧斜行，是常用的采血部位。
+diseases: [ diabetes ]
+sources: [ millers, aaha_dm ]
+review: { status: pending, by: null, date: null }

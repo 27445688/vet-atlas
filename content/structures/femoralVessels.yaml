@@ -1,0 +1,14 @@
+id: femoralVessels
+name: 股动静脉
+latin: A./V. femoralis
+en: Femoral vessels
+system: cardiovascular
+order: 760
+summary: 髂外动脉出腹腔后延续为股动脉，在股内侧的股三角内位置最表浅，下行到膝关节后方延续为腘动脉；股静脉伴行。
+dog: 犬动脉血气常从股动脉或足背动脉采样。
+cat: 猫后肢冰冷、股动脉搏动消失，是主动脉血栓栓塞的典型表现。
+clinical:
+  - 股动脉是评估脉搏质量的首选部位；脉搏与心跳不同步（脉搏短绌）提示心律失常。
+diseases: [ hcm ]
+sources: [ millers, acvim_cm ]
+review: { status: pending, by: null, date: null }

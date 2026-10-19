@@ -1,0 +1,30 @@
+id: lymphoma
+name: 淋巴瘤
+en: Lymphoma
+system: lymphatic
+species: [ dog, cat ]
+urgency: urgent
+order: 330
+structures: [ lymphNodes, deepLymphNodes, spleen, smallIntestine, thymus, tonsils ]
+figure: { structures: [ lymphNodes, deepLymphNodes, spleen ] }
+summary: 淋巴细胞的恶性肿瘤，是犬猫最常见的造血系统肿瘤。犬多为多中心型；猫最常见消化道型（以小细胞型为主），年轻 FeLV 阳性猫多见前纵隔型。
+risk: 犬：中老年，拳师犬、金毛等；猫：FeLV/FIV 感染、年龄增长。
+signs:
+  - 犬多中心型：全身浅表淋巴结无痛性肿大，可伴食欲下降、体重减轻
+  - 猫消化道型：体重下降、呕吐、腹泻、食欲改变
+  - 前纵隔型：呼吸困难、胸腔积液
+  - 可伴高钙血症（多饮多尿）
+dx:
+  - 淋巴结细针抽吸细胞学
+  - 流式细胞术或 PARR 判断 B/T 细胞来源及克隆性
+  - 分期：血常规、生化、影像学，必要时骨髓检查
+  - 猫消化道型常需全层活检，与炎性肠病鉴别
+tx:
+  - 多药联合化疗（如 CHOP 方案）
+  - 猫小细胞消化道淋巴瘤常用口服苯丁酸氮芥加泼尼松龙
+  - 姑息治疗：单用泼尼松龙
+prognosis: 犬 B 细胞型对化疗反应好，缓解率高，中位生存期约 1 年；T 细胞型较差。猫小细胞型可长期生存。
+tips:
+  - 化疗前避免单用糖皮质激素，否则可能诱导耐药，并影响诊断。
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

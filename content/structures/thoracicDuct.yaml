@@ -1,0 +1,15 @@
+id: thoracicDuct
+name: 乳糜池与胸导管
+latin: Cisterna chyli; Ductus thoracicus
+en: Cisterna chyli & thoracic duct
+system: lymphatic
+order: 770
+summary: 乳糜池位于腰椎腹侧、主动脉背侧，收集腹部和后肢的淋巴；胸导管经主动脉裂孔入胸腔，最后在前纵隔汇入左颈静脉或前腔静脉。
+dog: 特发性乳糜胸可见于阿富汗猎犬、柴犬等。
+cat: 猫乳糜胸常继发于心脏病（心衰）或前纵隔肿物。
+clinical:
+  - 胸腔积液的甘油三酯浓度高于血清，提示乳糜胸。
+  - 手术方法包括胸导管结扎、心包切除和乳糜池消融。
+diseases: []
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

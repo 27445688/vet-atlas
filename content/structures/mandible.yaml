@@ -1,0 +1,14 @@
+id: mandible
+name: 下颌骨
+latin: Mandibula
+en: Mandible
+system: skeletal
+order: 50
+summary: 左右下颌骨在前端以下颌联合相连，承载下颌牙列，并经颞下颌关节与颅骨相接。
+dog: 犬的下颌联合为纤维性连接，终身不完全骨化。小型犬重度牙周病造成骨吸收后，可发生下颌骨病理性骨折。
+cat: 下颌联合分离是猫高处坠落（“高楼综合征”）的典型损伤之一。
+clinical:
+  - 下颌淋巴结位于下颌角腹侧，是体检必须触诊的浅表淋巴结之一，注意不要与唾液腺混淆。
+diseases: [ periodontal ]
+sources: [ millers, dyce ]
+review: { status: pending, by: null, date: null }

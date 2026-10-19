@@ -1,0 +1,34 @@
+id: obesity
+name: 肥胖
+en: Obesity
+system: endocrine
+species: [ dog, cat ]
+urgency: routine
+order: 30
+structures: [ abdominalWall, epaxial ]
+figure: { structures: [ abdominalWall, epaxial ] }
+epi:
+  - { sp: dog, rank: 3, pct: 7.07 }
+  - { sp: cat, rank: 2, pct: 11.6 }
+summary: 体脂过度蓄积，是一种慢性炎症状态，会增加骨关节炎、糖尿病（猫）、呼吸道问题和麻醉风险，并缩短寿命。
+risk: 绝育、活动量少、自由采食与零食过多、中年；某些犬种（如拉布拉多）有遗传易感性。
+signs:
+  - 体况评分（9 分制）≥6/9 为超重，≥7/9 为肥胖
+  - 肋骨难以触及，腰部轮廓消失，腹部下垂
+  - 运动耐量下降
+dx:
+  - 用 WSAVA 9 分制体况评分和肌肉状况评分评估
+  - 排查甲状腺功能减退（犬）、库欣等继发原因
+  - 体况评分每高于 5 分 1 分，大约对应超出理想体重 10%
+tx:
+  - 根据理想体重计算热量，使用减重专用处方粮（高蛋白、高纤维）
+  - 设定减重速度：犬每周约 1–2%，猫每周约 0.5–2%（猫减太快有发生肝脂质沉积症的风险）
+  - 定期复称并调整方案，把零食热量计入总量
+  - 逐步增加运动或互动游戏
+prognosis: 依从性决定成败；减重成功后需长期维持。
+tips:
+  - 先肯定主人的付出再谈体重，避免指责；用体况评分图和主人一起评估更直观。
+  - 每 2–4 周复称一次，体重平台期及时调整热量。
+diff: 猫肥胖与糖尿病密切相关；猫禁止快速节食。
+sources: [ wsava_nutrition, laflamme, vc_dog, vc_cat ]
+review: { status: pending, by: null, date: null }

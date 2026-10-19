@@ -1,0 +1,20 @@
+id: flags
+name: 急诊红旗征
+short: 急诊红旗征
+latin: Signa periculi
+note: 电话咨询或分诊时遇到以下情况，应建议立即就诊。
+sources: []
+order: 80
+review: { status: pending, by: null, date: null }
+data:
+  flags:
+    - { title: 公猫排尿困难, text: 频繁蹲盆却尿不出或只有几滴：尿道梗阻，可致致命性高钾血症。, id: uo }
+    - { title: 大型犬干呕吐不出、腹胀, text: 胃扩张-扭转，需立即抗休克、减压并手术。, id: gdv }
+    - { title: 猫张口呼吸 / 呼吸窘迫, text: 心衰、胸腔积液或哮喘。先吸氧、减少应激，再检查。, id: hcm }
+    - { title: 猫后肢突然瘫痪、冰冷、剧痛, text: 主动脉血栓栓塞（心肌病的并发症）。, id: hcm }
+    - { title: 癫痫发作 >5 分钟或反复发作, text: 癫痫持续状态，需立即用药终止。, id: epilepsy }
+    - { title: 未绝育母犬发情后精神差、多饮, text: 排查子宫蓄脓（闭锁型可能没有分泌物）。, id: pyometra }
+    - { title: 老年大型犬突然虚脱、黏膜苍白, text: 脾脏肿物破裂导致腹腔积血。, id: hsa }
+    - { title: 幼犬呕吐 + 血便 + 精神沉郁, text: 优先排除细小病毒，立即隔离。, id: parvo }
+    - { title: 软骨发育不良犬突发后肢瘫痪, text: 急性椎间盘脱出，检查深痛觉。, id: ivdd }
+    - { title: 误食毒物, text: 尽快就诊；猫的催吐方法与犬不同，必须由兽医操作。, id: null }

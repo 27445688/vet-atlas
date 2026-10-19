@@ -1,0 +1,28 @@
+id: mammaryTumor
+name: 乳腺肿瘤
+en: Mammary tumours
+system: reproductive
+species: [ dog, cat ]
+urgency: urgent
+order: 270
+structures: [ mammary, lymphNodes ]
+figure: { structures: [ mammary ] }
+summary: 未绝育母犬最常见的肿瘤之一，约一半为恶性；猫乳腺肿瘤 80% 以上为恶性，侵袭性强。
+risk: 未绝育或晚绝育的母犬母猫；使用过孕激素。
+signs:
+  - 乳腺内单个或多个结节
+  - 肿块破溃、红肿（炎性乳腺癌：皮肤弥漫性红肿热痛，预后极差）
+  - 晚期：咳嗽、呼吸困难（肺转移）
+dx:
+  - 细针抽吸主要用于排除其他肿瘤（如肥大细胞瘤），对乳腺肿瘤良恶性的判断有限
+  - 切除后做组织病理学检查
+  - 分期：胸部 X 线/CT，检查区域淋巴结（腋淋巴结、腹股沟淋巴结）
+tx:
+  - 手术切除（根据情况选择单个乳腺、区域或单侧乳腺链切除）
+  - 猫通常推荐更激进的单侧或双侧乳腺链切除
+  - 依据病理和分期决定是否化疗
+prognosis: 取决于组织类型、肿瘤大小和是否转移。猫肿瘤直径 >3 cm 时预后明显变差。
+tips:
+  - 猫在 6 月龄前绝育可显著降低乳腺癌风险（Overley 2005 报道降低约 91%）。犬绝育时机与乳腺肿瘤风险的关系，证据质量有争议（Beauvais 2012 系统综述），需结合其他健康因素个体化决策。
+sources: [ overley, beauvais, ettinger ]
+review: { status: pending, by: null, date: null }

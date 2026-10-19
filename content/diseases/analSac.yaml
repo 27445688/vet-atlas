@@ -1,0 +1,33 @@
+id: analSac
+name: 肛门囊疾病
+en: Anal sac disease
+system: digestive
+species: [ dog ]
+urgency: routine
+order: 40
+structures: [ analSacs ]
+figure: { structures: [ analSacs ] }
+epi:
+  - { sp: dog, rank: 5, pct: 4.8 }
+summary: 肛门囊分泌物排出不畅导致阻塞，可进一步发展为肛门囊炎、脓肿甚至破溃。另需警惕肛门囊腺癌。
+risk: 小型犬、软便或腹泻、肥胖、过敏性皮肤病。
+signs:
+  - 蹭屁股（拖行臀部）
+  - 舔咬肛周
+  - 肛门一侧肿胀、疼痛，脓肿破溃流脓
+  - 肛门囊腺癌可伴多饮多尿（高钙血症）、里急后重
+dx:
+  - 直肠指检：触诊囊的大小、内容物性状和有无肿块
+  - 分泌物性状评估（正常为棕色稀薄液体）
+  - 发现肿块时测血钙，并用腹部超声检查髂内侧淋巴结
+tx:
+  - 排空肛门囊（内挤法）
+  - 肛门囊炎：冲洗并局部给药
+  - 脓肿：切开引流并配合全身治疗
+  - 反复发作或肿瘤：肛门囊切除
+prognosis: 单纯阻塞预后好；肛门囊腺癌预后取决于分期。
+tips:
+  - 每次体检做直肠指检时顺带检查肛门囊，早期发现肿瘤。
+  - 反复阻塞要寻找原发病（便质、过敏、肥胖），不要只靠定期挤压。
+sources: [ vc_dog, msd ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,43 @@
+id: vetcompass-cat-2019
+source: vc_cat
+species: cat
+year: 2019
+n: 18249
+withDisorder: 12042
+precise:
+  - [ 牙周病, Periodontal disease, 15.2, 14.72, 15.76, periodontal ]
+  - [ 肥胖, Obesity, 11.6, 11.12, 12.06, obesity ]
+  - [ 牙齿疾病, Dental disease, 8.2, 7.84, 8.64, periodontal ]
+  - [ 指甲过长, Overgrown nail(s), 5.2, 4.91, 5.56, null ]
+  - [ 跳蚤感染, Flea infestation, 5.1, 4.76, 5.4, fleaAllergy ]
+  - [ 心杂音, Heart murmur, 4.4, 4.15, 4.75, hcm ]
+  - [ 体重下降, Weight loss, 3.8, 3.56, 4.12, null ]
+  - [ 呕吐, Vomiting, 3.2, 2.98, 3.49, acuteGE ]
+  - [ 脓肿, Abscess, 3.1, 2.89, 3.4, null ]
+  - [ 腹泻, Diarrhoea, 2.9, 2.62, 3.11, acuteGE ]
+  - [ 被毛问题, Haircoat disorder, 2.6, 2.39, 2.86, null ]
+  - [ 消瘦, Thin/underweight, 2.2, 1.97, 2.4, null ]
+  - [ 伤口, Wound, 2.1, 1.87, 2.29, null ]
+  - [ 甲状腺功能亢进, Hyperthyroidism, 1.9, 1.72, 2.13, hyperthyroidism ]
+  - [ 慢性肾病, Chronic kidney disease, 1.8, 1.64, 2.03, ckd ]
+  - [ 厌食, Anorexia, 1.7, 1.56, 1.94, null ]
+  - [ 结膜炎, Conjunctivitis, 1.6, 1.47, 1.85, null ]
+  - [ 未确诊, Disorder not diagnosed, 1.6, 1.39, 1.76, null ]
+  - [ 跳蚤叮咬过敏, Flea bite hypersensitivity, 1.5, 1.29, 1.64, fleaAllergy ]
+  - [ 骨关节炎, Osteoarthritis, 1.4, 1.22, 1.56, osteoarthritis ]
+grouped:
+  - [ 牙科疾病, Dental disorder, 21.2 ]
+  - [ 肥胖, Obesity, 11.6 ]
+  - [ 皮肤疾病, Skin disorder, 9.6 ]
+  - [ 肠病, Enteropathy, 8.5 ]
+  - [ 寄生虫感染, Parasite infestation, 6.3 ]
+  - [ 心脏病, Heart disease, 6 ]
+  - [ 外伤, Traumatic injury, 5.8 ]
+  - [ 爪/指甲问题, Claw/nail disorder, 5.8 ]
+  - [ 消瘦, Thin/underweight, 5.6 ]
+  - [ 眼科疾病, Ophthalmological disorder, 4.8 ]
+  - [ 肌肉骨骼疾病, Musculoskeletal disorder, 4.1 ]
+  - [ 泌尿系统疾病, Urinary system disorder, 3.3 ]
+  - [ 脓肿, Abscess, 3.2 ]
+  - [ 肾病, Kidney disease, 2.5 ]
+  - [ 内分泌疾病, Endocrine system disorder, 2.5 ]

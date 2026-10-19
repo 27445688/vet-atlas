@@ -1,0 +1,14 @@
+id: gluteals
+name: 臀肌群
+latin: Mm. glutei
+en: Gluteal muscles
+system: muscular
+order: 1010
+summary: 臀中肌最大，负责伸髋并外展后肢。
+dog: 髋关节发育不良犬的臀部肌肉常明显萎缩。
+cat: 猫的臀肌发达，提供跳跃的主要动力之一。
+clinical:
+  - 臀部肌注容易伤及坐骨神经，一般不推荐。
+diseases: [ hipDysplasia ]
+sources: [ millers ]
+review: { status: pending, by: null, date: null }

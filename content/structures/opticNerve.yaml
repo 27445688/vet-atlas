@@ -1,0 +1,14 @@
+id: opticNerve
+name: 视神经与视交叉
+latin: N. opticus (CN II); Chiasma opticum
+en: Optic nerve & chiasm
+system: nervous
+order: 860
+summary: 视神经从眼球后极出发，经视神经管入颅，在视交叉处部分纤维交叉到对侧（犬约 75%，猫约 65%）。
+dog: 突发失明伴瞳孔散大，需鉴别视网膜病变（如 SARDS）与视神经炎。
+cat: 高血压（常继发于慢性肾病或甲亢）可导致猫视网膜脱离和突然失明。
+clinical:
+  - 瞳孔对光反射由视神经传入、动眼神经传出，检查时要同时观察直接反射和间接反射。
+diseases: [ ckd, hyperthyroidism ]
+sources: [ ettinger, dyce ]
+review: { status: pending, by: null, date: null }

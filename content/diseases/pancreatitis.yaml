@@ -1,0 +1,30 @@
+id: pancreatitis
+name: 胰腺炎
+en: Pancreatitis
+system: digestive
+species: [ dog, cat ]
+urgency: urgent
+order: 280
+structures: [ pancreas, liver, smallIntestine ]
+figure: { structures: [ pancreas ] }
+summary: 胰腺发生炎症，消化酶在胰腺内过早激活。犬多为急性发作；猫多为慢性，常与胆管炎、炎性肠病同时出现（“三联炎”）。
+risk: 犬：高脂饮食或偷吃垃圾、肥胖、迷你雪纳瑞（高甘油三酯血症）、某些药物；猫：常为特发性。
+signs:
+  - 犬：呕吐、腹痛（“祈祷姿势”）、厌食、腹泻
+  - 猫：精神沉郁、食欲下降、体重下降，呕吐和腹痛不明显
+  - 重症：休克、弥散性血管内凝血、多器官衰竭
+dx:
+  - 特异性胰脂肪酶检测（Spec cPL/fPL 或快速检测）
+  - 腹部超声：胰腺肿大、回声降低，周围脂肪高回声
+  - 综合病史、症状和影像判断
+tx:
+  - 输液支持
+  - 充分镇痛（阿片类药物等）
+  - 止吐
+  - 尽早肠内营养（不再推荐长期禁食）
+  - 处理并发症
+prognosis: 轻症预后好；重症坏死性胰腺炎预后谨慎。
+tips:
+  - 猫的胰腺炎很“安静”，厌食的猫一定要把它列入鉴别诊断。
+sources: [ acvim_fpanc, ettinger ]
+review: { status: pending, by: null, date: null }

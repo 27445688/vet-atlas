@@ -1,0 +1,14 @@
+id: manus
+name: 前脚骨（腕骨、掌骨、指骨）
+latin: Ossa manus
+en: Manus (forepaw)
+system: skeletal
+order: 180
+summary: 犬猫都是趾行动物。前脚有 5 指，第 1 指（悬趾）短小，行走时不着地。
+dog: 悬趾的爪不易磨损，容易过长甚至长进肉垫。
+cat: 猫爪可伸缩。“去爪术”实际是截除第 3 指节骨，许多国家已禁止，不应作为常规手术。
+clinical:
+  - 指甲过长在 VetCompass 犬（5.52%）和猫（5.2%）精确诊断中都排进前五。
+diseases: []
+sources: [ vc_dog, vc_cat, dyce ]
+review: { status: pending, by: null, date: null }

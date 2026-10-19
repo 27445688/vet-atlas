@@ -1,0 +1,14 @@
+id: tympanicBulla
+name: 鼓泡（中耳）
+latin: Bulla tympanica
+en: Tympanic bulla
+system: sensory
+order: 930
+summary: 颅底的骨性泡状结构，内为鼓室（中耳），经咽鼓管与鼻咽相通。
+dog: 慢性外耳炎可蔓延为中耳炎；中耳炎可伴发面神经麻痹、霍纳综合征或前庭症状。
+cat: 猫的鼓泡被骨性隔板分为两个腔；鼻咽及中耳炎性息肉多见于年轻猫。
+clinical:
+  - CT 是评估鼓泡内积液和骨质改变的首选检查。
+diseases: [ otitisExterna ]
+sources: [ millers, ettinger ]
+review: { status: pending, by: null, date: null }

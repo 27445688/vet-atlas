@@ -1,0 +1,14 @@
+id: tibiaFibula
+name: 胫骨与腓骨
+latin: Tibia et fibula
+en: Tibia & fibula
+system: skeletal
+order: 220
+summary: 胫骨是小腿的主要承重骨；腓骨细长，位于外侧。胫骨近端的平台与股骨髁构成膝关节，关节内有前、后十字韧带和半月板。
+dog: 前十字韧带断裂时，胫骨相对股骨向前移位（前抽屉试验、胫骨推力试验阳性）。TPLO 手术通过改变胫骨平台角度来消除胫骨前推力。
+cat: 猫十字韧带断裂较少见，多与肥胖有关。
+clinical:
+  - 幼年动物急救时，若无法建立静脉通路，可经胫骨近端或股骨建立骨内输液通路。
+diseases: [ ccl, osteoarthritis ]
+sources: [ millers, msd ]
+review: { status: pending, by: null, date: null }

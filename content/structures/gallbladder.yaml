@@ -1,0 +1,14 @@
+id: gallbladder
+name: 胆囊
+latin: Vesica fellea
+en: Gallbladder
+system: digestive
+order: 370
+summary: 位于方叶与右内叶之间，储存并浓缩胆汁，经胆总管排入十二指肠。
+dog: 胆囊黏液囊肿多见于中老年犬（喜乐蒂、迷你雪纳瑞，或伴库欣、甲减），破裂后可引起胆汁性腹膜炎。
+cat: 猫可见双叶胆囊等先天变异，通常没有临床意义。
+clinical:
+  - 超声上呈“猕猴桃切面样”图像提示胆囊黏液囊肿。
+diseases: [ hepaticLipidosis ]
+sources: [ ettinger, msd ]
+review: { status: pending, by: null, date: null }

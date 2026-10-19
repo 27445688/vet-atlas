@@ -1,0 +1,14 @@
+id: coronary
+name: 冠状血管
+latin: Aa. et Vv. coronariae
+en: Coronary vessels
+system: cardiovascular
+order: 640
+summary: 左、右冠状动脉起自主动脉根部，沿冠状沟和室间沟分布，供应心肌；心大静脉等伴行，经冠状窦回流入右心房。
+dog: 犬为左冠状动脉优势型：左冠状动脉的旋支绕到心脏后面，延续为窦下室间支。
+cat: 猫心肌病时，心肌显著肥厚而毛细血管密度相对不足，可导致心肌缺血和纤维化。
+clinical:
+  - 犬猫很少发生人类那样的动脉粥样硬化性冠心病；但严重甲减或糖尿病的犬可出现动脉粥样硬化。
+diseases: [ hcm, mmvd ]
+sources: [ millers, ettinger ]
+review: { status: pending, by: null, date: null }

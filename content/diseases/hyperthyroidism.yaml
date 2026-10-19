@@ -1,0 +1,33 @@
+id: hyperthyroidism
+name: 猫甲状腺功能亢进
+en: Feline hyperthyroidism
+system: endocrine
+species: [ cat ]
+urgency: routine
+order: 100
+structures: [ thyroid, heart ]
+figure: { structures: [ thyroid ] }
+epi:
+  - { sp: cat, rank: 14, pct: 1.9 }
+summary: 甲状腺激素分泌过多，多由良性腺瘤样增生引起，约 70% 为双侧。老年猫最常见的内分泌病。
+risk: 中老年猫（通常 >8–10 岁）。
+signs:
+  - 食欲旺盛但体重下降
+  - 多饮多尿、呕吐、腹泻
+  - 活动过度、焦躁
+  - 心动过速、心杂音、奔马律
+  - 颈部可触及甲状腺结节
+dx:
+  - 血清总 T4 升高可确诊；临界值时加测游离 T4 或复查
+  - 同时评估肾功能、血压和心脏
+  - 核素扫描用于手术或放射碘治疗前定位
+tx:
+  - 抗甲状腺药物（甲巯咪唑/卡比马唑）
+  - 放射性碘治疗（多可根治，被视为金标准）
+  - 甲状腺切除术（注意保护甲状旁腺和喉返神经）
+  - 限碘处方粮
+prognosis: 治疗反应好。注意：甲亢控制后，原本被掩盖的慢性肾病可能显现出来。
+tips:
+  - 开始用药后按时复查 T4、肾功能和血常规（药物可能引起血细胞减少、面部瘙痒）。
+sources: [ aafp_thyroid, vc_cat ]
+review: { status: pending, by: null, date: null }

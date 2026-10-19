@@ -1,0 +1,15 @@
+id: quadriceps
+name: 股四头肌
+latin: M. quadriceps femoris
+en: Quadriceps femoris
+system: muscular
+order: 1020
+summary: 位于股前方，经髌骨和髌韧带止于胫骨结节，负责伸膝，由股神经支配。
+dog: 幼犬股骨骨折后若长期固定，可发生股四头肌挛缩，膝关节伸直强直。
+cat: 猫的股四头肌是常用肌注部位之一。
+clinical:
+  - 股前外侧是推荐的肌注部位之一。
+  - 敲击髌韧带引出膝反射，用来评估股神经和 L4–L6 节段。
+diseases: [ mpl, ccl ]
+sources: [ millers, msd ]
+review: { status: pending, by: null, date: null }

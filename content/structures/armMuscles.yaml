@@ -1,0 +1,14 @@
+id: armMuscles
+name: 臂部肌群（臂三头肌、臂二头肌）
+latin: M. triceps brachii; M. biceps brachii
+en: Arm muscles
+system: muscular
+order: 970
+summary: 臂三头肌位于臂后方，伸肘并支撑体重；臂二头肌位于臂前方，屈肘。
+dog: 臂二头肌腱鞘炎是中大型犬前肢跛行的原因之一。
+cat: 猫的臂三头肌也可作为肌注部位。
+clinical:
+  - 桡神经麻痹时臂三头肌无力，肘关节不能伸直负重。
+diseases: []
+sources: [ millers ]
+review: { status: pending, by: null, date: null }

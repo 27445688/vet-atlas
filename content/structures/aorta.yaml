@@ -1,0 +1,14 @@
+id: aorta
+name: 主动脉及分支
+latin: Aorta
+en: Aorta
+system: cardiovascular
+order: 250
+summary: 主动脉从左心室发出，主动脉弓向左背侧弯曲后沿胸椎、腰椎腹侧下行，约在第 6–7 腰椎处分出髂外动脉，供应后肢。
+dog: 大型犬（如纽芬兰犬、金毛）可见先天性主动脉瓣下狭窄。
+cat: 心肌病猫的左心房血栓脱落后，常栓塞在主动脉末端分叉处（“鞍状血栓”），表现为后肢突发瘫痪、冰冷、剧痛、股动脉搏动消失。
+clinical:
+  - 股动脉位于股内侧的股三角内，是触诊脉搏和动脉采血的常用部位。
+diseases: [ hcm ]
+sources: [ acvim_cm, millers ]
+review: { status: pending, by: null, date: null }

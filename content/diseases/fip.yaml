@@ -1,0 +1,31 @@
+id: fip
+name: 猫传染性腹膜炎
+en: Feline infectious peritonitis
+system: lymphatic
+species: [ cat ]
+urgency: urgent
+order: 380
+structures: [ abdominalWall, cerebrum, eye, kidneys, deepLymphNodes ]
+figure: { structures: [ deepLymphNodes, kidneys ] }
+summary: 猫冠状病毒在个体内突变后获得感染巨噬细胞的能力，引起免疫介导的血管炎。分为渗出型（湿性）和非渗出型（干性），可累及眼睛和神经系统。
+risk: 2 岁以下的幼猫和年轻猫、多猫环境、纯种猫、应激。
+signs:
+  - 抗生素治疗无效的持续发热
+  - 腹水或胸水（湿性）
+  - 体重下降、黄疸
+  - 眼部：葡萄膜炎、虹膜颜色改变
+  - 神经症状：共济失调、癫痫
+  - 腹腔淋巴结或肾脏肿大（干性）
+dx:
+  - 没有单一确诊试验，需综合判断（参见 2023 AAFP/EveryCat 诊断指南）
+  - 积液分析：高蛋白、低细胞，白蛋白/球蛋白比低
+  - 积液或组织的 RT-PCR，免疫细胞化学或免疫组化
+  - 血清：高球蛋白、低白/球比、淋巴细胞减少
+tx:
+  - 核苷类似物抗病毒药（如 GS-441524、瑞德西韦、莫努匹韦）显著改善了预后；合法性和产品质量因地区而异，需按当地法规使用
+  - 支持治疗：必要时引流积液、营养支持
+prognosis: 过去几乎全部致死；目前抗病毒治疗后多数猫可以缓解，神经型和眼型需要更高剂量和更长疗程。
+tips:
+  - 冠状病毒抗体阳性 ≠ FIP。多猫家庭里大多数猫都是抗体阳性。
+sources: [ fip_2023, ettinger ]
+review: { status: pending, by: null, date: null }

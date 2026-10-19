@@ -1,0 +1,14 @@
+id: liver
+name: 肝
+latin: Hepar
+en: Liver
+system: digestive
+order: 360
+summary: 体内最大的腺体，紧贴膈的后面，分为 6 叶：左外叶、左内叶、方叶、右内叶、右外叶和尾状叶（含尾状突和乳头突）。
+dog: 先天性门体分流多见于小型犬；慢性肝炎可与铜蓄积有关（如贝灵顿㹴、拉布拉多）。
+cat: 厌食的肥胖猫易发肝脂质沉积症。猫的胆总管与胰管多在进入十二指肠前汇合，因此胆管炎、胰腺炎和炎性肠病常同时出现（“三联炎”）。
+clinical:
+  - 猫肝脏中碱性磷酸酶（ALP）含量少、半衰期短，即使轻度升高也有临床意义。
+diseases: [ hepaticLipidosis, cushings, pancreatitis ]
+sources: [ millers, ettinger, acvim_fpanc ]
+review: { status: pending, by: null, date: null }

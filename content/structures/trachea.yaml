@@ -1,0 +1,14 @@
+id: trachea
+name: 气管与主支气管
+latin: Trachea et bronchi principales
+en: Trachea & bronchi
+system: respiratory
+order: 310
+summary: 由一串 C 形软骨环和背侧的气管肌构成，在心基部（约第 4–5 肋间）分为左、右主支气管。
+dog: 玩具犬（约克夏、博美、吉娃娃）易发气管塌陷，典型表现为“鹅叫样”咳嗽。
+cat: 猫哮喘（下呼吸道炎症）较常见，X 线片上可见支气管壁增厚。
+clinical:
+  - 气管插管的套囊不要过度充气，猫尤其要注意，否则可能造成气管撕裂。
+diseases: [ trachealCollapse, boas ]
+sources: [ millers, msd ]
+review: { status: pending, by: null, date: null }

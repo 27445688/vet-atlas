@@ -1,0 +1,14 @@
+id: spinalCord
+name: 脊髓
+latin: Medulla spinalis
+en: Spinal cord
+system: nervous
+order: 550
+summary: 位于椎管内。犬的脊髓一般止于第 6–7 腰椎附近，猫的更靠后，可延伸到荐椎；脊髓末端之后是马尾神经。
+dog: 胸腰段椎间盘突出压迫脊髓可导致后肢瘫痪；深痛觉是否存在是判断预后最关键的指标。
+cat: 因脊髓终止位置更靠后，猫做硬膜外麻醉时更容易误入蛛网膜下腔。
+clinical:
+  - 脊髓病变按四个节段定位：C1–C5、C6–T2、T3–L3、L4–S3，依据上运动神经元或下运动神经元体征来判断。
+diseases: [ ivdd ]
+sources: [ acvim_ivde, millers ]
+review: { status: pending, by: null, date: null }

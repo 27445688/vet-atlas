@@ -1,0 +1,15 @@
+id: testes
+name: 睾丸
+latin: Testis
+en: Testes
+system: reproductive
+sex: male
+order: 520
+summary: 位于阴囊内。犬的阴囊在两股之间、腹股沟后方；猫的阴囊紧贴在肛门下方。
+dog: 6 月龄时睾丸仍未降入阴囊，可判断为隐睾。隐睾的肿瘤和扭转风险较高，建议摘除。
+cat: 去势后，公猫尿液的气味和标记行为通常会明显减少。
+clinical:
+  - 体检时触诊确认两侧睾丸都在阴囊内，并检查大小、质地是否对称。
+diseases: []
+sources: [ dyce, msd ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,34 @@
+id: fleaAllergy
+name: 跳蚤感染与跳蚤过敏性皮炎
+en: Flea infestation & flea allergy dermatitis
+system: integument
+species: [ dog, cat ]
+urgency: routine
+order: 50
+structures: [ skin, caudal ]
+figure: { structures: [ caudal, sacrum ] }
+epi:
+  - { sp: dog, rank: 14, pct: 2.05 }
+  - { sp: cat, rank: 5, pct: 5.1 }
+summary: 猫栉首蚤（Ctenocephalides felis）同时寄生于犬和猫。对跳蚤唾液过敏的个体，即使只被少量跳蚤叮咬也会剧烈瘙痒。跳蚤还是犬复孔绦虫的中间宿主。
+risk: 未全年驱虫、多宠家庭、户外活动。
+signs:
+  - 犬：腰荐部和尾根背侧瘙痒、脱毛、丘疹，可继发脓皮病
+  - 猫：粟粒状皮炎、自损性脱毛、嗜酸性肉芽肿复合征
+  - 被毛中可见跳蚤或黑色的跳蚤粪便
+dx:
+  - 用跳蚤梳梳检
+  - 湿纸巾试验：跳蚤粪便在湿纸上化开呈红褐色
+  - 对驱虫治疗有反应，是最实用的诊断依据
+tx:
+  - 家中所有犬猫同时使用有效的杀成虫药物，并坚持全年驱虫
+  - 环境处理：吸尘并清洗垫子（环境中的卵、幼虫和蛹远多于宠物身上的成虫）
+  - 必要时短期控制瘙痒，并治疗继发感染
+  - 同时驱除复孔绦虫
+prognosis: 规范驱虫后预后良好。
+tips:
+  - ⚠️ 犬用的含氯菊酯滴剂对猫有剧毒，必须向主人强调不能给猫使用，也要避免猫接触刚用药的犬。
+  - 没看到跳蚤不代表没有跳蚤，猫很会舔掉它们。
+diff: 犬的病变集中在尾根和腰荐部；猫多表现为颈部、背部的粟粒状结痂。
+sources: [ vc_dog, vc_cat, msd ]
+review: { status: pending, by: null, date: null }

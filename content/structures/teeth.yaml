@@ -1,0 +1,16 @@
+id: teeth
+name: 牙齿
+latin: Dentes
+en: Teeth
+system: digestive
+order: 60
+summary: 犬猫为异形齿、二出齿。恒齿式：犬 2×(I3/3 C1/1 P4/4 M2/3) = 42 颗；猫 2×(I3/3 C1/1 P3/2 M1/1) = 30 颗。临床常用改良 Triadan 系统编号。
+dog: 乳齿 28 颗。裂齿（上颌第 4 前臼齿与下颌第 1 臼齿）是最大的颊齿；上颌第 4 前臼齿根尖周脓肿可表现为眼下方肿胀或破溃流脓。
+cat: 乳齿 26 颗。猫常见牙吸收和慢性龈口炎；牙周病在 VetCompass 2019 年数据中是猫最常见的精确诊断（15.2%）。
+clinical:
+  - 牙周病须在全身麻醉下做全面口腔评估与治疗（COHAT），包括逐牙探诊和口内 X 线片。
+  - 不推荐无麻醉洁牙：无法清理龈下菌斑，也无法评估牙周附着丧失。
+  - 恒齿萌出后仍滞留的乳齿应及时拔除。
+diseases: [ periodontal ]
+sources: [ wsava_dental, vc_dog, vc_cat, millers ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,14 @@
+id: diaphragm
+name: 膈
+latin: Diaphragma
+en: Diaphragm
+system: respiratory
+order: 330
+summary: 呈穹窿状，分隔胸腔和腹腔，是最主要的吸气肌。膈上有主动脉裂孔、食管裂孔和腔静脉孔。
+dog: 车祸等钝性外伤后可发生外伤性膈疝，腹腔器官进入胸腔，引起呼吸困难。
+cat: 猫的腹膜心包膈疝为先天性，很多是偶然发现的。
+clinical:
+  - 膈疝时听诊可发现心音低沉或胸部有肠音，需 X 线或超声确诊。
+diseases: []
+sources: [ millers, msd ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,14 @@
+id: crusMuscles
+name: 小腿肌群与跟腱
+latin: M. gastrocnemius; Tendo calcaneus communis; M. tibialis cranialis
+en: Crural muscles & Achilles tendon
+system: muscular
+order: 1040
+summary: 后方的腓肠肌和浅趾屈肌经跟腱止于跟结节，负责伸跗关节；前方的胫骨前肌负责屈跗关节。
+dog: 跟腱断裂或退行性病变会导致“跖行”站姿（跗关节下沉）。
+cat: 猫的跖行姿势更多见于糖尿病性神经病。
+clinical:
+  - 腓肠肌反射和屈肌反射用于评估坐骨神经及其胫神经分支。
+diseases: [ diabetes ]
+sources: [ millers, aaha_dm ]
+review: { status: pending, by: null, date: null }

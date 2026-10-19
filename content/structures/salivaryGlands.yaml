@@ -1,0 +1,14 @@
+id: salivaryGlands
+name: 唾液腺
+latin: Glandulae salivariae
+en: Salivary glands
+system: digestive
+order: 910
+summary: 犬猫有 4 对主要唾液腺：腮腺、下颌腺、舌下腺和颧腺；猫另有臼齿腺。
+dog: 唾液腺黏液囊肿（舌下囊肿或颈部肿胀）多由舌下腺或其导管损伤引起，需切除同侧下颌腺和舌下腺。
+cat: 猫的臼齿腺位于下颌臼齿舌侧的黏膜下。
+clinical:
+  - 下颌腺位于下颌角后方，触诊时容易与下颌淋巴结混淆：腺体更大、更靠后、质地均匀。
+diseases: []
+sources: [ millers, dyce ]
+review: { status: pending, by: null, date: null }
