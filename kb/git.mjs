@@ -1,5 +1,8 @@
 // "Last updated" dates and the data version both come from git, so nobody has to maintain them by hand.
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { parse } from 'yaml';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const git = (root, args) => execFileSync('git', ['-c', 'core.quotepath=false', ...args], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
@@ -30,9 +33,15 @@ export function contentVersion(root) {
   } catch { return 'local'; }
 }
 
-// Files whose content changed after their review was recorded. The review is "recorded" by the change
-// that touched the `review:` line; if a later change (a commit, or uncommitted edits) touched only other
-// lines, the reviewed text is no longer what the vet saw. Dates are not compared: a review is often
+// The `review` value of one version of a file, whatever its YAML style (one line or a block of
+// status/by/date lines); null when the file or the field is missing or does not parse.
+const reviewOf = (text) => {
+  try { return JSON.stringify(parse(text)?.review ?? null); } catch { return null; }
+};
+
+// Files whose content changed after their review was recorded. The review is "recorded" by the newest
+// change to the parsed `review` value; if a later change (a commit, or uncommitted edits) left that value
+// alone, the reviewed text is no longer what the vet saw. Dates are not compared: a review is often
 // committed a day or two after its review.date. Pass only the files whose review status is reviewed.
 export function reviewChanged(root, files) {
   const out = new Set();
@@ -40,10 +49,14 @@ export function reviewChanged(root, files) {
     try {
       const dirty = git(root, ['status', '--porcelain', '--', f]).trim();
       if (dirty.startsWith('??')) continue; // new file: written and reviewed together
-      if (dirty) { if (!git(root, ['diff', 'HEAD', '-G^review:', '--name-only', '--', f]).trim()) out.add(f); continue; }
-      const last = git(root, ['log', '-1', '--format=%H', '--', f]).trim();
-      const review = git(root, ['log', '-1', '--format=%H', '-G^review:', '--', f]).trim();
-      if (last && last !== review) out.add(f);
+      const at = (rev) => { try { return reviewOf(git(root, ['show', `${rev}:./${f}`])); } catch { return null; } };
+      if (dirty) { if (reviewOf(readFileSync(path.join(root, f), 'utf8')) === at('HEAD')) out.add(f); continue; }
+      const commits = git(root, ['log', '--format=%H', '--', f]).trim().split('\n').filter(Boolean); // newest first
+      const reviews = [];
+      const rv = (k) => (k in reviews ? reviews[k] : (reviews[k] = at(commits[k])));
+      let i = 0;
+      while (i + 1 < commits.length && rv(i) === rv(i + 1)) i++;
+      if (i > 0) out.add(f); // commits newer than the one that recorded the review
     } catch { /* not a git checkout: nothing to compare against */ }
   }
   return out;

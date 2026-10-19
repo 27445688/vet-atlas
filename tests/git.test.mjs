@@ -52,3 +52,25 @@ test('reviewChanged：只有审核那次提交之后又改过内容，才算“�
   await writeFile(path.join(dir, 'content/b.yaml'), 'id: b\nname: 再改\n' + rv('2026-01-03'));
   assert.deepEqual([...reviewChanged(dir, ['content/a.yaml', 'content/b.yaml'])], ['content/a.yaml']);
 });
+
+test('reviewChanged：多行写法的 review（status/by/date 各占一行）同样适用', async () => {
+  const { dir, git } = await repo();
+  const f = 'content/a.yaml', file = path.join(dir, f);
+  const block = (status, by, date) => `review:\n  status: ${status}\n  by: ${by}\n  date: ${date}\n`;
+  await writeFile(file, 'id: a\nname: 原文\n' + block('pending', 'null', 'null'));
+  git('commit', '-qam', 'pending');
+  // 只改审核信息（review: 这一行本身没变）→ 不算
+  await writeFile(file, 'id: a\nname: 原文\n' + block('reviewed', 'X', '2026-11-02'));
+  git('commit', '-qam', 'review');
+  assert.deepEqual([...reviewChanged(dir, [f])], []);
+  // 审核后改了内容 → 算（未提交时也算）
+  await writeFile(file, 'id: a\nname: 改过\n' + block('reviewed', 'X', '2026-11-02'));
+  assert.deepEqual([...reviewChanged(dir, [f])], [f]);
+  git('commit', '-qam', 'edit');
+  assert.deepEqual([...reviewChanged(dir, [f])], [f]);
+  // 重新审核（改日期）→ 未提交和提交后都不再算
+  await writeFile(file, 'id: a\nname: 改过\n' + block('reviewed', 'X', '2026-11-09'));
+  assert.deepEqual([...reviewChanged(dir, [f])], []);
+  git('commit', '-qam', 're-review');
+  assert.deepEqual([...reviewChanged(dir, [f])], []);
+});
