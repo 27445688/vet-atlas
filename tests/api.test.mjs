@@ -175,3 +175,26 @@ test('搜索：完整病名或器官名排在最前并标记 exact；摘要里�
   const snips = t.groups.flatMap((g) => g.items.map((i) => i.snippet ?? '')).join('\n');
   assert.ok(!/tritrichomonas/.test(snips), snips);
 });
+
+test('搜索：犬/狗/猫按物种筛选而不是当作字面文字；同一档内按相关度排序，主要疾病排在前面', async () => {
+  const species = new Map((await get('/api/list/disease', realDb)).items.map((d) => [d.id, d.species]));
+  const diseases = async (q) => (await get(`/api/search?q=${encodeURIComponent(q)}`, realDb)).groups.find((g) => g.type === 'disease')?.items.map((i) => i.id) ?? [];
+  for (const q of ['犬 呕吐', '狗 呕吐', '猫 腹泻', '猫腹泻']) {
+    const ids = await diseases(q);
+    assert.ok(ids.slice(0, 3).includes('acuteGE'), `${q}: ${ids.join()}`);
+  }
+  for (const q of ['犬 呕吐', '狗 呕吐', '狗呕吐']) {
+    const ids = await diseases(q);
+    const catOnly = ids.filter((id) => !species.get(id).includes('dog'));
+    assert.deepEqual(catOnly, [], `${q}: ${catOnly.join()}`);
+  }
+  const cats = await diseases('猫 腹泻');
+  assert.deepEqual(cats.filter((id) => !species.get(id).includes('cat')), []);
+  // A species word that starts a short name is part of the name; the whole query still decides "exact".
+  const fpv = (await get(`/api/search?q=${encodeURIComponent('猫瘟')}`, realDb)).groups[0].items[0];
+  assert.equal(fpv.id, 'panleukopenia'); assert.equal(fpv.exact, true);
+  const asthma = (await get(`/api/search?q=${encodeURIComponent('猫哮喘')}`, realDb)).groups[0].items[0];
+  assert.equal(asthma.id, 'felineAsthma'); assert.equal(asthma.exact, true);
+  // Reference blocks have no species and stay in the results.
+  assert.ok(hit(await get(`/api/search?q=${encodeURIComponent('犬 心率')}`, realDb), 'vitals'));
+});

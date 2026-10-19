@@ -178,11 +178,32 @@ const LIKE_MAX_BYTES = 50;
 const likeFits = (t) => new TextEncoder().encode(likeArg(t)).length <= LIKE_MAX_BYTES;
 const PER_GROUP = 20;
 
+// 犬/狗/猫 in a search pick a species instead of matching as text: "犬 呕吐" must find 急性呕吐与腹泻,
+// whose text never says 犬. A species character that starts a longer word (猫腹泻, 猫哮喘) is split
+// off; two-character names (猫瘟, 犬瘟) stay whole. A query of species words alone matches the word.
+const SPECIES = { 犬: 'dog', 狗: 'dog', 猫: 'cat' };
+const SPECIES_WORD = { dog: '犬', cat: '猫' };
+export function splitSpecies(q) {
+  const species = new Set();
+  const words = String(q ?? '').split(/\s+/).map((w) => {
+    let n = normalize(w), s = w.normalize('NFKC');
+    if (n && [...n].every((ch) => SPECIES[ch])) { for (const ch of n) species.add(SPECIES[ch]); return ''; }
+    while (n.length >= 3 && SPECIES[n[0]]) { species.add(SPECIES[n[0]]); s = s.replace(n[0], ''); n = n.slice(1); }
+    return s;
+  }).filter((w) => normalize(w));
+  const text = words.length ? words.join(' ') : [...species].map((sp) => SPECIES_WORD[sp]).join(' ');
+  return { text, species: [...species] };
+}
+// Entries without a species (reference blocks) suit every species.
+const suits = (row, species) => !species.length || !row?.species || parse(row.species, []).some((s) => species.includes(s));
+
 async function search(db, q) {
-  const ts = terms(q);
+  const { text, species } = splitSpecies(q);
+  const ts = terms(text);
   if (!ts.length) return json({ q, groups: [] });
-  const where = ts.map(() => "search_text LIKE ? ESCAPE '\\'").join(' AND ');
-  const rows = ts.every(likeFits) ? await all(db, `SELECT ${ENTRY_COLS} FROM entries WHERE ${where}`, ...ts.map(likeArg)) : [];
+  const where = [...ts.map(() => "search_text LIKE ? ESCAPE '\\'"), ...(species.length ? [`(species IS NULL OR ${species.map(() => 'species LIKE ?').join(' OR ')})`] : [])].join(' AND ');
+  const args = [...ts.map(likeArg), ...species.map((s) => `%"${s}"%`)];
+  const rows = ts.every(likeFits) ? await all(db, `SELECT ${ENTRY_COLS} FROM entries WHERE ${where}`, ...args) : [];
   const nq = normalize(q);
   const rank = (r) => {
     const has = (s) => ts.every((t) => normalize(s).includes(t));
@@ -193,13 +214,17 @@ async function search(db, q) {
     if (has(stripMarkup(r.summary ?? ''))) return 2;
     return 3;
   };
-  const ranked = rows.map((r) => ({ r, k: rank(r) })).sort((x, y) => x.k - y.k || x.r.ord - y.r.ord);
-  // A sentence ("3 岁公猫一天多次蹲猫砂盆") rarely has every word in one entry: top up by relevance.
   const { index, rows: byId } = await entryIndex(db);
   const nameOf = (id) => byId.get(id)?.name;
+  const weight = (id) => (suits(byId.get(id), species) ? 1 : 0);
+  // Within a tier the more relevant entry leads (the main disease, not whichever has the lowest order).
+  const score = new Map(index.search(text, { limit: 1000, weight }).map((h) => [h.id, h.score]));
+  const rel = (r) => score.get(r.id) ?? 0;
+  const ranked = rows.map((r) => ({ r, k: rank(r) })).sort((x, y) => x.k - y.k || rel(y.r) - rel(x.r) || x.r.ord - y.r.ord);
+  // A sentence ("3 岁公猫一天多次蹲猫砂盆") rarely has every word in one entry: top up by relevance.
   if (rows.length < 3) {
     const have = new Set(rows.map((r) => r.id));
-    for (const h of index.search(q, { limit: 12 })) if (!have.has(h.id)) ranked.push({ r: byId.get(h.id), k: 4 });
+    for (const h of index.search(text, { limit: 12, weight })) if (!have.has(h.id)) ranked.push({ r: byId.get(h.id), k: 4 });
   }
   // Groups follow their best match (a name hit beats body hits elsewhere); ties keep TYPES order.
   const best = (type) => Math.min(...ranked.filter(({ r }) => r.type === type).map(({ k }) => k), 9);
