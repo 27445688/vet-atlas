@@ -60,13 +60,14 @@ test('审核后修改标记与最后更新日期', async () => {
   assert.deepEqual(r, { updated_at: '2026-10-19', changed_after_review: 1, reviewed_by: '张医生' });
 });
 
-test('真实 content/ 全量生成：条目数与流行病学行数正确', async () => {
-  const db = await dbOf(await loadContent('content'));
+test('真实 content/ 全量生成：每个内容文件都成为一行', async () => {
+  const c = await loadContent('content');
+  const db = await dbOf(c);
   const n = async (q) => (await db.prepare(q).first()).n;
-  assert.equal(await n("SELECT count(*) n FROM entries WHERE type='structure'"), 104);
-  assert.equal(await n("SELECT count(*) n FROM entries WHERE type='disease'"), 40);
-  assert.equal(await n("SELECT count(*) n FROM entries WHERE type='reference'"), 10);
-  assert.equal(await n("SELECT count(*) n FROM sources"), 32);
+  assert.equal(await n("SELECT count(*) n FROM entries WHERE type='structure'"), 104); // fixed by the 3D models
+  assert.equal(await n("SELECT count(*) n FROM entries WHERE type='disease'"), c.diseases.length);
+  assert.equal(await n("SELECT count(*) n FROM entries WHERE type='reference'"), c.reference.length);
+  assert.equal(await n("SELECT count(*) n FROM sources"), c.sources.length);
   assert.equal(await n("SELECT count(*) n FROM epi_compare"), 10);
 });
 
