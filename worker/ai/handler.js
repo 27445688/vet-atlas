@@ -11,6 +11,7 @@ const MAX_CHARS = 2000, MAX_ANSWER = 4000, MAX_HISTORY = 12;
 const MESSAGES = {
   auth: 'AI 服务拒绝了访问：密钥无效或已过期，或这个模型需要开通付费。可以换一个模型试试。',
   busy: 'AI 服务暂时繁忙，请稍等片刻再试。',
+  quota: '这个模型在服务商那边还没有可用额度（可能需要开通付费），请先换一个模型。',
   bad_request: 'AI 服务没有接受这次请求，换个说法再试试。',
   upstream: 'AI 服务暂时不可用，请稍后再试。',
   interrupted: '回答中途断开了，可以重试。',

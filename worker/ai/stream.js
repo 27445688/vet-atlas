@@ -25,7 +25,9 @@ export async function* streamChat({ baseUrl, key, model, messages, extra = {}, f
       try { const j = JSON.parse(text), e = Array.isArray(j) ? j[0] : j; detail = e?.error?.message ?? e?.message ?? text; } catch { detail = text; }
     } catch { /* no body */ }
     detail = String(detail).slice(0, 300);
-    throw new AiError(codeOf(res.status), detail, res.status);
+    // 429 can mean "slow down" or "this project has no quota for the model" (e.g. a paid-only model on a free key).
+    const code = res.status === 429 && /quota|billing/i.test(detail) ? 'quota' : codeOf(res.status);
+    throw new AiError(code, detail, res.status);
   }
   const reader = res.body.getReader(), dec = new TextDecoder();
   let buf = '', thinking = false, finished = false;

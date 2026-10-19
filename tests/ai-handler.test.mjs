@@ -130,6 +130,12 @@ test('上游出错时只记录错误码、状态和服务商的说明，不记�
     await (await handleAi(post(ask('秘密病例内容')), { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl })).text();
   } finally { console.error = orig; }
   const line = logs.join('\n');
-  assert.ok(line.includes('busy') && line.includes('429') && line.includes('Quota exceeded'), line);
+  assert.ok(line.includes('quota') && line.includes('429') && line.includes('Quota exceeded'), line);
   assert.ok(!line.includes('秘密病例内容') && !line.includes(SECRET));
+});
+
+test('额度不足时提示开通付费或换模型', async () => {
+  const fetchImpl = async () => new Response('[{"error":{"message":"You exceeded your current quota, please check your plan and billing details."}}]', { status: 429 });
+  const evs = events(await (await handleAi(post(ask('猫呕吐')), { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl })).text());
+  assert.equal(evs.at(-1).data.code, 'quota'); assert.match(evs.at(-1).data.message, /付费|额度/);
 });
