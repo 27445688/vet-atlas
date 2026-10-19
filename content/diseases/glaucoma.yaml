@@ -1,0 +1,32 @@
+id: glaucoma
+name: 青光眼
+en: Glaucoma
+system: sensory
+species: [ dog, cat ]
+urgency: emergency
+order: 650
+aliases: [ 眼压高, 眼球增大, 牛眼 ]
+structures: [ eye, opticNerve ]
+figure: { structures: [ eye, opticNerve ] }
+summary: 房水外流受阻导致眼压升高，损伤视网膜和视神经，可在短时间内造成不可逆的失明。犬多见原发性（遗传性房角异常）和继发性（葡萄膜炎、晶状体脱位、肿瘤等）；急性原发性青光眼属眼科急症。[@gelatt]
+risk: 可卡、巴吉度、柴犬、哈士奇、萨摩耶等品种易患原发性青光眼；㹴类易发晶状体脱位。[@gelatt]
+signs:
+  - 眼睛发红（巩膜血管充血）[@gelatt]
+  - 角膜水肿，发蓝发白[@gelatt]
+  - 瞳孔散大，对光反射迟钝或消失[@gelatt]
+  - 眼痛：眯眼、流泪、精神沉郁[@gelatt]
+  - 慢性：眼球增大、失明[@gelatt]
+dx:
+  - 眼压计测量眼压（犬猫正常约 10–25 mmHg），眼压升高并有相应体征时可诊断[@gelatt]
+  - 检查另一只眼：原发性青光眼常双眼先后发病[@gelatt]
+  - 查找继发原因[@gelatt]
+tx:
+  - 急性期立即用药降低眼压（具体药物与剂量按处方集），并尽快转诊眼科[@gelatt]
+  - 保视力手术，或已失明且疼痛时摘除眼球、植入义眼[@gelatt]
+  - 原发性病例对另一只眼做预防性治疗[@gelatt]
+prognosis: 急性期眼压未能及时降下来，视力往往难以保住；长期控制困难。[@gelatt]
+tips:
+  - “红眼”必须测眼压：葡萄膜炎眼压低，青光眼眼压高，治疗方向相反[@gelatt]
+diff: 猫的青光眼多继发于慢性葡萄膜炎或眼内肿瘤，起病常很隐匿。[@gelatt]
+sources: [ gelatt, msd ]
+review: { status: pending, by: null, date: null }

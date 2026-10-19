@@ -1,0 +1,26 @@
+id: cherryEye
+name: 第三眼睑腺脱出
+en: Prolapsed gland of the third eyelid (cherry eye)
+system: sensory
+species: [ dog ]
+urgency: routine
+order: 670
+aliases: [ 樱桃眼, 第三眼睑腺脱垂, 瞬膜腺脱出 ]
+structures: [ eye ]
+figure: { structures: [ eye ] }
+summary: 第三眼睑腺体从正常位置翻出，在内眼角形成红色肿块，多见于幼犬。这个腺体提供相当一部分泪液。[@gelatt]
+risk: 斗牛犬、可卡、比格、沙皮等品种；2 岁以下。[@gelatt]
+signs:
+  - 内眼角红色、圆形的肿物[@gelatt]
+  - 可伴结膜炎和分泌物增多[@gelatt]
+dx:
+  - 根据外观即可诊断[@gelatt]
+tx:
+  - 手术把腺体复位（包埋法或锚定法）[@gelatt]
+  - 不要切除腺体，切除会显著增加日后干眼症的风险[@gelatt]
+prognosis: 复位手术效果好，少数需要再次手术。[@gelatt]
+tips:
+  - 和主人讲清楚“复位而不是切除”的原因：保护泪液分泌，预防干眼症[@gelatt]
+diff: 猫少见。[@gelatt]
+sources: [ gelatt ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,30 @@
+id: eosinophilicGranuloma
+name: 猫嗜酸性肉芽肿复合征
+en: Feline eosinophilic granuloma complex
+system: integument
+species: [ cat ]
+urgency: routine
+order: 590
+aliases: [ 嗜酸性肉芽肿, 无痛性溃疡, 侵蚀性溃疡, 嗜酸性斑块, 线状肉芽肿, 唇溃疡 ]
+structures: [ skin, tongue ]
+figure: { structures: [ skin ] }
+summary: 猫的一组皮肤和口腔反应模式，包括无痛性（侵蚀性）溃疡、嗜酸性斑块和嗜酸性肉芽肿，大多继发于跳蚤、食物或环境过敏。[@msd]
+risk: 跳蚤过敏、食物不良反应、环境过敏。[@msd]
+signs:
+  - 上唇边缘界限清楚的溃疡，通常不痛不痒（无痛性溃疡）[@msd]
+  - 腹部、大腿内侧隆起、湿润、剧痒的斑块（嗜酸性斑块）[@msd]
+  - 大腿后侧线状隆起，或口腔内、下颌的结节（嗜酸性肉芽肿）[@msd]
+dx:
+  - 典型外观加细胞学见嗜酸性粒细胞[@msd]
+  - 不典型或治疗无效时活检，与鳞状细胞癌等鉴别[@msd]
+  - 查找潜在过敏原：严格防跳蚤、排除饮食试验[@msd]
+tx:
+  - 治疗潜在过敏，严格防治跳蚤[@msd]
+  - 常需抗炎药物控制病变（具体药物与剂量按处方集）[@msd]
+  - 继发感染时一并处理[@msd]
+prognosis: 找到并控制过敏原时预后好，否则容易复发。[@msd]
+tips:
+  - 唇部溃疡久治不愈一定要活检，排除鳞状细胞癌[@msd]
+diff: 主要见于猫；犬偶见嗜酸性肉芽肿，多在西伯利亚雪橇犬的口腔。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

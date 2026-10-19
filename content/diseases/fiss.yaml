@@ -1,0 +1,26 @@
+id: fiss
+name: 猫注射部位肉瘤
+en: Feline injection-site sarcoma
+system: integument
+species: [ cat ]
+urgency: urgent
+order: 610
+aliases: [ FISS, 注射部位肉瘤, 疫苗肉瘤, 疫苗相关肉瘤 ]
+structures: [ skin, epaxial ]
+figure: { structures: [ skin, epaxial ] }
+summary: 发生在注射部位（疫苗和其他药物注射均可）的恶性间叶性肿瘤，局部浸润性很强，切除后容易复发。[@abcd_fiss]
+risk: 在肩胛间区等难以完整切除的部位注射；反复注射。[@abcd_fiss]
+signs:
+  - 注射部位持续存在或逐渐增大的硬质肿块[@abcd_fiss]
+dx:
+  - 按“3-2-1 原则”提高警惕：注射后肿块持续超过 3 个月、直径大于 2 cm，或注射 1 个月后仍在增大，应做切取活检（不建议只做细针穿刺）[@abcd_fiss]
+  - 术前用 CT 评估肿瘤范围[@abcd_fiss]
+tx:
+  - 由有经验的外科医生做根治性大范围切除（侧缘数厘米、深部至少包括一层筋膜），常需结合放疗[@abcd_fiss]
+prognosis: 第一次手术的切除范围决定预后；复发后再手术更难。[@abcd_fiss]
+tips:
+  - 疫苗注射避开肩胛间区，按指南选择四肢远端或尾部，并在病历中记录注射部位和产品[@wsava_vacc]
+  - 注射后出现的肿块要记录大小并随访[@abcd_fiss]
+diff: 仅见于猫。[@abcd_fiss]
+sources: [ abcd_fiss, wsava_vacc ]
+review: { status: pending, by: null, date: null }

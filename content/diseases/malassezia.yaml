@@ -1,0 +1,31 @@
+id: malassezia
+name: 马拉色菌皮炎
+en: Malassezia dermatitis
+system: integument
+species: [ dog, cat ]
+urgency: routine
+order: 570
+aliases: [ 马拉色菌, 酵母菌感染, 皮屑芽孢菌 ]
+structures: [ skin, earCanal ]
+figure: { structures: [ skin ] }
+summary: 厚皮马拉色菌是犬猫皮肤和耳道的正常酵母菌，在过敏、皮脂分泌异常等情况下过度增殖，引起瘙痒性皮炎和外耳炎。[@msd]
+risk: 特应性皮炎、食物不良反应、内分泌病；皮肤褶皱多或皮肤油腻的品种（如西高地白㹴、巴吉度、西施）。[@msd]
+signs:
+  - 瘙痒[@msd]
+  - 皮肤油腻、有异味，伴红斑、鳞屑[@msd]
+  - 慢性病例色素沉着、皮肤增厚（苔藓样变）[@msd]
+  - 好发于腋下、腹股沟、趾间、颈腹侧和耳道[@msd]
+dx:
+  - 胶带粘贴或压片细胞学见大量花生形或雪人形酵母菌[@msd]
+  - 正常皮肤也可有少量，需结合临床表现判断[@msd]
+tx:
+  - 局部抗真菌香波和制剂[@msd]
+  - 病变广泛时全身使用抗真菌药（具体药物与剂量按处方集）[@msd]
+  - 控制原发病[@msd]
+prognosis: 容易复发，长期效果取决于原发病的控制。[@msd]
+tips:
+  - 皮肤病例常规做胶带细胞学，同时看细菌和酵母菌[@msd]
+  - 反复舔咬趾间、趾间发红发褐的犬，常有马拉色菌参与[@msd]
+diff: 猫较少见，可能与 FIV/FeLV、糖尿病、肿瘤等全身性疾病有关。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

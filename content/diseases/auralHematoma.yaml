@@ -1,0 +1,28 @@
+id: auralHematoma
+name: 耳血肿
+en: Aural hematoma
+system: sensory
+species: [ dog, cat ]
+urgency: routine
+order: 620
+aliases: [ 耳廓血肿, 耳朵肿, 耳朵鼓包 ]
+structures: [ earCanal ]
+figure: { structures: [ earCanal ] }
+summary: 耳廓软骨层之间血管破裂出血形成的积血肿胀，多因剧烈甩头、抓耳引起，背后常有外耳炎或其他原因的耳部瘙痒。[@msd]
+risk: 外耳炎、耳螨、过敏；垂耳犬。[@msd]
+signs:
+  - 耳廓内侧突然出现柔软、有波动感的肿胀[@msd]
+  - 耳廓下垂或变厚[@msd]
+  - 甩头、抓耳[@msd]
+dx:
+  - 根据典型外观即可诊断，穿刺为血样液体[@msd]
+  - 同时检查耳道，查找原因[@msd]
+tx:
+  - 引流（穿刺抽吸、放置引流管或手术切开缝合），防止复发和瘢痕挛缩[@msd]
+  - 治疗原发的耳病[@msd]
+prognosis: 及时处理预后良好；不处理会机化变形，形成“菜花耳”。[@msd]
+tips:
+  - 一定要检查耳道——不治外耳炎，血肿很容易复发[@msd]
+diff: 犬猫均可发生，犬更常见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,29 @@
+id: toothResorption
+name: 猫牙吸收
+en: Feline tooth resorption
+system: digestive
+species: [ cat ]
+urgency: routine
+order: 690
+aliases: [ 牙吸收, FORL, 破牙细胞吸收病变, 牙颈部病变 ]
+structures: [ teeth ]
+figure: { structures: [ teeth ] }
+summary: 牙齿硬组织被破牙细胞逐渐吸收破坏的疼痛性疾病，在成年猫中非常常见，原因不明。[@wsava_dental]
+risk: 年龄增长。[@wsava_dental]
+signs:
+  - 牙龈线附近牙齿缺损，常被增生的牙龈覆盖[@wsava_dental]
+  - 进食时下颌颤抖、掉食、偏侧咀嚼[@wsava_dental]
+  - 探针碰到病变处时下颌抽动[@wsava_dental]
+dx:
+  - 全麻下逐颗牙探诊[@wsava_dental]
+  - 口内 X 线片是诊断和分型（1 型、2 型）所必需的[@wsava_dental]
+tx:
+  - 有症状的牙齿通常需要拔除[@wsava_dental]
+  - 2 型（牙根已被骨替代）可做冠截除，1 型需完整拔除[@wsava_dental]
+prognosis: 拔除受累牙后疼痛消除，但其他牙齿可能陆续发病，需要定期复查。[@wsava_dental]
+tips:
+  - 猫“吃饭掉粮、歪头嚼”要想到牙吸收[@wsava_dental]
+  - 补牙会失败，不建议修补[@wsava_dental]
+diff: 犬也会发生牙吸收，但比猫少见得多。[@wsava_dental]
+sources: [ wsava_dental, msd ]
+review: { status: pending, by: null, date: null }

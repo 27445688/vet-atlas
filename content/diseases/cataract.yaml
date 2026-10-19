@@ -1,0 +1,28 @@
+id: cataract
+name: 白内障
+en: Cataract
+system: sensory
+species: [ dog, cat ]
+urgency: routine
+order: 660
+aliases: [ 晶状体混浊, 眼睛发白, 糖尿病白内障 ]
+structures: [ eye ]
+figure: { structures: [ eye ] }
+summary: 晶状体失去透明而混浊，导致视力下降甚至失明。犬常见遗传性和糖尿病性白内障；需与老年犬正常的晶状体核硬化区分。[@gelatt]
+risk: 遗传易感品种（贵宾、可卡、比熊、约克夏等）；糖尿病（多数糖尿病犬在确诊后一年内出现白内障）；眼内炎症。[@gelatt]
+signs:
+  - 瞳孔区发白或灰白[@gelatt]
+  - 视力下降：撞东西、夜里不敢走[@gelatt]
+  - 可继发葡萄膜炎：眼红、疼痛[@gelatt]
+dx:
+  - 散瞳后用裂隙灯或检眼镜检查，区分白内障与核硬化（核硬化时仍能看到眼底反光）[@gelatt]
+  - 术前做视网膜电图和眼部超声，评估视网膜[@gelatt]
+tx:
+  - 唯一有效的治疗是手术：超声乳化摘除晶状体并植入人工晶状体[@gelatt]
+  - 不手术的病例要控制晶状体诱发的葡萄膜炎，预防继发青光眼[@gelatt]
+prognosis: 视网膜功能正常的病例，术后视力恢复良好。[@gelatt]
+tips:
+  - 犬糖尿病确诊时就要提醒主人白内障的风险[@gelatt]
+diff: 猫的白内障较少见，多继发于慢性葡萄膜炎。[@gelatt]
+sources: [ gelatt ]
+review: { status: pending, by: null, date: null }

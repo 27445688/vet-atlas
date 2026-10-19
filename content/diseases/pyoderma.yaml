@@ -1,0 +1,32 @@
+id: pyoderma
+name: 浅表脓皮病
+en: Superficial bacterial folliculitis (pyoderma)
+system: integument
+species: [ dog ]
+urgency: routine
+order: 560
+aliases: [ 脓皮病, 细菌性毛囊炎, 皮肤细菌感染, SBF ]
+structures: [ skin ]
+figure: { structures: [ skin ] }
+summary: 犬最常见的细菌性皮肤病，多由伪中间型葡萄球菌引起，几乎总是继发于其他问题（过敏、内分泌病、寄生虫、皮肤屏障受损）。[@iscaid_pyoderma]
+risk: 特应性皮炎、跳蚤过敏、食物不良反应、甲状腺功能减退、库欣综合征、皮肤褶皱。[@iscaid_pyoderma]
+signs:
+  - 丘疹、脓疱[@iscaid_pyoderma]
+  - 表皮环：边缘脱屑、中央色素沉着的圆形病变[@iscaid_pyoderma]
+  - 斑片状脱毛，短毛犬被毛呈“虫蛀样”[@iscaid_pyoderma]
+  - 瘙痒程度不一[@msd]
+dx:
+  - 皮肤细胞学（胶带粘贴或压片）见球菌和中性粒细胞[@iscaid_pyoderma]
+  - 反复发作、治疗无效、细胞学见杆菌或有耐药风险时，做细菌培养和药敏[@iscaid_pyoderma]
+  - 同时查找并确认原发病[@iscaid_pyoderma]
+tx:
+  - 局部治疗（如含氯己定的香波或制剂）是首选，很多病例单靠局部治疗即可痊愈[@iscaid_pyoderma]
+  - 病变广泛或局部治疗无效时全身使用抗菌药，按指南选择并足疗程（具体药物与剂量按处方集）[@iscaid_pyoderma]
+  - 控制原发病，否则停药后会反复[@iscaid_pyoderma]
+prognosis: 原发病控制良好时预后好；耐甲氧西林葡萄球菌感染需依据药敏结果治疗。[@iscaid_pyoderma]
+tips:
+  - 先做细胞学再用药，不要凭外观直接开抗菌药[@iscaid_pyoderma]
+  - 主人常问“为什么停药又复发”——答案通常是原发病没控制住[@iscaid_pyoderma]
+diff: 猫的细菌性脓皮病少见，多继发于其他皮肤病。[@msd]
+sources: [ iscaid_pyoderma, msd ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,30 @@
+id: otitisMedia
+name: 中耳炎与内耳炎
+en: Otitis media and interna
+system: sensory
+species: [ dog, cat ]
+urgency: urgent
+order: 630
+aliases: [ 中耳炎, 内耳炎, 鼓泡炎, 歪头 ]
+structures: [ tympanicBulla, facialNerve, earCanal ]
+figure: { structures: [ tympanicBulla, facialNerve ] }
+summary: 中耳（鼓泡）的炎症，犬多由慢性外耳炎蔓延而来，猫常与鼻咽或中耳炎性息肉、上呼吸道感染有关；累及内耳时出现前庭症状。[@msd]
+risk: 慢性或反复外耳炎、鼓膜破裂；猫的鼻咽息肉。[@msd]
+signs:
+  - 耳痛、甩头、头倾斜[@msd]
+  - 面神经麻痹：眨眼不全、口角下垂[@msd]
+  - 霍纳综合征：瞳孔缩小、第三眼睑突出、上眼睑下垂[@msd]
+  - 内耳受累：转圈、眼球震颤、共济失调[@msd]
+dx:
+  - 镇静或麻醉下用检耳镜检查鼓膜[@msd]
+  - CT 是评估鼓泡的首选影像[@msd]
+  - 必要时鼓膜切开取样做细胞学和培养[@msd]
+tx:
+  - 依据培养结果全身用药，并冲洗清洁[@msd]
+  - 严重或反复时手术（如全耳道切除加鼓泡截骨术、腹侧鼓泡截骨术）[@msd]
+prognosis: 多数可控制；面神经麻痹或前庭症状可能部分残留。[@msd]
+tips:
+  - 外耳炎伴神经症状，要想到中耳或内耳受累，避免使用可能有耳毒性的耳药[@msd]
+diff: 猫的中耳炎常与炎性息肉有关，需手术切除息肉。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

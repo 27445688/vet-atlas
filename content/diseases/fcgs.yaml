@@ -1,0 +1,31 @@
+id: fcgs
+name: 猫慢性龈口炎
+en: Feline chronic gingivostomatitis
+system: digestive
+species: [ cat ]
+urgency: routine
+order: 700
+aliases: [ 猫口炎, 慢性龈口炎, FCGS, 淋巴细胞浆细胞性口炎, 尾侧口炎 ]
+structures: [ teeth, tongue ]
+figure: { structures: [ teeth, tongue ] }
+summary: 猫口腔黏膜严重的慢性炎症，特征是口腔后部（尾侧口腔）黏膜红肿、溃疡，疼痛剧烈。病因不完全清楚，被认为是对牙菌斑等抗原的过度免疫反应，杯状病毒等也可能参与。[@wsava_dental]
+risk: 成年猫；猫杯状病毒感染；多猫环境。[@msd]
+signs:
+  - 严重口臭、流涎、口腔出血[@wsava_dental]
+  - 进食痛苦：想吃又不敢吃，吃时尖叫或逃开[@wsava_dental]
+  - 体重下降、不愿理毛、被毛杂乱[@wsava_dental]
+  - 口腔后部和牙龈红肿、易出血、溃疡[@wsava_dental]
+dx:
+  - 典型临床表现[@wsava_dental]
+  - 口内 X 线片评估牙齿和牙根[@wsava_dental]
+  - 必要时活检排除鳞状细胞癌；筛查 FIV/FeLV[@wsava_dental]
+tx:
+  - 首选拔牙：拔除全部后牙（前臼齿和臼齿）或全口拔牙，多数猫显著改善甚至痊愈[@wsava_dental]
+  - 围术期疼痛管理和营养支持[@wsava_dental]
+  - 拔牙后仍有炎症的病例需要长期药物治疗，由牙科或内科制定方案[@wsava_dental]
+prognosis: 拔牙后多数猫明显改善，少部分需要长期治疗。[@wsava_dental]
+tips:
+  - 不要长期只靠抗炎药和抗菌药“压着”，会延误根本治疗[@wsava_dental]
+diff: 仅见于猫。[@wsava_dental]
+sources: [ wsava_dental, msd ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,31 @@
+id: foodAllergy
+name: 食物不良反应
+en: Adverse food reaction
+system: integument
+species: [ dog, cat ]
+urgency: routine
+order: 580
+aliases: [ 食物过敏, 食物不耐受, 低敏粮, 排除饮食 ]
+structures: [ skin, smallIntestine ]
+figure: { structures: [ skin, smallIntestine ] }
+summary: 对日粮成分（多为蛋白质）的不良反应，包括免疫介导的食物过敏和非免疫性的食物不耐受，表现为全年性瘙痒和/或胃肠道症状，常与特应性皮炎同时存在。[@msd]
+risk: 任何年龄均可发病，部分在幼年开始出现。[@msd]
+signs:
+  - 非季节性瘙痒，好发于脸、耳、爪、腋下和会阴[@msd]
+  - 反复外耳炎、脓皮病[@msd]
+  - 部分伴软便、排便次数增多或呕吐[@msd]
+  - 猫常表现为头颈部剧烈瘙痒和抓伤[@msd]
+dx:
+  - 唯一可靠的方法是排除饮食试验：用新型蛋白或水解蛋白处方粮严格喂养至少 8 周，期间不吃任何零食和其他食物[@msd]
+  - 症状改善后换回原日粮激发，症状复发即可确诊[@msd]
+  - 血清 IgE、毛发或唾液检测不可靠，不能用于诊断[@msd]
+tx:
+  - 长期避免致敏成分，使用经确认可以耐受的日粮[@msd]
+  - 控制继发感染和瘙痒[@msd]
+prognosis: 严格避免致敏食物时预后良好。[@msd]
+tips:
+  - 排除饮食失败最常见的原因是执行不严格：零食、咀嚼玩具、加口味的药物都要算进去[@msd]
+  - 给主人一张书面的“能吃/不能吃”清单[@msd]
+diff: 猫的食物不良反应多表现为头颈部瘙痒，与嗜酸性肉芽肿复合征有重叠。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,30 @@
+id: kcs
+name: 干燥性角结膜炎
+en: Keratoconjunctivitis sicca
+system: sensory
+species: [ dog ]
+urgency: routine
+order: 640
+aliases: [ 干眼症, 干眼, KCS, 泪液不足 ]
+structures: [ eye ]
+figure: { structures: [ eye ] }
+summary: 泪液水性成分分泌不足，导致角膜和结膜干燥、发炎；犬最常见的原因是免疫介导的泪腺破坏。[@gelatt]
+risk: 西高地白㹴、可卡、西施、斗牛犬等品种；某些药物（如磺胺类）；第三眼睑腺切除后；犬瘟热。[@gelatt]
+signs:
+  - 黏稠的黏液脓性眼分泌物[@gelatt]
+  - 结膜充血[@gelatt]
+  - 角膜失去光泽，出现色素沉着和血管[@gelatt]
+  - 反复角膜溃疡[@gelatt]
+dx:
+  - Schirmer 泪液试验（在滴任何眼药之前做）：犬低于 15 mm/分钟提示泪液不足，低于 10 mm/分钟基本可确诊[@gelatt]
+  - 荧光素染色检查有无溃疡[@gelatt]
+tx:
+  - 局部使用免疫调节剂刺激泪液分泌（具体药物与用法按处方集），配合人工泪液和清洁[@gelatt]
+  - 治疗继发感染[@gelatt]
+  - 药物无效时可考虑腮腺管移位术[@gelatt]
+prognosis: 多数需要终身用药，坚持治疗可以保住视力。[@gelatt]
+tips:
+  - 黏液性眼屎多的犬先做 Schirmer 试验，别只当结膜炎治[@gelatt]
+diff: 猫的干眼相对少见，常与猫疱疹病毒感染有关。[@gelatt]
+sources: [ gelatt, msd ]
+review: { status: pending, by: null, date: null }

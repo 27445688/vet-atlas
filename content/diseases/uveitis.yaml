@@ -1,0 +1,31 @@
+id: uveitis
+name: 葡萄膜炎
+en: Uveitis
+system: sensory
+species: [ dog, cat ]
+urgency: urgent
+order: 680
+aliases: [ 眼内炎症, 虹膜炎, 眼睛红 ]
+structures: [ eye ]
+figure: { structures: [ eye ] }
+summary: 眼内葡萄膜（虹膜、睫状体、脉络膜）的炎症，可由感染、免疫介导、肿瘤、外伤或晶状体蛋白引起，常是全身性疾病在眼部的表现。[@gelatt]
+risk: 犬：蜱传病、真菌病、淋巴瘤、白内障；猫：FIP、FeLV、FIV、弓形虫。[@gelatt]
+signs:
+  - 眼红、眯眼、流泪、畏光[@gelatt]
+  - 瞳孔缩小[@gelatt]
+  - 房水混浊，前房积脓或积血[@gelatt]
+  - 虹膜颜色改变[@gelatt]
+dx:
+  - 裂隙灯检查；眼压通常偏低[@gelatt]
+  - 系统检查查找病因：血常规、生化、感染病筛查、影像学[@gelatt]
+tx:
+  - 局部和/或全身抗炎，有感染时针对病原（具体药物与剂量按处方集；有角膜溃疡时禁用含皮质类固醇的眼药）[@gelatt]
+  - 散瞳止痛[@gelatt]
+  - 治疗原发病[@gelatt]
+prognosis: 取决于病因；慢性葡萄膜炎可继发青光眼、白内障、视网膜脱离。[@gelatt]
+tips:
+  - 葡萄膜炎眼压低，青光眼眼压高——红眼必须测眼压[@gelatt]
+  - 猫的葡萄膜炎要查 FIP、FeLV、FIV 和弓形虫[@gelatt]
+diff: 猫的葡萄膜炎与传染病的关系更密切。[@gelatt]
+sources: [ gelatt ]
+review: { status: pending, by: null, date: null }
