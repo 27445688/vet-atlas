@@ -18,7 +18,7 @@ const indexEntry = (r) => ({
   id: r.id, type: r.type, name: r.name, en: r.en, latin: r.latin, system: r.system, species: parse(r.species, []),
   only: r.only_sp, sex: r.sex, kind: r.kind, urgency: r.urgency, order: r.ord, review: { status: r.review_status },
 });
-const fullEntry = (r) => ({
+export const fullEntry = (r) => ({
   ...indexEntry(r), aliases: parse(r.aliases, []), summary: r.summary, ...parse(r.body, {}),
   review: { status: r.review_status, by: r.reviewed_by, date: r.reviewed_at },
   updated: r.updated_at, changedAfterReview: !!r.changed_after_review,
