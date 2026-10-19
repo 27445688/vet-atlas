@@ -173,7 +173,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform var(--d-slow) var(--ease); }
 .nav a.on::after { transform: scaleX(1); }
 .top-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-.btn-search { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 14px; border-radius: 999px; border: 0; background: transparent; color: rgba(255, 255, 255, 0.8); font-size: 14px; font-weight: 500; transition: color var(--d-fast), background var(--d-fast); }
+.btn-search { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; height: 40px; padding: 0 12px 0 14px; border-radius: 999px; border: 0; background: transparent; color: rgba(255, 255, 255, 0.8); font-size: 14px; font-weight: 500; transition: color var(--d-fast), background var(--d-fast); }
 .btn-search:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
 .btn-search kbd { font: 11px/1 var(--sans); border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: 6px; padding: 4px 6px; color: var(--muted); }
 .top-cta { height: 40px; padding: 0 20px; }
@@ -268,7 +268,7 @@ video.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: 
 .featured .note-card { border-radius: 24px; padding: 32px; max-width: 448px; }
 .featured .note-card p { color: #fff; font-size: 16px; line-height: 1.75; }
 .featured .note-card .label { display: block; color: rgba(255, 255, 255, 0.5); margin-bottom: 12px; }
-.philo { padding: 112px var(--s-5) 160px; }
+.philo { padding: 112px var(--s-5) 160px; overflow-x: hidden; overflow-x: clip; } /* .blocks slides in from 40 px right */
 .philo .in-wrap { max-width: 1152px; margin: 0 auto; }
 .philo h2 { font-family: var(--display); font-weight: 400; font-size: clamp(48px, 8vw, 96px); letter-spacing: -0.03em; line-height: 1; margin-bottom: 96px; }
 .philo h2 em { color: rgba(255, 255, 255, 0.4); }
@@ -623,28 +623,33 @@ html.reveal-on [data-reveal].in { opacity: 1; transform: none; }
   .tool { min-width: 104px; }
   .legend-mini { display: none; }
 }
+/* 901–1180: the full pill (with 临床指引) is wider than the space and .liquid-glass clips it. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .brand .wm i, .btn-search kbd { display: none; }
+  .nav { gap: 18px; margin-left: 16px; }
+}
 @media (max-width: 900px) {
   :root { --top: 88px; }
   .topbar { padding: 14px 14px 0; }
   .topbar .inner { height: 54px; padding: 0 6px 0 18px; }
   .nav, .btn-search .t, .btn-search kbd, .top-cta { display: none; }
   .menu-btn { display: grid; }
-  .two-col, .vacc, .pain, .philo .grid, .svc-grid { grid-template-columns: 1fr; }
+  .two-col, .vacc, .pain, .philo .grid, .svc-grid { grid-template-columns: minmax(0, 1fr); }
   .featured .overlay { flex-direction: column; align-items: flex-start; padding: 20px; }
   .featured .note-card { padding: 20px; }
   .featured .frame { aspect-ratio: 4 / 5; }
   .philo h2 { margin-bottom: 48px; }
-  .detail { grid-template-columns: 1fr; }
-  .aside { position: static; order: -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-  .ref-layout { grid-template-columns: 1fr; }
+  .detail { grid-template-columns: minmax(0, 1fr); }
+  .aside { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .ref-layout { grid-template-columns: minmax(0, 1fr); } /* tables scroll inside .tbl-wrap instead of widening the page */
   .toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; }
   .toc a { border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: 999px; padding: 4px 12px; font-size: 12.5px; }
   .toc a.on { background: #fff; color: #000; }
   .bcs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .vitals-grid { grid-template-columns: 1fr; }
+  .vitals-grid { grid-template-columns: minmax(0, 1fr); }
   .method { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .footer .cols { grid-template-columns: 1fr 1fr; }
+  .footer .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer .cols > :first-child { grid-column: 1 / -1; }
   .filters { position: static; }
   .atlas { display: flex; flex-direction: column; height: auto; }
@@ -669,19 +674,19 @@ html.reveal-on [data-reveal].in { opacity: 1; transform: none; }
   .sys-card p { display: none; }
   .hero-v .content { transform: translateY(-6%); gap: 22px; }
   .hero-search { padding-left: 18px; }
-  .rank-row { grid-template-columns: 20px 6.5em 1fr 3.8em; }
+  .rank-row { grid-template-columns: 20px 6.5em minmax(0, 1fr) 3.8em; }
   .chart { height: 520px; }
-  .method { grid-template-columns: 1fr; }
-  .d-grid { grid-template-columns: 1fr; }
-  .src-item { grid-template-columns: 1fr; }
+  .method { grid-template-columns: minmax(0, 1fr); }
+  .d-grid { grid-template-columns: minmax(0, 1fr); }
+  .src-item { grid-template-columns: minmax(0, 1fr); }
   .src-item .c { text-align: left; }
-  .footer .cols { grid-template-columns: 1fr; }
+  .footer .cols { grid-template-columns: minmax(0, 1fr); }
   .mini-plates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .svc .body { padding: 24px; }
   .about { padding-top: 120px; }
   .about-stats { gap: 28px; margin-top: 48px; }
   .svc-art .v-row { gap: 12px; padding: 8px 0; }
-  .svc-art.bars .b-row { grid-template-columns: 5.5em 1fr; font-size: 12px; }
+  .svc-art.bars .b-row { grid-template-columns: 5.5em minmax(0, 1fr); font-size: 12px; }
   .philo, .services { padding-top: 80px; padding-bottom: 96px; }
 }
 
@@ -821,7 +826,7 @@ sup.cite a:hover { color: #fff; }
 .ask-note { font-size: 11.5px; color: var(--faint); margin-top: 10px; line-height: 1.6; }
 .ask-off { font-size: 13px; color: var(--warning); margin-bottom: 8px; }
 @media (max-width: 1000px) {
-  .ask-layout { grid-template-columns: 1fr; }
+  .ask-layout { grid-template-columns: minmax(0, 1fr); }
   .ask-refs { position: static; max-height: none; order: 2; }
   .ask-layout:not(:has(.ask-turn)) .ask-refs { display: none; }
 }
