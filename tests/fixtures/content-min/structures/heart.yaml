@@ -1,0 +1,14 @@
+id: heart
+name: 心脏
+latin: Cor
+en: Heart
+system: cardiovascular
+order: 10
+summary: 四腔心，位于纵隔内。[@msd]
+dog: 二尖瓣病常见。[@acvim_mmvd]
+cat: 肥厚型心肌病常见。[@msd]
+clinical:
+  - 左侧第 5 肋间听诊二尖瓣。[@msd]
+diseases: [mmvd]
+sources: [msd]
+review: { status: pending, by: null, date: null }

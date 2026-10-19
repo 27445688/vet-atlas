@@ -1,0 +1,20 @@
+id: mmvd
+name: 犬黏液瘤性二尖瓣病
+en: Myxomatous mitral valve disease
+system: cardiovascular
+species: [dog]
+urgency: urgent
+order: 10
+aliases: [MMVD, 二尖瓣病]
+structures: [heart]
+figure: { structures: [heart] }
+epi: [{ sp: dog, rank: 12, pct: 2.13, label: 心杂音 }]
+summary: 二尖瓣退行性变，犬最常见的获得性心脏病。[@acvim_mmvd]
+risk: 中老年小型犬。
+signs: [左侧收缩期杂音, 咳嗽, 运动耐量下降]
+dx: [心脏超声, 胸部 X 线 VHS]
+tx: [按 ACVIM 分期管理]
+prognosis: 取决于分期。
+tips: [每次体检都听诊。]
+sources: [acvim_mmvd, msd]
+review: { status: pending, by: null, date: null }

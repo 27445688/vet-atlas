@@ -1,0 +1,14 @@
+id: triage
+kind: workflow
+name: 接诊分诊的基本流程
+species: [dog, cat]
+scenario: [接诊, 急诊]
+order: 10
+summary: 先评估气道、呼吸、循环。[@msd]
+sections:
+  - heading: 第一眼评估
+    items:
+      - 观察呼吸频率和用力程度。[@msd]
+related: [mmvd, heart]
+sources: [msd]
+review: { status: pending, by: null, date: null }

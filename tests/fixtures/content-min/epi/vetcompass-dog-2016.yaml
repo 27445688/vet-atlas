@@ -1,0 +1,12 @@
+id: vetcompass-dog-2016
+source: msd
+species: dog
+year: 2016
+n: 22333
+clinics: 784
+withDisorder: 14704
+precise:
+  - [心杂音, Heart murmur, 2.13, 1.94, 2.32, mmvd]
+  - [跛行, Lameness, 2.65, 2.44, 2.87, null]
+grouped:
+  - [心脏病, Heart disease, 2.83]

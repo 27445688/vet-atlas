@@ -1,0 +1,14 @@
+id: lungs
+name: 肺
+latin: Pulmo
+en: Lungs
+system: respiratory
+order: 20
+summary: 左右两肺，分为多个肺叶。
+dog: 犬肺叶 7 个。
+cat: 猫肺叶 7 个。
+clinical:
+  - 胸部 X 线至少拍两个体位。
+diseases: []
+sources: [msd]
+review: { status: pending, by: null, date: null }

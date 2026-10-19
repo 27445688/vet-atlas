@@ -1,0 +1,11 @@
+id: vitals
+name: 生命体征与常用参考值
+latin: Signa vitalia
+order: 10
+note: 来源见下，[[heart|心脏]]听诊位置见 3D。
+sources: [msd]
+data:
+  vitals:
+    - { key: hr, name: 静息心率, unit: 次/分, dog: [60, 140], cat: [140, 220], axis: [0, 260], src: msd }
+  table:
+    - [毛细血管再充盈时间（CRT）, <2 秒, <2 秒, 延长提示外周灌注不足]

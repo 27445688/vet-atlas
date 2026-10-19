@@ -1,0 +1,8 @@
+tiers:
+  A: { name: A 级 · 指南共识, desc: 指南与共识 }
+  B: { name: B 级 · 教科书, desc: 教科书与手册 }
+  C: { name: C 级 · 研究, desc: 研究论文 }
+  D: { name: D 级 · 国内标准, desc: 国内标准 }
+sources:
+  - { id: msd, tier: B, title: MSD Veterinary Manual, who: Merck & Co., year: 2025, url: "https://www.msdvetmanual.com/" }
+  - { id: acvim_mmvd, tier: A, title: ACVIM MMVD consensus, who: "Keene BW, et al.", year: 2019, journal: "J Vet Intern Med 33:1127–1140" }
