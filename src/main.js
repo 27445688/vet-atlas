@@ -5,11 +5,12 @@ import { icon, PAW, esc, entryHref } from './util.js';
 import { kb, api, boot, ApiError } from './kb.js';
 import { enhance, reducedMotion } from './motion.js';
 import { renderView } from './render.js';
+import { looksLikeAsk } from './ai/intent.js';
 
-const NAV = [['/anatomy', '3D 解剖'], ['/diseases', '疾病库'], ['/guides', '临床指引'], ['/data', '数据'], ['/reference', '临床速查'], ['/sources', '来源与方法']];
+const NAV = [['/anatomy', '3D 解剖'], ['/diseases', '疾病库'], ['/ask', '病例助手'], ['/guides', '临床指引'], ['/data', '数据'], ['/reference', '临床速查'], ['/sources', '来源与方法']];
 const ROUTES = {
   '/': () => import('./views/home.js'), '/anatomy': () => import('./views/anatomy.js'), '/diseases': () => import('./views/diseases.js'),
-  '/disease': () => import('./views/disease.js'), '/guides': () => import('./views/guides.js'), '/topic': () => import('./views/topic.js'), '/data': () => import('./views/data.js'), '/reference': () => import('./views/reference.js'), '/sources': () => import('./views/sources.js'),
+  '/disease': () => import('./views/disease.js'), '/ask': () => import('./views/ask.js'), '/guides': () => import('./views/guides.js'), '/topic': () => import('./views/topic.js'), '/data': () => import('./views/data.js'), '/reference': () => import('./views/reference.js'), '/sources': () => import('./views/sources.js'),
 };
 const NOT_FOUND = {
   title: () => '页面不存在',
@@ -149,49 +150,62 @@ route();
 // ───────── Global search (server side: /api/search) ─────────
 const searchRoot = document.getElementById('search-root');
 const GROUP = { disease: '疾病', structure: '解剖结构', topic: '临床指引', reference: '临床速查' };
+// 病例助手 keeps its conversation in sessionStorage; offer to go back to it from an empty search.
+const hasSavedChat = () => { try { return !!JSON.parse(sessionStorage.getItem('va-ai'))?.turns?.length; } catch { return false; } };
 function closeSearch() { searchRoot.innerHTML = ''; document.body.style.overflow = ''; }
 function go(href) { closeSearch(); if (location.hash === href) route(); else location.hash = href.slice(1); }
 function openSearch(initial = '') {
   const prevFocus = document.activeElement;
   searchRoot.innerHTML = `<div class="sd-back" role="dialog" aria-modal="true" aria-label="全站搜索"><div class="sd">
-    <div class="search-field">${icon('search')}<input type="search" id="sd-q" placeholder="搜索：心脏、细小、GDV、猫 呕吐、疫苗…" autocomplete="off" aria-controls="sd-res"></div>
+    <div class="search-field">${icon('search')}<input type="search" id="sd-q" placeholder="搜索疾病、结构，或描述病例、直接提问…" autocomplete="off" aria-controls="sd-res"></div>
     <div class="sd-res" id="sd-res" role="listbox"></div>
     <div class="sd-foot"><span><kbd>↑</kbd><kbd>↓</kbd>选择</span><span><kbd>Enter</kbd>打开</span><span><kbd>Esc</kbd>关闭</span><span class="sd-hint">支持中英文、缩写与症状，多个词用空格分开</span></div></div></div>`;
   document.body.style.overflow = 'hidden';
   const back = searchRoot.firstElementChild, q = back.querySelector('#sd-q'), res = back.querySelector('#sd-res');
   let sel = 0, hits = [], seq = 0, timer = 0;
   const defaults = () => [...kb.all('reference'), ...kb.all('disease').slice(0, 8)].map((e) => ({ ...e, sub: e.type === 'reference' ? '' : e.en }));
+  // The first row hands the text to 病例助手 (#/ask); it is preselected when the text reads like a case or question.
+  const aiRow = (text) => ({ type: 'ai', href: `#/ask?q=${encodeURIComponent(text)}`, name: text });
+  const resume = { type: 'ai', href: '#/ask', name: '', resume: true };
   const paint = (items, empty) => {
     hits = items;
     sel = Math.min(sel, Math.max(hits.length - 1, 0));
     if (!hits.length) { res.innerHTML = `<div class="sd-empty">${empty}</div>`; return; }
     let last = '';
     res.innerHTML = hits.map((h, i) => {
+      const attrs = `data-i="${i}" role="option" aria-selected="${i === sel}"`;
+      if (h.type === 'ai') {
+        last = 'ai';
+        return `<a class="sd-item sd-ai ${i === sel ? 'on' : ''}" href="${h.href}" ${attrs}><span class="spark">✦</span>
+          <span class="sd-main"><span>${h.resume ? '回到病例助手（继续上次的对话）' : `问 AI：「${esc(h.name)}」`}</span><span class="snip">病例助手：本站相关知识 + AI 分析</span></span></a>`;
+      }
       const g = h.type !== last ? `<div class="sd-grp">${GROUP[h.type] || ''}</div>` : '';
       last = h.type;
-      return `${g}<a class="sd-item ${i === sel ? 'on' : ''}" href="${entryHref(h)}" data-i="${i}" role="option" aria-selected="${i === sel}">
+      return `${g}<a class="sd-item ${i === sel ? 'on' : ''}" href="${entryHref(h)}" ${attrs}>
         <span class="sd-main"><span>${esc(h.name)}</span>${h.snippet ? `<span class="snip">${esc(h.snippet)}</span>` : ''}</span><small>${esc(h.sub || '')}</small></a>`;
     }).join('');
     res.querySelector('.sd-item.on')?.scrollIntoView({ block: 'nearest' });
   };
   const draw = () => {
     const text = q.value.trim();
-    if (!text) { paint(defaults(), ''); return; }
+    if (!text) { paint([...(hasSavedChat() ? [resume] : []), ...defaults()], ''); return; }
     const mine = ++seq;
     clearTimeout(timer);
     timer = setTimeout(async () => {
       try {
         const j = await api.search(text);
         if (mine !== seq) return;
-        paint(j.groups.flatMap((g) => g.items), `没有找到“${esc(text)}”。试试别的叫法、英文缩写或症状`);
-      } catch (e) { if (mine === seq) paint([], '搜索暂时不可用，请稍后再试'); }
+        const items = j.groups.flatMap((g) => g.items);
+        if (sel === 0 && items.length && !looksLikeAsk(text)) sel = 1; // a lookup: first entry, not the AI row
+        paint([aiRow(text), ...items], '');
+      } catch (e) { if (mine === seq) paint([aiRow(text)], ''); }
     }, 150);
   };
   q.addEventListener('input', () => { sel = 0; draw(); });
   q.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, hits.length - 1); paint(hits); e.preventDefault(); }
     if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); paint(hits); e.preventDefault(); }
-    if (e.key === 'Enter' && hits[sel]) { e.preventDefault(); go(entryHref(hits[sel])); }
+    if (e.key === 'Enter' && hits[sel]) { e.preventDefault(); go(hits[sel].href ?? entryHref(hits[sel])); }
   });
   back.addEventListener('click', (e) => {
     const item = e.target.closest('.sd-item');

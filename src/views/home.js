@@ -56,7 +56,7 @@ export function render(el, r, { epi, ref }) {
       <h1 ${ri(0)}>看透<em>每一层</em></h1>
       <span class="latin sub" ${ri(1)}>Atlas anatomiae canis et felis</span>
       <form class="hero-search liquid-glass" id="hero-search" role="search" ${ri(2)}>
-        <input type="search" name="q" placeholder="搜索结构或疾病：心脏、坐骨神经、细小…" aria-label="搜索结构或疾病" autocomplete="off">
+        <input type="search" name="q" placeholder="搜索疾病、结构，或描述病例问 AI…" aria-label="搜索疾病、结构，或描述病例" autocomplete="off">
         <button type="submit" aria-label="搜索">${icon('arrow')}</button>
       </form>
       <p class="sub-text" ${ri(3)}>面向实习兽医的犬猫 3D 解剖与临床知识库：${nStruct} 个结构，含全身动静脉、神经与淋巴；${nDisease} 种常见病，每条知识注明出处。</p>
