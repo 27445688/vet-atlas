@@ -172,13 +172,17 @@ export async function entryIndex(db) {
 const NAME_BONUS = 0.6;
 
 const likeArg = (t) => `%${t.replace(/[\\%_]/g, (ch) => '\\' + ch)}%`;
+// D1 rejects LIKE patterns longer than 50 bytes, and a Chinese sentence is one long term
+// (3 bytes per character): such queries skip the all-words match and rank by relevance only.
+const LIKE_MAX_BYTES = 50;
+const likeFits = (t) => new TextEncoder().encode(likeArg(t)).length <= LIKE_MAX_BYTES;
 const PER_GROUP = 20;
 
 async function search(db, q) {
   const ts = terms(q);
   if (!ts.length) return json({ q, groups: [] });
   const where = ts.map(() => "search_text LIKE ? ESCAPE '\\'").join(' AND ');
-  const rows = await all(db, `SELECT ${ENTRY_COLS} FROM entries WHERE ${where}`, ...ts.map(likeArg));
+  const rows = ts.every(likeFits) ? await all(db, `SELECT ${ENTRY_COLS} FROM entries WHERE ${where}`, ...ts.map(likeArg)) : [];
   const rank = (r) => {
     const has = (s) => ts.every((t) => normalize(s).includes(t));
     if (has(r.name) || has(parse(r.aliases, []).join(' '))) return 0;

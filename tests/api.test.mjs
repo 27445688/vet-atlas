@@ -138,3 +138,24 @@ test('一句病例描述（所有词同时命中太少时）按相关度补足�
   const g = await get('/api/search?q=gdv', realDb);
   assert.equal(g.groups.find((x) => x.type === 'disease').items[0].id, 'gdv');
 });
+
+// Cloudflare D1 refuses LIKE patterns over 50 bytes ("LIKE or GLOB pattern too complex"); a Chinese
+// sentence is one long term at 3 bytes per character. Local SQLite has no such limit, so imitate it.
+const d1Strict = (inner) => ({
+  prepare(q) {
+    const st = inner.prepare(q);
+    return { bind(...args) {
+      if (/LIKE/.test(q) && args.some((a) => typeof a === 'string' && new TextEncoder().encode(a).length > 50)) throw new Error('D1_ERROR: LIKE or GLOB pattern too complex: SQLITE_ERROR');
+      return st.bind(...args);
+    } };
+  },
+});
+
+test('一句很长的中文病例描述不触发 D1 的 LIKE 长度限制，仍按相关度返回结果', async () => {
+  const strict = d1Strict(realDb);
+  const r = await raw(`/api/search?q=${encodeURIComponent('大型犬晚饭后干呕吐不出来，肚子越来越胀')}`, strict);
+  assert.equal(r.status, 200);
+  const ids = (await r.json()).groups.flatMap((g) => g.items.map((i) => i.id));
+  assert.ok(ids.slice(0, 3).includes('gdv'), ids.join());
+  assert.equal((await (await raw('/api/search?q=gdv', strict)).json()).groups[0].items[0].id, 'gdv');
+});
