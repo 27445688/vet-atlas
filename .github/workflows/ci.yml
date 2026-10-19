@@ -1,0 +1,60 @@
+name: 校验与发布
+
+on:
+  push:
+  pull_request:
+
+# Publishes never overlap: a newer push waits for the running one instead of cancelling it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: 校验内容与测试
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # full history: “最后更新”日期取自每个文件最后一次提交
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: 内容校验（YAML 格式、字段、引用、与 3D 模型对应）
+        run: npm run check
+      - name: 单元测试
+        run: npm test
+      - name: 构建前端
+        run: npx vite build
+
+  deploy:
+    name: 发布到 vet.amoroneself.com
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: 检查 Cloudflare 令牌
+        id: token
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::仓库还没有配置 CLOUDFLARE_API_TOKEN，本次跳过发布。配置方法见 CONTENT.md 第 9 节。"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.skip != 'true'
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.skip != 'true'
+        with: { node-version: 24, cache: npm }
+      - if: steps.token.outputs.skip != 'true'
+        run: npm ci
+      - name: 导入知识库到 D1
+        if: steps.token.outputs.skip != 'true'
+        run: npm run db:remote
+      - name: 构建前端
+        if: steps.token.outputs.skip != 'true'
+        run: npx vite build
+      - name: 部署 Worker 与静态资源
+        if: steps.token.outputs.skip != 'true'
+        run: npx wrangler deploy

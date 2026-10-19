@@ -1,0 +1,146 @@
+# 知识库维护手册
+
+网站的所有知识都在 `content/` 目录的 YAML 文件里，一条知识一个文件。改文件、提交到 GitHub，校验通过后合并到 `main`，网站在几分钟内自动更新。不需要改任何代码。
+
+## 1. 工作方式
+
+```
+在 GitHub 上改 content/ 里的文件 → 开 PR → 自动校验（约 1 分钟）
+   → 绿色 ✓ 就合并到 main → 自动导入数据库并发布到 vet.amoroneself.com
+```
+
+- 校验不通过（红色 ✗）时，点进 “校验与发布” 的日志，会逐条列出 **哪个文件、哪一行、什么问题**。
+- 改错了可以在 GitHub 上对那次提交点 “Revert”，回退同样会自动上线。
+- 网站最多 1 分钟内显示新内容（接口有 60 秒缓存）。
+
+## 2. 改一条已有的知识
+
+1. 打开仓库 → `content/` → 找到文件，例如 `content/diseases/gdv.yaml`。
+2. 点右上角铅笔图标编辑。
+3. 页面底部选 “Create a new branch … and start a pull request”，提交。
+4. 等 PR 页面上的检查变绿，点 “Merge pull request”。
+
+## 3. 新增一条知识
+
+复制同类型的一个现有文件，改文件名和内容。**文件名必须等于 `id`**（如 `id: lepto` → `lepto.yaml`），`id` 只能用英文字母、数字、`-`、`_`，全站唯一。
+
+| 类型 | 目录 | 说明 |
+|---|---|---|
+| 解剖结构 | `content/structures/` | 必须与 3D 模型里的结构一一对应，新增结构需要同时改模型代码，一般不新增 |
+| 疾病 | `content/diseases/` | 新增后还要渲染一张示意图（第 7 节） |
+| 临床指引 | `content/topics/` | 按业务场景写的指引，见下方字段 |
+| 速查块 | `content/reference/` | 速查页的各节，结构与页面组件对应，改数据可以，新增块需要改页面 |
+| 来源 | `content/sources.yaml` | 新来源加在 `sources:` 列表里 |
+
+## 4. 字段
+
+所有条目共有：`id`、`name`（标题）、`order`（列表排序，整数，建议按 10 递增方便插入）、`aliases`（可选：俗名、缩写、英文，用于搜索）、`sources`（来源 id 列表）、`review`（审核信息，见第 6 节）。
+
+**疾病**（`content/diseases/*.yaml`）
+
+| 字段 | 必填 | 内容 |
+|---|---|---|
+| `en` | ✓ | 英文名 |
+| `system` | ✓ | 所属系统 id（见 `content/systems.yaml`） |
+| `species` | ✓ | `[dog]`、`[cat]` 或 `[dog, cat]` |
+| `urgency` | ✓ | `emergency` 急症 / `urgent` 尽快处理 / `routine` 常规 |
+| `structures` | ✓ | 受累结构 id 列表（链接到 3D） |
+| `figure` | ✓ | 示意图：`{ structures: [结构 id…], species: dog 或 cat（可选） }` |
+| `summary` `risk` `prognosis` | ✓ | 概述、易感因素、预后（一段文字） |
+| `signs` `dx` `tx` `tips` | ✓ | 症状、诊断、治疗原则、实习要点（列表，一行一条） |
+| `diff` | | 犬猫差异 |
+| `epi` | | VetCompass 排名：`[{ sp: dog, rank: 3, pct: 7.07 }]` |
+
+**临床指引**（`content/topics/*.yaml`）
+
+| 字段 | 必填 | 内容 |
+|---|---|---|
+| `kind` | ✓ | 场景类型：`workflow` 接诊与分诊、`exam` 体格检查、`lab` 实验室检查解读、`imaging` 影像、`procedure` 操作规范、`anesthesia` 麻醉与镇痛、`inpatient` 住院护理与输液、`emergency` 急诊与重症、`drug` 药物（不含剂量）、`nutrition` 营养、`behavior` 行为、`prevention` 预防保健、`biosecurity` 院感与人畜共患病、`communication` 客户沟通、`regulation` 法规与病历 |
+| `species` | ✓ | 同上 |
+| `scenario` | ✓ | 场景标签，如 `[接诊, 急诊]` |
+| `summary` | ✓ | 一段概述 |
+| `sections` | ✓ | `- heading: 小标题` 下面写 `text:`（一段）或 `items:`（列表） |
+| `related` | ✓ | 相关的疾病、结构、指引 id（可为空 `[]`） |
+
+示例见 `tests/fixtures/topics/triage-sample.yaml`。
+
+## 5. 写作规则
+
+- **出处**：在句末写 `[@来源id]`，可带位置：`[@ettinger, 第 250 章]`。网站上显示为可点击的上标编号。**临床指引的每一段、每一条都必须有出处**，否则校验不通过。疾病和结构建议也逐句标注。
+- **站内链接**：`[[gdv]]` 或 `[[uo|公猫尿道梗阻]]`，可链接到结构（打开 3D）、疾病、指引。
+- **加粗**：`**急症**`。
+- 除这三种标记外，文字按原样显示，不能写 HTML。
+- **不写药物剂量**。可以写药物类别、适应证、禁忌、物种差异。
+- 中文冒号、括号随意；但 YAML 的“字段名: 值”之间必须是英文冒号加空格，缩进用空格（不要用 Tab）。一行里如果以 `[`、`{`、`*`、`&`、`!`、`|`、`>`、`%`、`@` 开头，或包含 “`: `”，整段用英文双引号括起来。
+
+## 6. 审核
+
+每条知识都有：
+
+```yaml
+review: { status: pending, by: null, date: null }
+```
+
+执业兽医审核后改为：
+
+```yaml
+review: { status: reviewed, by: 张医生, date: 2026-11-02 }
+```
+
+- 网站显示 “已审核 · 审核人 · 日期”。
+- 审核后文件如果又被修改，校验会给出警告，网站显示 “审核后有修改”，提醒重新审核。
+- “最后更新”日期不用填，自动取该文件最后一次提交的日期。
+
+## 7. 新疾病的示意图
+
+每种疾病在疾病库和详情页有一张受累结构示意图，由 3D 模型渲染（`public/img/dx/<id>.webp`）：
+
+```bash
+npm install
+npm run db:local
+npm run dev
+```
+
+浏览器打开 `http://localhost:5173/tools/render.html`，在控制台运行 `figures(['新疾病id'])`，图片会保存到 `public/img/dx/`，提交即可。没有图片时页面会留空，不影响其他内容。
+
+## 8. 本地预览
+
+```bash
+npm install          # 第一次
+npm run db:local     # 把 content/ 导入本地数据库（每次改完内容运行一次）
+npm run dev          # 打开 http://localhost:5173
+npm run check        # 只做校验
+```
+
+预览临床指引的样例：`node tools/build-data.mjs --extra tests/fixtures/topics && npx wrangler d1 execute vet-atlas-kb --local --file build/kb.sql`。
+
+## 9. 发布
+
+**自动**：合并到 `main` 后，GitHub Actions 依次运行校验、测试、导入数据库、构建、部署。
+
+首次使用前需要一次性设置 Cloudflare API 令牌（由你本人操作）：
+
+1. 打开 Cloudflare 控制台 → 右上角头像 → “My Profile” → “API Tokens” → “Create Token”。
+2. 选择模板 “Edit Cloudflare Workers”。
+3. 在权限里再加一行：“Account” → “D1” → “Edit”。
+4. “Account Resources” 选你的账号；“Zone Resources” 选 “Specific zone” → `amoroneself.com`。
+5. 创建后复制令牌（只显示一次）。
+6. 打开 GitHub 仓库 → “Settings” → “Secrets and variables” → “Actions” → “New repository secret”，名称填 `CLOUDFLARE_API_TOKEN`，值粘贴令牌，保存。
+
+没有配置令牌时，合并到 `main` 只做校验，发布步骤会跳过并在日志里说明。
+
+**手动**（在已登录 wrangler 的电脑上）：`npm run deploy`。
+
+## 10. 校验报错速查
+
+| 报错 | 处理 |
+|---|---|
+| `x.yaml:12  …` YAML 格式问题 | 看第 12 行：多半是 Tab 缩进、重复的字段名、少了空格的冒号，或需要加引号的文字 |
+| `未知字段 sumary` | 字段名拼错，对照第 4 节 |
+| `缺少字段 summary` | 必填字段没写 |
+| `文件名应为 xxx.yaml` | 文件名和 `id` 不一致 |
+| `引用了不存在的结构/疾病/来源 xxx` | id 写错，或对应条目还没建 |
+| `句内引用了未知来源 xxx` | `[@xxx]` 里的来源不在 `content/sources.yaml` 中 |
+| `第 2 节第 3 项缺少引用` | 临床指引的这一条没有 `[@来源]` |
+| `已审核但缺少审核人或日期` | `review` 里 `by`、`date` 要填，日期格式 `YYYY-MM-DD` |
+| `3D 模型中没有 xxx` | 新增了结构但 3D 模型里没有对应部件 |

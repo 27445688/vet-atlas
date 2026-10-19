@@ -3,30 +3,38 @@
 面向实习兽医的犬猫 3D 解剖与临床知识库。线上地址：https://vet.amoroneself.com
 
 - **3D 解剖**：程序化生成的犬、猫（公/母）模型，12 个系统、104 个结构，含全身动静脉、神经与淋巴，可拆解、剖切、单独显示。
-- **疾病库**：40 种常见病，按“症状 → 诊断 → 治疗原则 → 实习要点”组织，与受累结构双向链接。不收录药物剂量。
+- **疾病库**：常见病，按“症状 → 诊断 → 治疗原则 → 实习要点”组织，与受累结构双向链接。不收录药物剂量。
 - **数据**：英国 VetCompass 初级诊疗患病率（已逐行核对原文）。
 - **临床速查**：生命体征、WSAVA 2024 疫苗程序、体况与疼痛评分、中毒速查、急诊红旗征、CPR、IRIS 分期。
+
+## 架构
+
+`content/*.yaml`（唯一原始数据）→ `npm run check` 校验 → `npm run build:data` 生成 SQL → Cloudflare D1 `vet-atlas-kb` → Worker `/api/*` → 前端按需读取。合并到 `main` 由 GitHub Actions 自动发布。**维护知识请看 [CONTENT.md](CONTENT.md)。**
 
 ## 开发
 
 ```bash
 npm install
-npm run dev      # 本地开发 http://localhost:5173
-npm run check    # 知识库完整性校验（字段、交叉链接、与 3D 模型一一对应）
-npm run build    # 生产构建到 dist/
-npm run deploy   # 校验 + 构建 + 部署到 Cloudflare Workers（需先 wrangler login）
+npm run db:local   # 把 content/ 导入本地 D1
+npm run dev        # Vite + wrangler dev，打开 http://localhost:5173
+npm run check      # 知识库校验（字段、交叉链接、引用、与 3D 模型一一对应）
+npm test           # 单元测试（node:test + node:sqlite）
+npm run deploy     # 校验 + 测试 + 导入远程 D1 + 构建 + 部署（需 wrangler login）
 ```
 
 ## 目录
 
 | 路径 | 内容 |
 |---|---|
-| `src/data/` | 知识库：系统、解剖结构、疾病、来源、流行病学、临床速查 |
+| `content/` | 知识库：系统、来源、解剖结构、疾病、临床指引、速查块、流行病学数据 |
+| `kb/` | 读取、校验、生成数据库（Node） |
+| `worker/` | Cloudflare Worker：只读接口 `/api/*`、视频字节范围 `/video/*` |
+| `src/kb.js`、`src/kb/` | 浏览器端数据客户端；文本标记与搜索规范化（与 Node 共用） |
 | `src/three/` | 程序化解剖模型与 3D 查看器 |
 | `src/views/` | 各页面 |
-| `public/img/`, `public/video/` | 由本站 3D 模型渲染的图版与背景视频 |
-| `tools/` | 校验脚本、图版渲染器（`render.html`）、视频录制（`video.html` + `encode.sh`） |
-| `worker.js` | 只处理 `/video/*` 的字节范围请求（Safari 播放视频需要），其余由静态资源直接返回 |
+| `public/img/`、`public/video/` | 由本站 3D 模型渲染的图版与背景视频 |
+| `tools/` | 校验与数据生成脚本、图版渲染器（`render.html`）、视频录制（`video.html` + `encode.sh`）、本地开发启动 |
+| `tests/` | 单元测试与样例数据 |
 | `DESIGN.md` | 视觉与内容规范 |
 
 ## 内容规则
