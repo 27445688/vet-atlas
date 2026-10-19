@@ -5,6 +5,7 @@ system: digestive
 species: [ dog, cat ]
 urgency: routine
 order: 10
+aliases: [ 牙结石, 牙龈炎, 牙周炎, 口臭 ]
 structures: [ teeth, mandible ]
 figure: { structures: [ teeth, mandible ] }
 epi:

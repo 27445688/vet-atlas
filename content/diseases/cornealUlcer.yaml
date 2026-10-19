@@ -5,6 +5,7 @@ system: sensory
 species: [ dog, cat ]
 urgency: urgent
 order: 400
+aliases: [ 角膜炎, 眼睛溃疡 ]
 structures: [ eye, facialNerve ]
 figure: { structures: [ eye ] }
 summary: 角膜上皮缺损，可进一步深入基质层，严重时发展为后弹力层膨出甚至穿孔。

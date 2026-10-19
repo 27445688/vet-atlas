@@ -5,6 +5,7 @@ system: lymphatic
 species: [ dog ]
 urgency: emergency
 order: 340
+aliases: [ 血管肉瘤, HSA, 脾脏肿瘤, 脾破裂 ]
 structures: [ spleen, heart ]
 figure: { structures: [ spleen ] }
 summary: 老年大型犬常见脾脏肿物，其中相当一部分为血管肉瘤——一种高度恶性的血管内皮肿瘤，破裂后导致腹腔大出血。右心耳也是血管肉瘤的好发部位。

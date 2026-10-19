@@ -5,6 +5,7 @@ system: respiratory
 species: [ dog, cat ]
 urgency: urgent
 order: 310
+aliases: [ 短头综合征, BOAS, 短头气道综合征, 打呼噜 ]
 structures: [ nasalCavity, softPalate, larynx, trachea, skull ]
 figure: { structures: [ softPalate, nasalCavity, larynx ] }
 summary: 短头品种的一组上呼吸道结构异常：鼻孔狭窄、软腭过长增厚、鼻甲异常、喉小囊外翻、喉塌陷、气管发育不全等，导致吸气阻力明显增加。

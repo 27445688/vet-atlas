@@ -5,6 +5,7 @@ system: endocrine
 species: [ dog, cat ]
 urgency: routine
 order: 30
+aliases: [ 超重, 胖, 减肥 ]
 structures: [ abdominalWall, epaxial ]
 figure: { structures: [ abdominalWall, epaxial ] }
 epi:

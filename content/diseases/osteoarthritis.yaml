@@ -5,6 +5,7 @@ system: skeletal
 species: [ dog, cat ]
 urgency: routine
 order: 80
+aliases: [ 关节炎, 退行性关节病, OA, DJD ]
 structures: [ femur, humerus, tibiaFibula, pelvis ]
 figure: { structures: [ femur, pelvis, tibiaFibula ] }
 epi:

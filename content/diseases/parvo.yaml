@@ -5,6 +5,7 @@ system: digestive
 species: [ dog ]
 urgency: emergency
 order: 140
+aliases: [ 细小, 犬细小, CPV, 细小病毒 ]
 structures: [ smallIntestine, cephalic ]
 figure: { structures: [ smallIntestine ] }
 summary: 犬细小病毒 2 型（CPV-2a/2b/2c）攻击快速分裂的细胞，破坏小肠隐窝上皮和骨髓，导致出血性肠炎、白细胞减少和败血症。

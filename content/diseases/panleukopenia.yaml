@@ -5,6 +5,7 @@ system: digestive
 species: [ cat ]
 urgency: emergency
 order: 160
+aliases: [ 猫瘟, 猫细小, FPV, 猫泛白 ]
 structures: [ smallIntestine, cerebellum ]
 figure: { structures: [ smallIntestine ] }
 summary: 猫细小病毒（FPV）引起的高度传染性疾病，破坏肠道隐窝上皮和骨髓；母猫孕期感染可导致幼猫小脑发育不全。

@@ -5,6 +5,7 @@ system: skeletal
 species: [ dog ]
 urgency: routine
 order: 240
+aliases: [ 十字韧带断裂, 前十字韧带, CCL, CrCL, ACL ]
 structures: [ tibiaFibula, femur, patella, quadriceps ]
 figure: { structures: [ tibiaFibula, femur, patella ] }
 summary: 犬后肢跛行最常见的原因之一。多为韧带长期退行性变后的断裂，而非单纯外伤；常合并内侧半月板损伤。

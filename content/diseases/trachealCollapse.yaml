@@ -5,6 +5,7 @@ system: respiratory
 species: [ dog ]
 urgency: routine
 order: 320
+aliases: [ 鹅叫样咳嗽 ]
 structures: [ trachea ]
 figure: { structures: [ trachea, larynx ] }
 summary: 气管软骨环软化、背侧气管膜松弛，导致气管在呼吸时塌陷变扁，引起慢性咳嗽，严重时出现呼吸困难。

@@ -5,6 +5,7 @@ system: integument
 species: [ dog ]
 urgency: routine
 order: 60
+aliases: [ 特应性皮炎, 异位性皮炎, 过敏性皮炎, 皮肤过敏, CAD ]
 structures: [ skin, earCanal ]
 figure: { structures: [ skin, earCanal, manus ] }
 summary: 有遗传倾向的炎症性、瘙痒性过敏性皮肤病，多数与环境过敏原（尘螨、花粉等）的 IgE 反应有关，伴有皮肤屏障功能缺陷。

@@ -5,6 +5,7 @@ system: integument
 species: [ dog, cat ]
 urgency: routine
 order: 50
+aliases: [ 跳蚤过敏, FAD, 跳蚤 ]
 structures: [ skin, caudal ]
 figure: { structures: [ caudal, sacrum ] }
 epi:

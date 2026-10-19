@@ -5,6 +5,7 @@ system: digestive
 species: [ cat ]
 urgency: emergency
 order: 290
+aliases: [ 脂肪肝, 肝脂沉积 ]
 structures: [ liver, gallbladder ]
 figure: { structures: [ liver, gallbladder ] }
 summary: 猫在厌食（尤其是肥胖猫）后，外周脂肪大量动员，超过肝脏的处理能力，导致肝细胞内脂肪堆积和肝衰竭。可以是原发性，也可继发于胰腺炎、肠病、糖尿病等。

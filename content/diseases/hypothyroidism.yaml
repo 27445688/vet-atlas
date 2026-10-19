@@ -5,6 +5,7 @@ system: endocrine
 species: [ dog ]
 urgency: routine
 order: 350
+aliases: [ 甲减 ]
 structures: [ thyroid ]
 figure: { structures: [ thyroid ] }
 summary: 多由淋巴细胞性甲状腺炎或特发性甲状腺萎缩引起，甲状腺激素不足，导致代谢率下降。

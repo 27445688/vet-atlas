@@ -5,6 +5,7 @@ system: digestive
 species: [ dog, cat ]
 urgency: urgent
 order: 70
+aliases: [ 急性胃肠炎, 拉稀, 吐, 肠胃炎 ]
 structures: [ stomach, smallIntestine, colon ]
 figure: { structures: [ stomach, smallIntestine, colon ] }
 epi:

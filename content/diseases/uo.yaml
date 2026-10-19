@@ -5,6 +5,7 @@ system: urinary
 species: [ cat ]
 urgency: emergency
 order: 190
+aliases: [ 尿闭, 尿道堵塞, 公猫尿不出, 尿道阻塞 ]
 structures: [ urethra, bladder, penis, kidneys ]
 figure: { structures: [ urethra, bladder, penis ] }
 summary: 公猫远端尿道（阴茎段）非常细，容易被尿道栓子、结石或痉挛阻塞。尿液无法排出，导致急性肾后性氮质血症和高钾血症，可在短时间内致死。

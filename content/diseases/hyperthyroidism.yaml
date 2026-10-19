@@ -5,6 +5,7 @@ system: endocrine
 species: [ cat ]
 urgency: routine
 order: 100
+aliases: [ 甲亢 ]
 structures: [ thyroid, heart ]
 figure: { structures: [ thyroid ] }
 epi:

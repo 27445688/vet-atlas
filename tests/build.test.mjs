@@ -69,3 +69,13 @@ test('真实 content/ 全量生成：条目数与流行病学行数正确', asyn
   assert.equal(await n("SELECT count(*) n FROM sources"), 32);
   assert.equal(await n("SELECT count(*) n FROM epi_compare"), 10);
 });
+
+test('只在疾病侧声明的结构关联，也出现在结构的相关疾病里（反之亦然）', async () => {
+  const c = await min();
+  c.diseases.push({ ...c.diseases[0], id: 'lungx', name: '肺病', order: 20, structures: ['lungs'], figure: { structures: ['lungs'] } });
+  c.structures.find((s) => s.id === 'heart').diseases.push('lungx'); // declared only on the structure side
+  const db = await dbOf(c);
+  const body = async (id) => JSON.parse((await db.prepare('SELECT body FROM entries WHERE id = ?').bind(id).first()).body);
+  assert.deepEqual((await body('lungs')).diseases, ['lungx']);
+  assert.deepEqual((await body('lungx')).structures, ['lungs', 'heart']);
+});

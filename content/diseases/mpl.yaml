@@ -5,6 +5,7 @@ system: skeletal
 species: [ dog, cat ]
 urgency: routine
 order: 250
+aliases: [ 膝盖骨脱位, MPL, 髌骨内脱位 ]
 structures: [ patella, femur, quadriceps ]
 figure: { structures: [ patella, femur ] }
 summary: 髌骨脱离股骨滑车沟，小型犬多为内侧脱位，常与股骨、胫骨的发育性排列异常有关。

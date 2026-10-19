@@ -5,6 +5,7 @@ system: lymphatic
 species: [ dog, cat ]
 urgency: urgent
 order: 330
+aliases: [ 淋巴肉瘤 ]
 structures: [ lymphNodes, deepLymphNodes, spleen, smallIntestine, thymus, tonsils ]
 figure: { structures: [ lymphNodes, deepLymphNodes, spleen ] }
 summary: 淋巴细胞的恶性肿瘤，是犬猫最常见的造血系统肿瘤。犬多为多中心型；猫最常见消化道型（以小细胞型为主），年轻 FeLV 阳性猫多见前纵隔型。

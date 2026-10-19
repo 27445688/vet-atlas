@@ -5,6 +5,7 @@ system: reproductive
 species: [ dog, cat ]
 urgency: urgent
 order: 270
+aliases: [ 乳腺癌, 乳腺肿物 ]
 structures: [ mammary, lymphNodes ]
 figure: { structures: [ mammary ] }
 summary: 未绝育母犬最常见的肿瘤之一，约一半为恶性；猫乳腺肿瘤 80% 以上为恶性，侵袭性强。

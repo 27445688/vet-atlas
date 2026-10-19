@@ -5,6 +5,7 @@ system: digestive
 species: [ dog, cat ]
 urgency: urgent
 order: 280
+aliases: [  ]
 structures: [ pancreas, liver, smallIntestine ]
 figure: { structures: [ pancreas ] }
 summary: 胰腺发生炎症，消化酶在胰腺内过早激活。犬多为急性发作；猫多为慢性，常与胆管炎、炎性肠病同时出现（“三联炎”）。

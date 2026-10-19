@@ -5,6 +5,7 @@ system: cardiovascular
 species: [ cat ]
 urgency: urgent
 order: 120
+aliases: [ HCM, 肥厚性心肌病, 猫心脏病, 心肌病 ]
 structures: [ heart, coronary, aorta, femoralVessels, lungs ]
 figure: { structures: [ heart, coronary ] }
 epi:

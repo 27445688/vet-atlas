@@ -5,6 +5,7 @@ system: endocrine
 species: [ dog ]
 urgency: routine
 order: 360
+aliases: [ 库欣, 肾上腺皮质功能亢进, HAC ]
 structures: [ adrenals, pituitary, liver, skin ]
 figure: { structures: [ adrenals, pituitary ] }
 summary: 皮质醇长期过多。约 80–85% 为垂体依赖性（垂体腺瘤），其余为肾上腺皮质肿瘤；长期使用糖皮质激素可导致医源性库欣。

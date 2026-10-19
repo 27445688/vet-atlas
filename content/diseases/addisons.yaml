@@ -5,6 +5,7 @@ system: endocrine
 species: [ dog ]
 urgency: emergency
 order: 370
+aliases: [ 艾迪生, 爱迪生病, 肾上腺皮质功能减退, 肾上腺危象 ]
 structures: [ adrenals ]
 figure: { structures: [ adrenals ] }
 summary: 肾上腺皮质激素（糖皮质激素 ± 盐皮质激素）分泌不足，多为免疫介导性破坏。症状多变，被称为“伟大的模仿者”，可突发危象。

@@ -5,6 +5,7 @@ system: respiratory
 species: [ cat ]
 urgency: routine
 order: 170
+aliases: [ 猫鼻支, 猫感冒, 猫疱疹病毒, 猫杯状病毒, FHV, FCV ]
 structures: [ nasalCavity, eye, tongue ]
 figure: { structures: [ nasalCavity, eye ] }
 summary: 主要由猫疱疹病毒 1 型（FHV-1）和猫杯状病毒（FCV）引起，猫衣原体、支气管败血波氏杆菌、支原体可参与或继发感染。

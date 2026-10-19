@@ -5,6 +5,7 @@ system: endocrine
 species: [ dog, cat ]
 urgency: urgent
 order: 110
+aliases: [ DM, 酮症酸中毒, DKA ]
 structures: [ pancreas, pes ]
 figure: { structures: [ pancreas ], species: cat }
 summary: 胰岛素分泌绝对或相对不足，导致持续高血糖。犬多为胰岛素缺乏型，需终身注射胰岛素；猫多类似人类 2 型，早期严格控制有机会缓解。

@@ -5,6 +5,7 @@ system: digestive
 species: [ dog ]
 urgency: emergency
 order: 210
+aliases: [ GDV, 胃扭转, 胃扩张 ]
 structures: [ stomach, spleen, celiac, cephalic ]
 figure: { structures: [ stomach, spleen ] }
 summary: 胃内充满气体后沿长轴扭转，阻断出口并压迫后腔静脉，迅速导致梗阻性休克、胃壁坏死和心律失常。

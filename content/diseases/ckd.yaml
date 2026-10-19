@@ -5,6 +5,7 @@ system: urinary
 species: [ cat, dog ]
 urgency: routine
 order: 90
+aliases: [ CKD, 慢性肾衰, 肾衰竭, 肾衰, 尿毒症 ]
 structures: [ kidneys, renalVessels ]
 figure: { structures: [ kidneys, renalVessels ] }
 epi:

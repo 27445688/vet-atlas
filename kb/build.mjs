@@ -47,14 +47,20 @@ export function buildRows(c, { dates = new Map(), version, builtAt }) {
     order.forEach((o, i) => rows.citations.push({ entry_id: e.id, source_id: o.id, pos: i + 1, inline: o.inline }));
   };
 
-  for (const s of c.structures) add('structure', s, { body: {}, search: [s.summary, s.dog, s.cat, s.clinical] });
-  for (const d of c.diseases) add('disease', d, { body: { figure: resolveFigure(d) }, search: [d.summary, d.signs, d.risk, d.dx] });
+  // Structure–disease links may be declared on either side; both entries list the union.
+  const sdPairs = [];
+  for (const s of c.structures) for (const d of s.diseases ?? []) sdPairs.push([s.id, d]);
+  for (const d of c.diseases) for (const s of d.structures) sdPairs.push([s, d.id]);
+  const union = (own, extra) => [...new Set([...(own ?? []), ...extra])];
+  const diseasesOf = (sid) => c.diseases.filter((d) => sdPairs.some(([s, x]) => s === sid && x === d.id)).map((d) => d.id);
+  const structuresOf = (did) => sdPairs.filter(([, x]) => x === did).map(([s]) => s);
+
+  for (const s of c.structures) add('structure', s, { body: { diseases: union(s.diseases, diseasesOf(s.id)) }, search: [s.summary, s.dog, s.cat, s.clinical] });
+  for (const d of c.diseases) add('disease', d, { body: { figure: resolveFigure(d), structures: union(d.structures, structuresOf(d.id)) }, search: [d.summary, d.signs, d.risk, d.dx] });
   for (const t of c.topics) add('topic', t, { body: {}, search: [t.scenario, t.summary, ...t.sections.flatMap((s) => [s.heading, s.text, s.items ?? []])] });
   for (const b of c.reference) add('reference', b, { body: {}, search: [b.short, b.note, b.footnote, texts('reference', b).map((x) => x.text)] });
 
-  const sd = new Set();
-  for (const s of c.structures) for (const d of s.diseases ?? []) sd.add(`${s.id}\n${d}`);
-  for (const d of c.diseases) for (const s of d.structures) sd.add(`${s}\n${d.id}`);
+  const sd = new Set(sdPairs.map(([s, d]) => `${s}\n${d}`));
   for (const k of [...sd].sort()) { const [a, b] = k.split('\n'); rows.links.push({ a, b, kind: 'sd' }); }
   for (const t of c.topics) for (const b of t.related) rows.links.push({ a: t.id, b, kind: 'rel' });
 

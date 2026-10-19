@@ -5,6 +5,7 @@ system: nervous
 species: [ dog ]
 urgency: urgent
 order: 150
+aliases: [ 犬瘟, CDV ]
 structures: [ lungs, cerebrum, skin, eye ]
 figure: { structures: [ lungs, cerebrum ] }
 summary: 犬瘟热病毒（CDV，副黏病毒科）引起的多系统感染，可累及呼吸道、消化道、皮肤和中枢神经系统。

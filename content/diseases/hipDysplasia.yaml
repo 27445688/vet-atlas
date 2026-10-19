@@ -5,6 +5,7 @@ system: skeletal
 species: [ dog, cat ]
 urgency: routine
 order: 260
+aliases: [ 髋关节发育不全, CHD ]
 structures: [ pelvis, femur, gluteals ]
 figure: { structures: [ pelvis, femur ] }
 summary: 遗传与环境因素共同导致髋关节松弛、发育异常，继发骨关节炎。

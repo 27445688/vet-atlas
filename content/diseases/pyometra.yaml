@@ -5,6 +5,7 @@ system: reproductive
 species: [ dog, cat ]
 urgency: emergency
 order: 220
+aliases: [ 子宫积脓 ]
 structures: [ uterus, ovaries ]
 figure: { structures: [ uterus, ovaries ] }
 summary: 在孕酮作用下，子宫内膜囊性增生并继发细菌感染（多为大肠杆菌），子宫内蓄积脓液，可引起败血症和内毒素血症。

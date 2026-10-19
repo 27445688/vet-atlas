@@ -5,6 +5,7 @@ system: urinary
 species: [ dog, cat ]
 urgency: urgent
 order: 200
+aliases: [ 尿结石, 膀胱结石, 鸟粪石, 草酸钙 ]
 structures: [ bladder, urethra, kidneys, ureters ]
 figure: { structures: [ bladder, ureters, kidneys ] }
 summary: 泌尿道内形成结石。犬猫最常见的是鸟粪石（磷酸铵镁）和草酸钙；尿酸盐结石见于大麦町犬和门体分流的动物，胱氨酸结石为遗传性。
