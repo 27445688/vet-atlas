@@ -258,12 +258,12 @@ async function start3D(el, myVisit, { retried = false } = {}) {
   viewer.mount(el.querySelector('#atlas-host'));
   viewer.setInteractive(true);
   viewer.controls.enableZoom = true;
-  viewer.setAutoRotate(false);
-  viewer.setExplode(0); viewer.setClip('none'); viewer.setSkinOpacity(1); viewer.setFocusMode(st.focus);
   viewer.select(null, { silent: true });
   viewer.setDefaultSystems();
-  if (!viewer.load(st.sp, st.sex)) viewer.setView('oblique', false);
-  else viewer.setView('oblique', false);
+  viewer.load(st.sp, st.sex);
+  // The toolbar works while the 3D code downloads; take over whatever the visitor set meanwhile.
+  applyControls(el);
+  viewer.setView('oblique', false);
   ld.hidden = true;
   // Lost WebGL context: cover the dead canvas until the browser gives it back.
   const lost = () => { ld.innerHTML = RESTORING; ld.hidden = false; };
@@ -277,6 +277,18 @@ async function start3D(el, myVisit, { retried = false } = {}) {
   }));
   off.push(viewer.on('autorotate', (on) => root?.querySelector('#spin')?.setAttribute('aria-pressed', String(on))));
   await applyModel();
+}
+
+// Push the toolbar's current values to the viewer (which may still hold another visit's settings).
+function applyControls(el) {
+  const pct = (sel) => Number(el.querySelector(sel).value) / 100;
+  const spin = el.querySelector('#spin');
+  viewer.setExplode(pct('#ex'), { instant: true });
+  viewer.setClip(el.querySelector('#cut-mode').value, pct('#cut'));
+  viewer.setSkinOpacity(pct('#skin'));
+  viewer.setFocusMode(st.focus);
+  viewer.setAutoRotate(spin.getAttribute('aria-pressed') === 'true');
+  spin.setAttribute('aria-pressed', String(viewer.controls.autoRotate));
 }
 
 function bindUI() {
@@ -325,6 +337,7 @@ function bindUI() {
   el.querySelector('#spin').addEventListener('click', (e) => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', String(on)); viewer?.setAutoRotate(on); });
   el.querySelector('#reset').addEventListener('click', () => {
     ex.value = 0; el.querySelector('#ex-v').textContent = '0%'; cutMode.value = 'none'; cut.value = 0; cut.disabled = true; skin.value = 100; el.querySelector('#skin-v').textContent = '100%';
+    el.querySelector('#spin').setAttribute('aria-pressed', 'false'); // setAutoRotate only reports changes
     if (!viewer) return;
     viewer.setExplode(0); viewer.setClip('none'); viewer.setSkinOpacity(1); viewer.setDefaultSystems(); viewer.setAutoRotate(false); viewer.select(null, { silent: true }); viewer.setView('oblique');
     st.sel = null; writeURL(); refresh();

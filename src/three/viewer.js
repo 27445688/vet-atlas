@@ -210,7 +210,7 @@ export class AnatomyViewer {
     if (!keepCam) this.setView('oblique', false);
     // Silent: the page decides what to select in the new model (often the structure that caused the switch).
     if (this.selected && !this.byId.has(this.selected)) this.select(null, { silent: true });
-    else if (this.selected) { this._setAnchor(); this._applyFocus(); }
+    else { if (this.selected) this._setAnchor(); this._applyFocus(); } // new skin takes the current opacity
     this.dirty = true;
     this.emit('load', species, sex);
     return true;
@@ -229,9 +229,10 @@ export class AnatomyViewer {
     this.dirty = true;
   }
 
-  setExplode(t) {
+  // instant: jump there (a page taking over the viewer, reduced motion) instead of easing.
+  setExplode(t, { instant = false } = {}) {
     this.explodeTarget = t;
-    if (reducedMotion()) { this.explode = t; this._applyExplode(); }
+    if (instant || reducedMotion()) { this.explode = t; this._applyExplode(); }
     this.dirty = true;
   }
   setSkinOpacity(t) { this.skinOpacity = t; this._applyFocus(); }
