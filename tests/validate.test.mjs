@@ -149,3 +149,11 @@ test('单值卡片每行可单独注明来源，来源必须存在；可选 deci
   c.epi.studies.at(-1).decimals = 'two';
   has(errorsOf(c), '字段 decimals');
 });
+
+test('数据页依赖的字段：生命体征要有 axis，位次对照要有犬和猫', async () => {
+  const c = await base();
+  delete c.reference[0].data.vitals[0].axis;
+  has(errorsOf(c), 'vitals 第 1 项缺少 axis');
+  const c2 = await base(); delete c2.epi.global.ranks.cat;
+  has(errorsOf(c2), 'ranks 缺少 cat');
+});

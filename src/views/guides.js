@@ -1,5 +1,5 @@
 import { esc, spBadge, reviewBadge, topicHref, TOPIC_KIND } from '../util.js';
-import { api } from '../kb.js';
+import { api, kb } from '../kb.js';
 import { stripMarkup } from '../kb/text.js';
 import { footer } from './footer.js';
 
@@ -15,7 +15,7 @@ export function render(el, r, { items }) {
       <div class="sec-head"><div><span class="k">${esc(kind)}</span><h2>${esc(label)}</h2></div><span class="note">${list.length} 篇</span></div>
       <div class="g-grid">${list.map((t, i) => `<a class="card g-card" href="${topicHref(t.id)}" data-reveal style="--i:${i % 6}">
         <h3>${esc(t.name)}</h3>${t.en ? `<div class="en">${esc(t.en)}</div>` : ''}
-        <p>${esc(stripMarkup(t.summary))}</p>
+        <p>${esc(stripMarkup(t.summary, (id) => kb.get(id)?.name))}</p>
         <div class="meta">${t.species.map(spBadge).join('')}${(t.scenario || []).map((s) => `<span class="badge">${esc(s)}</span>`).join('')}${reviewBadge(t.review)}</div>
       </a>`).join('')}</div></section>`).join('')}
     ${items.length ? '' : `<div class="card page-empty" data-reveal><h2>临床指引正在编写</h2><p>按接诊、检查、操作、急诊等场景整理的指引还在审核中。现在可以先用疾病库、病例助手和临床速查。</p>

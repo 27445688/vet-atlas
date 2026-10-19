@@ -188,10 +188,13 @@ export function update(r) {
   if (!root) return;
   const pending = takePending(), q = r.params.get('q');
   if (q) {
-    window.history.replaceState(null, '', '#/ask');
+    window.history.replaceState(window.history.state, '', '#/ask');
     if (!pending) { const box = root.querySelector('#ask-q'); box.value = q.slice(0, MAX_CHARS); box.focus(); }
   }
-  if (pending) submit(pending);
+  if (pending) {
+    if (state.turns.at(-1)?.status === 'streaming') { const box = root.querySelector('#ask-q'); box.value = pending; box.focus(); } // ask it after this answer
+    else submit(pending);
+  }
 }
 
 export function destroy() { ctl?.abort(); ctl = null; clearTimeout(paintTimer); paintTimer = 0; if (state) write(state); root = null; }

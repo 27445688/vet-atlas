@@ -114,7 +114,13 @@ function listHTML() {
     return `<details class="struct-group" ${open ? 'open' : ''}><summary><span class="dot" style="background:${esc(sy.color)}"></span>${esc(sy.name)}<span class="ct">${items.length}</span></summary>
       ${items.map((id) => `<button class="struct-item ${id === st.sel ? 'on' : ''}" data-id="${id}">${esc(kb.get(id).name)}</button>`).join('')}</details>`;
   }).join('');
-  return html || `<p class="note" style="padding:8px">没有匹配“${esc(st.q)}”的结构</p>`;
+  if (html) return html;
+  // Not in this model (子宫 on a male, 锁骨 on a dog): offer it anyway; selecting it switches the model.
+  const elsewhere = q ? kb.all('structure').filter((s) => !ids.includes(s.id) && [s.name, s.latin, s.en].join(' ').toLowerCase().includes(q)) : [];
+  const where = (s) => `${s.only ? (s.only === 'cat' ? '猫' : '犬') : ''}${s.sex ? (s.sex === 'female' ? '母' : '公') : ''}模型`;
+  return elsewhere.length
+    ? `<p class="note" style="padding:8px">当前模型里没有，下面的结构在其他模型中：</p>${elsewhere.map((s) => `<button class="struct-item" data-id="${s.id}">${esc(s.name)} <small class="muted">（${where(s)}）</small></button>`).join('')}`
+    : `<p class="note" style="padding:8px">没有匹配“${esc(st.q)}”的结构</p>`;
 }
 
 function refresh(part) {
@@ -130,7 +136,7 @@ function refresh(part) {
 function writeURL() {
   const q = new URLSearchParams({ sp: st.sp, sex: st.sex });
   if (st.sel) q.set('s', st.sel);
-  history.replaceState(null, '', `#/anatomy?${q}`);
+  history.replaceState(history.state, '', `#/anatomy?${q}`);
 }
 
 async function applyModel() {
@@ -239,6 +245,7 @@ function bindUI() {
   el.querySelector('#struct-list').addEventListener('click', (e) => {
     const b = e.target.closest('.struct-item'); if (!b) return;
     st.sel = b.dataset.id;
+    if (viewer && !viewer.has(st.sel)) { applyModel(); return; } // lives in the other species or sex
     if (viewer) {
       const sys = viewer.systemOf(st.sel);
       if (sys && !viewer.visible.has(sys)) { viewer.setSystemVisible(sys, true); refresh('layers'); }

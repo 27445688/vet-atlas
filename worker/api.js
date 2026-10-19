@@ -122,8 +122,8 @@ async function reference(db) {
 
 const SNIP = 24;
 // Snippet around the first query word found in the entry's readable text.
-function snippet(e, ts) {
-  const plain = texts(e.type, e).map((t) => stripMarkup(t.text)).join('；');
+function snippet(e, ts, nameOf) {
+  const plain = texts(e.type, e).map((t) => stripMarkup(t.text, nameOf)).join('；'); // [[fic]] → its name, not the id
   const hay = plain.normalize('NFKC').toLowerCase();
   for (const t of ts) {
     const i = hay.indexOf(t);
@@ -132,7 +132,7 @@ function snippet(e, ts) {
       return (a > 0 ? '…' : '') + plain.slice(a, b) + (b < plain.length ? '…' : '');
     }
   }
-  return stripMarkup(e.summary ?? '').slice(0, SNIP * 2);
+  return stripMarkup(e.summary ?? '', nameOf).slice(0, SNIP * 2);
 }
 
 // The whole knowledge base fits in memory: one relevance index per database and data version.
@@ -183,8 +183,11 @@ async function search(db, q) {
   if (!ts.length) return json({ q, groups: [] });
   const where = ts.map(() => "search_text LIKE ? ESCAPE '\\'").join(' AND ');
   const rows = ts.every(likeFits) ? await all(db, `SELECT ${ENTRY_COLS} FROM entries WHERE ${where}`, ...ts.map(likeArg)) : [];
+  const nq = normalize(q);
   const rank = (r) => {
     const has = (s) => ts.every((t) => normalize(s).includes(t));
+    // The entry whose name or alias *is* the query ("心脏", "猫哮喘") leads, ahead of every partial hit.
+    if ([r.name, r.en, ...parse(r.aliases, [])].some((n) => normalize(n) === nq)) return -1;
     if (has(r.name) || has(parse(r.aliases, []).join(' '))) return 0;
     if (has(`${r.en ?? ''} ${r.latin ?? ''}`)) return 1;
     if (has(stripMarkup(r.summary ?? ''))) return 2;
@@ -192,8 +195,9 @@ async function search(db, q) {
   };
   const ranked = rows.map((r) => ({ r, k: rank(r) })).sort((x, y) => x.k - y.k || x.r.ord - y.r.ord);
   // A sentence ("3 岁公猫一天多次蹲猫砂盆") rarely has every word in one entry: top up by relevance.
+  const { index, rows: byId } = await entryIndex(db);
+  const nameOf = (id) => byId.get(id)?.name;
   if (rows.length < 3) {
-    const { index, rows: byId } = await entryIndex(db);
     const have = new Set(rows.map((r) => r.id));
     for (const h of index.search(q, { limit: 12 })) if (!have.has(h.id)) ranked.push({ r: byId.get(h.id), k: 4 });
   }
@@ -201,9 +205,9 @@ async function search(db, q) {
   const best = (type) => Math.min(...ranked.filter(({ r }) => r.type === type).map(({ k }) => k), 9);
   const groups = [...TYPES].sort((a, b) => best(a) - best(b)).map((type) => ({
     type,
-    items: ranked.filter(({ r }) => r.type === type).slice(0, PER_GROUP).map(({ r }) => {
+    items: ranked.filter(({ r }) => r.type === type).slice(0, PER_GROUP).map(({ r, k }) => {
       const e = fullEntry(r);
-      return { id: e.id, type: e.type, name: e.name, sub: e.en ?? e.latin ?? '', snippet: snippet(e, ts), only: e.only, sex: e.sex };
+      return { id: e.id, type: e.type, name: e.name, sub: e.en ?? e.latin ?? '', snippet: snippet(e, ts, nameOf), only: e.only, sex: e.sex, ...(k === -1 ? { exact: true } : {}) };
     }),
   })).filter((g) => g.items.length);
   return json({ q, groups });

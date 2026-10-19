@@ -80,7 +80,7 @@ const FAILED = {
   },
 };
 
-function show(view, r, data) {
+function show(view, r, data, restoreY = null) {
   const swap = () => {
     current?.view?.destroy?.();
     main.innerHTML = '';
@@ -91,6 +91,7 @@ function show(view, r, data) {
     setTitle(shown, r, data);
     enhance(main);
     setMenu(false); onScroll(); refreshNav();
+    if (restoreY) window.scrollTo(0, restoreY); // back/forward returns to where the visitor was
   };
   const first = !current || current.view === LOADING;
   if (!first && document.startViewTransition && !reducedMotion()) {
@@ -106,9 +107,23 @@ function show(view, r, data) {
   }
 }
 
+// Back/forward: each history entry gets a number (history.state.va); the scroll position of every
+// entry is remembered, so returning to a list puts the visitor back where they were.
+const scrollOf = new Map();
+let entry = 0, entries = 0;
+addEventListener('scroll', () => scrollOf.set(entry, scrollY), { passive: true });
+function historyEntry() {
+  const s = history.state;
+  if (s && typeof s.va === 'number') { entry = s.va; entries = Math.max(entries, entry); return scrollOf.get(entry) ?? null; }
+  entry = ++entries;
+  history.replaceState({ ...(s ?? {}), va: entry }, '');
+  return null;
+}
+
 async function route() {
   const token = ++navToken;
   const r = parse();
+  const restoreY = historyEntry();
   const slow = setTimeout(() => { if (token === navToken) show(LOADING, r); }, 150);
   const done = () => clearTimeout(slow);
   let view, data = null;
@@ -135,12 +150,18 @@ async function route() {
   }
   done();
   if (token !== navToken) return;
-  show(view, r, data);
+  show(view, r, data, restoreY);
   if (current && current.view !== LOADING) main.focus({ preventScroll: true });
 }
 window.addEventListener('hashchange', route);
 // Citation numbers point at an item in the same page's reference list. The router owns the hash, so
 // scroll there without touching the URL (otherwise "#ref-1" would be routed as a page and show 404).
+// The skip link targets #main, which the router would treat as a page: focus the content instead.
+document.addEventListener('click', (e) => {
+  if (!e.target.closest?.('a[href="#main"]')) return;
+  e.preventDefault();
+  main.focus(); main.scrollIntoView();
+});
 document.addEventListener('click', (e) => {
   const a = e.target.closest?.('a[href^="#ref-"]');
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -161,7 +182,9 @@ const markReload = () => { try { sessionStorage.setItem(RELOAD_KEY, String(Date.
 
 // 病例助手 keeps its conversation in sessionStorage; offer to go back to it from an empty search.
 const hasSavedChat = () => { try { return !!JSON.parse(sessionStorage.getItem('va-ai'))?.turns?.length; } catch { return false; } };
-function closeSearch() { searchRoot.innerHTML = ''; document.body.style.overflow = ''; }
+let cancelSearch = () => {};
+function closeSearch() {
+  cancelSearch(); searchRoot.innerHTML = ''; document.body.style.overflow = ''; }
 function go(href, pending) {
   if (pending) { try { sessionStorage.setItem('va-ai-pending', pending); } catch { href = `#/ask?q=${encodeURIComponent(pending)}`; } }
   closeSearch(); if (location.hash === href) route(); else location.hash = href.slice(1);
@@ -175,6 +198,7 @@ function openSearch(initial = '') {
   document.body.style.overflow = 'hidden';
   const back = searchRoot.firstElementChild, q = back.querySelector('#sd-q'), res = back.querySelector('#sd-res');
   let sel = 0, hits = [], seq = 0, timer = 0, shown = null, pendingEnter = false;
+  cancelSearch = () => { ++seq; clearTimeout(timer); pendingEnter = false; }; // closing drops a pending search and Enter
   const open = (h) => go(h.href ?? entryHref(h), h.pending);
   const defaults = () => [...kb.all('reference'), ...kb.all('disease').slice(0, 8)].map((e) => ({ ...e, sub: e.type === 'reference' ? '' : e.en }));
   // The first row hands the text to 病例助手 (#/ask); it is preselected when the text reads like a case or question.
@@ -210,11 +234,14 @@ function openSearch(initial = '') {
         const j = await api.search(text);
         if (mine !== seq) return;
         const items = j.groups.flatMap((g) => g.items);
-        if (sel === 0 && items.length && !looksLikeAsk(text)) sel = 1; // a lookup: first entry, not the AI row
+        // An entry whose name is exactly the text (猫哮喘, 心脏) wins; otherwise a lookup selects the first
+        // entry and a case or question keeps the AI row.
+        const exact = items.findIndex((i) => i.exact);
+        if (sel === 0 && items.length && (exact >= 0 || !looksLikeAsk(text))) sel = exact >= 0 ? exact + 1 : 1;
         shown = text;
         paint([aiRow(text), ...items], '');
         if (pendingEnter) { pendingEnter = false; if (hits[sel]) open(hits[sel]); }
-      } catch (e) { if (mine === seq) { shown = text; paint([aiRow(text)], ''); if (pendingEnter) { pendingEnter = false; open(hits[0]); } } }
+      } catch (e) { if (mine === seq) { shown = text; paint([aiRow(text)], ''); if (pendingEnter) { pendingEnter = false; if (looksLikeAsk(text)) open(hits[0]); } } }
     }, now ? 0 : 150);
   };
   q.addEventListener('input', () => { sel = 0; draw(); });

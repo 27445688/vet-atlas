@@ -45,7 +45,7 @@ export async function retrieve(db, text, { limit = 8 } = {}) {
     const row = rows.get(h.id);
     if (row.type !== 'disease') { if (other >= MAX_OTHER) continue; other++; }
     const e = fullEntry(row);
-    out.push({ id: e.id, type: e.type, name: e.name, urgency: e.urgency ?? null, species: e.species ?? [], summary: e.summary ?? '', context: context(e, nameOf) });
+    out.push({ id: e.id, type: e.type, name: e.name, urgency: e.urgency ?? null, species: e.species ?? [], summary: stripMarkup(e.summary ?? '', nameOf), context: context(e, nameOf) });
     if (out.length >= limit) break;
   }
   return out;

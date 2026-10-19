@@ -5,7 +5,6 @@ import { availableModels, PROVIDERS, providerOf, upstreamId } from './models.js'
 import { retrieve } from './retrieve.js';
 import { buildMessages } from './prompt.js';
 import { streamChat, AiError } from './stream.js';
-import { stripMarkup } from '../../src/kb/text.js';
 
 const MAX_CHARS = 2000, MAX_ANSWER = 4000, MAX_HISTORY = 12;
 const MESSAGES = {
@@ -40,7 +39,13 @@ function tidy(messages) {
     .map((m) => (m.role === 'assistant' && m.content.length > MAX_ANSWER ? { ...m, content: m.content.slice(0, MAX_ANSWER) + '…' } : m))
     .slice(-MAX_HISTORY);
   while (kept[0]?.role === 'assistant') kept.shift(); // some OpenAI-compatible APIs want a user turn first
-  return kept;
+  // A failed or stopped question leaves two user turns in a row; providers expect them to alternate.
+  return kept.reduce((out, m) => {
+    const prev = out.at(-1);
+    if (prev?.role === 'user' && m.role === 'user') out[out.length - 1] = { ...prev, content: `${prev.content}\n${m.content}` };
+    else out.push(m);
+    return out;
+  }, []);
 }
 
 // Local development without a key: a canned answer that exercises every part of the answer view.
@@ -90,7 +95,7 @@ export async function handleAi(request, env, deps = {}) {
   const send = (event, data) => writer.write(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
   const run = async () => {
     try {
-      await send('meta', { model, refs: refs.map((r) => ({ id: r.id, type: r.type, name: r.name, urgency: r.urgency, species: r.species, summary: stripMarkup(r.summary ?? '') })) });
+      await send('meta', { model, refs: refs.map((r) => ({ id: r.id, type: r.type, name: r.name, urgency: r.urgency, species: r.species, summary: r.summary })) });
       const events = mock(env)
         ? mockAnswer(refs, Number(env.AI_MOCK_DELAY ?? 25))
         : streamChat({

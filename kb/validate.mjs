@@ -29,7 +29,7 @@ const SCHEMA = {
 // list: items with these keys; arrays: keys that must be lists; rows: table rows with n cells; strs: text items.
 const VACC = { obj: ['core', 'conditionalCore', 'schedule', 'nonCore', 'notRecommended'], arrays: ['conditionalCore', 'schedule'] };
 const BLOCKS = {
-  vitals: { vitals: { list: ['key', 'name', 'unit', 'dog', 'cat'], arrays: ['dog', 'cat'] }, table: { rows: 4 } },
+  vitals: { vitals: { list: ['key', 'name', 'unit', 'dog', 'cat', 'axis'], arrays: ['dog', 'cat', 'axis'] }, table: { rows: 4 } },
   vaccines: { dog: VACC, cat: VACC, notes: { strs: true } },
   bcs: { bcs: { rows: 3 }, mcs: { rows: 2 } },
   pain: { scales: { list: ['name', 'species', 'text', 'threshold'] } },
@@ -273,6 +273,8 @@ export function validate(c, opts = {}) {
   }
   const g = c.epi.global ?? { notes: [], ranks: {} };
   arr(g.notes).forEach((t, i) => (isStr(t) ? checkProse(g, `口径说明第 ${i + 1} 条`, t) : err(g, `口径说明第 ${i + 1} 条应为文字`)));
+  // The data page draws a rank table for each species; one missing would break the page.
+  if (isRecord(g.ranks) && Object.keys(g.ranks).length) for (const sp of SPECIES) if (!g.ranks[sp]) err(g, `ranks 缺少 ${sp}`);
   for (const [sp, m] of Object.entries(isRecord(g.ranks) ? g.ranks : {})) {
     if (!SPECIES.includes(sp) || !isRecord(m) || !Array.isArray(m.cols) || !Array.isArray(m.rows)) { err(g, `ranks.${sp} 应为 dog 或 cat，含 cols 和 rows`); continue; }
     m.cols.forEach((col, j) => {

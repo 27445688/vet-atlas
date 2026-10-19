@@ -165,3 +165,13 @@ test('列表类型只认已知的几种（__proto__ 之类返回 404）；控制
   const j = await get('/api/search?q=%01');
   assert.deepEqual(j.groups, []);
 });
+
+test('搜索：完整病名或器官名排在最前并标记 exact；摘要里不出现条目 id', async () => {
+  const s = await get(`/api/search?q=${encodeURIComponent('心脏')}`, realDb);
+  assert.equal(s.groups[0].type, 'structure'); assert.equal(s.groups[0].items[0].id, 'heart'); assert.equal(s.groups[0].items[0].exact, true);
+  const a = await get(`/api/search?q=${encodeURIComponent('猫哮喘')}`, realDb);
+  assert.equal(a.groups[0].items[0].id, 'felineAsthma'); assert.equal(a.groups[0].items[0].exact, true);
+  const t = await get(`/api/search?q=${encodeURIComponent('三毛滴虫')}`, realDb);
+  const snips = t.groups.flatMap((g) => g.items.map((i) => i.snippet ?? '')).join('\n');
+  assert.ok(!/tritrichomonas/.test(snips), snips);
+});

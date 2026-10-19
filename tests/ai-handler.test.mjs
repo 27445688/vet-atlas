@@ -174,3 +174,20 @@ test('Worker：AI 接口内部出错时返回 JSON 500，而不是 Cloudflare �
     assert.equal(r.status, 500); assert.deepEqual(await r.json(), { error: 'server_error' });
   } finally { console.error = orig; }
 });
+
+test('参考条目的概述把 [[id]] 换成条目名称，不露出 id', async () => {
+  const evs = events(await (await handleAi(post(ask('犬细菌性膀胱炎 尿频 尿血')), { DB: db, AI_MOCK: '1', AI_MOCK_DELAY: '0' })).text());
+  const refs = evs[0].data.refs;
+  assert.ok(refs.length && refs.every((r) => !/\[\[|\]\]/.test(r.summary)));
+  const uti = refs.find((r) => r.id === 'uti');
+  if (uti) assert.ok(!/见 fic/.test(uti.summary), uti.summary);
+});
+
+test('失败或中断的问题留下连续两条 user 消息时，合并成一条再发给模型', async () => {
+  let sent;
+  const fetchImpl = async (u, i) => { sent = JSON.parse(i.body); return new Response('data: {"choices":[{"delta":{"content":"好"}}]}\n\ndata: [DONE]\n\n'); };
+  await (await handleAi(post({ messages: [{ role: 'user', content: '猫尿少' }, { role: 'user', content: '还呕吐' }] }), { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl })).text();
+  const roles = sent.messages.map((m) => m.role);
+  assert.deepEqual(roles, ['system', 'user']);
+  assert.ok(sent.messages[1].content.includes('猫尿少') && sent.messages[1].content.includes('还呕吐'));
+});

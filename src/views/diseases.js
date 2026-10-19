@@ -9,6 +9,7 @@ import { footer } from './footer.js';
 const st = { q: '', sp: 'all', sys: 'all', u: 'all' };
 const PAGE = 24; // cards rendered per step; more load as the user nears the end of the list
 let root = null, DISEASES = [], current = [], shown = PAGE, io = null;
+const memo = { key: null, shown: PAGE };
 const hay = new WeakMap(); // disease → normalized searchable text (same rules as the server search)
 const textOf = (d) => {
   // Readable text only: citation markers ([@msd]) must not make "msd" match every disease.
@@ -32,7 +33,7 @@ function cards(list, from, to) {
     <div class="img"><img class="img-fade" src="${dxSrc(d.id)}" alt="${esc(d.name)}受累结构示意" loading="lazy" width="800" height="500">${d.urgency !== 'routine' ? `<span class="urg">${urgencyBadge(d.urgency)}</span>` : ''}</div>
     <div class="body">
       <div><h3>${esc(d.name)}</h3><div class="en">${esc(d.en)}</div></div>
-      <p>${esc(stripMarkup(d.summary))}</p>
+      <p>${esc(stripMarkup(d.summary, (id) => kb.get(id)?.name))}</p>
       <div class="meta">${d.species.map(spBadge).join('')}<span class="badge"><span class="dot" style="background:${esc(kb.system(d.system)?.color)}"></span>${esc(kb.system(d.system)?.name)}</span>
       ${(d.epi || []).map((e) => `<span class="badge" title="VetCompass 初级诊疗患病率排名">${e.sp === 'dog' ? '犬' : '猫'}第 ${e.rank} 位 · ${fmtPct(e.pct, e.sp)}%</span>`).join('')}</div>
     </div>
@@ -60,6 +61,7 @@ function showMore() {
   const grid = root.querySelector('#grid');
   grid.insertAdjacentHTML('beforeend', cards(current, shown, shown + PAGE));
   shown += PAGE;
+  memo.shown = shown;
   enhance(grid);
   drawMore();
 }
@@ -70,9 +72,13 @@ function draw() {
   const used = new Set(DISEASES.map((d) => d.system));
   root.querySelector('#f-sys').innerHTML = chips('sys', [['all', '全部'], ...kb.systems.filter((s) => used.has(s.id)).map((s) => [s.id, s.name, s.color])]);
   current = filtered();
-  shown = PAGE;
+  // Same filters as last time (e.g. back from a disease page): show as many cards as before.
+  const key = JSON.stringify(st);
+  shown = memo.key === key ? Math.max(PAGE, memo.shown) : PAGE;
+  memo.key = key;
   const grid = root.querySelector('#grid');
   grid.innerHTML = current.length ? cards(current, 0, shown) : EMPTY;
+  memo.shown = shown;
   root.querySelector('#count').textContent = current.length;
   enhance(grid);
   drawMore();

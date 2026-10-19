@@ -91,10 +91,18 @@ export function render(el, r, data) {
       </div>
     </div>
   </div>${footer()}`;
+  // Links to another section of this page (the 误食毒物 flag): scroll, even if the address already says ?to=.
+  el.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#/reference?to="]');
+    if (!a || a.closest('.toc') || e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    history.replaceState(history.state, '', a.getAttribute('href'));
+    document.getElementById(new URLSearchParams(a.getAttribute('href').split('?')[1]).get('to'))?.scrollIntoView({ behavior: 'smooth' });
+  });
   el.querySelector('.toc').addEventListener('click', (e) => {
     const a = e.target.closest('[data-to]'); if (!a) return;
     e.preventDefault();
-    history.replaceState(null, '', `#/reference?to=${a.dataset.to}`);
+    history.replaceState(history.state, '', `#/reference?to=${a.dataset.to}`);
     document.getElementById(a.dataset.to)?.scrollIntoView({ behavior: 'smooth' });
   });
   const to = r.params.get('to');
