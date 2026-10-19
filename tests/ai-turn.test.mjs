@@ -1,0 +1,41 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { chipsHTML, answerHTML, footHTML, splitLive } from '../src/ai/turn.js';
+
+const uo = { id: 'uo', type: 'disease', name: '公猫尿道梗阻' };
+
+test('病例助手：被停止的最后一问也提供“重试”', () => {
+  assert.match(footHTML({ status: 'stopped', answer: '半截' }, true), /已停止[\s\S]*data-retry/);
+  assert.doesNotMatch(footHTML({ status: 'stopped' }, false), /data-retry/, '只有最后一问可以重试');
+  assert.match(footHTML({ status: 'error', error: '断开了' }, true), /data-retry/);
+});
+
+test('病例助手：回答被截断或被过滤时，在回答下面注明，回答仍算完成', () => {
+  const len = footHTML({ status: 'done', truncated: 'length', model: 'm' }, true, () => 'Model M');
+  assert.ok(len.includes('回答到达长度上限被截断，可以追问“继续”。') && len.includes('Model M'), len);
+  assert.ok(footHTML({ status: 'done', truncated: 'content_filter' }, true).includes('部分内容被服务商过滤。'));
+  assert.doesNotMatch(footHTML({ status: 'done', truncated: 'length' }, true), /data-retry|ask-status err/);
+  assert.equal(footHTML({ status: 'done', truncated: 'other' }, true), '', '不认识的原因不显示');
+});
+
+test('病例助手：本站没有检索到条目的回答写明来自模型，整段放进“模型补充”框', () => {
+  const t = { q: '猫咳嗽', refs: [], answer: '- 哮喘', status: 'done', model: 'm' };
+  assert.ok(chipsHTML(t).includes('本站没有检索到相关条目，以下内容来自模型，未经本站核对'), chipsHTML(t));
+  assert.match(answerHTML(t), /^<div class="ai-extra">/);
+  // Streaming: known as soon as the knowledge (meta) has arrived empty; not before.
+  assert.ok(chipsHTML({ ...t, status: 'streaming', meta: true }).includes('本站没有检索到相关条目'));
+  assert.equal(chipsHTML({ ...t, status: 'streaming' }), '');
+  // AI switched off: the page's own text, not the model's.
+  const offline = { ...t, offline: true, answer: 'AI 暂未开通。' };
+  assert.equal(chipsHTML(offline), '');
+  assert.doesNotMatch(answerHTML(offline), /ai-extra/);
+  const site = { ...t, refs: [uo], answer: '见[[uo]]' };
+  assert.ok(chipsHTML(site).includes('参考了本站 1 条知识'));
+  assert.doesNotMatch(answerHTML(site), /ai-extra/);
+});
+
+test('病例助手：流式回答分成已写完的行和正在写的一行', () => {
+  assert.deepEqual(splitLive('a\nb\nc'), ['a\nb\n', 'c']);
+  assert.deepEqual(splitLive('abc'), ['', 'abc']);
+  assert.deepEqual(splitLive('a\n'), ['a\n', '']);
+});
