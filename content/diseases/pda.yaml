@@ -7,7 +7,7 @@ urgency: urgent
 order: 870
 aliases: [ PDA, 导管未闭, 先天性心脏病, 连续性杂音 ]
 structures: [ ductus, aorta, pulmonaryArteries ]
-figure: { structures: [ ductus, aorta, pulmonaryArteries ] }
+figure: { structures: [ ductus, pulmonaryArteries ] }
 summary: 胎儿期连接主动脉和肺动脉的动脉导管出生后没有闭合，血液从主动脉分流到肺动脉，加重左心负担。是犬最常见的先天性心脏病之一。[@msd]
 risk: 母犬多见；贵宾、博美、马尔济斯、约克夏、德国牧羊犬等品种。[@msd]
 signs:

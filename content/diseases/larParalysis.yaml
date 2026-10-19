@@ -7,7 +7,7 @@ urgency: urgent
 order: 930
 aliases: [ 喉瘫痪, 呼吸喘鸣, 叫声改变 ]
 structures: [ larynx, recurrentLaryngeal ]
-figure: { structures: [ larynx, recurrentLaryngeal ] }
+figure: { structures: [ larynx ] }
 summary: 吸气时喉部杓状软骨不能外展，气道变窄。犬最常见的是老年大型犬的获得性喉麻痹，常是全身多发性神经病的一部分。[@msd]
 risk: 老年拉布拉多等大型犬；炎热、兴奋、肥胖会诱发呼吸窘迫。[@msd]
 signs:
