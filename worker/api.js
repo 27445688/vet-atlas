@@ -1,0 +1,172 @@
+// Read-only knowledge-base API over D1. `db` only needs D1's prepare().bind().all()/first(),
+// so the same code runs against Cloudflare D1 and the Node SQLite test helper.
+import { normalize, terms } from '../src/kb/normalize.js';
+import { stripMarkup } from '../src/kb/text.js';
+import { texts } from '../kb/fields.mjs';
+
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
+const notFound = () => json({ error: 'not_found' }, 404);
+const parse = (v, fallback = null) => (v == null ? fallback : JSON.parse(v));
+const all = async (db, q, ...args) => (await db.prepare(q).bind(...args).all()).results;
+const first = (db, q, ...args) => db.prepare(q).bind(...args).first();
+
+const TYPES = ['disease', 'structure', 'topic', 'reference'];
+const ENTRY_COLS = 'id, type, name, en, latin, system, species, only_sp, sex, kind, urgency, ord, aliases, summary, body, review_status, reviewed_by, reviewed_at, updated_at, changed_after_review';
+
+const indexEntry = (r) => ({
+  id: r.id, type: r.type, name: r.name, en: r.en, latin: r.latin, system: r.system, species: parse(r.species, []),
+  only: r.only_sp, sex: r.sex, kind: r.kind, urgency: r.urgency, order: r.ord, review: { status: r.review_status },
+});
+const fullEntry = (r) => ({
+  ...indexEntry(r), aliases: parse(r.aliases, []), summary: r.summary, ...parse(r.body, {}),
+  review: { status: r.review_status, by: r.reviewed_by, date: r.reviewed_at },
+  updated: r.updated_at, changedAfterReview: !!r.changed_after_review,
+});
+const source = (s) => ({
+  id: s.id, tier: s.tier, title: s.title, who: s.who, year: s.year, journal: s.journal, doi: s.doi, url: s.url, note: s.note, verified: !!s.verified,
+});
+
+// Card fields per list type (the full entry is fetched on the detail page).
+const CARD = {
+  disease: (e) => ({ id: e.id, name: e.name, en: e.en, summary: e.summary, species: e.species, system: e.system, urgency: e.urgency, aliases: e.aliases, signs: e.signs, epi: e.epi ?? [], figure: e.figure, review: e.review, updated: e.updated }),
+  topic: (e) => ({ id: e.id, name: e.name, en: e.en, kind: e.kind, scenario: e.scenario, species: e.species, summary: e.summary, review: e.review, updated: e.updated }),
+  structure: (e) => ({ id: e.id, name: e.name, en: e.en, latin: e.latin, system: e.system, summary: e.summary, only: e.only, sex: e.sex }),
+};
+
+async function meta(db) {
+  const m = Object.fromEntries((await all(db, 'SELECT key, value FROM meta')).map((r) => [r.key, r.value]));
+  return { version: m.version, builtAt: m.builtAt, counts: parse(m.counts, {}), review: parse(m.review, {}) };
+}
+
+async function index(db) {
+  const [m, systems, entries, links] = await Promise.all([
+    meta(db),
+    all(db, 'SELECT id, name, en, latin, color, descr, ord FROM systems ORDER BY ord'),
+    all(db, `SELECT ${ENTRY_COLS} FROM entries ORDER BY type, ord`),
+    all(db, 'SELECT a, b, kind FROM links'),
+  ]);
+  return {
+    meta: m,
+    systems: systems.map((s) => ({ id: s.id, name: s.name, en: s.en, latin: s.latin, color: s.color, desc: s.descr, order: s.ord })),
+    entries: entries.map(indexEntry),
+    links: links.map((l) => [l.a, l.b, l.kind]),
+  };
+}
+
+async function entry(db, id) {
+  const r = await first(db, `SELECT ${ENTRY_COLS} FROM entries WHERE id = ?`, id);
+  if (!r) return notFound();
+  const [srcs, related] = await Promise.all([
+    all(db, 'SELECT s.* FROM citations c JOIN sources s ON s.id = c.source_id WHERE c.entry_id = ? ORDER BY c.pos', id),
+    all(db, `SELECT e.id, e.type, e.name, e.system, e.only_sp, e.sex, e.ord FROM links l JOIN entries e ON e.id = CASE WHEN l.a = ? THEN l.b ELSE l.a END
+             WHERE l.a = ? OR l.b = ? ORDER BY e.type, e.ord`, id, id, id),
+  ]);
+  return json({
+    entry: fullEntry(r), sources: srcs.map(source),
+    related: related.map((x) => ({ id: x.id, type: x.type, name: x.name, system: x.system, only: x.only_sp, sex: x.sex })),
+  });
+}
+
+async function list(db, type) {
+  if (!CARD[type]) return notFound();
+  const rows = await all(db, `SELECT ${ENTRY_COLS} FROM entries WHERE type = ? ORDER BY ord`, type);
+  return json({ items: rows.map((r) => CARD[type](fullEntry(r))) });
+}
+
+async function sources(db) {
+  const [tiers, rows] = await Promise.all([all(db, 'SELECT * FROM tiers ORDER BY tier'), all(db, 'SELECT * FROM sources ORDER BY tier, ord')]);
+  return json({
+    tiers: Object.fromEntries(tiers.map((t) => [t.tier, { name: t.name, desc: t.descr }])),
+    sources: rows.map((s) => ({ ...source(s), citedBy: s.cited_by })),
+  });
+}
+
+async function epi(db) {
+  const [sets, rows, compare] = await Promise.all([
+    all(db, 'SELECT * FROM epi_datasets'), all(db, 'SELECT * FROM epi_rows ORDER BY dataset_id, kind, rank'), all(db, 'SELECT * FROM epi_compare ORDER BY ord'),
+  ]);
+  const out = { compare: compare.map((r) => [r.name, r.dog_pct, r.cat_pct]) };
+  for (const d of sets) {
+    const mine = rows.filter((r) => r.dataset_id === d.id);
+    out[d.species] = {
+      meta: { n: d.n, clinics: d.clinics, year: d.year, withDisorder: d.with_disorder, source: d.source_id },
+      precise: mine.filter((r) => r.kind === 'precise').map((r) => [r.name, r.en, r.pct, r.lo, r.hi, r.disease_id]),
+      grouped: mine.filter((r) => r.kind === 'grouped').map((r) => [r.name, r.en, r.pct]),
+    };
+  }
+  return json(out);
+}
+
+async function reference(db) {
+  const [rows, cites] = await Promise.all([
+    all(db, `SELECT ${ENTRY_COLS} FROM entries WHERE type = 'reference' ORDER BY ord`),
+    all(db, "SELECT c.entry_id, s.* FROM citations c JOIN sources s ON s.id = c.source_id JOIN entries e ON e.id = c.entry_id WHERE e.type = 'reference' ORDER BY c.entry_id, c.pos"),
+  ]);
+  return json({
+    blocks: rows.map((r) => {
+      const e = fullEntry(r);
+      return {
+        id: e.id, name: e.name, short: e.short, latin: e.latin, note: e.note, footnote: e.footnote, data: e.data,
+        sources: cites.filter((c) => c.entry_id === e.id).map(source), review: e.review, updated: e.updated,
+      };
+    }),
+  });
+}
+
+const SNIP = 24;
+// Snippet around the first query word found in the entry's readable text.
+function snippet(e, ts) {
+  const plain = texts(e.type, e).map((t) => stripMarkup(t.text)).join('；');
+  const hay = plain.normalize('NFKC').toLowerCase();
+  for (const t of ts) {
+    const i = hay.indexOf(t);
+    if (i >= 0) {
+      const a = Math.max(0, i - SNIP), b = Math.min(plain.length, i + t.length + SNIP);
+      return (a > 0 ? '…' : '') + plain.slice(a, b) + (b < plain.length ? '…' : '');
+    }
+  }
+  return stripMarkup(e.summary ?? '').slice(0, SNIP * 2);
+}
+
+const likeArg = (t) => `%${t.replace(/[\\%_]/g, (ch) => '\\' + ch)}%`;
+const PER_GROUP = 20;
+
+async function search(db, q) {
+  const ts = terms(q);
+  if (!ts.length) return json({ q, groups: [] });
+  const where = ts.map(() => "search_text LIKE ? ESCAPE '\\'").join(' AND ');
+  const rows = await all(db, `SELECT ${ENTRY_COLS} FROM entries WHERE ${where}`, ...ts.map(likeArg));
+  const rank = (r) => {
+    const has = (s) => ts.every((t) => normalize(s).includes(t));
+    if (has(r.name) || has(parse(r.aliases, []).join(' '))) return 0;
+    if (has(`${r.en ?? ''} ${r.latin ?? ''}`)) return 1;
+    return 2;
+  };
+  const ranked = rows.map((r) => ({ r, k: rank(r) })).sort((x, y) => x.k - y.k || x.r.ord - y.r.ord);
+  const groups = TYPES.map((type) => ({
+    type,
+    items: ranked.filter(({ r }) => r.type === type).slice(0, PER_GROUP).map(({ r }) => {
+      const e = fullEntry(r);
+      return { id: e.id, type: e.type, name: e.name, sub: e.en ?? e.latin ?? '', snippet: snippet(e, ts), only: e.only, sex: e.sex };
+    }),
+  })).filter((g) => g.items.length);
+  return json({ q, groups });
+}
+
+const decode = (s) => { try { return decodeURIComponent(s); } catch { return null; } };
+
+export async function handleApi(url, db) {
+  const parts = url.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean).map(decode);
+  if (parts.includes(null)) return notFound();
+  switch (parts[0]) {
+    case 'meta': return json(await meta(db));
+    case 'index': return json(await index(db));
+    case 'entry': return parts[1] ? entry(db, parts[1]) : notFound();
+    case 'list': return list(db, parts[1]);
+    case 'sources': return sources(db);
+    case 'epi': return epi(db);
+    case 'reference': return reference(db);
+    case 'search': return search(db, url.searchParams.get('q') ?? '');
+    default: return notFound();
+  }
+}

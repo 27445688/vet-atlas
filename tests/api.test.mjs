@@ -1,0 +1,114 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { loadContent } from '../kb/load.mjs';
+import { buildRows, toSQL } from '../kb/build.mjs';
+import { handleApi } from '../worker/api.js';
+import { makeD1 } from './helpers/d1.mjs';
+
+const schema = await readFile('kb/schema.sql', 'utf8');
+const opts = { dates: new Map(), version: 'abc1234', builtAt: '2026-10-19T00:00:00Z' };
+const review = { status: 'pending', by: null, date: null };
+const disease = (o) => ({ system: 'cardiovascular', urgency: 'urgent', structures: ['heart'], figure: { structures: ['heart'] }, risk: '—', dx: ['检查'], tx: ['治疗'], prognosis: '—', tips: ['要点'], sources: ['msd'], review, ...o });
+
+const c = await loadContent('tests/fixtures/content-min');
+c.diseases.push(
+  disease({ id: 'hcm', name: '猫肥厚型心肌病', en: 'Hypertrophic cardiomyopathy', species: ['cat'], order: 20, summary: '左心室向心性肥厚。', signs: ['张口呼吸、呼吸急促', '后肢突然瘫痪'] }),
+  disease({ id: 'gdv', name: '胃扩张-扭转', en: 'Gastric dilatation–volvulus', species: ['dog'], urgency: 'emergency', order: 30, aliases: ['GDV', '胃扭转'], summary: '胃扭转导致休克。', signs: ['干呕却吐不出东西', '腹部膨胀'] }),
+);
+const db = makeD1(toSQL(buildRows(c, opts), schema));
+const realDb = makeD1(toSQL(buildRows(await loadContent('content'), opts), schema));
+const raw = (p, d = db) => handleApi(new URL('https://vet.test' + p), d);
+const get = async (p, d) => (await raw(p, d)).json();
+const hit = (j, id) => j.groups.some((g) => g.items.some((i) => i.id === id));
+
+test('meta 返回版本与计数', async () => {
+  const j = await get('/api/meta');
+  assert.equal(j.version, 'abc1234');
+  assert.equal(j.counts.disease, 3);
+  assert.deepEqual(j.review, { reviewed: 0, pending: 7, changedAfterReview: 0 });
+});
+
+test('index 只含轻量字段，含系统与链接', async () => {
+  const j = await get('/api/index');
+  assert.ok(!('summary' in j.entries[0]) && !('body' in j.entries[0]));
+  assert.deepEqual(j.entries.find((e) => e.id === 'heart').species, ['dog', 'cat']);
+  assert.equal(j.systems.length, 2);
+  assert.ok(j.links.some(([a, b, k]) => a === 'heart' && b === 'mmvd' && k === 'sd'));
+});
+
+test('list/disease 返回卡片字段并按 order 排序', async () => {
+  const j = await get('/api/list/disease');
+  assert.deepEqual(j.items.map((d) => d.id), ['mmvd', 'hcm', 'gdv']);
+  assert.deepEqual(j.items[0].figure, { structures: ['heart'], species: 'dog', sex: 'male' });
+  assert.deepEqual(j.items[2].aliases, ['GDV', '胃扭转']);
+  assert.ok(Array.isArray(j.items[1].signs));
+  assert.equal((await raw('/api/list/banana')).status, 404);
+});
+
+test('entry 返回正文、按引用顺序的来源与关联条目；不存在为 404', async () => {
+  const j = await get('/api/entry/mmvd');
+  assert.equal(j.entry.summary, '二尖瓣退行性变，犬最常见的获得性心脏病。[@acvim_mmvd]');
+  assert.deepEqual(j.sources.map((s) => s.id), ['acvim_mmvd', 'msd']);
+  assert.deepEqual(j.entry.review, review);
+  assert.ok(j.related.some((r) => r.id === 'heart' && r.type === 'structure'));
+  const nf = await raw('/api/entry/nope');
+  assert.equal(nf.status, 404);
+  assert.deepEqual(await nf.json(), { error: 'not_found' });
+});
+
+test('1 个字、2 个字、多词、全角缩写与症状都能搜到', async () => {
+  assert.ok(hit(await get('/api/search?q=猫'), 'hcm'));
+  assert.ok(hit(await get('/api/search?q=心脏'), 'heart'));
+  assert.ok(hit(await get('/api/search?q=猫 呼吸'), 'hcm'));
+  assert.ok(!hit(await get('/api/search?q=猫 呼吸'), 'gdv'));
+  assert.ok(hit(await get('/api/search?q=ＧＤＶ'), 'gdv'));
+  assert.ok(hit(await get('/api/search?q=gdv'), 'gdv'));
+  assert.ok(hit(await get('/api/search?q=干呕'), 'gdv'));
+});
+
+test('名称命中排在正文命中之前，并给出片段', async () => {
+  const j = await get('/api/search?q=心肌病');
+  const items = j.groups.find((g) => g.type === 'disease').items;
+  assert.equal(items[0].id, 'hcm');
+  const s = (await get('/api/search?q=干呕')).groups[0].items[0];
+  assert.ok(s.snippet.includes('干呕'));
+});
+
+test('特殊字符不报错，也不被当作通配符', async () => {
+  for (const q of ['%', '_', "'", '"', '\\', 'x'.repeat(500), '   ', '%心%', '[@msd]']) {
+    assert.equal((await raw('/api/search?q=' + encodeURIComponent(q))).status, 200, q);
+  }
+  assert.deepEqual((await get('/api/search?q=%')).groups, []);
+  assert.deepEqual((await get('/api/search?q=')).groups, []);
+});
+
+test('sources 含被引用次数与分级', async () => {
+  const j = await get('/api/sources');
+  assert.equal(j.tiers.A.name, 'A 级 · 指南共识');
+  assert.equal(j.sources.find((s) => s.id === 'msd').citedBy, 7);
+});
+
+test('reference 返回速查块与解析后的来源', async () => {
+  const j = await get('/api/reference');
+  assert.equal(j.blocks[0].id, 'vitals');
+  assert.equal(j.blocks[0].sources[0].id, 'msd');
+  assert.equal(j.blocks[0].data.vitals[0].key, 'hr');
+});
+
+test('epi 形状与旧模块一致', async () => {
+  const j = await get('/api/epi', realDb);
+  assert.deepEqual(j.dog.precise[0], ['牙周病', 'Periodontal disease', 12.52, 12.09, 12.97, 'periodontal']);
+  assert.deepEqual(j.cat.grouped[0], ['牙科疾病', 'Dental disorder', 21.2]);
+  assert.deepEqual(j.dog.meta, { n: 22333, clinics: 784, year: 2016, withDisorder: 14704, source: 'vc_dog' });
+  assert.equal(j.cat.meta.clinics, null);
+  assert.deepEqual(j.compare[0], ['牙科疾病', 14.1, 21.2]);
+});
+
+test('未知接口 404', async () => {
+  assert.equal((await raw('/api/nothing')).status, 404);
+});
+
+test('路径里的错误编码返回 404 而不是崩溃', async () => {
+  assert.equal((await raw('/api/entry/%E0%A4%A')).status, 404);
+});
