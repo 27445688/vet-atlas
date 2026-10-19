@@ -23,7 +23,7 @@ export async function* streamChat({ baseUrl, key, model, messages, extra = {}, f
     throw new AiError(codeOf(res.status), detail);
   }
   const reader = res.body.getReader(), dec = new TextDecoder();
-  let buf = '', thinking = false;
+  let buf = '', thinking = false, finished = false;
   // If the reader of this generator stops early (the visitor closed the page), cancel upstream too,
   // so generation and billing stop.
   try {
@@ -44,8 +44,11 @@ export async function* streamChat({ baseUrl, key, model, messages, extra = {}, f
         const d = j.choices?.[0]?.delta ?? {};
         if (d.reasoning_content && !thinking) { thinking = true; yield { type: 'thinking' }; }
         if (d.content) yield { type: 'delta', text: d.content };
+        if (j.choices?.[0]?.finish_reason) finished = true;
       }
     }
+    // Gemini's compatible stream may close without [DONE]; a finish_reason means the answer is complete.
+    if (finished) { yield { type: 'done' }; return; }
   } finally { reader.cancel().catch(() => {}); }
-  throw new AiError('interrupted'); // the connection closed before [DONE]
+  throw new AiError('interrupted'); // the connection closed before the answer finished
 }

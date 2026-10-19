@@ -38,3 +38,8 @@ test('上游错误映射为错误码；中途断开算中断', async () => {
   await assert.rejects(collect(streamChat({ ...base, fetchImpl: sse(['{}'], 401) })), (e) => e.code === 'auth');
   await assert.rejects(collect(streamChat({ ...base, fetchImpl: sse(['data: {"choices":[{"delta":{"content":"半"}}]}\n\n']) })), (e) => e.code === 'interrupted');
 });
+
+test('没有 [DONE] 但收到了 finish_reason（Gemini 兼容接口）也算正常结束', async () => {
+  const fetchImpl = sse(['data: {"choices":[{"delta":{"content":"好"},"finish_reason":null}]}\n\n', 'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\n']);
+  assert.deepEqual(await collect(streamChat({ ...base, fetchImpl })), [{ type: 'delta', text: '好' }, { type: 'done' }]);
+});

@@ -10,15 +10,18 @@ import { footer } from './footer.js';
 export const title = () => '病例助手';
 export const load = () => aiConfig();
 
-const STORE = 'va-ai', MAX_CHARS = 2000;
+const STORE = 'va-ai', PENDING = 'va-ai-pending', MAX_CHARS = 2000;
 const EXAMPLES = ['3 岁公猫，一天多次蹲猫砂盆，每次尿很少，一直舔生殖器', '大型犬晚饭后干呕吐不出来，肚子越来越胀', '猫甲亢和慢性肾病怎么区分？'];
 const read = () => { try { return JSON.parse(sessionStorage.getItem(STORE)) ?? null; } catch { return null; } };
 const write = (s) => { try { sessionStorage.setItem(STORE, JSON.stringify(s)); } catch { /* private mode: keep in memory only */ } };
+// A question handed over by site search (main.js) — asked once. A link with ?q= only fills the box,
+// so no other page can make the site spend AI calls by linking or framing.
+const takePending = () => { try { const q = sessionStorage.getItem(PENDING); sessionStorage.removeItem(PENDING); return q; } catch { return null; } };
 
 let state = null, root = null, ctl = null, cfg = null, paintTimer = 0;
 
 // API messages: every finished question and answer, oldest first, then the new question.
-const toMessages = (turns) => turns.flatMap((t) => (t.answer ? [{ role: 'user', content: t.q }, { role: 'assistant', content: t.answer }] : [{ role: 'user', content: t.q }]));
+const toMessages = (turns) => turns.flatMap((t) => (t.answer.trim() ? [{ role: 'user', content: t.q }, { role: 'assistant', content: t.answer }] : [{ role: 'user', content: t.q }]));
 // A question about cats opens structures on the cat model.
 const spOf = (q) => (/猫/.test(q) && !/犬|狗/.test(q) ? 'cat' : undefined);
 const refMap = (refs, sp) => new Map((refs ?? []).map((r) => [r.id, { href: entryHref(r, sp), name: r.name }]));
@@ -31,33 +34,52 @@ function refCard(r, sp) {
     ${r.summary ? `<span class="s">${esc(stripMarkup(r.summary))}</span>` : ''}</a>`;
 }
 
-function turnHTML(t, i) {
-  const status = t.status === 'streaming'
-    ? `<div class="ask-status"><span class="spinner sm"></span>${t.answer ? '正在生成…' : t.thinking ? '正在深度思考…' : '正在检索本站知识并生成回答…'}</div>`
-    : t.status === 'error' ? `<div class="ask-status err">${icon('alert')}${esc(t.error)} <button class="linkish" data-retry="${i}">${icon('reset')}重试</button></div>`
-      : t.status === 'stopped' ? '<div class="ask-status">已停止</div>' : '';
-  const chips = t.refs?.length ? `<div class="ask-chips"><span>参考了本站 ${t.refs.length} 条知识</span>${t.refs.map((r) => `<a class="chip" href="${entryHref(r, spOf(t.q))}">${esc(r.name)}</a>`).join('')}</div>` : '';
+// Each turn has stable parts — chips, answer, foot — so streaming can update the answer and foot
+// alone, and links and cards elsewhere stay clickable while text arrives.
+const chipsHTML = (t) => (t.refs?.length ? `<span>参考了本站 ${t.refs.length} 条知识</span>${t.refs.map((r) => `<a class="chip" href="${entryHref(r, spOf(t.q))}">${esc(r.name)}</a>`).join('')}` : '');
+const answerHTML = (t) => (t.answer ? renderAnswer(t.answer, refMap(t.refs, spOf(t.q))) : '');
+function footHTML(t, last) {
+  if (t.status === 'streaming') return `<div class="ask-status"><span class="spinner sm"></span>${t.answer ? '正在生成…' : t.thinking ? '正在深度思考…' : '正在检索本站知识并生成回答…'}</div>`;
+  if (t.status === 'error') return `<div class="ask-status err">${icon('alert')}${esc(t.error)}${last ? ` <button class="linkish" data-retry>${icon('reset')}重试</button>` : ''}</div>`;
+  if (t.status === 'stopped') return '<div class="ask-status">已停止</div>';
+  return t.model ? `<div class="ask-model">${esc(modelLabel(t.model))}</div>` : '';
+}
+function turnHTML(t, i, turns) {
   return `<article class="ask-turn" data-turn="${i}">
     <div class="ask-q"><span class="who">问</span><p>${esc(t.q)}</p></div>
-    <div class="ask-a">${chips}<div class="ai-answer" aria-live="polite">${t.answer ? renderAnswer(t.answer, refMap(t.refs, spOf(t.q))) : ''}</div>${status}
-      ${t.model && t.status === 'done' ? `<div class="ask-model">${esc(modelLabel(t.model))}</div>` : ''}</div>
+    <div class="ask-a"><div class="ask-chips">${chipsHTML(t)}</div><div class="ai-answer" aria-live="polite">${answerHTML(t)}</div><div class="ask-foot">${footHTML(t, i === turns.length - 1)}</div></div>
   </article>`;
 }
+const refsHTML = (t) => (t?.refs?.length
+  ? `<h3>本站相关知识 <span>${t.refs.length}</span></h3>${t.refs.map((x) => refCard(x, spOf(t.q))).join('')}`
+  : '<h3>本站相关知识</h3><p class="note">提问后，这里会列出 AI 依据的站内条目：疾病、解剖结构和速查。</p>');
 
 function paint() {
   if (!root) return;
   const turns = state.turns, last = turns.at(-1), busy = last?.status === 'streaming';
   root.querySelector('#ask-thread').innerHTML = turns.map(turnHTML).join('');
-  root.querySelector('#ask-refs').innerHTML = last?.refs?.length
-    ? `<h3>本站相关知识 <span>${last.refs.length}</span></h3>${last.refs.map((x) => refCard(x, spOf(last.q))).join('')}`
-    : `<h3>本站相关知识</h3><p class="note">提问后，这里会列出 AI 依据的站内条目：疾病、解剖结构和速查。</p>`;
+  root.querySelector('#ask-refs').innerHTML = refsHTML(last);
   root.querySelector('#ask-send').innerHTML = busy ? `${icon('close')}停止` : `提问${icon('arrow', 'go')}`;
   root.querySelector('#ask-send').classList.toggle('stop', busy);
   root.querySelector('#ask-new').hidden = !turns.length;
   root.querySelector('#ask-examples').hidden = !!turns.length;
   root.classList.toggle('has-turns', !!turns.length);
 }
-const paintSoon = () => { if (!paintTimer) paintTimer = setTimeout(() => { paintTimer = 0; paint(); }, 60); };
+// While streaming: only the last turn's answer and foot change (at most every 60 ms).
+function paintLive() {
+  paintTimer = 0;
+  const i = state.turns.length - 1, t = state.turns[i], el = root?.querySelector(`[data-turn="${i}"]`);
+  if (!el) return;
+  el.querySelector('.ai-answer').innerHTML = answerHTML(t);
+  el.querySelector('.ask-foot').innerHTML = footHTML(t, true);
+}
+const paintSoon = () => { if (!paintTimer) paintTimer = setTimeout(paintLive, 60); };
+// The knowledge for this answer arrives once (meta): chips and the side column, then they stay put.
+function paintRefs() {
+  const i = state.turns.length - 1, el = root?.querySelector(`[data-turn="${i}"]`);
+  if (el) el.querySelector('.ask-chips').innerHTML = chipsHTML(state.turns[i]);
+  root.querySelector('#ask-refs').innerHTML = refsHTML(state.turns[i]);
+}
 
 async function submit(q) {
   q = q.trim();
@@ -74,8 +96,8 @@ async function submit(q) {
   try {
     await ask({ messages: toMessages(state.turns), model: state.model, think: state.think, signal: mine.signal }, (event, data) => {
       if (mine !== ctl) return; // a newer conversation took over
-      if (event === 'meta') { turn.refs = data.refs; turn.model = data.model; }
-      else if (event === 'thinking') turn.thinking = true;
+      if (event === 'meta') { turn.refs = data.refs; turn.model = data.model; paintRefs(); return; }
+      if (event === 'thinking') turn.thinking = true;
       else if (event === 'delta') turn.answer += data.t;
       else if (event === 'done') turn.status = 'done';
       else if (event === 'error') { turn.status = 'error'; turn.error = data.message; }
@@ -86,8 +108,7 @@ async function submit(q) {
     if (e?.name === 'AbortError') turn.status = 'stopped';
     else { turn.status = 'error'; turn.error = e instanceof ApiError && e.status ? e.message : '网络连接失败，请检查网络后重试。'; }
   } finally {
-    if (mine === ctl) ctl = null;
-    write(state); paint();
+    if (mine === ctl) { ctl = null; clearTimeout(paintTimer); paintTimer = 0; write(state); paint(); }
   }
 }
 
@@ -146,19 +167,20 @@ export function render(el, r, config) {
   root.addEventListener('click', (e) => {
     const ex = e.target.closest('[data-example]');
     if (ex) { qBox.value = ex.dataset.example; qBox.focus(); return; }
-    const rt = e.target.closest('[data-retry]');
-    if (rt) { const [t] = state.turns.splice(Number(rt.dataset.retry)); submit(t.q); }
+    if (e.target.closest('[data-retry]')) { ctl?.abort(); ctl = null; const t = state.turns.pop(); submit(t.q); } // offered on the last turn only
   });
   paint();
   update(r);
 }
 
-// #/ask?q=… (from site search) asks right away, once; the q is then dropped from the address.
 export function update(r) {
-  const q = r.params.get('q');
-  if (!q || !root) return;
-  window.history.replaceState(null, '', '#/ask');
-  submit(q);
+  if (!root) return;
+  const pending = takePending(), q = r.params.get('q');
+  if (q) {
+    window.history.replaceState(null, '', '#/ask');
+    if (!pending) { const box = root.querySelector('#ask-q'); box.value = q.slice(0, MAX_CHARS); box.focus(); }
+  }
+  if (pending) submit(pending);
 }
 
 export function destroy() { ctl?.abort(); ctl = null; clearTimeout(paintTimer); paintTimer = 0; if (state) write(state); root = null; }

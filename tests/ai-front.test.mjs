@@ -30,7 +30,7 @@ test('ask：把流式事件逐个交给回调；HTTP 错误抛出带状态码的
 const refs = new Map([['uo', { href: '#/disease/uo', name: '公猫尿道梗阻' }]]);
 test('renderAnswer：只有本次参考条目变成链接，其他 id 是普通文字，HTML 被转义', () => {
   const html = renderAnswer('### 先排除的急症\n- 先排除[[uo]]\n- 再看[[nope]]\n<script>x</script>', refs);
-  assert.ok(html.includes('<h4>先排除的急症</h4>'));
+  assert.ok(/<h4[^>]*>.*先排除的急症<\/h4>/.test(html));
   assert.ok(html.includes('<a class="u" href="#/disease/uo">公猫尿道梗阻</a>'));
   assert.ok(html.includes('nope') && !html.includes('href="#/disease/nope"'));
   assert.ok(html.includes('&lt;script&gt;') && !html.includes('<script>'));
@@ -43,4 +43,11 @@ test('renderAnswer：模型补充放进标注框；半截标记显示为文字',
   const partial = renderAnswer('半截[[u', refs);
   assert.ok(!partial.includes('<a') && partial.includes('半截[[u'));
   assert.ok(!renderAnswer('引用[@msd]', refs).includes('msd'));
+});
+
+test('renderAnswer：模型不能给真实条目换上别的名字；“先排除的急症”带急症标记', () => {
+  const html = renderAnswer('见[[uo|胰腺炎]]', refs);
+  assert.ok(html.includes('>公猫尿道梗阻</a>') && !html.includes('>胰腺炎</a>'), html);
+  const em = renderAnswer('### 先排除的急症\n- x', refs);
+  assert.ok(/<h4 class="urgent"><svg[^>]*>.*<\/svg>先排除的急症<\/h4>/.test(em), em);
 });

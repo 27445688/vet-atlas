@@ -136,28 +136,40 @@ function snippet(e, ts) {
 }
 
 // The whole knowledge base fits in memory: one relevance index per database and data version.
-const indexCache = new WeakMap(), TITLE_WEIGHT = 2;
+const indexCache = new WeakMap();
+const lower = (t) => String(t ?? '').normalize('NFKC').toLowerCase();
 export async function entryIndex(db) {
   const version = (await first(db, "SELECT value FROM meta WHERE key = 'version'"))?.value ?? '';
   const hit = indexCache.get(db);
   if (hit?.version === version) return hit;
   const rows = await all(db, `SELECT ${ENTRY_COLS}, search_text FROM entries`);
-  const body = makeIndex(rows.map((r) => ({ id: r.id, text: r.search_text })));
-  // Names, aliases and English names count twice: "猫甲亢和慢性肾病" is about those two entries,
-  // not every entry that mentions them.
-  const title = makeIndex(rows.map((r) => ({ id: r.id, text: [r.name, r.en, ...parse(r.aliases, [])].map(normalize).join('\u0001') })));
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const nameOf = (id) => byId.get(id)?.name;
+  // Index readable text (lower case, word boundaries kept) rather than search_text, whose
+  // normalize() glues English words together ("gastric dilatation volvulus" must still match).
+  const docs = rows.map((r) => {
+    const e = fullEntry(r);
+    const parts = [e.name, e.en, e.latin, ...(e.aliases ?? []), e.summary, ...texts(e.type, e).map((t) => t.text)];
+    return { id: r.id, text: parts.filter(Boolean).map((t) => lower(stripMarkup(t, nameOf))).join('\u0001') };
+  });
+  const body = makeIndex(docs);
+  // An entry named in the question ("猫甲亢和慢性肾病") gets a bonus — only for a whole name or alias,
+  // never for shared fragments (吐不出来 vs 生不出来).
+  const names = rows.map((r) => ({ id: r.id, names: [r.name, r.en, ...parse(r.aliases, [])].map(normalize).filter((n) => n.length >= 2) }));
   const index = {
-    search(q, { limit = 20, weight } = {}) {
-      const qq = expandQuery(q), score = new Map();
-      for (const h of body.search(qq, { limit: 500, weight })) score.set(h.id, h.score);
-      for (const h of title.search(qq, { limit: 500, weight })) score.set(h.id, (score.get(h.id) ?? 0) + TITLE_WEIGHT * h.score);
-      return [...score].map(([id, s]) => ({ id, score: s })).sort((a, b) => b.score - a.score).slice(0, limit);
+    search(q, { limit = 20, weight = () => 1 } = {}) {
+      const qq = expandQuery(q), nq = normalize(q);
+      const score = new Map(body.search(qq, { limit: 500, weight }).map((h) => [h.id, h.score]));
+      const top = Math.max(1, ...score.values());
+      for (const n of names) if (n.names.some((x) => nq.includes(x))) score.set(n.id, (score.get(n.id) ?? 0) + NAME_BONUS * top * weight(n.id));
+      return [...score].filter(([, s]) => s > 0).map(([id, s]) => ({ id, score: s })).sort((a, b) => b.score - a.score).slice(0, limit);
     },
   };
-  const built = { version, rows: new Map(rows.map((r) => [r.id, r])), index };
+  const built = { version, rows: byId, index };
   indexCache.set(db, built);
   return built;
 }
+const NAME_BONUS = 0.6;
 
 const likeArg = (t) => `%${t.replace(/[\\%_]/g, (ch) => '\\' + ch)}%`;
 const PER_GROUP = 20;

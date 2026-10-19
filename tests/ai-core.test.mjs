@@ -50,3 +50,19 @@ test('检索质量：名称和别名命中优先，口语症状能对上临床�
   const c = await top('狗拉稀好几天了还吐', 4);
   assert.ok(c.includes('acuteGE'), c.join());
 });
+
+test('急症优先：资料里没有、但模型怀疑的急症也写进“先排除的急症”，并标明来自模型', () => {
+  assert.ok(SYSTEM_PROMPT.includes('（模型补充）'));
+});
+
+test('检索质量：页面上的三个示例、典型 ATE 描述和英文病名', async () => {
+  const top = async (q, n) => (await retrieve(realDb, q)).slice(0, n).map((r) => r.id);
+  const gdv = await top('大型犬晚饭后干呕吐不出来，肚子越来越胀', 3);
+  assert.ok(gdv.includes('gdv') && gdv[0] !== 'dystocia', gdv.join());
+  const uti = await top('3 岁公猫，一天多次蹲猫砂盆，每次尿很少，一直舔生殖器', 3);
+  assert.ok(uti.includes('uo') || uti.includes('fic'), uti.join());
+  const thy = await top('猫甲亢和慢性肾病怎么区分？', 3);
+  assert.ok(thy.includes('ckd') && thy.includes('hyperthyroidism'), thy.join());
+  assert.ok((await top('猫张嘴呼吸，后腿突然瘸了', 8)).includes('ate'));
+  assert.ok((await top('gastric dilatation volvulus', 3)).includes('gdv'));
+});

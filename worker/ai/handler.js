@@ -7,13 +7,14 @@ import { buildMessages } from './prompt.js';
 import { streamChat, AiError } from './stream.js';
 import { stripMarkup } from '../../src/kb/text.js';
 
-const MAX_CHARS = 2000, MAX_HISTORY = 12;
+const MAX_CHARS = 2000, MAX_ANSWER = 4000, MAX_HISTORY = 12;
 const MESSAGES = {
   auth: 'AI 服务拒绝了访问：密钥无效或已过期，或这个模型需要开通付费。可以换一个模型试试。',
   busy: 'AI 服务暂时繁忙，请稍等片刻再试。',
   bad_request: 'AI 服务没有接受这次请求，换个说法再试试。',
   upstream: 'AI 服务暂时不可用，请稍后再试。',
   interrupted: '回答中途断开了，可以重试。',
+  empty: '这次没有生成回答。可以关闭“深度思考”，或换一个模型再试。',
 };
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -29,8 +30,17 @@ function originOk(request) {
   } catch { return false; }
 }
 
+// Questions must be real text; earlier answers may be long or empty (a stopped answer) and are tidied
+// rather than rejected, so one long answer never blocks every later follow-up.
 const validMessages = (m) => Array.isArray(m) && m.length > 0 && m.at(-1)?.role === 'user'
-  && m.every((x) => (x?.role === 'user' || x?.role === 'assistant') && typeof x.content === 'string' && x.content.trim());
+  && m.every((x) => (x?.role === 'user' && typeof x.content === 'string' && x.content.trim()) || (x?.role === 'assistant' && typeof x.content === 'string'));
+function tidy(messages) {
+  const kept = messages.filter((m) => m.role === 'user' || m.content.trim())
+    .map((m) => (m.role === 'assistant' && m.content.length > MAX_ANSWER ? { ...m, content: m.content.slice(0, MAX_ANSWER) + '…' } : m))
+    .slice(-MAX_HISTORY);
+  while (kept[0]?.role === 'assistant') kept.shift(); // some OpenAI-compatible APIs want a user turn first
+  return kept;
+}
 
 // Local development without a key: a canned answer that exercises every part of the answer view.
 async function* mockAnswer(refs, delay) {
@@ -65,9 +75,9 @@ export async function handleAi(request, env, deps = {}) {
   let body;
   try { body = await request.json(); } catch { return json({ error: 'bad_request' }, 400); }
   if (!validMessages(body?.messages)) return json({ error: 'bad_request' }, 400);
-  if (body.messages.some((m) => m.content.length > MAX_CHARS)) return json({ error: 'too_long', message: `每条消息最多 ${MAX_CHARS} 字` }, 400);
+  if (body.messages.some((m) => m.role === 'user' && m.content.length > MAX_CHARS)) return json({ error: 'too_long', message: `每条消息最多 ${MAX_CHARS} 字` }, 400);
 
-  const history = body.messages.slice(-MAX_HISTORY);
+  const history = tidy(body.messages);
   const model = models.find((m) => m.id === body.model)?.id ?? models[0].id;
   const provider = PROVIDERS[providerOf(model)];
   // Follow-ups ("那需要做什么检查？") lean on the previous question for retrieval.
@@ -86,10 +96,11 @@ export async function handleAi(request, env, deps = {}) {
           baseUrl: env[provider.baseVar] || provider.base, key: env[provider.keyVar], model: upstreamId(model),
           messages: buildMessages(history, refs), extra: provider.body(!!body.think), fetchImpl: deps.fetchImpl ?? fetch, signal: request.signal,
         });
+      let wrote = false;
       for await (const ev of events) {
-        if (ev.type === 'delta') await send('delta', { t: ev.text });
+        if (ev.type === 'delta') { wrote = true; await send('delta', { t: ev.text }); }
         else if (ev.type === 'thinking') await send('thinking', {});
-        else if (ev.type === 'done') await send('done', {});
+        else if (ev.type === 'done') { if (!wrote) throw new AiError('empty'); await send('done', {}); }
       }
     } catch (e) {
       const code = e instanceof AiError ? e.code : 'upstream';

@@ -815,3 +815,5 @@ sup.cite a:hover { color: #fff; }
   .ask-sel { margin-right: 0; width: 100%; }
   .ask-sel select { flex: 1; min-width: 0; }
 }
+.ai-answer h4.urgent { color: var(--critical); display: flex; align-items: center; gap: 6px; }
+.ai-answer h4.urgent .ic { width: 16px; height: 16px; }

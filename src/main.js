@@ -7,7 +7,7 @@ import { enhance, reducedMotion } from './motion.js';
 import { renderView } from './render.js';
 import { looksLikeAsk } from './ai/intent.js';
 
-const NAV = [['/anatomy', '3D 解剖'], ['/diseases', '疾病库'], ['/ask', '病例助手'], ['/guides', '临床指引'], ['/data', '数据'], ['/reference', '临床速查'], ['/sources', '来源与方法']];
+const NAV = [['/anatomy', '3D 解剖'], ['/diseases', '疾病库'], ['/guides', '临床指引'], ['/data', '数据'], ['/reference', '临床速查'], ['/sources', '来源与方法'], ['/ask', '病例助手']];
 const ROUTES = {
   '/': () => import('./views/home.js'), '/anatomy': () => import('./views/anatomy.js'), '/diseases': () => import('./views/diseases.js'),
   '/disease': () => import('./views/disease.js'), '/ask': () => import('./views/ask.js'), '/guides': () => import('./views/guides.js'), '/topic': () => import('./views/topic.js'), '/data': () => import('./views/data.js'), '/reference': () => import('./views/reference.js'), '/sources': () => import('./views/sources.js'),
@@ -153,7 +153,10 @@ const GROUP = { disease: '疾病', structure: '解剖结构', topic: '临床指�
 // 病例助手 keeps its conversation in sessionStorage; offer to go back to it from an empty search.
 const hasSavedChat = () => { try { return !!JSON.parse(sessionStorage.getItem('va-ai'))?.turns?.length; } catch { return false; } };
 function closeSearch() { searchRoot.innerHTML = ''; document.body.style.overflow = ''; }
-function go(href) { closeSearch(); if (location.hash === href) route(); else location.hash = href.slice(1); }
+function go(href, pending) {
+  if (pending) { try { sessionStorage.setItem('va-ai-pending', pending); } catch { href = `#/ask?q=${encodeURIComponent(pending)}`; } }
+  closeSearch(); if (location.hash === href) route(); else location.hash = href.slice(1);
+}
 function openSearch(initial = '') {
   const prevFocus = document.activeElement;
   searchRoot.innerHTML = `<div class="sd-back" role="dialog" aria-modal="true" aria-label="全站搜索"><div class="sd">
@@ -165,7 +168,8 @@ function openSearch(initial = '') {
   let sel = 0, hits = [], seq = 0, timer = 0;
   const defaults = () => [...kb.all('reference'), ...kb.all('disease').slice(0, 8)].map((e) => ({ ...e, sub: e.type === 'reference' ? '' : e.en }));
   // The first row hands the text to 病例助手 (#/ask); it is preselected when the text reads like a case or question.
-  const aiRow = (text) => ({ type: 'ai', href: `#/ask?q=${encodeURIComponent(text)}`, name: text });
+  // The text travels in sessionStorage (not the URL), so only this site can start a question.
+  const aiRow = (text) => ({ type: 'ai', href: '#/ask', name: text, pending: text });
   const resume = { type: 'ai', href: '#/ask', name: '', resume: true };
   const paint = (items, empty) => {
     hits = items;
@@ -205,11 +209,11 @@ function openSearch(initial = '') {
   q.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, hits.length - 1); paint(hits); e.preventDefault(); }
     if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); paint(hits); e.preventDefault(); }
-    if (e.key === 'Enter' && hits[sel]) { e.preventDefault(); go(hits[sel].href ?? entryHref(hits[sel])); }
+    if (e.key === 'Enter' && hits[sel]) { e.preventDefault(); go(hits[sel].href ?? entryHref(hits[sel]), hits[sel].pending); }
   });
   back.addEventListener('click', (e) => {
     const item = e.target.closest('.sd-item');
-    if (item) { e.preventDefault(); go(item.getAttribute('href')); return; }
+    if (item) { e.preventDefault(); go(item.getAttribute('href'), hits[Number(item.dataset.i)]?.pending); return; }
     if (e.target === back) { closeSearch(); prevFocus?.focus?.(); }
   });
   q.value = initial;

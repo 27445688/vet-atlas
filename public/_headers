@@ -6,3 +6,6 @@
   Cache-Control: public, max-age=0, must-revalidate
 /video/*
   Cache-Control: public, max-age=604800
+/*
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Frame-Options: SAMEORIGIN

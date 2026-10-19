@@ -99,3 +99,25 @@ test('Gemini：只有设置了 GEMINI_API_KEY 才出现；走谷歌的兼容接�
   const body = JSON.parse(init.body);
   assert.equal(body.model, 'gemini-4-argon'); assert.equal(body.reasoning_effort, 'high'); assert.equal(body.enable_thinking, undefined);
 });
+
+test('追问：之前的长回答或空回答不再导致 400；历史截断后不以 assistant 开头', async () => {
+  let sent;
+  const fetchImpl = async (u, i) => { sent = JSON.parse(i.body); return new Response('data: {"choices":[{"delta":{"content":"好"}}]}\n\ndata: [DONE]\n\n'); };
+  const env = { DB: db, DASHSCOPE_API_KEY: SECRET };
+  const msgs = [{ role: 'user', content: '猫尿少' }, { role: 'assistant', content: '长'.repeat(2300) }, { role: 'user', content: '再问' }, { role: 'assistant', content: '\n\n' }, { role: 'user', content: '那检查呢' }];
+  const r = await handleAi(post({ messages: msgs }), env, { fetchImpl });
+  assert.equal(r.status, 200);
+  assert.equal(events(await r.text()).at(-1).event, 'done');
+  const hist = sent.messages.slice(1);
+  assert.ok(hist.every((m) => m.content.trim()), '空回答被丢掉');
+  assert.ok(hist.filter((m) => m.role === 'assistant').every((m) => m.content.length <= 4000));
+  const many = Array.from({ length: 13 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `m${i}` }));
+  await (await handleAi(post({ messages: many }), env, { fetchImpl })).text();
+  assert.equal(sent.messages[1].role, 'user');
+});
+
+test('模型只思考、没有给出回答时，报错而不是显示空白的“完成”', async () => {
+  const fetchImpl = async () => new Response('data: {"choices":[{"delta":{"reasoning_content":"想"}}]}\n\ndata: [DONE]\n\n');
+  const evs = events(await (await handleAi(post(ask('猫呕吐')), { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl })).text());
+  assert.equal(evs.at(-1).event, 'error'); assert.equal(evs.at(-1).data.code, 'empty');
+});
