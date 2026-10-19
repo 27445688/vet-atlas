@@ -1,0 +1,30 @@
+id: bacterialPneumonia
+name: 细菌性肺炎
+en: Bacterial pneumonia
+system: respiratory
+species: [ dog, cat ]
+urgency: urgent
+order: 1350
+aliases: [ 肺炎, 吸入性肺炎, 肺部感染 ]
+structures: [ lungs ]
+figure: { structures: [ lungs ] }
+summary: 下呼吸道的细菌感染，犬猫多为继发：吸入（巨食道、喉麻痹、麻醉后、呕吐）、病毒感染后（如犬传染性呼吸道疾病、犬瘟热）、异物或免疫抑制。[@iscaid_resp]
+risk: 巨食道、喉麻痹、短头品种；麻醉后；幼犬病毒感染；免疫抑制。[@iscaid_resp]
+signs:
+  - 湿咳、呼吸急促、呼吸困难[@iscaid_resp]
+  - 发热、精神沉郁、厌食[@iscaid_resp]
+  - 肺部湿啰音[@iscaid_resp]
+dx:
+  - 胸部 X 线片：肺泡型病变，吸入性肺炎多见于右中叶和腹侧肺叶[@iscaid_resp]
+  - 血常规[@iscaid_resp]
+  - 条件允许时做气管冲洗或支气管肺泡灌洗并培养[@iscaid_resp]
+tx:
+  - 按指南选择抗菌药，再根据培养结果调整（具体药物与剂量按处方集）[@iscaid_resp]
+  - 吸氧、补液、雾化和拍背等支持治疗[@iscaid_resp]
+  - 处理诱因[@iscaid_resp]
+prognosis: 多数预后良好；诱因无法纠正时容易复发。[@iscaid_resp]
+tips:
+  - 反复肺炎的犬要查诱因：巨食道、喉麻痹、免疫缺陷[@iscaid_resp]
+diff: 猫的细菌性肺炎相对少见。[@iscaid_resp]
+sources: [ iscaid_resp ]
+review: { status: pending, by: null, date: null }

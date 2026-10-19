@@ -1,0 +1,28 @@
+id: nasalTumor
+name: 鼻腔肿瘤
+en: Nasal tumors
+system: respiratory
+species: [ dog, cat ]
+urgency: urgent
+order: 1310
+aliases: [ 鼻腔癌, 鼻出血, 鼻腺癌, 鼻腔淋巴瘤 ]
+structures: [ nasalCavity ]
+figure: { structures: [ nasalCavity ] }
+summary: 犬的鼻腔肿瘤多为恶性（腺癌最常见，其次是肉瘤），局部侵袭骨骼，转移较晚；猫的鼻腔肿瘤以淋巴瘤最常见。[@aaha_onc][@msd]
+risk: 中老年犬，中长头型品种多见。[@msd]
+signs:
+  - 单侧、反复的鼻出血或鼻分泌物，后期可变为双侧[@msd]
+  - 打喷嚏、鼻塞、鼾声[@msd]
+  - 面部变形、眼球突出、流泪；侵入颅腔时出现神经症状[@msd]
+dx:
+  - 鼻出血时先排除凝血障碍和高血压[@msd]
+  - CT 是首选影像，结合鼻镜和组织活检确诊[@aaha_onc]
+tx:
+  - 犬以放疗为主要治疗手段[@aaha_onc]
+  - 猫的鼻腔淋巴瘤对放疗和化疗反应较好[@aaha_onc]
+prognosis: 犬放疗后中位生存期约一年；不治疗者只有数月。[@aaha_onc]
+tips:
+  - 老年犬单侧反复鼻出血：先查凝血和血压，再做 CT[@msd]
+diff: 猫最常见的是鼻腔淋巴瘤，治疗反应比犬的鼻腔癌好。[@aaha_onc]
+sources: [ aaha_onc, msd ]
+review: { status: pending, by: null, date: null }

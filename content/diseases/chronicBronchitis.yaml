@@ -1,0 +1,29 @@
+id: chronicBronchitis
+name: 犬慢性支气管炎
+en: Canine chronic bronchitis
+system: respiratory
+species: [ dog ]
+urgency: routine
+order: 1340
+aliases: [ 慢性支气管炎, 慢性咳嗽, 老年犬咳嗽 ]
+structures: [ trachea, lungs ]
+figure: { structures: [ trachea, lungs ] }
+summary: 每天咳嗽持续两个月以上，排除其他心肺疾病后可诊断；支气管黏膜慢性炎症、黏液增多，多见于中老年小型犬。[@msd]
+risk: 中老年小型犬；肥胖；吸烟环境和空气污染。[@msd]
+signs:
+  - 长期刺激性咳嗽，咳后干呕[@msd]
+  - 兴奋、运动、牵绳时加重[@msd]
+  - 精神和食欲通常正常[@msd]
+dx:
+  - 排除心衰、气管塌陷、肺炎、肿瘤、心丝虫等[@msd]
+  - 胸部 X 线片示支气管型改变[@msd]
+  - 支气管镜和灌洗细胞学[@msd]
+tx:
+  - 使用抗炎药物控制气道炎症，必要时止咳（具体药物与剂量按处方集）[@msd]
+  - 减重、改用胸背带、远离烟雾[@msd]
+prognosis: 无法根治，但多数可以良好控制。[@msd]
+tips:
+  - 慢性咳嗽的胖狗，减重往往比任何药都管用[@msd]
+diff: 猫的慢性下呼吸道疾病多为哮喘，见 [[felineAsthma]]。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

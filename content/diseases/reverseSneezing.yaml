@@ -1,0 +1,27 @@
+id: reverseSneezing
+name: 反向打喷嚏
+en: Reverse sneezing
+system: respiratory
+species: [ dog ]
+urgency: routine
+order: 1330
+aliases: [ 反向喷嚏, 倒吸气, 吸气性喘息, 像要窒息 ]
+structures: [ softPalate, nasalCavity ]
+figure: { structures: [ softPalate, nasalCavity ] }
+summary: 一种发作性、强烈的吸气动作，伴响亮的鼻音，多由鼻咽部受刺激引起，通常持续数秒到一分钟。大多无害，但常让主人惊慌。[@msd]
+risk: 小型犬、短头品种；兴奋、喝水、牵绳拉扯、过敏、鼻腔异物或鼻螨。[@msd]
+signs:
+  - 突然站定、头颈前伸，反复快速用力吸气，发出鼾样声音[@msd]
+  - 发作间期完全正常[@msd]
+dx:
+  - 主人拍摄的发作视频最有用[@msd]
+  - 发作频繁或伴鼻出血、鼻分泌物时，检查鼻腔（异物、鼻螨、肿瘤）[@msd]
+tx:
+  - 多数不需要治疗；发作时轻抚喉部或让犬吞咽，有助于停止[@msd]
+  - 有潜在原因时针对处理[@msd]
+prognosis: 极好。[@msd]
+tips:
+  - 请主人录下发作视频，与气管塌陷、喉麻痹、癫痫发作等鉴别[@msd]
+diff: 猫少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

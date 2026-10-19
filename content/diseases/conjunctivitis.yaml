@@ -1,0 +1,29 @@
+id: conjunctivitis
+name: 结膜炎
+en: Conjunctivitis
+system: sensory
+species: [ dog, cat ]
+urgency: routine
+order: 1250
+aliases: [ 红眼, 眼屎多, 眼分泌物, 眼睛发炎 ]
+structures: [ eye ]
+figure: { structures: [ eye ] }
+summary: 结膜的炎症。犬多继发于过敏、干眼、眼睑异常或异物；猫多由疱疹病毒、衣原体等感染引起。结膜炎是一个表现，关键是找原因。[@gelatt][@msd]
+risk: 过敏、干眼、眼睑内翻或倒睫；猫的上呼吸道感染。[@gelatt]
+signs:
+  - 结膜充血、水肿[@gelatt]
+  - 眼分泌物：水样、黏液性或脓性[@gelatt]
+  - 眯眼、揉眼[@gelatt]
+dx:
+  - 系统眼科检查：Schirmer 泪液试验、荧光素染色、测眼压，排除干眼、角膜溃疡、青光眼和葡萄膜炎[@gelatt]
+  - 检查眼睑和睫毛[@gelatt]
+  - 猫做病原 PCR[@msd]
+tx:
+  - 针对病因治疗[@gelatt]
+  - 排除角膜溃疡之前，不使用含皮质类固醇的眼药[@gelatt]
+prognosis: 取决于病因。[@gelatt]
+tips:
+  - “红眼”不一定是结膜炎：先测泪液、做染色、测眼压，排除危险的眼病[@gelatt]
+diff: 猫的结膜炎多与感染有关，见 [[furtd]] 和 [[chlamydia]]。[@msd]
+sources: [ gelatt, msd ]
+review: { status: pending, by: null, date: null }

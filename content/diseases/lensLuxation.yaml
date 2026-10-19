@@ -1,0 +1,27 @@
+id: lensLuxation
+name: 晶状体脱位
+en: Lens luxation
+system: sensory
+species: [ dog, cat ]
+urgency: emergency
+order: 1270
+aliases: [ 晶体脱位, 前房晶状体 ]
+structures: [ eye ]
+figure: { structures: [ eye ] }
+summary: 悬韧带断裂使晶状体脱离正常位置。原发性多见于㹴类犬（遗传性）；晶状体脱入前房会阻碍房水流出，可迅速引起青光眼，属眼科急症。[@gelatt]
+risk: 杰克罗素㹴、刚毛猎狐㹴等㹴类；继发于青光眼、葡萄膜炎、白内障。[@gelatt]
+signs:
+  - 突然眼红、疼痛、角膜水肿（前房脱位）[@gelatt]
+  - 瞳孔区可见晶状体边缘，旁边出现“无晶状体新月”[@gelatt]
+  - 虹膜随眼球运动颤动[@gelatt]
+dx:
+  - 眼科检查并测眼压[@gelatt]
+tx:
+  - 前房脱位尽快手术摘除晶状体，并控制眼压[@gelatt]
+  - 后房脱位可用药物缩瞳并密切监测[@gelatt]
+prognosis: 及时手术可保住视力；延误容易发展为青光眼并失明。[@gelatt]
+tips:
+  - 原发性脱位常双眼先后发生，另一只眼要定期复查[@gelatt]
+diff: 猫多继发于慢性葡萄膜炎。[@gelatt]
+sources: [ gelatt ]
+review: { status: pending, by: null, date: null }

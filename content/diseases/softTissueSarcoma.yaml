@@ -1,0 +1,26 @@
+id: softTissueSarcoma
+name: 软组织肉瘤
+en: Soft tissue sarcoma
+system: integument
+species: [ dog, cat ]
+urgency: urgent
+order: 1230
+aliases: [ 纤维肉瘤, 外周神经鞘瘤, 血管外皮细胞瘤, 皮下硬肿块 ]
+structures: [ skin, quadriceps ]
+figure: { structures: [ quadriceps ] }
+summary: 一组起源于间叶组织的恶性肿瘤（纤维肉瘤、外周神经鞘瘤、血管外皮细胞瘤等），局部浸润性强、边界不清，切不干净极易复发，多数转移率较低。[@aaha_onc]
+risk: 中老年大型犬。[@msd]
+signs:
+  - 皮下或肌肉内质地硬、边界不清的肿块，可能与深部组织粘连，生长较慢[@msd]
+dx:
+  - 细针穿刺常不能确诊，术前做切取活检[@aaha_onc]
+  - CT 或 MRI 评估范围，规划手术[@aaha_onc]
+tx:
+  - 第一次手术就做足够的大范围切除（包括侧缘和深部筋膜）[@aaha_onc]
+  - 切除不全时再次扩大切除或辅助放疗[@aaha_onc]
+prognosis: 低级别且完整切除者预后很好；切不干净复发率高。[@aaha_onc]
+tips:
+  - 不要“先挖出来看看”——边缘不足的切除会让后续治疗更难[@aaha_onc]
+diff: 猫的软组织肉瘤与注射部位肉瘤关系密切，见 [[fiss]]。[@abcd_fiss]
+sources: [ aaha_onc, msd, abcd_fiss ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,28 @@
+id: pra
+name: 进行性视网膜萎缩
+en: Progressive retinal atrophy
+system: sensory
+species: [ dog, cat ]
+urgency: routine
+order: 1280
+aliases: [ PRA, 视网膜萎缩, 夜盲, 遗传性失明 ]
+structures: [ eye, opticNerve ]
+figure: { structures: [ eye, opticNerve ] }
+summary: 一组遗传性视网膜变性疾病，感光细胞逐渐退化，先夜盲、后完全失明，不伴疼痛。[@gelatt]
+risk: 贵宾、可卡、拉布拉多、腊肠等多个犬种；阿比西尼亚猫等。[@gelatt]
+signs:
+  - 先出现夜盲：晚上不敢走、撞东西[@gelatt]
+  - 瞳孔散大，眼底反光增强[@gelatt]
+  - 数月到数年内逐渐完全失明，常继发白内障[@gelatt]
+dx:
+  - 眼底检查：照膜反光增强、视网膜血管变细[@gelatt]
+  - 视网膜电图确诊；可做基因检测[@gelatt]
+tx:
+  - 没有治疗方法[@gelatt]
+  - 帮助主人调整家居环境，失明的犬多能很好地适应[@gelatt]
+prognosis: 终将失明，但不影响寿命和舒适。[@gelatt]
+tips:
+  - 种犬做基因检测，避免繁育出患病后代[@gelatt]
+diff: 猫的视网膜变性还要排除牛磺酸缺乏和某些药物（如恩诺沙星）的毒性。[@gelatt]
+sources: [ gelatt ]
+review: { status: pending, by: null, date: null }

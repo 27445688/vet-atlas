@@ -1,0 +1,27 @@
+id: proptosis
+name: 眼球脱出
+en: Traumatic proptosis
+system: sensory
+species: [ dog, cat ]
+urgency: emergency
+order: 1290
+aliases: [ 眼珠掉出来, 眼球突出, 眼球外伤 ]
+structures: [ eye ]
+figure: { structures: [ eye ] }
+summary: 外伤导致眼球移到眼睑之外，眼睑在眼球后方痉挛卡住，压迫血管和视神经，属眼科急症。短头品种眼眶浅，轻微外力就可能发生。[@gelatt]
+risk: 短头品种（巴哥、西施、北京犬）；打斗、外伤。[@gelatt]
+signs:
+  - 眼球突出于眼睑之外，结膜水肿、出血[@gelatt]
+  - 瞳孔大小不定[@gelatt]
+dx:
+  - 外观即可诊断；评估瞳孔对光反射、眼外肌断裂情况和其他外伤[@gelatt]
+tx:
+  - 送医途中保持眼球湿润（生理盐水或润滑剂），防止动物抓挠[@gelatt]
+  - 尽快在全麻下复位，并做暂时性眼睑缝合[@gelatt]
+  - 多条眼外肌断裂或眼球破裂时摘除眼球[@gelatt]
+prognosis: 短头品种、外力较小者保住视力的机会较大；非短头品种和多条眼外肌断裂者预后差。[@gelatt]
+tips:
+  - 电话指导主人：用湿润的纱布或保鲜膜保护眼球，立即就医[@gelatt]
+diff: 猫发生时通常外力很大，保住视力的机会小。[@gelatt]
+sources: [ gelatt ]
+review: { status: pending, by: null, date: null }

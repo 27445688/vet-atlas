@@ -1,0 +1,28 @@
+id: scc
+name: 鳞状细胞癌
+en: Squamous cell carcinoma
+system: integument
+species: [ cat, dog ]
+urgency: urgent
+order: 1210
+aliases: [ 鳞癌, SCC, 耳尖溃疡, 鼻尖溃疡, 口腔鳞癌 ]
+structures: [ skin, mandible ]
+figure: { structures: [ skin ] }
+summary: 起源于鳞状上皮的恶性肿瘤。猫常见于白色或浅色部位（耳尖、鼻尖、眼睑）与日晒有关的皮肤鳞癌，以及侵袭性很强的口腔鳞癌；犬多见于趾部和口腔。[@msd][@aaha_onc]
+risk: 白色或浅色被毛的猫、长期日晒；老年猫（口腔）。[@msd]
+signs:
+  - 猫耳尖、鼻尖结痂、发红，逐渐形成不愈合的溃疡[@msd]
+  - 口腔：流涎、口臭、进食困难、下颌肿胀、牙齿松动[@msd]
+  - 犬趾部肿胀、指甲脱落[@msd]
+dx:
+  - 活检确诊[@aaha_onc]
+  - 口腔病变做 CT，评估骨骼侵袭[@aaha_onc]
+tx:
+  - 早期皮肤病变手术切除（如耳廓切除）、冷冻或放疗[@msd]
+  - 口腔鳞癌需要积极手术，常结合放疗[@aaha_onc]
+prognosis: 早期皮肤鳞癌切除后预后好；猫口腔鳞癌预后差。[@msd]
+tips:
+  - 白猫耳尖的“小痂一直好不了”，要尽早活检，并减少日晒[@msd]
+diff: 犬的口腔鳞癌（尤其吻侧）手术后预后比猫好得多。[@msd]
+sources: [ msd, aaha_onc ]
+review: { status: pending, by: null, date: null }

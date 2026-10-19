@@ -1,0 +1,27 @@
+id: oralMelanoma
+name: 口腔黑色素瘤
+en: Oral malignant melanoma
+system: digestive
+species: [ dog ]
+urgency: urgent
+order: 1240
+aliases: [ 黑色素瘤, 口腔肿瘤, 牙龈肿块, 恶性黑色素瘤 ]
+structures: [ mandible, teeth ]
+figure: { structures: [ mandible, teeth ] }
+summary: 犬最常见的口腔恶性肿瘤，局部侵袭骨骼，常转移到下颌淋巴结和肺。部分肿瘤并不是黑色的（无色素性）。[@aaha_onc][@msd]
+risk: 老年犬；口腔黏膜色素深的品种（如可卡、腊肠、松狮）。[@msd]
+signs:
+  - 牙龈、唇或腭部的黑色或粉色肿块[@msd]
+  - 口臭、流涎带血、进食困难、牙齿松动[@msd]
+dx:
+  - 活检确诊[@aaha_onc]
+  - 下颌淋巴结穿刺、胸部 X 线片或 CT 分期[@aaha_onc]
+tx:
+  - 足够切缘的手术切除，常需切除部分颌骨[@aaha_onc]
+  - 放疗、免疫治疗作为辅助，由肿瘤专科评估[@aaha_onc]
+prognosis: 取决于大小和分期；小肿瘤完整切除者较好，晚期预后差。[@aaha_onc]
+tips:
+  - 每次体检都翻开嘴唇看看牙龈和腭部，早期发现最重要[@msd]
+diff: 猫的口腔恶性肿瘤以鳞状细胞癌为主，见 [[scc]]。[@msd]
+sources: [ aaha_onc, msd ]
+review: { status: pending, by: null, date: null }

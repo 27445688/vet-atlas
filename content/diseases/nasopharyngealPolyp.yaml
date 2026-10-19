@@ -1,0 +1,27 @@
+id: nasopharyngealPolyp
+name: 猫鼻咽息肉
+en: Feline nasopharyngeal polyp
+system: respiratory
+species: [ cat ]
+urgency: routine
+order: 1320
+aliases: [ 鼻咽息肉, 炎性息肉, 中耳息肉, 猫打鼾 ]
+structures: [ nasalCavity, tympanicBulla, softPalate ]
+figure: { structures: [ tympanicBulla, softPalate ] }
+summary: 起源于中耳或咽鼓管黏膜的良性炎性息肉，向鼻咽部或外耳道生长，多见于年轻猫。[@msd]
+risk: 年轻猫，多在 3 岁以下。[@msd]
+signs:
+  - 鼾声、吸气性喘鸣、张口呼吸[@msd]
+  - 鼻分泌物、打喷嚏、吞咽困难[@msd]
+  - 耳道分泌物、头倾斜、霍纳综合征（中耳受累）[@msd]
+dx:
+  - 麻醉下用拉钩翻开软腭检查鼻咽部，并检查耳道[@msd]
+  - CT 评估鼓泡[@msd]
+tx:
+  - 牵拉摘除（复发率较高），或腹侧鼓泡截骨术彻底切除[@msd]
+prognosis: 彻底切除后预后好。[@msd]
+tips:
+  - 年轻猫的慢性鼾声和单侧耳病，要想到息肉[@msd]
+diff: 犬罕见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

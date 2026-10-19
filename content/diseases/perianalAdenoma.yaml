@@ -1,0 +1,26 @@
+id: perianalAdenoma
+name: 肛周腺瘤
+en: Perianal (hepatoid) gland adenoma
+system: digestive
+species: [ dog ]
+urgency: routine
+order: 1220
+aliases: [ 肝样腺瘤, 肛门肿块, 屁股长包 ]
+structures: [ analSacs ]
+figure: { structures: [ analSacs ] }
+summary: 未去势老年公犬肛门周围常见的良性肿瘤，生长依赖雄激素。[@msd]
+risk: 老年未去势公犬。[@msd]
+signs:
+  - 肛门周围单个或多个无毛、圆形的肿块，可溃疡出血[@msd]
+  - 舔舐肛周[@msd]
+dx:
+  - 细针穿刺可提示，确诊靠活检[@msd]
+  - 与肛周腺癌、肛门囊腺癌鉴别（后者常伴高钙血症）[@msd]
+tx:
+  - 去势加肿块切除；去势后多数腺瘤缩小，复发减少[@msd]
+prognosis: 腺瘤预后极好；腺癌需要进一步分期。[@msd]
+tips:
+  - 已去势公犬或母犬出现肛周肿块，恶性的可能更大，要警惕[@msd]
+diff: 猫没有对应的肛周腺，不会发生。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

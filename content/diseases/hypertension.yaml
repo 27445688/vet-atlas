@@ -1,0 +1,31 @@
+id: hypertension
+name: 系统性高血压
+en: Systemic hypertension
+system: cardiovascular
+species: [ cat, dog ]
+urgency: urgent
+order: 1300
+aliases: [ 高血压, 血压高, 视网膜脱离, 突然失明 ]
+structures: [ kidneys, heart, eye ]
+figure: { structures: [ kidneys, heart ] }
+summary: 持续升高的动脉血压，会损伤眼、肾、心脏和脑（靶器官）。犬猫多为继发性：猫常见于慢性肾病和甲状腺功能亢进，犬常见于肾病、库欣综合征和糖尿病。[@acvim_htn]
+risk: 老年猫；慢性肾病、甲亢、库欣综合征、糖尿病；某些药物。[@acvim_htn]
+signs:
+  - 早期常无症状[@acvim_htn]
+  - 突然失明（视网膜脱离或出血）、瞳孔散大[@acvim_htn]
+  - 神经症状：定向障碍、抽搐[@acvim_htn]
+  - 蛋白尿、心脏杂音[@acvim_htn]
+dx:
+  - 按标准流程测量：安静环境、适应 5–10 分钟、袖带尺寸合适、多次读数取平均[@acvim_htn]
+  - 收缩压 ≥160 mmHg 为高血压，≥180 mmHg 为重度，靶器官损伤风险随之升高[@acvim_htn]
+  - 评估靶器官损伤（眼底、尿蛋白），并查找原发病[@acvim_htn]
+tx:
+  - 治疗原发病并使用降压药（具体药物与剂量按处方集），目标是收缩压降到 160 mmHg 以下[@acvim_htn]
+  - 定期复查血压和靶器官[@acvim_htn]
+prognosis: 取决于原发病和靶器官损伤程度；视网膜脱离及时降压后，部分可以恢复视力。[@acvim_htn]
+tips:
+  - 老年猫和有慢性肾病、甲亢的猫，体检时常规测血压[@acvim_htn]
+  - 突然失明的老年猫，先测血压、看眼底[@acvim_htn]
+diff: 猫的高血压性视网膜病更常见，常是首发表现。[@acvim_htn]
+sources: [ acvim_htn ]
+review: { status: pending, by: null, date: null }

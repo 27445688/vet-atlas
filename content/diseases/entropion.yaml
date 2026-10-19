@@ -1,0 +1,28 @@
+id: entropion
+name: 睑内翻
+en: Entropion
+system: sensory
+species: [ dog, cat ]
+urgency: routine
+order: 1260
+aliases: [ 倒睫, 眼睑内翻, 眼睫毛扎眼 ]
+structures: [ eye ]
+figure: { structures: [ eye ] }
+summary: 眼睑边缘向内翻卷，睫毛和被毛摩擦角膜，引起疼痛、角膜炎和溃疡。多为品种相关的先天性问题，也可继发于疼痛性眼病。[@gelatt]
+risk: 沙皮、松狮、斗牛犬、圣伯纳、拉布拉多等品种。[@gelatt]
+signs:
+  - 眯眼、流泪、眼睑痉挛[@gelatt]
+  - 眼睑边缘内卷，下眼睑外侧最常见[@gelatt]
+  - 角膜炎、色素沉着、溃疡[@gelatt]
+dx:
+  - 先在不滴麻药时观察眼睑位置，滴表面麻醉剂后再看一次，以区分痉挛造成的内翻[@gelatt]
+  - 荧光素染色查溃疡[@gelatt]
+tx:
+  - 成年犬手术矫正[@gelatt]
+  - 幼犬可先做临时性眼睑外翻缝合，长大后再评估[@gelatt]
+prognosis: 手术矫正效果好。[@gelatt]
+tips:
+  - 幼年沙皮犬的眼睑内翻先做临时缝合，避免过早做永久手术[@gelatt]
+diff: 猫少见，多见于波斯猫或继发于慢性眼痛。[@gelatt]
+sources: [ gelatt ]
+review: { status: pending, by: null, date: null }
