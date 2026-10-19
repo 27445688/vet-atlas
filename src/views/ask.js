@@ -6,6 +6,7 @@ import { stripMarkup } from '../kb/text.js';
 import { aiConfig, ask } from '../ai/client.js';
 import { renderAnswer } from '../ai/render.js';
 import { pickExamples } from '../ai/examples.js';
+import { modelOptions } from '../ai/models.js';
 import { footer } from './footer.js';
 
 export const title = () => '病例助手';
@@ -147,7 +148,7 @@ export function render(el, r, config) {
           <textarea id="ask-q" rows="3" maxlength="${MAX_CHARS}" aria-label="病例描述或问题"></textarea>
           <div class="ask-examples" id="ask-examples"></div>
           <div class="ask-ctrl">
-            ${cfg.enabled ? `<label class="ask-sel">模型 <select id="ask-model">${cfg.models.map((m) => `<option value="${esc(m.id)}"${m.id === state.model ? ' selected' : ''}>${esc(m.label)}</option>`).join('')}</select></label>
+            ${cfg.enabled ? `<label class="ask-sel">模型 <select id="ask-model">${modelOptions(cfg.models, state.model)}</select></label>
             <label class="ask-think" title="更慢，适合复杂病例"><input type="checkbox" id="ask-think"${state.think ? ' checked' : ''}> 深度思考</label>` : ''}
             <button type="button" class="linkish" id="ask-new">${icon('reset')}新对话</button>
             <button type="submit" class="btn primary sm" id="ask-send"></button>

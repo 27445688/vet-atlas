@@ -8,16 +8,16 @@ export const DEFAULT_MODELS = 'qwen3.8-max:Qwen3.8-Max（最新旗舰）,qwen3.7
 // With thinking on, reasoning shares the output budget (Gemini, DeepSeek), so the cap is raised.
 export const PROVIDERS = {
   dashscope: {
-    keyVar: 'DASHSCOPE_API_KEY', baseVar: 'DASHSCOPE_BASE_URL', base: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+    group: '通义千问 · 阿里云', keyVar: 'DASHSCOPE_API_KEY', baseVar: 'DASHSCOPE_BASE_URL', base: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
     // The current Qwen models think by default, so thinking is always set explicitly.
     body: (think) => ({ enable_thinking: !!think, ...(think ? { thinking_budget: 4000 } : {}) }),
   },
   gemini: {
-    keyVar: 'GEMINI_API_KEY', baseVar: 'GEMINI_BASE_URL', base: 'https://generativelanguage.googleapis.com/v1beta/openai',
+    group: 'Gemini · Google', keyVar: 'GEMINI_API_KEY', baseVar: 'GEMINI_BASE_URL', base: 'https://generativelanguage.googleapis.com/v1beta/openai',
     body: (think) => ({ reasoning_effort: think ? 'high' : 'low', ...(think ? { max_tokens: 8000 } : {}) }),
   },
   deepseek: {
-    keyVar: 'DEEPSEEK_API_KEY', baseVar: 'DEEPSEEK_BASE_URL', base: 'https://api.deepseek.com',
+    group: 'DeepSeek', keyVar: 'DEEPSEEK_API_KEY', baseVar: 'DEEPSEEK_BASE_URL', base: 'https://api.deepseek.com',
     // V4 models think by default; the thinking parameter switches it explicitly.
     body: (think) => (think ? { thinking: { type: 'enabled' }, reasoning_effort: 'high', max_tokens: 8000 } : { thinking: { type: 'disabled' } }),
   },
@@ -33,4 +33,7 @@ export function parseModels(str) {
   return list.length ? list : parseModels(DEFAULT_MODELS);
 }
 
-export const availableModels = (env) => parseModels(env.AI_MODELS).filter((m) => env.AI_MOCK === '1' || !!env[PROVIDERS[providerOf(m.id)].keyVar]);
+// Each offered model carries its platform name, so the page can group the list by platform.
+export const availableModels = (env) => parseModels(env.AI_MODELS)
+  .filter((m) => env.AI_MOCK === '1' || !!env[PROVIDERS[providerOf(m.id)].keyVar])
+  .map((m) => ({ ...m, group: PROVIDERS[providerOf(m.id)].group }));

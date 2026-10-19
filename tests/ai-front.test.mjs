@@ -62,3 +62,16 @@ test('示例问题：每次随机挑选，不重复，提示语也从题库里�
   assert.notDeepEqual(a, b);
   assert.equal(pickExamples(99, rng).length, EXAMPLES.length);
 });
+
+import { modelOptions } from '../src/ai/models.js';
+test('模型选择框按平台分组（optgroup），保留选中项并转义名称', () => {
+  const html = modelOptions([
+    { id: 'qwen3.8-max', label: 'Qwen3.8-Max', group: '通义千问 · 阿里云' }, { id: 'qwen3.8-flash', label: 'Qwen<3>', group: '通义千问 · 阿里云' },
+    { id: 'gemini/gemini-4-argon', label: 'Gemini 4 Argon', group: 'Gemini · Google' }, { id: 'deepseek/deepseek-flash', label: 'DeepSeek V4.1 Flash', group: 'DeepSeek' },
+  ], 'gemini/gemini-4-argon');
+  assert.equal((html.match(/<optgroup /g) || []).length, 3);
+  assert.ok(html.indexOf('label="通义千问 · 阿里云"') < html.indexOf('label="Gemini · Google"') && html.indexOf('label="Gemini · Google"') < html.indexOf('label="DeepSeek"'));
+  assert.match(html, /<option value="gemini\/gemini-4-argon" selected>/);
+  assert.ok(html.includes('Qwen&lt;3&gt;'));
+  assert.ok(!modelOptions([{ id: 'x', label: 'X' }], 'x').includes('<optgroup'), '没有平台信息时不分组');
+});

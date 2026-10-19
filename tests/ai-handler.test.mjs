@@ -156,3 +156,12 @@ test('DeepSeek：设置 DEEPSEEK_API_KEY 后出现最新模型；走官方兼容
   assert.deepEqual(body.thinking, { type: 'enabled' }); assert.equal(body.reasoning_effort, 'high');
   assert.ok(body.max_tokens >= 8000, '深度思考时思考过程也占回答长度，额度要放宽');
 });
+
+test('config：每个模型带上所属平台，便于按平台分组显示', async () => {
+  const env = { DB: db, DASHSCOPE_API_KEY: SECRET, GEMINI_API_KEY: 'g', DEEPSEEK_API_KEY: 'd' };
+  const { models } = await (await handleAi(new Request(`${ORIGIN}/api/ai/config`), env)).json();
+  const groupOf = (id) => models.find((m) => m.id === id)?.group;
+  assert.equal(groupOf('qwen3.8-max'), '通义千问 · 阿里云');
+  assert.equal(groupOf('gemini/gemini-4-argon'), 'Gemini · Google');
+  assert.equal(groupOf('deepseek/deepseek-flash'), 'DeepSeek');
+});
