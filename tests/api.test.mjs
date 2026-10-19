@@ -130,3 +130,11 @@ test('epi 附带全球研究卡片、位次对照和口径说明', async () => {
   assert.equal(j.ranks.dog.cols[0].label, '英国 VetCompass 2016');
   assert.ok(j.notes[0].includes('[@msd]'));
 });
+
+test('一句病例描述（所有词同时命中太少时）按相关度补足结果', async () => {
+  const j = await get(`/api/search?q=${encodeURIComponent('3岁公猫一天多次蹲猫砂盆，尿很少')}`, realDb);
+  const ids = (j.groups.find((g) => g.type === 'disease')?.items ?? []).map((i) => i.id);
+  assert.ok(ids.includes('fic') || ids.includes('uo'), ids.join());
+  const g = await get('/api/search?q=gdv', realDb);
+  assert.equal(g.groups.find((x) => x.type === 'disease').items[0].id, 'gdv');
+});

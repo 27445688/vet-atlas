@@ -3,6 +3,7 @@
 import { normalize, terms } from '../src/kb/normalize.js';
 import { stripMarkup } from '../src/kb/text.js';
 import { texts } from '../kb/fields.mjs';
+import { makeIndex } from '../src/kb/rank.js';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 const notFound = () => json({ error: 'not_found' }, 404);
@@ -133,6 +134,18 @@ function snippet(e, ts) {
   return stripMarkup(e.summary ?? '').slice(0, SNIP * 2);
 }
 
+// The whole knowledge base fits in memory: one relevance index per database and data version.
+const indexCache = new WeakMap();
+export async function entryIndex(db) {
+  const version = (await first(db, "SELECT value FROM meta WHERE key = 'version'"))?.value ?? '';
+  const hit = indexCache.get(db);
+  if (hit?.version === version) return hit;
+  const rows = await all(db, `SELECT ${ENTRY_COLS}, search_text FROM entries`);
+  const built = { version, rows: new Map(rows.map((r) => [r.id, r])), index: makeIndex(rows.map((r) => ({ id: r.id, text: r.search_text }))) };
+  indexCache.set(db, built);
+  return built;
+}
+
 const likeArg = (t) => `%${t.replace(/[\\%_]/g, (ch) => '\\' + ch)}%`;
 const PER_GROUP = 20;
 
@@ -149,6 +162,12 @@ async function search(db, q) {
     return 3;
   };
   const ranked = rows.map((r) => ({ r, k: rank(r) })).sort((x, y) => x.k - y.k || x.r.ord - y.r.ord);
+  // A sentence ("3 岁公猫一天多次蹲猫砂盆") rarely has every word in one entry: top up by relevance.
+  if (rows.length < 3) {
+    const { index, rows: byId } = await entryIndex(db);
+    const have = new Set(rows.map((r) => r.id));
+    for (const h of index.search(q, { limit: 12 })) if (!have.has(h.id)) ranked.push({ r: byId.get(h.id), k: 4 });
+  }
   // Groups follow their best match (a name hit beats body hits elsewhere); ties keep TYPES order.
   const best = (type) => Math.min(...ranked.filter(({ r }) => r.type === type).map(({ k }) => k), 9);
   const groups = [...TYPES].sort((a, b) => best(a) - best(b)).map((type) => ({
