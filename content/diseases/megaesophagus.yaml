@@ -5,7 +5,8 @@ system: digestive
 species: [ dog, cat ]
 urgency: urgent
 order: 740
-aliases: [ 巨食管, 食道扩张, 反流, 吐食 ]
+aliases: [ 巨食管, 食道扩张 ]
+keywords: [ 吐食 ]
 structures: [ esophagus, lungs ]
 figure: { structures: [ esophagus ] }
 summary: 食道弥漫性扩张、蠕动减弱，食物积在食道内并被动反流。可为先天性（多在幼犬断奶后发现），也可后天继发于重症肌无力、甲状腺功能减退、艾迪生病等。[@msd]

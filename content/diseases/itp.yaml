@@ -5,7 +5,8 @@ system: lymphatic
 species: [ dog, cat ]
 urgency: emergency
 order: 990
-aliases: [ ITP, IMTP, 血小板减少, 出血点, 紫癜 ]
+aliases: [ ITP, IMTP ]
+keywords: [ 出血点, 紫癜 ]
 structures: [ spleen ]
 figure: { structures: [ spleen ] }
 summary: 免疫系统破坏血小板，导致严重血小板减少和出血倾向；可以是原发性，也可继发于蜱传病等感染、肿瘤或药物。[@msd][@ettinger]

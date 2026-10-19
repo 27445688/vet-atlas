@@ -5,7 +5,7 @@ system: urinary
 species: [ dog, cat ]
 urgency: emergency
 order: 1900
-aliases: [ 乙二醇中毒, 汽车防冻液, 草酸钙结晶 ]
+aliases: [ 乙二醇中毒, 汽车防冻液 ]
 structures: [ kidneys ]
 figure: { structures: [ kidneys ] }
 summary: 汽车防冻液中的乙二醇味甜，犬猫容易舔食。乙二醇在体内代谢为毒性产物，先引起类似醉酒的神经症状，随后在 1–3 天内导致严重的急性肾损伤，死亡率很高。[@aspca][@msd]

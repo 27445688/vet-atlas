@@ -5,7 +5,8 @@ system: sensory
 species: [ dog, cat ]
 urgency: routine
 order: 1250
-aliases: [ 红眼, 眼屎多, 眼分泌物, 眼睛发炎 ]
+aliases: []
+keywords: [ 红眼, 眼屎多, 眼睛发炎 ]
 structures: [ eye ]
 figure: { structures: [ eye ] }
 summary: 结膜的炎症。犬多继发于过敏、干眼、眼睑异常或异物；猫多由疱疹病毒、衣原体等感染引起。结膜炎是一个表现，关键是找原因。[@gelatt][@msd]

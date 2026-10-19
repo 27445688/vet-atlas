@@ -5,7 +5,8 @@ system: sensory
 species: [ cat ]
 urgency: routine
 order: 1120
-aliases: [ 衣原体, 猫衣原体结膜炎, 猫结膜炎 ]
+aliases: [ 衣原体, 猫衣原体结膜炎 ]
+keywords: [ 猫结膜炎 ]
 structures: [ eye ]
 figure: { structures: [ eye ] }
 summary: 由猫衣原体引起、以结膜炎为主的传染病，多见于 5 周龄到 9 月龄的幼猫和多猫环境。[@msd]

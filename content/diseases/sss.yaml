@@ -5,7 +5,8 @@ system: cardiovascular
 species: [ dog ]
 urgency: urgent
 order: 1630
-aliases: [ 病窦综合征, SSS, 心动过缓, 晕厥, 起搏器 ]
+aliases: [ 病窦综合征, SSS ]
+keywords: [ 起搏器 ]
 structures: [ heart ]
 figure: { structures: [ heart ] }
 summary: 窦房结功能障碍导致严重心动过缓、窦性停搏，常与阵发性心动过速交替出现，引起反复晕厥。多见于老年迷你雪纳瑞、西高地白㹴等品种。[@ettinger]

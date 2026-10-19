@@ -5,7 +5,7 @@ system: nervous
 species: [ dog ]
 urgency: emergency
 order: 230
-aliases: [ 椎间盘突出, IVDD, IVDE, 腰椎间盘突出, 瘫痪 ]
+aliases: [ 椎间盘突出, IVDD, IVDE, 腰椎间盘突出 ]
 structures: [ thoracic, lumbar, cervical, spinalCord, epaxial, femoralNerve ]
 figure: { structures: [ spinalCord, thoracic, lumbar ] }
 summary: 椎间盘退变后突出或脱出，压迫脊髓或神经根。软骨发育不良品种多为 Hansen I 型急性脱出。

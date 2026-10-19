@@ -5,7 +5,7 @@ system: digestive
 species: [ dog, cat ]
 urgency: emergency
 order: 1360
-aliases: [ 回结肠套叠, 肠梗阻 ]
+aliases: [ 回结肠套叠 ]
 structures: [ smallIntestine, cecum ]
 figure: { structures: [ smallIntestine, cecum ] }
 summary: 一段肠管套入相邻的肠管内，造成肠梗阻和肠壁缺血，多见于幼犬幼猫，常继发于肠炎、寄生虫、异物等引起的肠蠕动紊乱；回结肠交界处最常见。[@msd]

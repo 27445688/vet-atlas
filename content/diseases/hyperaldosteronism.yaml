@@ -5,7 +5,7 @@ system: endocrine
 species: [ cat ]
 urgency: urgent
 order: 1510
-aliases: [ 醛固酮增多症, 康恩综合征, 低钾血症, 低钾性肌病 ]
+aliases: [ 醛固酮增多症, 康恩综合征 ]
 structures: [ adrenals ]
 figure: { structures: [ adrenals ] }
 summary: 肾上腺皮质肿瘤或增生自主分泌过多醛固酮，导致低钾血症和高血压，是老年猫中常被漏诊的疾病。[@ettinger]

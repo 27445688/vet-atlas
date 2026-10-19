@@ -5,7 +5,7 @@ system: lymphatic
 species: [ cat ]
 urgency: urgent
 order: 380
-aliases: [ FIP, 猫传腹, 传腹, 腹膜炎 ]
+aliases: [ FIP, 猫传腹, 传腹 ]
 structures: [ abdominalWall, cerebrum, eye, kidneys, deepLymphNodes ]
 figure: { structures: [ deepLymphNodes, kidneys ] }
 summary: 猫冠状病毒在个体内突变后获得感染巨噬细胞的能力，引起免疫介导的血管炎。分为渗出型（湿性）和非渗出型（干性），可累及眼睛和神经系统。

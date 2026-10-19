@@ -5,7 +5,7 @@ system: endocrine
 species: [ dog, cat ]
 urgency: routine
 order: 1490
-aliases: [ 多饮多尿, 中枢性尿崩症, 肾性尿崩症 ]
+aliases: [ 中枢性尿崩症, 肾性尿崩症 ]
 structures: [ pituitary, kidneys ]
 figure: { structures: [ pituitary ] }
 summary: 抗利尿激素分泌不足（中枢性）或肾脏对它无反应（肾性），导致无法浓缩尿液，出现严重多饮多尿。原发性尿崩症少见，诊断前必须先排除更常见的多饮多尿原因。[@ettinger]

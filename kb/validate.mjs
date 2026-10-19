@@ -13,9 +13,9 @@ const STUDY_KINDS = ['rate', 'ranked', 'single'];
 
 // Field kinds; a trailing '?' marks an optional field.
 const SCHEMA = {
-  structure: { id: 'id', name: 'str', latin: 'str', en: 'str', system: 'system', only: 'species?', sex: 'sex?', order: 'int', aliases: 'strList?', summary: 'text', dog: 'text', cat: 'text', clinical: 'textList', diseases: 'idList', sources: 'idList', review: 'review' },
-  disease: { id: 'id', name: 'str', en: 'str', system: 'system', species: 'speciesList', urgency: 'urgency', order: 'int', aliases: 'strList?', structures: 'idList', figure: 'figure', epi: 'epiList?', summary: 'text', risk: 'text', signs: 'textList', dx: 'textList', tx: 'textList', prognosis: 'text', tips: 'textList', diff: 'text?', sources: 'idList', review: 'review' },
-  topic: { id: 'id', kind: 'kind', name: 'str', en: 'str?', species: 'speciesList', scenario: 'strList', order: 'int', aliases: 'strList?', summary: 'text', sections: 'sections', related: 'idList', sources: 'idList', review: 'review' },
+  structure: { id: 'id', name: 'str', latin: 'str', en: 'str', system: 'system', only: 'species?', sex: 'sex?', order: 'int', aliases: 'strList?', keywords: 'strList?', summary: 'text', dog: 'text', cat: 'text', clinical: 'textList', diseases: 'idList', sources: 'idList', review: 'review' },
+  disease: { id: 'id', name: 'str', en: 'str', system: 'system', species: 'speciesList', urgency: 'urgency', order: 'int', aliases: 'strList?', keywords: 'strList?', structures: 'idList', figure: 'figure', epi: 'epiList?', summary: 'text', risk: 'text', signs: 'textList', dx: 'textList', tx: 'textList', prognosis: 'text', tips: 'textList', diff: 'text?', sources: 'idList', review: 'review' },
+  topic: { id: 'id', kind: 'kind', name: 'str', en: 'str?', species: 'speciesList', scenario: 'strList', order: 'int', aliases: 'strList?', keywords: 'strList?', summary: 'text', sections: 'sections', related: 'idList', sources: 'idList', review: 'review' },
   reference: { id: 'id', name: 'str', short: 'str?', latin: 'str', order: 'int', note: 'text?', footnote: 'text?', sources: 'idList', review: 'review', data: 'obj' },
   system: { id: 'id', name: 'str', en: 'str', latin: 'str', color: 'color', desc: 'str', order: 'int' },
   source: { id: 'id', tier: 'tier', title: 'str', who: 'str', year: 'int', journal: 'str?', doi: 'str?', url: 'url?', note: 'str?', verified: 'bool?' },

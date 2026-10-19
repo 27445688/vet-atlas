@@ -5,7 +5,8 @@ system: sensory
 species: [ dog, cat ]
 urgency: urgent
 order: 630
-aliases: [ 中耳炎, 内耳炎, 鼓泡炎, 歪头 ]
+aliases: [ 中耳炎, 内耳炎, 鼓泡炎 ]
+keywords: [ 歪头 ]
 structures: [ tympanicBulla, facialNerve, earCanal ]
 figure: { structures: [ tympanicBulla, facialNerve ] }
 summary: 中耳（鼓泡）的炎症，犬多由慢性外耳炎蔓延而来，猫常与鼻咽或中耳炎性息肉、上呼吸道感染有关；累及内耳时出现前庭症状。[@msd]

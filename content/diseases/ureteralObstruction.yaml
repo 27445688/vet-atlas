@@ -5,7 +5,7 @@ system: urinary
 species: [ cat ]
 urgency: emergency
 order: 1550
-aliases: [ 输尿管结石, 肾积水, 大肾小肾 ]
+aliases: [ 输尿管结石, 大肾小肾 ]
 structures: [ ureters, kidneys ]
 figure: { structures: [ ureters, kidneys ] }
 summary: 猫的输尿管很细，常被草酸钙结石或干燥凝固的血块阻塞，引起肾积水和急性肾损伤。往往一侧先梗阻而未被发现，另一侧再梗阻时才出现严重症状。[@ettinger]

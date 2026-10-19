@@ -5,7 +5,7 @@ system: reproductive
 species: [ dog ]
 urgency: emergency
 order: 850
-aliases: [ 产后抽搐, 产褥热, 产褥抽搐, 低钙血症, 产后缺钙, 子痫 ]
+aliases: [ 产后抽搐, 产褥热, 产褥抽搐, 产后缺钙, 子痫 ]
 structures: [ mammary ]
 figure: { structures: [ mammary ] }
 summary: 哺乳期母犬血钙急剧下降，引起神经肌肉兴奋性增高，多在产后 1–4 周的泌乳高峰期发生，属急症。[@msd]

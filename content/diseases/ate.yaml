@@ -5,7 +5,7 @@ system: cardiovascular
 species: [ cat ]
 urgency: emergency
 order: 880
-aliases: [ ATE, 血栓, 后肢瘫痪, 鞍状血栓, 主动脉血栓 ]
+aliases: [ ATE, 鞍状血栓, 主动脉血栓 ]
 structures: [ aorta, femoralVessels ]
 figure: { structures: [ aorta, femoralVessels ] }
 summary: 心脏内（多因心肌病导致左心房扩大）形成的血栓脱落，最常堵在主动脉末端分叉处，导致后肢突然瘫痪和剧烈疼痛，属急症；常是猫心脏病的首发表现。[@acvim_cm]

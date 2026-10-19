@@ -5,7 +5,8 @@ system: respiratory
 species: [ dog ]
 urgency: routine
 order: 1340
-aliases: [ 慢性支气管炎, 慢性咳嗽, 老年犬咳嗽 ]
+aliases: [ 慢性支气管炎 ]
+keywords: [ 慢性咳嗽, 老年犬咳嗽 ]
 structures: [ trachea, lungs ]
 figure: { structures: [ trachea, lungs ] }
 summary: 每天咳嗽持续两个月以上，排除其他心肺疾病后可诊断；支气管黏膜慢性炎症、黏液增多，多见于中老年小型犬。[@msd]

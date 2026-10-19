@@ -5,7 +5,8 @@ system: digestive
 species: [ dog, cat ]
 urgency: urgent
 order: 1410
-aliases: [ 消化道溃疡, 吐血, 黑便, 胃出血 ]
+aliases: [ 消化道溃疡, 胃出血 ]
+keywords: [ 吐血 ]
 structures: [ stomach ]
 figure: { structures: [ stomach ] }
 summary: 胃或十二指肠黏膜的深层损伤。最常见的原因是非甾体抗炎药（尤其与皮质类固醇合用或过量），其次是肥大细胞瘤、肝病、肾病、严重应激等。[@msd]

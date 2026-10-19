@@ -5,7 +5,8 @@ system: urinary
 species: [ dog, cat ]
 urgency: emergency
 order: 800
-aliases: [ AKI, 急性肾衰, 急性肾衰竭, 少尿, 无尿 ]
+aliases: [ AKI, 急性肾衰, 急性肾衰竭 ]
+keywords: [ 少尿 ]
 structures: [ kidneys ]
 figure: { structures: [ kidneys ] }
 summary: 数小时到数天内肾功能急剧下降，可由缺血、毒物（如乙二醇、百合、葡萄、某些药物）、感染（钩端螺旋体、肾盂肾炎）和尿路梗阻等引起。IRIS 按血肌酐和尿量分级。[@iris_aki]

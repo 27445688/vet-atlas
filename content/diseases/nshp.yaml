@@ -5,7 +5,8 @@ system: skeletal
 species: [ cat, dog ]
 urgency: urgent
 order: 1990
-aliases: [ 幼猫缺钙, 骨质疏松, 全肉饮食, 病理性骨折, 软骨病 ]
+aliases: [ 幼猫缺钙, 软骨病 ]
+keywords: [ 骨质疏松, 全肉饮食 ]
 structures: [ femur, pelvis, thoracic ]
 figure: { structures: [ femur, pelvis ] }
 summary: 幼猫幼犬长期只吃肉（钙少磷多）的日粮，钙磷失衡导致甲状旁腺代偿性分泌增多，骨骼脱钙变薄，容易发生病理性骨折。[@wsava_nutrition][@msd]

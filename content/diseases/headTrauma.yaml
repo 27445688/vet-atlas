@@ -5,7 +5,7 @@ system: nervous
 species: [ dog, cat ]
 urgency: emergency
 order: 1760
-aliases: [ 脑外伤, 颅脑损伤, 车祸, 高处坠落 ]
+aliases: [ 脑外伤, 颅脑损伤 ]
 structures: [ cerebrum, skull ]
 figure: { structures: [ cerebrum, skull ] }
 summary: 车祸、坠落、咬伤等造成的颅脑损伤。原发损伤之后出现的继发性脑损伤（缺氧、低血压、颅内压升高），是救治可以减轻的部分。[@ettinger]

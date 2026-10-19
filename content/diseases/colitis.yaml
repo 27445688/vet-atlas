@@ -5,7 +5,8 @@ system: digestive
 species: [ dog, cat ]
 urgency: routine
 order: 1370
-aliases: [ 结肠炎, 大肠性腹泻, 黏液便, 里急后重, 便血 ]
+aliases: [ 结肠炎, 大肠性腹泻 ]
+keywords: [ 黏液便, 便血 ]
 structures: [ colon ]
 figure: { structures: [ colon ] }
 summary: 大肠的炎症，特点是频繁排出少量带黏液和鲜血的软便、里急后重。急性多与饮食不当、应激、寄生虫（鞭虫、贾第虫等）和细菌有关。[@msd]

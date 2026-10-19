@@ -36,7 +36,8 @@ export function buildRows(c, { dates = new Map(), reviewChanged = new Set(), ver
       only_sp: e.only ?? null, sex: e.sex ?? null, kind: e.kind ?? null, urgency: e.urgency ?? null, ord: e.order,
       aliases: json(e.aliases ?? []), summary: e.summary ?? null,
       body: JSON.stringify({ ...omit(e, INDEX_KEYS), ...extra.body }),
-      search_text: searchText([e.name, e.en, e.latin, e.aliases ?? [], ...extra.search]),
+      // keywords: symptom words and lay phrases people search with — searchable, but not names.
+      search_text: searchText([e.name, e.en, e.latin, e.aliases ?? [], e.keywords ?? [], ...extra.search]),
       review_status: rv.status, reviewed_by: rv.by ?? null, reviewed_at: rv.date ?? null,
       updated_at: updated, changed_after_review: rv.status === 'reviewed' && reviewChanged.has(e._file) ? 1 : 0,
     });

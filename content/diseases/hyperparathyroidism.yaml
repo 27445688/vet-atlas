@@ -5,7 +5,7 @@ system: endocrine
 species: [ dog, cat ]
 urgency: routine
 order: 1500
-aliases: [ 甲旁亢, 高钙血症, 甲状旁腺腺瘤, PHPT ]
+aliases: [ 甲旁亢, 甲状旁腺腺瘤, PHPT ]
 structures: [ thyroid ]
 figure: { structures: [ thyroid ] }
 summary: 甲状旁腺（多为单个良性腺瘤）自主分泌过多甲状旁腺激素，导致高钙血症。多见于老年犬，荷兰毛狮犬有遗传性。[@ettinger]

@@ -5,7 +5,8 @@ system: integument
 species: [ dog, cat ]
 urgency: routine
 order: 1160
-aliases: [ 天疱疮, 自身免疫性皮肤病, 鼻梁结痂 ]
+aliases: [ 天疱疮 ]
+keywords: [ 鼻梁结痂 ]
 structures: [ skin ]
 figure: { structures: [ skin ] }
 summary: 犬猫最常见的自身免疫性皮肤病，抗体攻击表皮细胞之间的连接，形成大量浅表脓疱和结痂。[@msd]

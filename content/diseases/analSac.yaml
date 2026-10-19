@@ -5,7 +5,7 @@ system: digestive
 species: [ dog ]
 urgency: routine
 order: 40
-aliases: [ 肛门腺, 肛腺, 肛门腺堵塞, 挤肛门腺, 蹭屁股 ]
+aliases: [ 肛门腺, 肛腺, 肛门腺堵塞, 挤肛门腺 ]
 structures: [ analSacs ]
 figure: { structures: [ analSacs ] }
 epi:

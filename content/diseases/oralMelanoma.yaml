@@ -5,7 +5,8 @@ system: digestive
 species: [ dog ]
 urgency: urgent
 order: 1240
-aliases: [ 黑色素瘤, 口腔肿瘤, 牙龈肿块, 恶性黑色素瘤 ]
+aliases: [ 黑色素瘤, 恶性黑色素瘤 ]
+keywords: [ 口腔肿瘤, 牙龈肿块 ]
 structures: [ mandible, teeth ]
 figure: { structures: [ mandible, teeth ] }
 summary: 犬最常见的口腔恶性肿瘤，局部侵袭骨骼，常转移到下颌淋巴结和肺。部分肿瘤并不是黑色的（无色素性）。[@aaha_onc][@msd]

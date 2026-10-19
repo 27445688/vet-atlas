@@ -5,7 +5,8 @@ system: cardiovascular
 species: [ dog, cat ]
 urgency: emergency
 order: 1920
-aliases: [ 过敏, 过敏性休克, 疫苗反应, 疫苗过敏, 脸肿, 风团, 蜂蛰 ]
+aliases: [ 过敏性休克, 疫苗反应, 疫苗过敏, 蜂蛰 ]
+keywords: [ 脸肿 ]
 structures: [ heart, liver, lungs ]
 figure: { structures: [ heart, liver ] }
 summary: 严重的急性全身性过敏反应，常见诱因有疫苗、药物、蜂类蜇伤和食物。较轻的反应表现为面部肿胀和荨麻疹；严重时出现循环衰竭。[@msd][@wsava_vacc]

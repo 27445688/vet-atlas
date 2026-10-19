@@ -5,7 +5,8 @@ system: digestive
 species: [ dog ]
 urgency: routine
 order: 770
-aliases: [ 慢性肝炎, 肝炎, 铜蓄积性肝病, 肝硬化, 肝酶高, 转氨酶高 ]
+aliases: [ 慢性肝炎, 肝炎, 铜蓄积性肝病, 肝硬化 ]
+keywords: [ 肝酶高, 转氨酶高 ]
 structures: [ liver ]
 figure: { structures: [ liver ] }
 summary: 以肝细胞坏死和炎症为特征的慢性肝病，可进展为纤维化和肝硬化。已知病因包括铜蓄积、感染和药物等，但多数原因不明。[@acvim_hepatitis]

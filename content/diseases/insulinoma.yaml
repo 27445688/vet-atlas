@@ -5,7 +5,8 @@ system: endocrine
 species: [ dog ]
 urgency: urgent
 order: 1470
-aliases: [ 胰岛β细胞瘤, 低血糖, 反复抽搐 ]
+aliases: [ 胰岛β细胞瘤 ]
+keywords: [ 反复抽搐 ]
 structures: [ pancreas ]
 figure: { structures: [ pancreas ] }
 summary: 胰岛 β 细胞的恶性肿瘤，不受调控地分泌胰岛素，引起反复低血糖。多见于中老年中大型犬，诊断时常已有转移，但积极治疗可获得较长的生存期。[@ettinger]

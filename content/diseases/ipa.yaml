@@ -5,7 +5,7 @@ system: skeletal
 species: [ dog, cat ]
 urgency: urgent
 order: 1830
-aliases: [ 多关节炎, 免疫性关节炎, IMPA, 不明原因发热 ]
+aliases: [ 多关节炎, 免疫性关节炎, IMPA ]
 structures: [ radiusUlna, tibiaFibula ]
 figure: { structures: [ radiusUlna, tibiaFibula ] }
 summary: 免疫复合物沉积在多个关节引起的非感染性关节炎，是犬“不明原因发热”的常见原因；可以是特发性，也可继发于感染、肿瘤、药物或疫苗。[@msd]

@@ -5,7 +5,8 @@ system: integument
 species: [ dog ]
 urgency: routine
 order: 1180
-aliases: [ 舔舐性肉芽肿, 舔毛肉芽肿, 舔爪, 强迫性舔舐 ]
+aliases: [ 舔舐性肉芽肿, 舔毛肉芽肿, 强迫性舔舐 ]
+keywords: [ 舔爪 ]
 structures: [ manus, skin ]
 figure: { structures: [ manus ] }
 summary: 犬反复舔舐前肢腕部或后肢跗部的某处，形成增厚、脱毛、中央溃疡的硬斑块。诱因包括过敏、疼痛、深部感染，以及无聊、焦虑等行为因素，往往多种因素并存。[@msd]

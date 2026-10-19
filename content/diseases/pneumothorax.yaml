@@ -5,7 +5,8 @@ system: respiratory
 species: [ dog, cat ]
 urgency: emergency
 order: 920
-aliases: [ 张力性气胸, 胸部外伤, 胸腔积气 ]
+aliases: [ 张力性气胸, 胸腔积气 ]
+keywords: [ 胸部外伤 ]
 structures: [ lungs, ribs ]
 figure: { structures: [ lungs, ribs ] }
 summary: 空气进入胸膜腔导致肺塌陷。外伤性（车祸、咬伤、高处坠落）最常见；自发性多因肺大泡破裂；张力性气胸可迅速致命。[@msd]

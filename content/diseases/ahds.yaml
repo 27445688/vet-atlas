@@ -5,7 +5,8 @@ system: digestive
 species: [ dog ]
 urgency: emergency
 order: 720
-aliases: [ AHDS, 出血性胃肠炎, HGE, 拉血, 果酱样便, 血便 ]
+aliases: [ AHDS, 出血性胃肠炎, HGE, 果酱样便 ]
+keywords: [ 拉血, 血便 ]
 structures: [ smallIntestine, colon ]
 figure: { structures: [ smallIntestine, colon ] }
 summary: 犬突然出现的大量血性水样腹泻（常像覆盆子果酱），伴明显的血液浓缩，与产气荚膜梭菌毒素有关，多见于中小型犬。[@ettinger]

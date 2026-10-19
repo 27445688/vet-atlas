@@ -5,7 +5,8 @@ system: nervous
 species: [ dog, cat ]
 urgency: emergency
 order: 1740
-aliases: [ 浣熊猎犬麻痹, 四肢瘫痪, 弛缓性瘫痪 ]
+aliases: [ 浣熊猎犬麻痹 ]
+keywords: [ 四肢瘫痪 ]
 structures: [ sciatic, brachialPlexus, femoralNerve ]
 figure: { structures: [ sciatic, brachialPlexus ] }
 summary: 免疫介导的周围神经根炎症，表现为从后肢开始、迅速上行的弛缓性瘫痪，意识和痛觉保留，类似人的吉兰-巴雷综合征。[@msd]

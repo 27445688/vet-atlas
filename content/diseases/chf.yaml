@@ -5,7 +5,7 @@ system: cardiovascular
 species: [ dog, cat ]
 urgency: emergency
 order: 1670
-aliases: [ 心衰, 心力衰竭, 肺水肿, CHF ]
+aliases: [ 心衰, 心力衰竭, CHF ]
 structures: [ heart, lungs ]
 figure: { structures: [ heart, lungs ] }
 summary: 心脏无法满足机体需要，导致液体在肺部（左心衰，肺水肿）或腹腔、胸腔（右心衰）积聚。犬最常见的病因是二尖瓣病和扩张型心肌病，猫是心肌病。[@acvim_mmvd][@acvim_cm]

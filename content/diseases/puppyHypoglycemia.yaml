@@ -5,7 +5,8 @@ system: endocrine
 species: [ dog ]
 urgency: emergency
 order: 1480
-aliases: [ 低血糖, 幼犬抽搐, 小型犬低血糖, 幼犬昏迷 ]
+aliases: [ 小型犬低血糖 ]
+keywords: [ 幼犬抽搐, 幼犬昏迷 ]
 structures: [ liver ]
 figure: { structures: [ liver ] }
 summary: 玩具犬幼犬糖原储备少、糖异生能力不足，在进食不足、受凉、应激或呕吐腹泻时容易发生低血糖，可在短时间内危及生命。[@msd]

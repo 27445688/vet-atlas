@@ -5,7 +5,8 @@ system: digestive
 species: [ dog ]
 urgency: urgent
 order: 1380
-aliases: [ 屁股旁边鼓包, 直肠憩室, 会阴部肿胀 ]
+aliases: [ 屁股旁边鼓包, 直肠憩室 ]
+keywords: [ 会阴部肿胀 ]
 structures: [ colon, pelvis, bladder ]
 figure: { structures: [ colon, pelvis ] }
 summary: 盆膈肌肉萎缩、分离，使直肠、脂肪甚至膀胱从肛门旁突出形成疝，几乎只见于中老年未去势公犬。[@msd]

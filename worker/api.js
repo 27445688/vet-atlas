@@ -149,19 +149,19 @@ export async function entryIndex(db) {
   // normalize() glues English words together ("gastric dilatation volvulus" must still match).
   const docs = rows.map((r) => {
     const e = fullEntry(r);
-    const parts = [e.name, e.en, e.latin, ...(e.aliases ?? []), e.summary, ...texts(e.type, e).map((t) => t.text)];
+    const parts = [e.name, e.en, e.latin, ...(e.aliases ?? []), ...(e.keywords ?? []), e.summary, ...texts(e.type, e).map((t) => t.text)];
     return { id: r.id, text: parts.filter(Boolean).map((t) => lower(stripMarkup(t, nameOf))).join('\u0001') };
   });
   const body = makeIndex(docs);
   // An entry named in the question ("猫甲亢和慢性肾病") gets a bonus — only for a whole name or alias,
   // never for shared fragments (吐不出来 vs 生不出来).
-  const names = rows.map((r) => ({ id: r.id, names: [r.name, r.en, ...parse(r.aliases, [])].map(normalize).filter((n) => n.length >= 2) }));
+  const names = rows.map((r) => ({ id: r.id, names: [r.name, r.en, ...parse(r.aliases, [])].map(nameMatcher).filter(Boolean) }));
   const index = {
     search(q, { limit = 20, weight = () => 1 } = {}) {
-      const qq = expandQuery(q), nq = normalize(q);
+      const qq = expandQuery(q), query = { nq: normalize(q), words: latinWords(q) };
       const score = new Map(body.search(qq, { limit: 500, weight }).map((h) => [h.id, h.score]));
       const top = Math.max(1, ...score.values());
-      for (const n of names) if (n.names.some((x) => nq.includes(x))) score.set(n.id, (score.get(n.id) ?? 0) + NAME_BONUS * top * weight(n.id));
+      for (const n of names) if (n.names.some((m) => m(query))) score.set(n.id, (score.get(n.id) ?? 0) + NAME_BONUS * top * weight(n.id));
       return [...score].filter(([, s]) => s > 0).map(([id, s]) => ({ id, score: s })).sort((a, b) => b.score - a.score).slice(0, limit);
     },
   };
@@ -170,6 +170,29 @@ export async function entryIndex(db) {
   return built;
 }
 const NAME_BONUS = 0.6;
+
+// Latin names and abbreviations count only as whole words in the question (with its spaces kept):
+// "PS" is not inside "PSS", nor "fic" inside "specific". Chinese names count anywhere, but a Latin
+// letter or digit at their edge must not run on into a Latin word.
+const HAN = /\p{Script=Han}/u, LATIN = /[\p{Script=Latin}\p{N}]/u;
+const latinWords = (s) => lower(s).match(/[\p{Script=Latin}\p{N}]+/gu) ?? [];
+function nameMatcher(name) {
+  if (!name) return null;
+  if (HAN.test(name)) {
+    const n = normalize(name);
+    if (n.length < 2) return null;
+    const edge = (ch) => !!ch && LATIN.test(ch);
+    return ({ nq }) => {
+      for (let i = nq.indexOf(n); i >= 0; i = nq.indexOf(n, i + 1)) {
+        if (!(edge(n[0]) && edge(nq[i - 1])) && !(edge(n.at(-1)) && edge(nq[i + n.length]))) return true;
+      }
+      return false;
+    };
+  }
+  const w = latinWords(name);
+  if (w.join('').length < 2) return null;
+  return ({ words }) => words.some((_, i) => w.every((x, j) => words[i + j] === x));
+}
 
 const likeArg = (t) => `%${t.replace(/[\\%_]/g, (ch) => '\\' + ch)}%`;
 // D1 rejects LIKE patterns longer than 50 bytes, and a Chinese sentence is one long term
@@ -211,7 +234,8 @@ async function search(db, q) {
     if ([r.name, r.en, ...parse(r.aliases, [])].some((n) => normalize(n) === nq)) return -1;
     if (has(r.name) || has(parse(r.aliases, []).join(' '))) return 0;
     if (has(`${r.en ?? ''} ${r.latin ?? ''}`)) return 1;
-    if (has(stripMarkup(r.summary ?? ''))) return 2;
+    // Search keywords (symptom words, lay phrases) weigh like the summary: relevant, but not a name.
+    if (has(stripMarkup(r.summary ?? '')) || has((parse(r.body, {}).keywords ?? []).join(' '))) return 2;
     return 3;
   };
   const { index, rows: byId } = await entryIndex(db);

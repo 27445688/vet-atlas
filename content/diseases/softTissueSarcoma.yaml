@@ -5,7 +5,8 @@ system: integument
 species: [ dog, cat ]
 urgency: urgent
 order: 1230
-aliases: [ 纤维肉瘤, 外周神经鞘瘤, 血管外皮细胞瘤, 皮下硬肿块 ]
+aliases: [ 纤维肉瘤, 外周神经鞘瘤, 血管外皮细胞瘤 ]
+keywords: [ 皮下硬肿块 ]
 structures: [ skin, quadriceps ]
 figure: { structures: [ quadriceps ] }
 summary: 一组起源于间叶组织的恶性肿瘤（纤维肉瘤、外周神经鞘瘤、血管外皮细胞瘤等），局部浸润性强、边界不清，切不干净极易复发，多数转移率较低。[@aaha_onc]

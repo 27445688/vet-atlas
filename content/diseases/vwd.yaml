@@ -5,7 +5,8 @@ system: lymphatic
 species: [ dog ]
 urgency: urgent
 order: 1950
-aliases: [ vWD, 血友病, 凝血障碍, 出血不止 ]
+aliases: [ vWD, 血友病 ]
+keywords: [ 凝血障碍 ]
 structures: [ spleen ]
 figure: { structures: [ spleen ] }
 summary: 犬最常见的遗传性出血性疾病。血管性血友病因子缺乏或功能异常，导致血小板黏附障碍，表现为黏膜出血，以及手术、外伤后出血不止。[@msd]

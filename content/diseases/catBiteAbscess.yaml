@@ -5,7 +5,7 @@ system: integument
 species: [ cat ]
 urgency: routine
 order: 1140
-aliases: [ 脓肿, 打架伤, 咬伤, 皮下脓肿 ]
+aliases: [ 打架伤, 皮下脓肿 ]
 structures: [ skin ]
 figure: { structures: [ skin ] }
 summary: 猫打斗时尖牙把口腔细菌带进皮下，数天后形成脓肿，多见于未绝育的户外公猫，常位于尾根、肩部、四肢和面部。[@msd]

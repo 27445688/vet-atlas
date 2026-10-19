@@ -5,7 +5,8 @@ system: sensory
 species: [ dog, cat ]
 urgency: routine
 order: 660
-aliases: [ 晶状体混浊, 眼睛发白, 糖尿病白内障 ]
+aliases: [ 晶状体混浊, 糖尿病白内障 ]
+keywords: [ 眼睛发白 ]
 structures: [ eye ]
 figure: { structures: [ eye ] }
 summary: 晶状体失去透明而混浊，导致视力下降甚至失明。犬常见遗传性和糖尿病性白内障；需与老年犬正常的晶状体核硬化区分。[@gelatt]

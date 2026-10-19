@@ -5,7 +5,8 @@ system: digestive
 species: [ cat ]
 urgency: urgent
 order: 1400
-aliases: [ 胆管炎, 胆管肝炎, 三体炎, 猫肝病, 黄疸 ]
+aliases: [ 胆管炎, 胆管肝炎, 三体炎 ]
+keywords: [ 猫肝病 ]
 structures: [ liver, gallbladder, pancreas ]
 figure: { structures: [ liver, gallbladder ] }
 summary: 猫最常见的炎症性肝病，分为中性粒细胞性（细菌上行感染）和淋巴细胞性（免疫介导）。猫的胆管和胰管在十二指肠开口处汇合，因此常同时伴有胰腺炎和肠炎（“三体炎”）。[@ettinger]

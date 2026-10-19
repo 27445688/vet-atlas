@@ -5,7 +5,7 @@ system: nervous
 species: [ dog, cat ]
 urgency: routine
 order: 1960
-aliases: [ 拆家, 独自在家叫, 焦虑, 行为问题 ]
+aliases: [ 拆家, 独自在家叫 ]
 structures: [ cerebrum ]
 figure: { structures: [ cerebrum ] }
 summary: 犬在与主人分离或独处时出现的焦虑反应，表现为破坏、嚎叫、随地大小便等，只在主人不在时发生，不是“报复”或“不听话”。[@aaha_behavior]

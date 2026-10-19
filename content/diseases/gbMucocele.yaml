@@ -5,7 +5,7 @@ system: digestive
 species: [ dog ]
 urgency: urgent
 order: 760
-aliases: [ 胆囊黏液囊肿, 胆囊破裂, GBM, 胆泥 ]
+aliases: [ 胆囊黏液囊肿, 胆囊破裂, GBM ]
 structures: [ gallbladder, liver ]
 figure: { structures: [ gallbladder, liver ] }
 summary: 胆囊内逐渐积聚黏稠的胆泥和黏液，可阻塞胆道，或导致胆囊壁坏死、破裂，引起胆汁性腹膜炎。[@ettinger]

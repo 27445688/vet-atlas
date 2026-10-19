@@ -5,7 +5,8 @@ system: digestive
 species: [ dog, cat ]
 urgency: emergency
 order: 300
-aliases: [ 异物, 肠梗阻, 线性异物, 误食, 吞了东西 ]
+aliases: [ 异物, 线性异物 ]
+keywords: [ 吞了东西, 肠梗阻 ]
 structures: [ stomach, smallIntestine, esophagus, tongue, mesenteric ]
 figure: { structures: [ smallIntestine, stomach ], species: cat }
 summary: 误食的异物导致消化道部分或完全梗阻，可引起肠壁缺血、穿孔和腹膜炎。线性异物会让肠管“串珠样”皱缩，切割肠系膜缘。

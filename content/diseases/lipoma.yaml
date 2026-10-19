@@ -5,7 +5,8 @@ system: integument
 species: [ dog, cat ]
 urgency: routine
 order: 1200
-aliases: [ 软肿块, 皮下肿块, 皮下脂肪瘤 ]
+aliases: [ 皮下脂肪瘤 ]
+keywords: [ 软肿块, 皮下肿块 ]
 structures: [ skin ]
 figure: { structures: [ skin ] }
 summary: 由成熟脂肪细胞构成的良性肿瘤，常见于中老年、超重的犬，位于皮下，柔软、可移动。少数浸润性脂肪瘤会长入肌肉之间。[@msd]

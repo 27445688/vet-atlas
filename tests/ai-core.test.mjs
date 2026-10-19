@@ -75,3 +75,15 @@ test('检索：问题里单独的“狗”“猫”等单字不参与相关度�
   const ids = (await retrieve(realDb, '狗呕吐，精神不好')).slice(0, 3).map((r) => r.id);
   assert.ok(ids.includes('acuteGE'), ids.join());
 });
+
+test('检索：英文缩写和英文名只按整词加分；症状词不再算作别名', async () => {
+  const ids = async (q) => (await retrieve(realDb, q)).map((r) => r.id);
+  const pss = await ids('PSS 狗术前评估');
+  assert.ok(pss.slice(0, 3).includes('portosystemicShunt'), pss.join());
+  assert.ok(!pss.includes('pulmonicStenosis'), `别名 PS 不该命中 PSS：${pss.join()}`);
+  for (const q of ['specific', 'pacific']) assert.ok(!(await ids(q)).includes('fic'), q);
+  assert.equal((await ids('fic 猫'))[0], 'fic');
+  assert.ok((await ids('gdv ckd')).slice(0, 2).includes('gdv'));
+  const itch = await ids('猫皮肤过敏，一直挠脖子');
+  assert.notEqual(itch[0], 'anaphylaxis', itch.join());
+});

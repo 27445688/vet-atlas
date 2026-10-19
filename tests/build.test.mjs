@@ -46,6 +46,14 @@ test('search_text 已规范化，含别名与症状', async () => {
   assert.ok(!t.includes('[@') && !t.includes(' '));
 });
 
+test('搜索词（keywords）进入 search_text，但不算别名', async () => {
+  const c = await min(); c.diseases[0].keywords = ['心脏杂音', '老年犬咳嗽'];
+  const db = await dbOf(c);
+  const r = await db.prepare("SELECT search_text, aliases FROM entries WHERE id='mmvd'").first();
+  assert.ok(r.search_text.includes('老年犬咳嗽'));
+  assert.deepEqual(JSON.parse(r.aliases), ['MMVD', '二尖瓣病']);
+});
+
 test('示意图配置在生成时补全物种与性别', async () => {
   const db = await dbOf(await min());
   const body = JSON.parse((await db.prepare("SELECT body FROM entries WHERE id='mmvd'").first()).body);

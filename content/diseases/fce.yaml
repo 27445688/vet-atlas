@@ -5,7 +5,8 @@ system: nervous
 species: [ dog, cat ]
 urgency: emergency
 order: 950
-aliases: [ FCE, 脊髓梗塞, 突然瘫痪, 脊髓栓塞 ]
+aliases: [ FCE, 脊髓梗塞, 脊髓栓塞 ]
+keywords: [ 突然瘫痪 ]
 structures: [ spinalCord ]
 figure: { structures: [ spinalCord ] }
 summary: 类似椎间盘髓核的纤维软骨物质进入脊髓血管，造成脊髓梗塞。典型表现是运动中或运动后突然发生的、通常不对称、不再进展的瘫痪，而且不痛。[@msd]

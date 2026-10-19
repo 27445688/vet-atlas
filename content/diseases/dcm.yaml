@@ -5,7 +5,8 @@ system: cardiovascular
 species: [ dog ]
 urgency: urgent
 order: 860
-aliases: [ DCM, 扩张性心肌病, 心肌病, 心脏扩大 ]
+aliases: [ DCM, 扩张性心肌病 ]
+keywords: [ 心脏扩大 ]
 structures: [ heart ]
 figure: { structures: [ heart ] }
 summary: 心肌收缩力下降、心腔扩大，主要累及左心室，常伴心律失常，最终导致充血性心力衰竭或猝死。多见于大型和巨型犬，部分与遗传有关，少数病例与牛磺酸缺乏等营养因素有关。[@esvc_dcm][@msd]

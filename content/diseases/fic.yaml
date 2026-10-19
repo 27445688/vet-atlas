@@ -5,7 +5,8 @@ system: urinary
 species: [ cat ]
 urgency: urgent
 order: 180
-aliases: [ FIC, 特发性膀胱炎, 猫下泌尿道疾病, FLUTD, 尿血 ]
+aliases: [ FIC, 特发性膀胱炎, 猫下泌尿道疾病, FLUTD ]
+keywords: [ 尿血 ]
 structures: [ bladder, urethra ]
 figure: { structures: [ bladder, urethra ] }
 summary: 猫下泌尿道疾病（FLUTD）泛指尿频、排尿困难、血尿等症状。10 岁以下的猫中，最常见的原因是特发性膀胱炎（FIC），与应激和神经内分泌异常有关；其次是尿石症和尿道栓子。

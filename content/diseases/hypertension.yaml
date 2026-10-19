@@ -5,7 +5,7 @@ system: cardiovascular
 species: [ cat, dog ]
 urgency: urgent
 order: 1300
-aliases: [ 高血压, 血压高, 视网膜脱离, 突然失明 ]
+aliases: [ 高血压, 血压高 ]
 structures: [ kidneys, heart, eye ]
 figure: { structures: [ kidneys, heart ] }
 summary: 持续升高的动脉血压，会损伤眼、肾、心脏和脑（靶器官）。犬猫多为继发性：猫常见于慢性肾病和甲状腺功能亢进，犬常见于肾病、库欣综合征和糖尿病。[@acvim_htn]

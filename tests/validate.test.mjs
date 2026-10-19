@@ -19,6 +19,13 @@ test('字段名拼错：报未知字段和缺少字段，并带文件名', async
   has(e, 'tests/fixtures/content-min/diseases/mmvd.yaml'); has(e, '未知字段 sumary'); has(e, '缺少字段 summary');
 });
 
+test('搜索词 keywords 是可选的文字列表', async () => {
+  const c = await base(); c.diseases[0].keywords = ['心脏杂音']; c.structures[0].keywords = ['心音'];
+  assert.deepEqual(errorsOf(c), []);
+  c.diseases[0].keywords = '心脏杂音';
+  has(errorsOf(c), 'keywords 应为文字列表');
+});
+
 test('枚举值不合法', async () => {
   const c = await base(); c.diseases[0].urgency = 'later'; c.diseases[0].species = ['dog', 'horse'];
   const e = errorsOf(c); has(e, 'urgency'); has(e, 'horse');

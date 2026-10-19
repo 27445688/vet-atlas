@@ -5,7 +5,8 @@ system: integument
 species: [ dog, cat ]
 urgency: emergency
 order: 1940
-aliases: [ 被狗咬, 大狗咬小狗, 打架, 撕裂伤 ]
+aliases: [ 被狗咬, 大狗咬小狗 ]
+keywords: [ 打架 ]
 structures: [ skin, ribs ]
 figure: { structures: [ skin ] }
 summary: 动物之间的咬伤，尤其是大型犬咬小型犬或猫，常有“冰山效应”：皮肤上只有几个小孔，下面却有广泛的肌肉撕裂，甚至胸腔或腹腔穿透伤。[@msd]

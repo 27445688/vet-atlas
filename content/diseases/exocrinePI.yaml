@@ -5,7 +5,8 @@ system: digestive
 species: [ dog, cat ]
 urgency: routine
 order: 790
-aliases: [ EPI, 胰腺功能不全, 消化不良, 吃得多还瘦 ]
+aliases: [ EPI, 胰腺功能不全 ]
+keywords: [ 消化不良, 吃得多还瘦 ]
 structures: [ pancreas, smallIntestine ]
 figure: { structures: [ pancreas ] }
 summary: 胰腺分泌的消化酶不足，导致消化吸收不良。犬最常见的原因是胰腺腺泡萎缩（德国牧羊犬高发），其次是慢性胰腺炎。[@msd]

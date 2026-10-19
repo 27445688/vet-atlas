@@ -5,7 +5,8 @@ system: nervous
 species: [ dog, cat ]
 urgency: routine
 order: 1770
-aliases: [ 老年痴呆, 认知障碍, CDS, 夜里叫, 老年狗糊涂 ]
+aliases: [ 老年痴呆, 认知障碍, CDS, 老年狗糊涂 ]
+keywords: [ 夜里叫 ]
 structures: [ cerebrum ]
 figure: { structures: [ cerebrum ] }
 summary: 与年龄相关的大脑退行性改变，老年犬猫出现定向障碍、社交互动改变、睡眠-觉醒周期紊乱、随地大小便和活动改变。[@msd]

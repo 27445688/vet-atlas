@@ -5,7 +5,8 @@ system: skeletal
 species: [ dog ]
 urgency: routine
 order: 1780
-aliases: [ 股骨头坏死, Legg-Perthes, 小型犬后腿瘸 ]
+aliases: [ 股骨头坏死, Legg-Perthes ]
+keywords: [ 小型犬后腿瘸 ]
 structures: [ femur, pelvis ]
 figure: { structures: [ femur, pelvis ] }
 summary: 小型犬幼年时股骨头血液供应中断，导致骨坏死和塌陷，引起疼痛性后肢跛行。[@msd]

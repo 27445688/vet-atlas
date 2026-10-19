@@ -5,7 +5,7 @@ system: urinary
 species: [ dog, cat ]
 urgency: routine
 order: 810
-aliases: [ 尿路感染, 膀胱炎, UTI, 尿频, 尿血 ]
+aliases: [ 尿路感染, 膀胱炎, UTI ]
 structures: [ bladder, urethra ]
 figure: { structures: [ bladder, urethra ] }
 summary: 细菌侵入膀胱引起的炎症，犬较常见，母犬多于公犬。ISCAID 把它分为散发性膀胱炎和复发性膀胱炎；另有亚临床菌尿（没有症状），一般不需要治疗。猫的下尿路症状多数不是细菌感染，见 [[fic]]。[@iscaid_uti]

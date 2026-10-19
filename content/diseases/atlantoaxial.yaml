@@ -5,7 +5,7 @@ system: nervous
 species: [ dog ]
 urgency: emergency
 order: 1750
-aliases: [ 寰枢椎脱位, 寰枢关节不稳, 齿突发育不全, 颈部疼痛 ]
+aliases: [ 寰枢椎脱位, 寰枢关节不稳, 齿突发育不全 ]
 structures: [ cervical, spinalCord ]
 figure: { structures: [ cervical, spinalCord ] }
 summary: 第一和第二颈椎之间连接异常（常因齿突发育不良或韧带缺损），导致颈部脊髓受压。多见于玩具犬幼犬，轻微外伤就可能诱发严重症状。[@msd]

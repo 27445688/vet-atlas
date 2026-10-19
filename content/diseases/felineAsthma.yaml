@@ -5,7 +5,8 @@ system: respiratory
 species: [ cat ]
 urgency: urgent
 order: 900
-aliases: [ 过敏性支气管炎, 猫下呼吸道疾病, 猫咳嗽 ]
+aliases: [ 过敏性支气管炎, 猫下呼吸道疾病 ]
+keywords: [ 猫咳嗽 ]
 structures: [ lungs, trachea ]
 figure: { structures: [ lungs, trachea ] }
 summary: 猫的过敏性下呼吸道炎症，支气管收缩和黏液增多导致咳嗽和发作性呼吸困难。[@msd][@ettinger]

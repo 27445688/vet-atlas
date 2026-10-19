@@ -5,7 +5,8 @@ system: digestive
 species: [ dog ]
 urgency: routine
 order: 1220
-aliases: [ 肝样腺瘤, 肛门肿块, 屁股长包 ]
+aliases: [ 肝样腺瘤 ]
+keywords: [ 肛门肿块, 屁股长包 ]
 structures: [ analSacs ]
 figure: { structures: [ analSacs ] }
 summary: 未去势老年公犬肛门周围常见的良性肿瘤，生长依赖雄激素。[@msd]

@@ -5,7 +5,8 @@ system: cardiovascular
 species: [ dog ]
 urgency: routine
 order: 130
-aliases: [ MMVD, 二尖瓣病, 二尖瓣反流, 心脏杂音, 二尖瓣退行性病变 ]
+aliases: [ MMVD, 二尖瓣病, 二尖瓣反流, 二尖瓣退行性病变 ]
+keywords: [ 心脏杂音 ]
 structures: [ heart, pulmonaryVeins, lungs, coronary ]
 figure: { structures: [ heart, pulmonaryVeins ] }
 epi:

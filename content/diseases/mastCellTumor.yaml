@@ -5,7 +5,8 @@ system: integument
 species: [ dog, cat ]
 urgency: urgent
 order: 600
-aliases: [ MCT, 肥大细胞肿瘤, 皮肤肿块, 皮肤肿瘤 ]
+aliases: [ MCT, 肥大细胞肿瘤 ]
+keywords: [ 皮肤肿瘤 ]
 structures: [ skin, spleen ]
 figure: { structures: [ skin, spleen ] }
 summary: 犬最常见的皮肤恶性肿瘤之一，外观多变，可以像任何良性肿块。肿瘤细胞释放组胺等物质，可引起局部红肿和胃十二指肠溃疡。猫可发生皮肤型和内脏型（脾脏型）。[@aaha_onc][@msd]

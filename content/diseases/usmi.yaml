@@ -5,7 +5,7 @@ system: urinary
 species: [ dog ]
 urgency: routine
 order: 820
-aliases: [ 尿失禁, 漏尿, 尿道括约肌功能不全, USMI, 睡觉漏尿 ]
+aliases: [ 尿道括约肌功能不全, USMI, 睡觉漏尿 ]
 structures: [ urethra, bladder ]
 figure: { structures: [ urethra, bladder ] }
 summary: 尿道括约肌张力不足导致不自主漏尿，最常见于绝育后的母犬，可在绝育后数月到数年出现。[@msd]

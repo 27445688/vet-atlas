@@ -5,7 +5,7 @@ system: cardiovascular
 species: [ dog ]
 urgency: urgent
 order: 1640
-aliases: [ 主动脉狭窄, SAS, 先天性心脏病, 收缩期杂音 ]
+aliases: [ 主动脉狭窄, SAS ]
 structures: [ heart, aorta ]
 figure: { structures: [ heart ] }
 summary: 主动脉瓣下方的纤维环或纤维肌性脊使左心室流出道狭窄，是大型犬常见的先天性心脏病，重度病例有猝死风险。[@msd]

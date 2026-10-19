@@ -5,7 +5,7 @@ system: lymphatic
 species: [ dog, cat ]
 urgency: urgent
 order: 1870
-aliases: [ 洋葱中毒, 大蒜中毒, 葱类中毒, 韭菜中毒, 海因茨小体 ]
+aliases: [ 洋葱中毒, 大蒜中毒, 葱类中毒, 韭菜中毒 ]
 structures: [ spleen ]
 figure: { structures: [ spleen ] }
 summary: 葱属植物（洋葱、大蒜、韭菜、葱）中的有机硫化合物使红细胞发生氧化损伤、形成海因茨小体，导致溶血性贫血。熟的、干的、粉状的同样有毒；猫比犬更敏感。[@aspca][@msd]

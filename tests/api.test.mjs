@@ -198,3 +198,19 @@ test('搜索：犬/狗/猫按物种筛选而不是当作字面文字；同一档
   // Reference blocks have no species and stay in the results.
   assert.ok(hit(await get(`/api/search?q=${encodeURIComponent('犬 心率')}`, realDb), 'vitals'));
 });
+
+test('搜索：症状词不是别名，不标记 exact（回车不会直接打开某个急症）；英文只按整词命中名称', async () => {
+  for (const q of ['过敏', '黄疸', '高热', '晕厥', '流产', '抽搐', '瘫痪', '多饮多尿']) {
+    const j = await get(`/api/search?q=${encodeURIComponent(q)}`, realDb);
+    const exact = j.groups.flatMap((g) => g.items).filter((i) => i.exact).map((i) => i.id);
+    assert.deepEqual(exact, [], q);
+    assert.ok(j.groups.length, `${q} 仍能通过正文搜到`);
+  }
+  assert.ok(!hit(await get('/api/search?q=specific', realDb), 'fic'));
+  const fic = (await get('/api/search?q=FIC', realDb)).groups[0].items[0];
+  assert.equal(fic.id, 'fic'); assert.equal(fic.exact, true);
+  // Symptom words moved from aliases to keywords still find the entry they used to name.
+  for (const [q, id] of [['抽搐', 'epilepsy'], ['寄生虫', 'roundworms'], ['凝血障碍', 'vwd'], ['猫咳嗽', 'felineAsthma'], ['打呼噜', 'boas']]) {
+    assert.ok(hit(await get(`/api/search?q=${encodeURIComponent(q)}`, realDb), id), q);
+  }
+});

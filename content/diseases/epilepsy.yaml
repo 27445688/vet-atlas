@@ -5,7 +5,8 @@ system: nervous
 species: [ dog ]
 urgency: urgent
 order: 390
-aliases: [ 癫痫, 抽搐, 抽风, 羊角风 ]
+aliases: [ 癫痫, 羊角风 ]
+keywords: [ 抽搐, 抽风 ]
 structures: [ cerebrum ]
 figure: { structures: [ cerebrum, cerebellum, brainstem ] }
 summary: 没有可识别结构性病因的反复癫痫发作，推测与遗传有关。属于排除性诊断。

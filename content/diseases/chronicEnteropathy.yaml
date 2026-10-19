@@ -5,7 +5,8 @@ system: digestive
 species: [ dog, cat ]
 urgency: routine
 order: 710
-aliases: [ 慢性腹泻, IBD, 炎症性肠病, 食物反应性肠病, 慢性呕吐, 蛋白丢失性肠病 ]
+aliases: [ IBD, 炎症性肠病, 食物反应性肠病, 蛋白丢失性肠病 ]
+keywords: [ 慢性腹泻, 慢性呕吐 ]
 structures: [ smallIntestine, colon ]
 figure: { structures: [ smallIntestine, colon ] }
 summary: 胃肠道症状持续 3 周以上，排除寄生虫、感染、肿瘤和肠外疾病后，按治疗反应分为食物反应性、抗菌药反应性和免疫抑制剂反应性等类型；炎症性肠病通常指需要免疫抑制治疗的类型。[@ettinger][@msd]

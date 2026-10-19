@@ -5,7 +5,8 @@ system: cardiovascular
 species: [ dog, cat ]
 urgency: emergency
 order: 1010
-aliases: [ 热射病, 高热, 热衰竭 ]
+aliases: [ 热射病, 热衰竭 ]
+keywords: [ 高热 ]
 structures: [ heart, softPalate ]
 figure: { structures: [ heart, softPalate ] }
 summary: 产热超过散热导致体温急剧升高（常超过 41°C），引起多器官损伤和凝血障碍，死亡率高。[@msd][@ettinger]

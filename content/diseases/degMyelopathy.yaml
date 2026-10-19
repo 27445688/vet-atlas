@@ -5,7 +5,8 @@ system: nervous
 species: [ dog ]
 urgency: routine
 order: 1690
-aliases: [ DM, 后肢无力, 后肢慢慢瘫痪 ]
+aliases: [ DM ]
+keywords: [ 后肢慢慢瘫痪 ]
 structures: [ spinalCord ]
 figure: { structures: [ spinalCord ] }
 summary: 老年犬脊髓白质进行性退化的疾病，与 SOD1 基因突变有关，表现为不痛的后肢进行性无力和共济失调，最终瘫痪。[@msd]

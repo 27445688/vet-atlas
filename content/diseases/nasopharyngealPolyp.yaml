@@ -5,7 +5,8 @@ system: respiratory
 species: [ cat ]
 urgency: routine
 order: 1320
-aliases: [ 鼻咽息肉, 炎性息肉, 中耳息肉, 猫打鼾 ]
+aliases: [ 鼻咽息肉, 炎性息肉, 中耳息肉 ]
+keywords: [ 猫打鼾 ]
 structures: [ nasalCavity, tympanicBulla, softPalate ]
 figure: { structures: [ tympanicBulla, softPalate ] }
 summary: 起源于中耳或咽鼓管黏膜的良性炎性息肉，向鼻咽部或外耳道生长，多见于年轻猫。[@msd]

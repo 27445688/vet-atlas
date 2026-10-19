@@ -5,7 +5,8 @@ system: cardiovascular
 species: [ dog ]
 urgency: urgent
 order: 1650
-aliases: [ 肺动脉狭窄, PS, 先天性心脏病 ]
+aliases: [ 肺动脉狭窄, PS ]
+keywords: [ 先天性心脏病 ]
 structures: [ heart, pulmonaryArteries ]
 figure: { structures: [ heart, pulmonaryArteries ] }
 summary: 肺动脉瓣（多为瓣叶发育不良或融合）狭窄，右心室射血受阻，导致右心室肥厚，重度可致右心衰和猝死。常见于小型和短头品种。[@msd]

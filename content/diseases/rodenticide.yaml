@@ -5,7 +5,8 @@ system: cardiovascular
 species: [ dog, cat ]
 urgency: emergency
 order: 1000
-aliases: [ 老鼠药中毒, 灭鼠药, 溴敌隆, 大隆, 抗凝血杀鼠剂, 维生素K1 ]
+aliases: [ 老鼠药中毒, 灭鼠药, 溴敌隆, 大隆, 抗凝血杀鼠剂 ]
+keywords: [ 维生素K1 ]
 structures: [ lungs ]
 figure: { structures: [ lungs ] }
 summary: 误食第二代抗凝血灭鼠药（如溴敌隆、大隆）后，维生素 K 循环被阻断，凝血因子逐渐耗竭，通常在摄入 3–5 天后才出现出血。[@aspca][@msd]

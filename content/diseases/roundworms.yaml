@@ -5,7 +5,8 @@ system: digestive
 species: [ dog, cat ]
 urgency: routine
 order: 530
-aliases: [ 蛔虫, 钩虫, 肠道寄生虫, 体内驱虫, 驱虫, 寄生虫 ]
+aliases: [ 蛔虫, 钩虫 ]
+keywords: [ 寄生虫, 体内驱虫, 肠道寄生虫 ]
 structures: [ smallIntestine ]
 figure: { structures: [ smallIntestine ] }
 summary: 犬猫最常见的肠道线虫是蛔虫（犬弓首蛔虫、猫弓首蛔虫）和钩虫。幼犬可经胎盘和乳汁感染犬蛔虫，幼猫主要经乳汁感染猫蛔虫。严重感染引起发育不良、腹泻和贫血；弓首蛔虫可感染人，引起内脏或眼部幼虫移行症。[@esccap_worms]

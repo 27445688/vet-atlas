@@ -5,7 +5,8 @@ system: sensory
 species: [ dog, cat ]
 urgency: routine
 order: 20
-aliases: [ 耳炎, 耳朵发炎, 耳道感染, 耳朵臭 ]
+aliases: [ 耳炎, 耳朵发炎, 耳道感染 ]
+keywords: [ 耳朵臭 ]
 structures: [ earCanal, tympanicBulla, facialNerve ]
 figure: { structures: [ earCanal, tympanicBulla ] }
 epi:

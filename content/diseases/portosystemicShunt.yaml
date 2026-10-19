@@ -5,7 +5,7 @@ system: cardiovascular
 species: [ dog, cat ]
 urgency: urgent
 order: 780
-aliases: [ 门脉短路, PSS, 门静脉分流, 肝性脑病 ]
+aliases: [ 门脉短路, PSS, 门静脉分流 ]
 structures: [ portalVein, liver ]
 figure: { structures: [ portalVein, liver ] }
 summary: 门静脉血绕过肝脏直接进入体循环，氨等毒素未经肝脏代谢，引起肝性脑病和生长发育不良。先天性多为单一分流血管：小型犬多为肝外分流，大型犬多为肝内分流。[@ettinger]

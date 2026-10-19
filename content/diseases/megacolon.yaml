@@ -5,7 +5,8 @@ system: digestive
 species: [ cat ]
 urgency: urgent
 order: 730
-aliases: [ 巨结肠, 便秘, 顽固性便秘, 排便困难, 粪便嵌塞 ]
+aliases: [ 巨结肠, 顽固性便秘, 粪便嵌塞 ]
+keywords: [ 排便困难 ]
 structures: [ colon ]
 figure: { structures: [ colon ] }
 summary: 结肠持续扩张、收缩无力，粪便蓄积干硬无法排出。猫多为特发性，也可继发于骨盆骨折后的产道狭窄、脊髓疾病和脱水。[@msd]

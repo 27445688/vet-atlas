@@ -5,7 +5,7 @@ system: respiratory
 species: [ dog, cat ]
 urgency: urgent
 order: 1310
-aliases: [ 鼻腔癌, 鼻出血, 鼻腺癌, 鼻腔淋巴瘤 ]
+aliases: [ 鼻腔癌, 鼻腺癌, 鼻腔淋巴瘤 ]
 structures: [ nasalCavity ]
 figure: { structures: [ nasalCavity ] }
 summary: 犬的鼻腔肿瘤多为恶性（腺癌最常见，其次是肉瘤），局部侵袭骨骼，转移较晚；猫的鼻腔肿瘤以淋巴瘤最常见。[@aaha_onc][@msd]

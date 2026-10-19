@@ -5,7 +5,7 @@ system: reproductive
 species: [ dog ]
 urgency: urgent
 order: 1090
-aliases: [ 布鲁氏菌, 布病, 犬种布鲁氏菌, 流产, 不育 ]
+aliases: [ 布鲁氏菌, 布病, 犬种布鲁氏菌 ]
 structures: [ testes, uterus, prostate ]
 figure: { structures: [ testes, prostate ] }
 summary: 由犬种布鲁氏菌引起的慢性生殖道传染病，导致母犬妊娠后期流产和不孕，公犬附睾炎、睾丸萎缩，也可引起椎间盘脊椎炎。属于人畜共患病，对繁育犬场危害很大。[@msd]
