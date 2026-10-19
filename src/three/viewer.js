@@ -153,10 +153,13 @@ export class AnatomyViewer {
     // Reduced motion: the camera stops as soon as the visitor lets go (no inertia).
     this.controls.enableDamping = !reducedMotion();
     this.resize();
-    if (!this._running) { this._running = true; requestAnimationFrame(this._loop); }
+    if (!this._running) { this._running = true; this._last = 0; this._raf = requestAnimationFrame(this._loop); }
   }
 
+  // Also stops the render loop, so other pages don't pay for a frame callback they never see.
   unmount() {
+    this._running = false;
+    cancelAnimationFrame(this._raf);
     this._ro?.disconnect();
     this.renderer.domElement.remove();
     this.overlay?.remove();
@@ -471,7 +474,7 @@ export class AnatomyViewer {
 
   _loop(now) {
     if (!this._running) return;
-    requestAnimationFrame(this._loop);
+    this._raf = requestAnimationFrame(this._loop);
     const dt = Math.min(0.05, (now - (this._last || now)) / 1000);
     this._last = now;
     if (!this.container || document.hidden) return;

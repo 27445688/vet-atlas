@@ -205,7 +205,10 @@ async function applyModel() {
   refresh();
 }
 
-export const title = (r) => { const s = kb.get(r.params.get('s')); return (s ? s.name + ' · ' : '') + '3D 解剖'; };
+// ?s= names the selected structure; anything else (a disease id, a typo) is ignored.
+const structureParam = (r) => { const id = r.params.get('s'); return id && kb.get(id)?.type === 'structure' ? id : null; };
+
+export const title = (r) => { const s = kb.get(structureParam(r)); return (s ? s.name + ' · ' : '') + '3D 解剖'; };
 
 export function render(el, r) {
   alive = true;
@@ -214,7 +217,7 @@ export function render(el, r) {
   noGL = false; st.plate = null; openGroups.clear();
   st.sp = r.params.get('sp') === 'cat' ? 'cat' : 'dog';
   st.sex = r.params.get('sex') === 'female' ? 'female' : 'male';
-  st.sel = r.params.get('s') || null;
+  st.sel = structureParam(r);
   st.sys = kb.system(r.params.get('sys')) ? r.params.get('sys') : null;
   st.q = '';
   el.innerHTML = `<div class="atlas">
@@ -247,7 +250,7 @@ export function render(el, r) {
         <div class="tbtns">
           <button class="tbtn" id="focus" title="聚焦：选中时淡化其他结构" aria-label="聚焦" aria-pressed="${st.focus}">${icon('focus')}</button>
           <button class="tbtn" id="spin" title="自动旋转" aria-label="自动旋转" aria-pressed="false">${icon('rotate')}</button>
-          <button class="tbtn" id="reset" title="重置视角与工具" aria-label="重置视角与工具" aria-pressed="false">${icon('reset')}</button>
+          <button class="tbtn" id="reset" title="重置视角与工具" aria-label="重置视角与工具">${icon('reset')}</button>
         </div>
       </div>
     </section>
@@ -323,8 +326,9 @@ function applyControls(el) {
 
 function bindUI() {
   const el = root;
-  el.querySelector('#sp-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.sp = b.dataset.sp; if (st.sel && kb.get(st.sel)?.only && kb.get(st.sel).only !== st.sp) st.sel = null; applyModel(); });
-  el.querySelector('#sex-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.sex = b.dataset.sex; if (st.sel && kb.get(st.sel)?.sex && kb.get(st.sel).sex !== st.sex) st.sel = null; applyModel(); });
+  // Pressing the species or sex already shown changes nothing (and must not re-fly the camera).
+  el.querySelector('#sp-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.sp === st.sp) return; st.sp = b.dataset.sp; if (st.sel && kb.get(st.sel)?.only && kb.get(st.sel).only !== st.sp) st.sel = null; applyModel(); });
+  el.querySelector('#sex-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.sex === st.sex) return; st.sex = b.dataset.sex; if (st.sel && kb.get(st.sel)?.sex && kb.get(st.sel).sex !== st.sex) st.sel = null; applyModel(); });
   el.querySelector('#st-q').addEventListener('input', (e) => { st.q = e.target.value; refresh('list'); });
   el.querySelector('#struct-list').addEventListener('click', (e) => {
     const sum = e.target.closest('summary'); // the visitor opens or closes a group (the click comes before the toggle)
@@ -393,7 +397,7 @@ function bindUI() {
 }
 
 export function update(r) {
-  st.sel = r.params.get('s') || null;
+  st.sel = structureParam(r);
   st.plate = null;
   st.sp = r.params.get('sp') === 'cat' ? 'cat' : 'dog';
   st.sex = r.params.get('sex') === 'female' ? 'female' : 'male';
