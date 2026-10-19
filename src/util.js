@@ -1,0 +1,68 @@
+import { SOURCES } from './data/sources.js';
+import { STRUCTURES } from './data/structures.js';
+import { SYSTEM_BY_ID } from './data/systems.js';
+import { DISEASE_BY_ID, URGENCY } from './data/diseases.js';
+
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const P = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  cube: '<path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="m3 7 9 5 9-5M12 12v10"/>',
+  book: '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>',
+  chart: '<path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6" rx="1"/><rect x="12" y="7" width="3" height="10" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/>',
+  clip: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/>',
+  shield: '<path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
+  rotate: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>',
+  reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  focus: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/>',
+  isolate: '<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  alert: '<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.5"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  menu: '<path d="M4 8h16M4 16h16"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+};
+export const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
+export const PAW = '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="20.5" rx="5.6" ry="4.6"/><circle cx="9.2" cy="13.6" r="2.4"/><circle cx="13.4" cy="9.6" r="2.4"/><circle cx="18.6" cy="9.6" r="2.4"/><circle cx="22.8" cy="13.6" r="2.4"/></svg>';
+
+export const spBadge = (sp) => (sp === 'dog' ? '<span class="badge dog">犬</span>' : '<span class="badge cat">猫</span>');
+export const urgencyBadge = (u) => {
+  const m = URGENCY[u];
+  if (!m || u === 'routine') return '';
+  return `<span class="badge ${m.tone}">${u === 'emergency' ? icon('alert') : ''}${m.label}</span>`;
+};
+export const reviewBadge = () => '<span class="badge review" title="内容依据权威资料整理，尚待执业兽医逐条审核">待兽医审核</span>';
+export const sysChip = (sys) => { const s = SYSTEM_BY_ID[sys]; return s ? `<span class="badge"><span class="dot" style="background:${s.color}"></span>${s.name}</span>` : ''; };
+
+export const anatomyHref = (id, sp) => {
+  const st = STRUCTURES[id];
+  let species = sp || 'dog';
+  if (st?.only) species = st.only;
+  const q = new URLSearchParams({ sp: species, s: id });
+  if (st?.sex) q.set('sex', st.sex);
+  return `#/anatomy?${q}`;
+};
+export const diseaseHref = (id) => `#/disease/${id}`;
+export const diseaseChip = (id) => { const d = DISEASE_BY_ID[id]; return d ? `<a class="chip" href="${diseaseHref(id)}">${esc(d.name)}</a>` : ''; };
+
+export function sourceList(ids) {
+  return `<ol class="src-list">${ids.map((id) => {
+    const s = SOURCES[id];
+    if (!s) return '';
+    const title = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title);
+    return `<li>${esc(s.who)}. ${title}. ${s.journal ? esc(s.journal) + '. ' : ''}${s.year}.${s.verified ? ' <span class="badge ok" title="已对照原文核对具体数据">已核对原文</span>' : ''}</li>`;
+  }).join('')}</ol>`;
+}
+
+// VetCompass 犬表保留两位小数，猫表保留一位，与原文一致
+export const fmtPct = (v, sp) => v.toFixed(sp === 'cat' ? 1 : 2);

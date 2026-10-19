@@ -1,0 +1,8 @@
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/img/*
+  Cache-Control: public, max-age=604800
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/video/*
+  Cache-Control: public, max-age=604800

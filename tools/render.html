@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>图像渲染器（开发用）</title>
+  <style>
+    body { margin: 0; font: 13px system-ui, sans-serif; background: #ddd; }
+    #stage { position: fixed; left: 0; top: 0; }
+    #log { position: fixed; right: 8px; top: 8px; width: 360px; max-height: 90vh; overflow: auto; background: #fff; padding: 8px; border-radius: 8px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <pre id="log">ready — call render() from the console</pre>
+  <script type="module" src="./render.js"></script>
+</body>
+</html>

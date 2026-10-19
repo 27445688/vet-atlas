@@ -1,0 +1,70 @@
+import { icon, esc, spBadge, urgencyBadge, diseaseHref, fmtPct } from '../util.js';
+import { DISEASES } from '../data/diseases.js';
+import { SYSTEMS, SYSTEM_BY_ID } from '../data/systems.js';
+import { dxSrc } from '../images.js';
+import { enhance } from '../motion.js';
+import { footer } from './footer.js';
+
+const st = { q: '', sp: 'all', sys: 'all', u: 'all' };
+let root = null;
+
+const URG_ORDER = { emergency: 0, urgent: 1, routine: 2 };
+function filtered() {
+  const q = st.q.trim().toLowerCase();
+  return DISEASES.filter((d) => (st.sp === 'all' || d.species.includes(st.sp))
+    && (st.sys === 'all' || d.sys === st.sys)
+    && (st.u === 'all' || d.urgency === st.u)
+    && (!q || [d.name, d.en, d.summary, d.risk, ...(d.signs || [])].join(' ').toLowerCase().includes(q)));
+}
+
+function cards() {
+  const list = filtered();
+  if (!list.length) return `<div class="card" style="grid-column:1/-1;padding:40px;text-align:center"><p class="muted">没有符合条件的疾病。</p><button class="btn sm" data-clear style="margin-top:12px">清除筛选</button></div>`;
+  return list.map((d, i) => `<a class="card d-card" href="${diseaseHref(d.id)}" data-reveal style="--i:${i % 6}">
+    <div class="img"><img class="img-fade" src="${dxSrc(d.id)}" alt="${esc(d.name)}受累结构示意" loading="lazy" width="800" height="500">${d.urgency !== 'routine' ? `<span class="urg">${urgencyBadge(d.urgency)}</span>` : ''}</div>
+    <div class="body">
+      <div><h3>${esc(d.name)}</h3><div class="en">${esc(d.en)}</div></div>
+      <p>${esc(d.summary)}</p>
+      <div class="meta">${d.species.map(spBadge).join('')}<span class="badge"><span class="dot" style="background:${SYSTEM_BY_ID[d.sys]?.color}"></span>${SYSTEM_BY_ID[d.sys]?.name}</span>
+      ${(d.epi || []).map((e) => `<span class="badge" title="VetCompass 初级诊疗患病率排名">${e.sp === 'dog' ? '犬' : '猫'}第 ${e.rank} 位 · ${fmtPct(e.pct, e.sp)}%</span>`).join('')}</div>
+    </div>
+  </a>`).join('');
+}
+
+function chips(key, opts) {
+  return opts.map(([v, n, dot]) => `<button class="chip ${st[key] === v ? 'on' : ''}" data-k="${key}" data-v="${v}" aria-pressed="${st[key] === v}">${dot ? `<span class="dot" style="background:${dot}"></span>` : ''}${n}</button>`).join('');
+}
+
+function draw() {
+  root.querySelector('#f-sp').innerHTML = chips('sp', [['all', '全部'], ['dog', '犬'], ['cat', '猫']]);
+  root.querySelector('#f-u').innerHTML = chips('u', [['all', '全部'], ['emergency', '急症'], ['urgent', '尽快处理'], ['routine', '常规']]);
+  const used = new Set(DISEASES.map((d) => d.sys));
+  root.querySelector('#f-sys').innerHTML = chips('sys', [['all', '全部'], ...SYSTEMS.filter((s) => used.has(s.id)).map((s) => [s.id, s.name, s.color])]);
+  const grid = root.querySelector('#grid');
+  grid.innerHTML = cards();
+  root.querySelector('#count').textContent = filtered().length;
+  enhance(grid);
+}
+
+export const title = () => '疾病库';
+
+export function render(el) {
+  root = el;
+  el.innerHTML = `<div class="wrap">
+    <div class="page-head"><div class="eyebrow" data-reveal>疾病库 · ${DISEASES.length} 种</div><h1 data-reveal style="--i:1">犬猫常见疾病</h1><span class="latin" data-reveal style="--i:2">Index morborum</span>
+      <p data-reveal style="--i:3">按“概述 → 症状 → 诊断 → 治疗原则 → 实习要点”组织，每种疾病都配有受累结构示意图，并链接到 3D 模型和资料来源。<b>不提供药物剂量</b>，请以最新版处方集为准。</p></div>
+    <div class="card filters">
+      <div class="search-field">${icon('search')}<input type="search" id="q" placeholder="搜索疾病名、英文名或症状，如“多饮多尿”“跛行”" value="${esc(st.q)}" aria-label="搜索疾病"></div>
+      <div class="row"><span class="lbl">物种</span><span id="f-sp" class="chips"></span><span class="lbl" style="margin-left:12px">紧急度</span><span id="f-u" class="chips"></span><span class="count">共 <b id="count"></b> 种</span></div>
+      <div class="row"><span class="lbl">系统</span><span id="f-sys" class="chips"></span></div>
+    </div>
+    <div class="d-grid" id="grid"></div>
+  </div>${footer()}`;
+  el.querySelector('#q').addEventListener('input', (e) => { st.q = e.target.value; draw(); });
+  el.querySelector('.filters').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; st[b.dataset.k] = b.dataset.v; draw(); });
+  el.querySelector('#grid').addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) { Object.assign(st, { q: '', sp: 'all', sys: 'all', u: 'all' }); el.querySelector('#q').value = ''; draw(); } });
+  draw();
+}
+
+export function destroy() { root = null; }
+export { URG_ORDER };

@@ -1,0 +1,25 @@
+{
+  "name": "vet-atlas",
+  "version": "1.0.0",
+  "description": "宠医图谱：面向实习兽医的犬猫 3D 解剖与临床知识库",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "node tools/check.mjs",
+    "deploy": "node tools/check.mjs && vite build && wrangler deploy"
+  },
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@fontsource/instrument-serif": "^5.1.0",
+    "echarts": "^5.5.1",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.7",
+    "wrangler": "^4.151.1"
+  }
+}

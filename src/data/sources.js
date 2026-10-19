@@ -1,0 +1,43 @@
+// Bibliography. tier: A = 术语标准/指南共识, B = 教科书/手册, C = 流行病学研究, D = 国内法规/标准
+// verified: true 表示本站已对照原文核对过引用的具体数据。
+export const SOURCES = {
+  nav: { tier: 'A', title: 'Nomina Anatomica Veterinaria, 6th ed.', who: 'International Committee on Veterinary Gross Anatomical Nomenclature (ICVGAN)', year: 2017, note: '兽医解剖学名词国际标准，本站拉丁名依据' },
+  millers: { tier: 'B', title: "Miller and Evans' Anatomy of the Dog, 5th ed.", who: 'Hermanson JW, de Lahunta A, Evans HE', year: 2020, note: 'Elsevier' },
+  dyce: { tier: 'B', title: 'Dyce, Sack and Wensing’s Textbook of Veterinary Anatomy, 5th ed.', who: 'Singh B', year: 2018, note: 'Elsevier' },
+  ettinger: { tier: 'B', title: "Ettinger's Textbook of Veterinary Internal Medicine, 9th ed.", who: 'Ettinger SJ, Feldman EC, Côté E (eds)', year: 2024, note: 'Elsevier' },
+  msd: { tier: 'B', title: 'MSD Veterinary Manual（在线版）', who: 'Merck & Co.', year: 2025, url: 'https://www.msdvetmanual.com/', note: '综合临床参考' },
+  vc_dog: { tier: 'C', verified: true, title: 'Prevalence of commonly diagnosed disorders in UK dogs under primary veterinary care: results and applications', who: "O'Neill DG, James H, Brodbelt DC, Church DB, Pegram C", year: 2021, journal: 'BMC Veterinary Research 17:69', doi: '10.1186/s12917-021-02775-3', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7888168/', note: 'VetCompass，2016 年英国 784 家诊所随机抽样 22,333 只犬（CC BY 4.0）' },
+  vc_cat: { tier: 'C', verified: true, title: 'Commonly diagnosed disorders in domestic cats in the UK and their associations with sex and age', who: "O'Neill DG, Gunn-Moore D, Sorrell S, McAuslan H, Church DB, Pegram C, Brodbelt DC", year: 2023, journal: 'Journal of Feline Medicine and Surgery 25(2)', doi: '10.1177/1098612X231155016', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10812063/', note: 'VetCompass，2019 年随机抽样 18,249 只猫（CC BY-NC 4.0）' },
+  wsava_vacc: { tier: 'A', verified: true, title: '2024 Guidelines for the Vaccination of Dogs and Cats（含官方中文版）', who: 'Squires RA, Crawford C, Marcondes M, Whitley N (WSAVA VGG)', year: 2024, journal: 'J Small Anim Pract 65:277–316', doi: '10.1111/jsap.13718', url: 'https://wsava.org/global-guidelines/vaccination-guidelines/', note: '本站疫苗程序逐条对照官方中文版核对' },
+  wsava_pain: { tier: 'A', title: '2022 WSAVA guidelines for the recognition, assessment and treatment of pain', who: 'Monteiro BP, Lascelles BDX, Murrell J, Robertson S, Steagall PVM, Wright B', year: 2023, journal: 'J Small Anim Pract 64:177–254', url: 'https://wsava.org/global-guidelines/global-pain-council-guidelines/' },
+  wsava_dental: { tier: 'A', title: 'World Small Animal Veterinary Association Global Dental Guidelines', who: 'Niemiec B, Gawor J, Nemec A, et al.', year: 2020, journal: 'J Small Anim Pract 61:E36–E161', url: 'https://wsava.org/global-guidelines/global-dental-guidelines/' },
+  wsava_nutrition: { tier: 'A', title: 'WSAVA Global Nutrition Guidelines & Body / Muscle Condition Score charts', who: 'WSAVA Global Nutrition Committee', year: 2011, journal: 'J Small Anim Pract 52:385–396', url: 'https://wsava.org/global-guidelines/global-nutrition-guidelines/' },
+  laflamme: { tier: 'B', title: 'Development and validation of a body condition score system for dogs / cats', who: 'Laflamme DP', year: 1997, journal: 'Canine Practice 22:10–15; Feline Practice 25:13–18' },
+  iris: { tier: 'A', title: 'IRIS Staging of CKD (modified 2023)', who: 'International Renal Interest Society', year: 2023, url: 'http://www.iris-kidney.com/guidelines/staging.html' },
+  acvim_mmvd: { tier: 'A', title: 'ACVIM consensus guidelines for the diagnosis and treatment of myxomatous mitral valve disease in dogs', who: 'Keene BW, Atkins CE, Bonagura JD, et al.', year: 2019, journal: 'J Vet Intern Med 33:1127–1140' },
+  acvim_cm: { tier: 'A', title: 'ACVIM consensus statement guidelines for the classification, diagnosis, and management of cardiomyopathies in cats', who: 'Luis Fuentes V, Abbott J, Chetboul V, et al.', year: 2020, journal: 'J Vet Intern Med 34:1062–1077' },
+  aafp_thyroid: { tier: 'A', title: '2016 AAFP Guidelines for the Management of Feline Hyperthyroidism', who: 'Carney HC, Ward CR, Bailey SJ, et al.', year: 2016, journal: 'J Feline Med Surg 18:400–416' },
+  aaha_dm: { tier: 'A', title: '2018 AAHA Diabetes Management Guidelines for Dogs and Cats', who: 'Behrend E, Holford A, Lathan P, Rucinsky R, Schulman R', year: 2018, journal: 'J Am Anim Hosp Assoc 54:1–21' },
+  fip_2023: { tier: 'A', title: '2023 AAFP/EveryCat Feline Infectious Peritonitis Diagnosis Guidelines', who: 'Tasker S, Addie DD, Egberink H, et al.', year: 2023, journal: 'J Feline Med Surg 25(9)' },
+  acvim_ivde: { tier: 'A', title: 'ACVIM consensus statement on diagnosis and management of acute canine thoracolumbar intervertebral disc extrusion', who: 'Olby NJ, Moore SA, Brisson B, et al.', year: 2022, journal: 'J Vet Intern Med 36:1570–1596' },
+  acvim_fpanc: { tier: 'A', title: 'ACVIM consensus statement on pancreatitis in cats', who: 'Forman MA, Steiner JM, Armstrong PJ, et al.', year: 2021, journal: 'J Vet Intern Med 35:703–723' },
+  acvim_urolith: { tier: 'A', title: 'ACVIM Small Animal Consensus Recommendations on the Treatment and Prevention of Uroliths in Dogs and Cats', who: 'Lulich JP, Berent AC, Adams LG, et al.', year: 2016, journal: 'J Vet Intern Med 30:1564–1574' },
+  icada: { tier: 'A', title: 'Treatment of canine atopic dermatitis: 2015 updated guidelines from the ICADA', who: 'Olivry T, DeBoer DJ, Favrot C, et al.', year: 2015, journal: 'BMC Veterinary Research 11:210' },
+  ivetf: { tier: 'A', title: 'International Veterinary Epilepsy Task Force consensus proposal: medical treatment of canine epilepsy in Europe', who: 'Bhatti SFM, De Risio L, Muñana K, et al.', year: 2015, journal: 'BMC Veterinary Research 11:176' },
+  fgs: { tier: 'C', title: 'Facial expressions of pain in cats: the development and validation of a Feline Grimace Scale', who: 'Evangelista MC, Watanabe R, Leung VSY, et al.', year: 2019, journal: 'Scientific Reports 9:19128', url: 'https://www.felinegrimacescale.com/' },
+  cmps: { tier: 'C', title: 'Development of the short-form Glasgow Composite Measure Pain Scale (CMPS-SF) and derivation of an analgesic intervention score', who: 'Reid J, Nolan AM, Hughes JML, et al.', year: 2007, journal: 'Animal Welfare 16(S):97–104' },
+  recover: { tier: 'A', title: 'RECOVER guidelines: CPR in dogs and cats（2012 版及 2024 更新）', who: 'Fletcher DJ, Boller M, et al.; Burkitt-Creedon JM, et al.', year: 2024, journal: 'J Vet Emerg Crit Care' },
+  acvim_htn: { tier: 'A', title: 'ACVIM consensus statement: Guidelines for the identification, evaluation, and management of systemic hypertension in dogs and cats', who: 'Acierno MJ, Brown S, Coleman AE, et al.', year: 2018, journal: 'J Vet Intern Med 32:1803–1822' },
+  dibartola: { tier: 'B', title: 'Fluid, Electrolyte, and Acid-Base Disorders in Small Animal Practice, 4th ed.', who: 'DiBartola SP (ed)', year: 2012, note: 'Elsevier' },
+  aspca: { tier: 'B', title: 'ASPCA Animal Poison Control Center – toxic and non-toxic substances', who: 'ASPCA', year: 2025, url: 'https://www.aspca.org/pet-care/animal-poison-control' },
+  overley: { tier: 'C', title: 'Association between ovarihysterectomy and feline mammary carcinoma', who: 'Overley B, Shofer FS, Goldschmidt MH, et al.', year: 2005, journal: 'J Vet Intern Med 19:560–563' },
+  beauvais: { tier: 'C', title: 'The effect of neutering on the risk of mammary tumours in dogs – a systematic review', who: 'Beauvais W, Cardwell JM, Brodbelt DC', year: 2012, journal: 'J Small Anim Pract 53:314–322' },
+  cvma_motor: { tier: 'D', title: '《犬猫运动功能障碍的标准化诊断路径指南》', who: '中国兽医协会 兽医神经（小动物）专科、兽医骨科（小动物）专科', year: 2026, note: '据媒体 2026 年 7–8 月报道；原文待获取后核对' },
+};
+
+export const TIERS = {
+  A: { name: 'A 级 · 术语标准与指南共识', desc: '国际/国家组织发布、经同行评议的指南与共识，是诊疗规范的首选依据。' },
+  B: { name: 'B 级 · 权威教科书与手册', desc: '经典教材与临床手册。受版权保护，本站只做改写和要点归纳，并注明出处。' },
+  C: { name: 'C 级 · 流行病学与原创研究', desc: '同行评议的研究论文，主要用于发病率、风险因素等数据可视化。' },
+  D: { name: 'D 级 · 国内标准与行业文件', desc: '国内主管部门与行业协会发布的标准、指南。' },
+};
