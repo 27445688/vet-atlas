@@ -13,7 +13,7 @@ const memo = { key: null, shown: PAGE };
 const hay = new WeakMap(); // disease → normalized searchable text (same rules as the server search)
 const textOf = (d) => {
   // Readable text only: citation markers ([@msd]) must not make "msd" match every disease.
-  if (!hay.has(d)) hay.set(d, normalize([d.name, d.en, ...(d.aliases || []), d.summary, ...(d.signs || [])].map((t) => stripMarkup(t ?? '', (id) => kb.get(id)?.name)).join('\u0001')));
+  if (!hay.has(d)) hay.set(d, normalize([d.name, d.en, ...(d.aliases || []), ...(d.keywords || []), d.summary, ...(d.signs || [])].map((t) => stripMarkup(t ?? '', (id) => kb.get(id)?.name)).join('\u0001')));
   return hay.get(d);
 };
 

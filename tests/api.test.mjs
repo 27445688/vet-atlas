@@ -214,3 +214,9 @@ test('搜索：症状词不是别名，不标记 exact（回车不会直接打�
     assert.ok(hit(await get(`/api/search?q=${encodeURIComponent(q)}`, realDb), id), q);
   }
 });
+
+test('疾病列表卡片带上 keywords，疾病库筛选框也能用症状词找到条目', async () => {
+  const j = await get('/api/list/disease', realDb);
+  const ep = j.items.find((i) => i.id === 'epilepsy');
+  assert.ok(Array.isArray(ep.keywords) && ep.keywords.length, JSON.stringify(ep.keywords));
+});

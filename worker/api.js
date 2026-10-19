@@ -30,7 +30,7 @@ const source = (s) => ({
 
 // Card fields per list type (the full entry is fetched on the detail page).
 const CARD = {
-  disease: (e) => ({ id: e.id, name: e.name, en: e.en, summary: e.summary, species: e.species, system: e.system, urgency: e.urgency, aliases: e.aliases, signs: e.signs, epi: e.epi ?? [], figure: e.figure, review: e.review, updated: e.updated }),
+  disease: (e) => ({ id: e.id, name: e.name, en: e.en, summary: e.summary, species: e.species, system: e.system, urgency: e.urgency, aliases: e.aliases, keywords: e.keywords ?? [], signs: e.signs, epi: e.epi ?? [], figure: e.figure, review: e.review, updated: e.updated }),
   topic: (e) => ({ id: e.id, name: e.name, en: e.en, kind: e.kind, scenario: e.scenario, species: e.species, summary: e.summary, review: e.review, updated: e.updated }),
   structure: (e) => ({ id: e.id, name: e.name, en: e.en, latin: e.latin, system: e.system, summary: e.summary, only: e.only, sex: e.sex }),
 };

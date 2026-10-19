@@ -8,7 +8,7 @@ order: 230
 aliases: [ 椎间盘突出, IVDD, IVDE, 腰椎间盘突出 ]
 structures: [ thoracic, lumbar, cervical, spinalCord, epaxial, femoralNerve ]
 figure: { structures: [ spinalCord, thoracic, lumbar ] }
-summary: 椎间盘退变后突出或脱出，压迫脊髓或神经根。软骨发育不良品种多为 Hansen I 型急性脱出。
+summary: 椎间盘退变后突出或脱出，压迫脊髓或神经根。软骨发育不良品种多为 Hansen I 型急性脱出，可在数小时内出现剧烈背痛甚至后肢瘫痪。
 risk: 腊肠犬、法国斗牛犬、比格、西施、北京犬、柯基等软骨发育不良品种；3–7 岁高发。
 signs:
   - 背部或颈部疼痛、弓背、不愿走动
