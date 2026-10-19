@@ -1,0 +1,103 @@
+// /api/ai/config and /api/ai/chat. No passcode and no usage limits (owner's decision); only
+// per-request bounds so one request can't run away: 2,000 characters per message, the last 12
+// messages, a capped answer length (dashscope.js). The key lives only in env.DASHSCOPE_API_KEY.
+import { parseModels } from './models.js';
+import { retrieve } from './retrieve.js';
+import { buildMessages } from './prompt.js';
+import { streamChat, AiError } from './dashscope.js';
+import { stripMarkup } from '../../src/kb/text.js';
+
+const MAX_CHARS = 2000, MAX_HISTORY = 12;
+const DEFAULT_BASE = 'https://dashscope.aliyuncs.com/compatible-mode/v1';
+const MESSAGES = {
+  auth: 'AI 服务的密钥无效或已过期，请管理员检查阿里云百炼的 API Key。',
+  busy: 'AI 服务暂时繁忙，请稍等片刻再试。',
+  bad_request: 'AI 服务没有接受这次请求，换个说法再试试。',
+  upstream: 'AI 服务暂时不可用，请稍后再试。',
+  interrupted: '回答中途断开了，可以重试。',
+};
+
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const mock = (env) => env.AI_MOCK === '1';
+const enabled = (env) => !!env.DASHSCOPE_API_KEY || mock(env);
+
+// Only pages of this site (and local development) may call the chat endpoint.
+function originOk(request) {
+  const origin = request.headers.get('origin');
+  if (!origin) return false;
+  try {
+    const o = new URL(origin);
+    return o.host === new URL(request.url).host || ['localhost', '127.0.0.1'].includes(o.hostname);
+  } catch { return false; }
+}
+
+const validMessages = (m) => Array.isArray(m) && m.length > 0 && m.at(-1)?.role === 'user'
+  && m.every((x) => (x?.role === 'user' || x?.role === 'assistant') && typeof x.content === 'string' && x.content.trim());
+
+// Local development without a key: a canned answer that exercises every part of the answer view.
+async function* mockAnswer(refs, delay) {
+  const [a, b] = refs;
+  const text = [
+    '### 先排除的急症',
+    `- 这是本地模拟回答，用来测试界面。${a ? `需要先排除 **${a.name}** [[${a.id}]]。` : '暂无明显急症信号。'}`,
+    '### 可能的诊断',
+    `- ${b ? `${b.name} [[${b.id}]]` : '资料不足'}——支持：症状吻合；不支持：缺少化验结果。`,
+    '- 一个不存在的条目 [[notInRefs]] 应显示为普通文字。',
+    '### 建议的检查',
+    '- 体格检查、血常规、生化、尿检。',
+    '### 还需要向主人问清的问题',
+    '- 最后一次正常排尿是什么时候？',
+    '【模型补充】这里是模型自身知识补充的示例，页面会标明未经本站核对。',
+  ].join('\n');
+  for (let i = 0; i < text.length; i += 6) {
+    if (delay) await new Promise((r) => setTimeout(r, delay));
+    yield { type: 'delta', text: text.slice(i, i + 6) };
+  }
+  yield { type: 'done' };
+}
+
+export async function handleAi(request, env, deps = {}) {
+  const { pathname } = new URL(request.url);
+  const models = parseModels(env.AI_MODELS);
+  if (pathname === '/api/ai/config') return json({ enabled: enabled(env), models, default: models[0].id });
+  if (pathname !== '/api/ai/chat') return json({ error: 'not_found' }, 404);
+  if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  if (!originOk(request)) return json({ error: 'forbidden_origin' }, 403);
+  if (!enabled(env)) return json({ error: 'not_configured', message: 'AI 暂未开通' }, 503);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: 'bad_request' }, 400); }
+  if (!validMessages(body?.messages)) return json({ error: 'bad_request' }, 400);
+  if (body.messages.some((m) => m.content.length > MAX_CHARS)) return json({ error: 'too_long', message: `每条消息最多 ${MAX_CHARS} 字` }, 400);
+
+  const history = body.messages.slice(-MAX_HISTORY);
+  const model = models.find((m) => m.id === body.model)?.id ?? models[0].id;
+  // Follow-ups ("那需要做什么检查？") lean on the previous question for retrieval.
+  const query = history.filter((m) => m.role === 'user').slice(-2).map((m) => m.content).join('\n');
+  const refs = await retrieve(env.DB, query);
+
+  const { readable, writable } = new TransformStream();
+  const writer = writable.getWriter(), enc = new TextEncoder();
+  const send = (event, data) => writer.write(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+  const run = async () => {
+    try {
+      await send('meta', { model, refs: refs.map((r) => ({ id: r.id, type: r.type, name: r.name, urgency: r.urgency, species: r.species, summary: stripMarkup(r.summary ?? '') })) });
+      const events = mock(env)
+        ? mockAnswer(refs, Number(env.AI_MOCK_DELAY ?? 25))
+        : streamChat({ baseUrl: env.DASHSCOPE_BASE_URL || DEFAULT_BASE, key: env.DASHSCOPE_API_KEY, model, messages: buildMessages(history, refs), think: !!body.think, fetchImpl: deps.fetchImpl ?? fetch, signal: request.signal });
+      for await (const ev of events) {
+        if (ev.type === 'delta') await send('delta', { t: ev.text });
+        else if (ev.type === 'thinking') await send('thinking', {});
+        else if (ev.type === 'done') await send('done', {});
+      }
+    } catch (e) {
+      const code = e instanceof AiError ? e.code : 'upstream';
+      if (!(e instanceof AiError)) console.error('ai_error', e?.name ?? 'unknown'); // never log question or answer text
+      await send('error', { code, message: MESSAGES[code] ?? MESSAGES.upstream }).catch(() => {});
+    } finally {
+      await writer.close().catch(() => {});
+    }
+  };
+  const done = run();
+  deps.waitUntil?.(done);
+  return new Response(readable, { headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no' } });
+}

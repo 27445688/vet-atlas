@@ -5,3 +5,4 @@ dist
 media-raw
 build
 .superpowers
+.dev.vars

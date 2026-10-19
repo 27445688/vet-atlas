@@ -1,0 +1,84 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { loadContent } from '../kb/load.mjs';
+import { buildRows, toSQL } from '../kb/build.mjs';
+import { makeD1 } from './helpers/d1.mjs';
+import { handleAi } from '../worker/ai/handler.js';
+import worker from '../worker/index.js';
+
+const db = makeD1(toSQL(buildRows(await loadContent('content'), { dates: new Map(), version: 'v', builtAt: '2026-10-19T00:00:00Z' }), await readFile('kb/schema.sql', 'utf8')));
+const ORIGIN = 'https://vet.test';
+const post = (body, origin = ORIGIN) => new Request(`${ORIGIN}/api/ai/chat`, { method: 'POST', headers: { 'content-type': 'application/json', ...(origin ? { origin } : {}) }, body: JSON.stringify(body) });
+const ask = (content) => ({ messages: [{ role: 'user', content }] });
+const events = (text) => text.split('\n\n').filter(Boolean).map((b) => {
+  const ev = b.match(/^event: (.+)$/m)?.[1], data = b.match(/^data: (.+)$/m)?.[1];
+  return { event: ev, data: data ? JSON.parse(data) : null };
+});
+const SECRET = 'test-secret-value';
+
+test('config：没有密钥时未开通；有密钥时开通，默认最新旗舰', async () => {
+  const off = await (await handleAi(new Request(`${ORIGIN}/api/ai/config`), { DB: db })).json();
+  assert.equal(off.enabled, false);
+  const r = await handleAi(new Request(`${ORIGIN}/api/ai/config`), { DB: db, DASHSCOPE_API_KEY: SECRET });
+  const on = await r.json();
+  assert.equal(on.enabled, true); assert.equal(on.models[0].id, 'qwen3.8-max'); assert.equal(on.default, 'qwen3.8-max');
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.ok(!JSON.stringify(on).includes(SECRET));
+});
+
+test('chat：来源、长度、未开通的检查', async () => {
+  const env = { DB: db, DASHSCOPE_API_KEY: SECRET };
+  assert.equal((await handleAi(post(ask('猫尿少'), 'https://evil.example'), env)).status, 403);
+  assert.equal((await handleAi(post(ask('猫尿少'), null), env)).status, 403);
+  const long = await handleAi(post(ask('猫'.repeat(2001))), env);
+  assert.equal(long.status, 400); assert.equal((await long.json()).error, 'too_long');
+  assert.equal((await handleAi(post({ messages: [] }), env)).status, 400);
+  assert.equal((await handleAi(post(ask('猫尿少')), { DB: db })).status, 503);
+  assert.equal((await handleAi(post(ask('猫尿少'), 'http://localhost:5173'), { DB: db, AI_MOCK: '1', AI_MOCK_DELAY: '0' })).status, 200);
+});
+
+test('chat（模拟）：先发参考条目，最后 done，不含密钥', async () => {
+  const r = await handleAi(post(ask('3岁公猫一天多次蹲猫砂盆，尿很少')), { DB: db, AI_MOCK: '1', AI_MOCK_DELAY: '0' });
+  assert.match(r.headers.get('content-type'), /text\/event-stream/);
+  const text = await r.text(), evs = events(text);
+  assert.equal(evs[0].event, 'meta');
+  assert.ok(evs[0].data.refs.length > 0 && evs[0].data.refs.some((x) => x.id === 'fic'));
+  assert.ok(['id', 'type', 'name', 'urgency', 'species', 'summary'].every((k) => k in evs[0].data.refs[0]));
+  assert.ok(evs.some((e) => e.event === 'delta'));
+  assert.equal(evs.at(-1).event, 'done');
+  assert.ok(!/DASHSCOPE|test-secret/.test(text));
+});
+
+test('chat：上游密钥无效 → error 事件（auth），请求里带模型与思考开关', async () => {
+  let sent;
+  const fetchImpl = async (url, init) => { sent = JSON.parse(init.body); return new Response('{"error":{"message":"bad key"}}', { status: 401 }); };
+  const r = await handleAi(post({ ...ask('猫甲亢和慢性肾病怎么区分'), model: 'qwen3.8-flash', think: true }), { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl });
+  const evs = events(await r.text());
+  assert.equal(evs[0].event, 'meta'); assert.equal(evs[0].data.model, 'qwen3.8-flash');
+  assert.deepEqual(evs.at(-1), { event: 'error', data: { code: 'auth', message: evs.at(-1).data.message } });
+  assert.ok(evs.at(-1).data.message.length > 4);
+  assert.equal(sent.enable_thinking, true);
+  assert.ok(sent.messages.at(-1).content.includes('【本站资料】'));
+});
+
+test('chat：未知模型回落到默认模型', async () => {
+  let sent;
+  const fetchImpl = async (url, init) => { sent = JSON.parse(init.body); return new Response('', { status: 500 }); };
+  await (await handleAi(post({ ...ask('猫呕吐'), model: 'gpt-x' }), { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl })).text();
+  assert.equal(sent.model, 'qwen3.8-max');
+});
+
+test('Worker：/api/ai/chat 走 AI 接口，不进缓存', async () => {
+  let puts = 0;
+  const prev = globalThis.caches;
+  globalThis.caches = { default: { match: async () => undefined, put: async () => { puts++; } } };
+  try {
+    const r = await worker.fetch(post(ask('猫尿少')), { DB: db, AI_MOCK: '1', AI_MOCK_DELAY: '0' }, { waitUntil() {} });
+    assert.match(r.headers.get('content-type'), /text\/event-stream/);
+    await r.text();
+    const c = await worker.fetch(new Request(`${ORIGIN}/api/ai/config`), { DB: db }, { waitUntil() {} });
+    assert.equal(c.headers.get('cache-control'), 'no-store');
+    assert.equal(puts, 0);
+  } finally { globalThis.caches = prev; }
+});

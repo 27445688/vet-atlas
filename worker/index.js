@@ -2,6 +2,7 @@
 // everything else is served straight from the static assets.
 import { handleApi } from './api.js';
 import { serveRange } from './range.js';
+import { handleAi } from './ai/handler.js';
 
 const API_CACHE = 'public, max-age=60'; // a new publish is visible within a minute
 
@@ -22,6 +23,7 @@ async function api(request, env, ctx) {
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
+    if (pathname.startsWith('/api/ai/')) return handleAi(request, env, { waitUntil: (p) => ctx.waitUntil?.(p) }); // streamed, never cached
     if (pathname.startsWith('/api/')) return api(request, env, ctx);
     if (pathname.startsWith('/video/')) return serveRange(request, env.ASSETS);
     return env.ASSETS.fetch(request);

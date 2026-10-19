@@ -27,24 +27,28 @@ export async function* streamChat({ baseUrl, key, model, messages, think, fetchI
   }
   const reader = res.body.getReader(), dec = new TextDecoder();
   let buf = '', thinking = false;
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += dec.decode(value, { stream: true });
-    let nl;
-    while ((nl = buf.indexOf('\n')) >= 0) {
-      const line = buf.slice(0, nl).trim();
-      buf = buf.slice(nl + 1);
-      if (!line.startsWith('data:')) continue;
-      const data = line.slice(5).trim();
-      if (data === '[DONE]') { yield { type: 'done' }; return; }
-      let j;
-      try { j = JSON.parse(data); } catch { continue; }
-      if (j.error) throw new AiError('upstream', j.error.message ?? '');
-      const d = j.choices?.[0]?.delta ?? {};
-      if (d.reasoning_content && !thinking) { thinking = true; yield { type: 'thinking' }; }
-      if (d.content) yield { type: 'delta', text: d.content };
+  // If the reader of this generator stops early (the visitor closed the page), cancel upstream too,
+  // so generation and billing stop.
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let nl;
+      while ((nl = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, nl).trim();
+        buf = buf.slice(nl + 1);
+        if (!line.startsWith('data:')) continue;
+        const data = line.slice(5).trim();
+        if (data === '[DONE]') { yield { type: 'done' }; return; }
+        let j;
+        try { j = JSON.parse(data); } catch { continue; }
+        if (j.error) throw new AiError('upstream', j.error.message ?? '');
+        const d = j.choices?.[0]?.delta ?? {};
+        if (d.reasoning_content && !thinking) { thinking = true; yield { type: 'thinking' }; }
+        if (d.content) yield { type: 'delta', text: d.content };
+      }
     }
-  }
+  } finally { reader.cancel().catch(() => {}); }
   throw new AiError('interrupted'); // the connection closed before [DONE]
 }
