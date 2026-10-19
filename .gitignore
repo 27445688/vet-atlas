@@ -3,3 +3,5 @@ dist
 .snap
 .wrangler
 media-raw
+build
+.superpowers

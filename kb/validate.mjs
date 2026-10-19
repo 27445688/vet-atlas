@@ -2,6 +2,7 @@
 // Every message starts with the file it is about, so it can be fixed straight from the GitHub check log.
 import path from 'node:path';
 import { parseMarkers, findMarkupErrors } from '../src/kb/text.js';
+import { texts } from './fields.mjs';
 
 const SPECIES = ['dog', 'cat'];
 const URGENCY = ['emergency', 'urgent', 'routine'];
@@ -73,28 +74,6 @@ function checkShape(type, obj, ctx, err) {
     if (msg) { err(obj, msg); ok = false; }
   }
   return ok;
-}
-
-// Every piece of prose in an entry, with a label for “missing citation” messages.
-function texts(type, e) {
-  const out = [];
-  const add = (label, v) => { if (isStr(v)) out.push({ label, text: v }); };
-  const addList = (label, list) => (Array.isArray(list) ? list : []).forEach((v, i) => add(`${label}第 ${i + 1} 项`, v));
-  if (type === 'structure') { add('摘要', e.summary); add('犬', e.dog); add('猫', e.cat); addList('临床要点', e.clinical); }
-  if (type === 'disease') {
-    for (const k of ['summary', 'risk', 'prognosis', 'diff']) add(k, e[k]);
-    for (const k of ['signs', 'dx', 'tx', 'tips']) addList(k, e[k]);
-  }
-  if (type === 'topic') {
-    add('摘要', e.summary);
-    (e.sections ?? []).forEach((s, i) => { add(`第 ${i + 1} 节正文`, s.text); addList(`第 ${i + 1} 节`, s.items); });
-  }
-  if (type === 'reference') {
-    add('说明', e.note); add('脚注', e.footnote);
-    const walk = (v) => (typeof v === 'string' ? add('数据', v) : Array.isArray(v) ? v.forEach(walk) : isRecord(v) ? Object.values(v).forEach(walk) : null);
-    walk(e.data);
-  }
-  return out;
 }
 
 export function validate(c, opts = {}) {

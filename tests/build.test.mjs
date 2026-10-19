@@ -1,0 +1,71 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { loadContent } from '../kb/load.mjs';
+import { buildRows, toSQL } from '../kb/build.mjs';
+import { makeD1 } from './helpers/d1.mjs';
+
+const schema = await readFile('kb/schema.sql', 'utf8');
+const opts = { dates: new Map(), version: 'abc1234', builtAt: '2026-10-19T00:00:00Z' };
+const dbOf = async (c, o = opts) => makeD1(toSQL(buildRows(c, o), schema));
+const min = () => loadContent('tests/fixtures/content-min');
+
+test('content-min 生成的 SQL 可导入并查询', async () => {
+  const db = await dbOf(await min());
+  assert.equal((await db.prepare("SELECT count(*) n FROM entries WHERE type='structure'").first()).n, 2);
+  assert.equal((await db.prepare("SELECT value FROM meta WHERE key='version'").first()).value, 'abc1234');
+  assert.deepEqual(JSON.parse((await db.prepare("SELECT value FROM meta WHERE key='counts'").first()).value), { structure: 2, disease: 1, topic: 1, reference: 1, source: 2 });
+});
+
+test('结构–疾病链接双向合并去重', async () => {
+  const db = await dbOf(await min()); // heart 写了 mmvd，mmvd 也写了 heart
+  const { results } = await db.prepare("SELECT a, b, kind FROM links WHERE kind='sd'").all();
+  assert.deepEqual(results, [{ a: 'heart', b: 'mmvd', kind: 'sd' }]);
+});
+
+test('引用编号：句内按出现顺序，条目级补在后', async () => {
+  const c = await min();
+  c.sources.push({ id: 'c3', tier: 'C', title: 't', who: 'w', year: 2020 });
+  const lungs = c.structures.find((s) => s.id === 'lungs');
+  lungs.summary = '甲[@acvim_mmvd]乙[@msd]'; lungs.sources = ['msd', 'c3'];
+  const db = await dbOf(c);
+  const { results } = await db.prepare("SELECT source_id, pos, inline FROM citations WHERE entry_id='lungs' ORDER BY pos").all();
+  assert.deepEqual(results, [{ source_id: 'acvim_mmvd', pos: 1, inline: 1 }, { source_id: 'msd', pos: 2, inline: 1 }, { source_id: 'c3', pos: 3, inline: 0 }]);
+});
+
+test('含单引号与换行的文字原样往返', async () => {
+  const c = await min(); c.structures[1].summary = "O'Neill 说\n第二行 'x'";
+  const db = await dbOf(c);
+  assert.equal((await db.prepare("SELECT summary FROM entries WHERE id='lungs'").first()).summary, "O'Neill 说\n第二行 'x'");
+});
+
+test('search_text 已规范化，含别名与症状', async () => {
+  const db = await dbOf(await min());
+  const t = (await db.prepare("SELECT search_text FROM entries WHERE id='mmvd'").first()).search_text;
+  assert.ok(t.includes('mmvd') && t.includes('二尖瓣病') && t.includes('左侧收缩期杂音'));
+  assert.ok(!t.includes('[@') && !t.includes(' '));
+});
+
+test('示意图配置在生成时补全物种与性别', async () => {
+  const db = await dbOf(await min());
+  const body = JSON.parse((await db.prepare("SELECT body FROM entries WHERE id='mmvd'").first()).body);
+  assert.deepEqual(body.figure, { structures: ['heart'], species: 'dog', sex: 'male' });
+});
+
+test('审核后修改标记与最后更新日期', async () => {
+  const c = await min();
+  Object.assign(c.diseases[0].review, { status: 'reviewed', by: '张医生', date: '2026-10-01' });
+  const db = await dbOf(c, { ...opts, dates: new Map([[c.diseases[0]._file, '2026-10-19']]) });
+  const r = await db.prepare("SELECT updated_at, changed_after_review, reviewed_by FROM entries WHERE id='mmvd'").first();
+  assert.deepEqual(r, { updated_at: '2026-10-19', changed_after_review: 1, reviewed_by: '张医生' });
+});
+
+test('真实 content/ 全量生成：条目数与流行病学行数正确', async () => {
+  const db = await dbOf(await loadContent('content'));
+  const n = async (q) => (await db.prepare(q).first()).n;
+  assert.equal(await n("SELECT count(*) n FROM entries WHERE type='structure'"), 104);
+  assert.equal(await n("SELECT count(*) n FROM entries WHERE type='disease'"), 40);
+  assert.equal(await n("SELECT count(*) n FROM entries WHERE type='reference'"), 10);
+  assert.equal(await n("SELECT count(*) n FROM sources"), 32);
+  assert.equal(await n("SELECT count(*) n FROM epi_compare"), 10);
+});
