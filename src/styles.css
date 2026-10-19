@@ -695,3 +695,5 @@ sup.cite a:hover { color: #fff; }
 .g-card .meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
 .nav a[hidden], .nav-sheet a[hidden] { display: none !important; }
 @media (max-width: 560px) { .sd-hint { display: none; } }
+
+.more-slot { display: flex; justify-content: center; margin: calc(var(--s-8) * -1 + var(--s-4)) 0 var(--s-8); min-height: 1px; }

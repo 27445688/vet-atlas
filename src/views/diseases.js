@@ -7,7 +7,8 @@ import { enhance } from '../motion.js';
 import { footer } from './footer.js';
 
 const st = { q: '', sp: 'all', sys: 'all', u: 'all' };
-let root = null, DISEASES = [];
+const PAGE = 24; // cards rendered per step; more load as the user nears the end of the list
+let root = null, DISEASES = [], current = [], shown = PAGE, io = null;
 const hay = new WeakMap(); // disease → normalized searchable text (same rules as the server search)
 const textOf = (d) => {
   if (!hay.has(d)) hay.set(d, normalize([d.name, d.en, ...(d.aliases || []), d.summary, ...(d.signs || [])].join('\u0001')));
@@ -23,10 +24,10 @@ function filtered() {
     && ts.every((t) => textOf(d).includes(t)));
 }
 
-function cards() {
-  const list = filtered();
-  if (!list.length) return `<div class="card" style="grid-column:1/-1;padding:40px;text-align:center"><p class="muted">没有符合条件的疾病。</p><button class="btn sm" data-clear style="margin-top:12px">清除筛选</button></div>`;
-  return list.map((d, i) => `<a class="card d-card" href="${diseaseHref(d.id)}" data-reveal style="--i:${i % 6}">
+const EMPTY = `<div class="card" style="grid-column:1/-1;padding:40px;text-align:center"><p class="muted">没有符合条件的疾病。</p><button class="btn sm" data-clear style="margin-top:12px">清除筛选</button></div>`;
+
+function cards(list, from, to) {
+  return list.slice(from, to).map((d, i) => `<a class="card d-card" href="${diseaseHref(d.id)}" data-reveal style="--i:${i % 6}">
     <div class="img"><img class="img-fade" src="${dxSrc(d.id)}" alt="${esc(d.name)}受累结构示意" loading="lazy" width="800" height="500">${d.urgency !== 'routine' ? `<span class="urg">${urgencyBadge(d.urgency)}</span>` : ''}</div>
     <div class="body">
       <div><h3>${esc(d.name)}</h3><div class="en">${esc(d.en)}</div></div>
@@ -41,15 +42,39 @@ function chips(key, opts) {
   return opts.map(([v, n, dot]) => `<button class="chip ${st[key] === v ? 'on' : ''}" data-k="${key}" data-v="${v}" aria-pressed="${st[key] === v}">${dot ? `<span class="dot" style="background:${dot}"></span>` : ''}${n}</button>`).join('');
 }
 
+// “显示更多” button doubling as the infinite-scroll sentinel.
+function drawMore() {
+  const slot = root.querySelector('#more-slot');
+  const left = current.length - shown;
+  slot.innerHTML = left > 0 ? `<button class="btn" data-more>显示更多（还有 ${left} 种）</button>` : '';
+  io?.disconnect();
+  if (left > 0 && 'IntersectionObserver' in window) {
+    io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) showMore(); }, { rootMargin: '600px 0px' });
+    io.observe(slot);
+  }
+}
+
+function showMore() {
+  if (!root || shown >= current.length) return;
+  const grid = root.querySelector('#grid');
+  grid.insertAdjacentHTML('beforeend', cards(current, shown, shown + PAGE));
+  shown += PAGE;
+  enhance(grid);
+  drawMore();
+}
+
 function draw() {
   root.querySelector('#f-sp').innerHTML = chips('sp', [['all', '全部'], ['dog', '犬'], ['cat', '猫']]);
   root.querySelector('#f-u').innerHTML = chips('u', [['all', '全部'], ['emergency', '急症'], ['urgent', '尽快处理'], ['routine', '常规']]);
   const used = new Set(DISEASES.map((d) => d.system));
   root.querySelector('#f-sys').innerHTML = chips('sys', [['all', '全部'], ...kb.systems.filter((s) => used.has(s.id)).map((s) => [s.id, s.name, s.color])]);
+  current = filtered();
+  shown = PAGE;
   const grid = root.querySelector('#grid');
-  grid.innerHTML = cards();
-  root.querySelector('#count').textContent = filtered().length;
+  grid.innerHTML = current.length ? cards(current, 0, shown) : EMPTY;
+  root.querySelector('#count').textContent = current.length;
   enhance(grid);
+  drawMore();
 }
 
 export const title = () => '疾病库';
@@ -67,12 +92,14 @@ export function render(el, r, data) {
       <div class="row"><span class="lbl">系统</span><span id="f-sys" class="chips"></span></div>
     </div>
     <div class="d-grid" id="grid"></div>
+    <div class="more-slot" id="more-slot"></div>
   </div>${footer()}`;
+  el.querySelector('#more-slot').addEventListener('click', (e) => { if (e.target.closest('[data-more]')) showMore(); });
   el.querySelector('#q').addEventListener('input', (e) => { st.q = e.target.value; draw(); });
   el.querySelector('.filters').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; st[b.dataset.k] = b.dataset.v; draw(); });
   el.querySelector('#grid').addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) { Object.assign(st, { q: '', sp: 'all', sys: 'all', u: 'all' }); el.querySelector('#q').value = ''; draw(); } });
   draw();
 }
 
-export function destroy() { root = null; }
+export function destroy() { io?.disconnect(); io = null; root = null; }
 export { URG_ORDER };
