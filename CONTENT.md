@@ -149,6 +149,16 @@ npm run check        # 只做校验
 
 **手动**（在已登录 wrangler 的电脑上）：`npm run deploy`。
 
+### AI（病例助手）
+
+- **密钥**由你本人设置，仓库里没有任何密钥。在项目文件夹运行下面的命令，出现 “Enter a secret value” 提示时粘贴 key 并回车：
+  - 阿里云百炼（通义千问）：`npx wrangler secret put DASHSCOPE_API_KEY --name vet-atlas`
+  - Google（Gemini）：`npx wrangler secret put GEMINI_API_KEY --name vet-atlas`
+
+  命令里的名字必须原样照抄，key 只在提示出现后粘贴，不要写进命令。设置后立即生效。只设了其中一个，就只显示那一家的模型。
+- **换模型**：改 `wrangler.toml` 里的 `AI_MODELS`。格式是 `模型id:显示名称`，用英文逗号分隔；第一个可用的就是默认模型。Google 的模型 id 前面加 `gemini/`。改完提交并发布。
+- **费用**：不设口令、不限次数，费用记在你的阿里云 / Google 账户上。建议在两边的控制台都设置费用预警。
+
 ## 10. 校验报错速查
 
 | 报错 | 处理 |
