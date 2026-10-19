@@ -5,6 +5,7 @@ import { icon, PAW, entryHref, searchResultsHTML, searchOptionId } from './util.
 import { kb, api, boot, ApiError } from './kb.js';
 import { enhance, reducedMotion } from './motion.js';
 import { renderView, isStaleChunk } from './render.js';
+import { transition } from './transition.js';
 import { looksLikeAsk } from './ai/intent.js';
 
 const NAV = [['/anatomy', '3D 解剖'], ['/diseases', '疾病库'], ['/guides', '临床指引'], ['/data', '数据'], ['/reference', '临床速查'], ['/sources', '来源与方法'], ['/ask', '病例助手']];
@@ -95,12 +96,7 @@ function show(view, r, data, restoreY = null) {
   };
   const first = !current || current.view === LOADING;
   if (!first && document.startViewTransition && !reducedMotion()) {
-    // A view transition waits for a rendering step; in a throttled background tab that may never come,
-    // so if the swap hasn't happened shortly, skip the animation and swap directly.
-    let ran = false;
-    const once = () => { if (!ran) { ran = true; swap(); } };
-    const vt = document.startViewTransition(once);
-    setTimeout(() => { if (!ran) { vt.skipTransition?.(); once(); } }, 400);
+    transition(document, swap);
   } else {
     swap();
     if (!first) { main.classList.remove('page-enter'); void main.offsetWidth; main.classList.add('page-enter'); }
