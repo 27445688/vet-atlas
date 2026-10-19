@@ -56,3 +56,8 @@ test('额度或付费问题（429 且提到 quota / billing）单独成一类，
   assert.equal(await code('[{"error":{"message":"You exceeded your current quota, please check your plan and billing details."}}]'), 'quota');
   assert.equal(await code('{"error":{"message":"Too many requests"}}'), 'busy');
 });
+
+test('余额不足（402）归为额度问题', async () => {
+  try { await collect(streamChat({ ...base, fetchImpl: sse(['{"error":{"message":"Insufficient Balance"}}'], 402) })); assert.fail('should throw'); }
+  catch (e) { assert.equal(e.code, 'quota'); }
+});

@@ -5,13 +5,13 @@ import { api, ApiError } from '../kb.js';
 import { stripMarkup } from '../kb/text.js';
 import { aiConfig, ask } from '../ai/client.js';
 import { renderAnswer } from '../ai/render.js';
+import { pickExamples } from '../ai/examples.js';
 import { footer } from './footer.js';
 
 export const title = () => '病例助手';
 export const load = () => aiConfig();
 
 const STORE = 'va-ai', PENDING = 'va-ai-pending', MAX_CHARS = 2000;
-const EXAMPLES = ['3 岁公猫，一天多次蹲猫砂盆，每次尿很少，一直舔生殖器', '大型犬晚饭后干呕吐不出来，肚子越来越胀', '猫甲亢和慢性肾病怎么区分？'];
 const read = () => { try { return JSON.parse(sessionStorage.getItem(STORE)) ?? null; } catch { return null; } };
 const write = (s) => { try { sessionStorage.setItem(STORE, JSON.stringify(s)); } catch { /* private mode: keep in memory only */ } };
 // A question handed over by site search (main.js) — asked once. A link with ?q= only fills the box,
@@ -72,6 +72,12 @@ function paintLive() {
   if (!el) return;
   el.querySelector('.ai-answer').innerHTML = answerHTML(t);
   el.querySelector('.ask-foot').innerHTML = footHTML(t, true);
+}
+// A different three starters each visit (and after 新对话), and a fourth as the hint inside the box.
+function shuffleExamples() {
+  const [hint, ...chips] = pickExamples(4);
+  root.querySelector('#ask-q').placeholder = `例：${hint}（Enter 发送，Shift+Enter 换行）`;
+  root.querySelector('#ask-examples').innerHTML = chips.map((x) => `<button type="button" class="chip" data-example="${esc(x)}">${esc(x)}</button>`).join('');
 }
 const paintSoon = () => { if (!paintTimer) paintTimer = setTimeout(paintLive, 60); };
 // The knowledge for this answer arrives once (meta): chips and the side column, then they stay put.
@@ -138,8 +144,8 @@ export function render(el, r, config) {
         <div id="ask-thread"></div>
         <form class="ask-box card" id="ask-form">
           ${cfg.enabled ? '' : '<p class="ask-off">AI 暂未开通：提问后会先列出本站的相关知识。</p>'}
-          <textarea id="ask-q" rows="3" maxlength="${MAX_CHARS}" placeholder="例：3 岁公猫，一天多次蹲猫砂盆，每次尿很少，一直舔生殖器，精神还好…（Enter 发送，Shift+Enter 换行）" aria-label="病例描述或问题"></textarea>
-          <div class="ask-examples" id="ask-examples">${EXAMPLES.map((x) => `<button type="button" class="chip" data-example="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+          <textarea id="ask-q" rows="3" maxlength="${MAX_CHARS}" aria-label="病例描述或问题"></textarea>
+          <div class="ask-examples" id="ask-examples"></div>
           <div class="ask-ctrl">
             ${cfg.enabled ? `<label class="ask-sel">模型 <select id="ask-model">${cfg.models.map((m) => `<option value="${esc(m.id)}"${m.id === state.model ? ' selected' : ''}>${esc(m.label)}</option>`).join('')}</select></label>
             <label class="ask-think" title="更慢，适合复杂病例"><input type="checkbox" id="ask-think"${state.think ? ' checked' : ''}> 深度思考</label>` : ''}
@@ -163,12 +169,13 @@ export function render(el, r, config) {
   });
   root.querySelector('#ask-model')?.addEventListener('change', (e) => { state.model = e.target.value; write(state); });
   root.querySelector('#ask-think')?.addEventListener('change', (e) => { state.think = e.target.checked; write(state); });
-  root.querySelector('#ask-new').addEventListener('click', () => { ctl?.abort(); ctl = null; state.turns = []; write(state); paint(); qBox.focus(); });
+  root.querySelector('#ask-new').addEventListener('click', () => { ctl?.abort(); ctl = null; state.turns = []; write(state); shuffleExamples(); paint(); qBox.focus(); });
   root.addEventListener('click', (e) => {
     const ex = e.target.closest('[data-example]');
     if (ex) { qBox.value = ex.dataset.example; qBox.focus(); return; }
     if (e.target.closest('[data-retry]')) { ctl?.abort(); ctl = null; const t = state.turns.pop(); submit(t.q); } // offered on the last turn only
   });
+  shuffleExamples();
   paint();
   update(r);
 }

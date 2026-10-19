@@ -139,3 +139,20 @@ test('额度不足时提示开通付费或换模型', async () => {
   const evs = events(await (await handleAi(post(ask('猫呕吐')), { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl })).text());
   assert.equal(evs.at(-1).data.code, 'quota'); assert.match(evs.at(-1).data.message, /付费|额度/);
 });
+
+test('DeepSeek：设置 DEEPSEEK_API_KEY 后出现最新模型；走官方兼容接口，用 thinking 参数开关思考', async () => {
+  const env = { DB: db, DEEPSEEK_API_KEY: 'd-secret', AI_MODELS: 'qwen3.8-max:Qwen,deepseek/deepseek-flash:DeepSeek V4.1 Flash,deepseek/deepseek-v4-pro:DeepSeek V4 Pro' };
+  const cfg = await (await handleAi(new Request(`${ORIGIN}/api/ai/config`), env)).json();
+  assert.deepEqual(cfg.models.map((m) => m.id), ['deepseek/deepseek-flash', 'deepseek/deepseek-v4-pro']);
+  let url, init;
+  const fetchImpl = async (u, i) => { url = u; init = i; return new Response('data: {"choices":[{"delta":{"content":"好"}}]}\n\ndata: [DONE]\n\n'); };
+  await (await handleAi(post({ ...ask('猫呕吐'), model: 'deepseek/deepseek-flash' }), env, { fetchImpl })).text();
+  assert.equal(url, 'https://api.deepseek.com/chat/completions');
+  assert.equal(init.headers.authorization, 'Bearer d-secret');
+  let body = JSON.parse(init.body);
+  assert.equal(body.model, 'deepseek-flash'); assert.deepEqual(body.thinking, { type: 'disabled' }); assert.equal(body.enable_thinking, undefined);
+  await (await handleAi(post({ ...ask('猫呕吐'), model: 'deepseek/deepseek-flash', think: true }), env, { fetchImpl })).text();
+  body = JSON.parse(init.body);
+  assert.deepEqual(body.thinking, { type: 'enabled' }); assert.equal(body.reasoning_effort, 'high');
+  assert.ok(body.max_tokens >= 8000, '深度思考时思考过程也占回答长度，额度要放宽');
+});

@@ -23,8 +23,9 @@ run_worker_first = ["/api/*", "/video/*"]
 # AI search (worker/ai). Keys are secrets, set by the owner:
 #   npx wrangler secret put DASHSCOPE_API_KEY --name vet-atlas   (Alibaba Cloud, Qwen)
 #   npx wrangler secret put GEMINI_API_KEY --name vet-atlas      (Google, models prefixed "gemini/")
+#   npx wrangler secret put DEEPSEEK_API_KEY --name vet-atlas    (DeepSeek, models prefixed "deepseek/")
 # AI_MODELS: "model-id:label,…"; only models whose key is set are offered, the first is the default.
 # Local development: AI_MOCK=1 in .dev.vars.
 [vars]
-AI_MODELS = "qwen3.8-max:Qwen3.8-Max（最新旗舰）,qwen3.7-plus:Qwen3.7-Plus（均衡）,qwen3.8-flash:Qwen3.8-Flash（最快）,gemini/gemini-4-argon:Gemini 4 Argon（Google 最新）"
+AI_MODELS = "qwen3.8-max:Qwen3.8-Max（最新旗舰）,qwen3.7-plus:Qwen3.7-Plus（均衡）,qwen3.8-flash:Qwen3.8-Flash（最快）,gemini/gemini-4-argon:Gemini 4 Argon（Google 最新）,deepseek/deepseek-flash:DeepSeek V4.1 Flash（最新发布）,deepseek/deepseek-v4-pro:DeepSeek V4 Pro"
 DASHSCOPE_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"

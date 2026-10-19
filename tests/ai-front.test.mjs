@@ -51,3 +51,14 @@ test('renderAnswer：模型不能给真实条目换上别的名字；“先排�
   const em = renderAnswer('### 先排除的急症\n- x', refs);
   assert.ok(/<h4 class="urgent"><svg[^>]*>.*<\/svg>先排除的急症<\/h4>/.test(em), em);
 });
+
+import { EXAMPLES, pickExamples } from '../src/ai/examples.js';
+test('示例问题：每次随机挑选，不重复，提示语也从题库里换', () => {
+  assert.ok(EXAMPLES.length >= 10 && new Set(EXAMPLES).size === EXAMPLES.length);
+  let seed = 1; const rng = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const a = pickExamples(4, rng), b = pickExamples(4, rng);
+  assert.equal(a.length, 4); assert.equal(new Set(a).size, 4);
+  assert.ok(a.every((x) => EXAMPLES.includes(x)));
+  assert.notDeepEqual(a, b);
+  assert.equal(pickExamples(99, rng).length, EXAMPLES.length);
+});

@@ -1,9 +1,11 @@
 // Selectable models and the providers behind them. Set AI_MODELS in wrangler.toml as
-// "id:label,id:label"; ids starting with "gemini/" go to Google, the rest to Alibaba Cloud.
+// "id:label,id:label"; ids starting with "gemini/" go to Google, "deepseek/" to DeepSeek, the rest to
+// Alibaba Cloud.
 // A model is offered only when its provider's key is set; the first offered model is the default.
-export const DEFAULT_MODELS = 'qwen3.8-max:Qwen3.8-Max（最新旗舰）,qwen3.7-plus:Qwen3.7-Plus（均衡）,qwen3.8-flash:Qwen3.8-Flash（最快）,gemini/gemini-4-argon:Gemini 4 Argon（Google 最新）';
+export const DEFAULT_MODELS = 'qwen3.8-max:Qwen3.8-Max（最新旗舰）,qwen3.7-plus:Qwen3.7-Plus（均衡）,qwen3.8-flash:Qwen3.8-Flash（最快）,gemini/gemini-4-argon:Gemini 4 Argon（Google 最新）,deepseek/deepseek-flash:DeepSeek V4.1 Flash（最新发布）,deepseek/deepseek-v4-pro:DeepSeek V4 Pro';
 
-// Both use the OpenAI-compatible chat API; they differ in address, key and how thinking is set.
+// All use the OpenAI-compatible chat API; they differ in address, key and how thinking is set.
+// With thinking on, reasoning shares the output budget (Gemini, DeepSeek), so the cap is raised.
 export const PROVIDERS = {
   dashscope: {
     keyVar: 'DASHSCOPE_API_KEY', baseVar: 'DASHSCOPE_BASE_URL', base: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
@@ -12,11 +14,16 @@ export const PROVIDERS = {
   },
   gemini: {
     keyVar: 'GEMINI_API_KEY', baseVar: 'GEMINI_BASE_URL', base: 'https://generativelanguage.googleapis.com/v1beta/openai',
-    body: (think) => ({ reasoning_effort: think ? 'high' : 'low' }),
+    body: (think) => ({ reasoning_effort: think ? 'high' : 'low', ...(think ? { max_tokens: 8000 } : {}) }),
+  },
+  deepseek: {
+    keyVar: 'DEEPSEEK_API_KEY', baseVar: 'DEEPSEEK_BASE_URL', base: 'https://api.deepseek.com',
+    // V4 models think by default; the thinking parameter switches it explicitly.
+    body: (think) => (think ? { thinking: { type: 'enabled' }, reasoning_effort: 'high', max_tokens: 8000 } : { thinking: { type: 'disabled' } }),
   },
 };
-export const providerOf = (id) => (id.startsWith('gemini/') ? 'gemini' : 'dashscope');
-export const upstreamId = (id) => id.replace(/^gemini\//, '');
+export const providerOf = (id) => (id.startsWith('gemini/') ? 'gemini' : id.startsWith('deepseek/') ? 'deepseek' : 'dashscope');
+export const upstreamId = (id) => id.replace(/^(gemini|deepseek)\//, '');
 
 export function parseModels(str) {
   const list = String(str || DEFAULT_MODELS).split(',').map((p) => p.trim()).filter(Boolean).map((p) => {

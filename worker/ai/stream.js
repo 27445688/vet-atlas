@@ -8,7 +8,7 @@ export class AiError extends Error {
 }
 
 const MAX_TOKENS = 2400;
-const codeOf = (status) => (status === 401 || status === 403 ? 'auth' : status === 429 ? 'busy' : status === 400 ? 'bad_request' : 'upstream');
+const codeOf = (status) => (status === 401 || status === 403 ? 'auth' : status === 402 ? 'quota' : status === 429 ? 'busy' : status === 400 ? 'bad_request' : 'upstream');
 
 export async function* streamChat({ baseUrl, key, model, messages, extra = {}, fetchImpl = fetch, signal }) {
   const res = await fetchImpl(`${String(baseUrl).replace(/\/+$/, '')}/chat/completions`, {

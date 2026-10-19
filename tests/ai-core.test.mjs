@@ -66,3 +66,7 @@ test('检索质量：页面上的三个示例、典型 ATE 描述和英文病名
   assert.ok((await top('猫张嘴呼吸，后腿突然瘸了', 8)).includes('ate'));
   assert.ok((await top('gastric dilatation volvulus', 3)).includes('gdv'));
 });
+
+test('默认模型清单包含 DeepSeek 最新发布的 deepseek-flash', () => {
+  assert.ok(parseModels(undefined).some((m) => m.id === 'deepseek/deepseek-flash'));
+});
