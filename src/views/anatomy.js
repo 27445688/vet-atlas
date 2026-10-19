@@ -15,6 +15,7 @@ const openGroups = new Set();
 let noGL = false;
 
 const LOADING = '<div><span class="spinner"></span>正在生成 3D 模型…</div>';
+const RESTORING = '<div role="status"><span class="spinner"></span>3D 视图中断了，正在恢复…</div>';
 // Same guard as the router's: a tab opened before a new version asks for 3D code that no longer
 // exists; reload once to pick up the new version, but never loop on a real outage.
 const RELOAD_KEY = 'va-reloaded';
@@ -173,7 +174,7 @@ async function applyModel() {
     ld.hidden = false; await nextFrame();
     if (!alive || myVisit !== visit) return;
     viewer.load(st.sp, st.sex);
-    ld.hidden = true;
+    if (!viewer.contextLost) ld.hidden = true;
   }
   if (st.sys) { viewer.setOnlySystem(st.sys); st.sys = null; }
   if (st.sel && viewer.has(st.sel)) {
@@ -263,7 +264,12 @@ async function start3D(el, myVisit, { retried = false } = {}) {
   viewer.setDefaultSystems();
   if (!viewer.load(st.sp, st.sex)) viewer.setView('oblique', false);
   else viewer.setView('oblique', false);
-  el.querySelector('#atlas-loading').hidden = true;
+  ld.hidden = true;
+  // Lost WebGL context: cover the dead canvas until the browser gives it back.
+  const lost = () => { ld.innerHTML = RESTORING; ld.hidden = false; };
+  off.push(viewer.on('contextlost', lost));
+  off.push(viewer.on('contextrestored', () => { ld.hidden = true; ld.innerHTML = LOADING; }));
+  if (viewer.contextLost) lost();
   off.push(viewer.on('select', (id) => {
     if (id === st.sel) return;
     st.sel = id; writeURL(); refresh('panel'); refresh('list');

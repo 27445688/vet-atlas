@@ -66,7 +66,7 @@ function materialFor(kind, color) {
 export class AnatomyViewer {
   constructor({ nameOf = (id) => id } = {}) {
     this.nameOf = nameOf;
-    this.listeners = { select: [], hover: [], load: [], autorotate: [] };
+    this.listeners = { select: [], hover: [], load: [], autorotate: [], contextlost: [], contextrestored: [] };
     const coarse = matchMedia('(pointer: coarse)').matches;
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }));
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
@@ -78,10 +78,19 @@ export class AnatomyViewer {
     r.domElement.className = 'viewer-canvas';
 
     this.scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(r);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
+    this._buildEnvironment();
     this.scene.environmentIntensity = 0.55;
+    // The GPU can drop the context (driver reset, memory pressure, too many tabs). Ask the browser to
+    // restore it and tell the page, which covers the stage meanwhile. three.js re-uploads geometry and
+    // materials by itself; the environment map was rendered on the GPU, so it is rendered again.
+    this.contextLost = false;
+    r.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.contextLost = true; this.emit('contextlost'); });
+    r.domElement.addEventListener('webglcontextrestored', () => {
+      this.contextLost = false;
+      this._buildEnvironment();
+      this.dirty = true;
+      this.emit('contextrestored');
+    });
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7f74, 0.9));
     const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(-1.5, 3, -2.5); this.scene.add(key);
     const fill = new THREE.DirectionalLight(0xdfe9ff, 0.6); fill.position.set(2, 1, 2.5); this.scene.add(fill);
@@ -109,6 +118,12 @@ export class AnatomyViewer {
     this._last = 0;
     this._bindEvents();
     this._loop = this._loop.bind(this);
+  }
+
+  _buildEnvironment() {
+    const pmrem = new THREE.PMREMGenerator(this.renderer), room = new RoomEnvironment();
+    this.scene.environment = pmrem.fromScene(room, 0.04).texture;
+    pmrem.dispose(); room.dispose();
   }
 
   on(evt, fn) { this.listeners[evt].push(fn); return () => { this.listeners[evt] = this.listeners[evt].filter((f) => f !== fn); }; }
