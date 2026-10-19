@@ -15,3 +15,15 @@ test('搜索弹层盖住页面上所有其他层，点击不会穿透到下面�
   const higher = others.filter((r) => Number(zOf(r.body)) >= z).map((r) => `${r.sel} (${zOf(r.body)})`);
   assert.deepEqual(higher, [], '这些层会盖住搜索弹层');
 });
+
+// iPhone Safari gives <button> a wide default padding; inside a 40 px round icon button that leaves
+// less room than the 18 px icon, and Safari then aligns the overflowing icon to the left edge — the
+// icon looks shifted right. Round icon-only buttons must set their own padding to 0.
+test('圆形图标按钮自己把 padding 设为 0（iPhone 上图标才会居中）', async () => {
+  const css = (await readFile('src/styles.css', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const sel of ['.tbtn', '.menu-btn', '.hero-search button']) {
+    const rule = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) => m[1].trim() === sel);
+    assert.ok(rule, `${sel} 规则不存在`);
+    assert.match(rule[2], /(^|;)\s*padding:\s*0\s*(;|$)/, `${sel} 没有 padding: 0`);
+  }
+});

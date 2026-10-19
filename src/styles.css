@@ -177,7 +177,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .btn-search:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
 .btn-search kbd { font: 11px/1 var(--sans); border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: 6px; padding: 4px 6px; color: var(--muted); }
 .top-cta { height: 40px; padding: 0 20px; }
-.menu-btn { display: none; width: 40px; height: 40px; border: 0; background: transparent; color: #fff; border-radius: 999px; place-items: center; }
+.menu-btn { display: none; width: 40px; height: 40px; padding: 0; border: 0; background: transparent; color: #fff; border-radius: 999px; place-items: center; }
 .nav-sheet { pointer-events: auto; max-width: 1024px; margin: 10px auto 0; border-radius: var(--r-lg); padding: 10px; display: grid; gap: 2px; background: rgba(14, 14, 14, 0.95); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); animation: popIn var(--d) var(--ease); }
 .nav-sheet a { padding: 12px 16px; border-radius: 14px; color: rgba(255, 255, 255, 0.85); font-size: 15px; }
 .nav-sheet a.on, .nav-sheet a:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
@@ -240,7 +240,7 @@ video.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: 
 .hero-search { max-width: 576px; width: 100%; border-radius: 999px; padding: 8px 8px 8px 24px; display: flex; align-items: center; gap: 12px; }
 .hero-search input { flex: 1; height: 40px; border: 0; background: transparent; box-shadow: none; padding: 0; color: #fff; font-size: 15px; outline: none; }
 .hero-search input:focus { box-shadow: none; background: transparent; }
-.hero-search button { width: 44px; height: 44px; border-radius: 999px; border: 0; background: #fff; color: #000; display: grid; place-items: center; flex: none; transition: transform var(--d-fast) var(--ease); }
+.hero-search button { width: 44px; height: 44px; padding: 0; border-radius: 999px; border: 0; background: #fff; color: #000; display: grid; place-items: center; flex: none; transition: transform var(--d-fast) var(--ease); }
 .hero-search button:hover { transform: scale(1.06); }
 .hero-search button .ic { width: 20px; height: 20px; }
 .hero-v .sub-text { color: #fff; font-size: 14px; line-height: 1.75; max-width: 520px; padding: 0 16px; }
@@ -392,7 +392,7 @@ video.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: 
 .tool select { height: 22px; border-radius: 999px; font-size: 11.5px; padding: 0 6px; }
 .tool-sep { width: 1px; align-self: stretch; background: var(--line); }
 .tbtns { display: flex; gap: 10px; }
-.tbtn { flex: none; width: 38px; height: 38px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, 0.04); display: grid; place-items: center; color: var(--ink-2); transition: all var(--d-fast); }
+.tbtn { flex: none; width: 38px; height: 38px; padding: 0; border-radius: 999px; border: 0; background: rgba(255, 255, 255, 0.04); display: grid; place-items: center; color: var(--ink-2); transition: all var(--d-fast); }
 .tbtn:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
 .tbtn[aria-pressed="true"] { background: #fff; color: #000; }
 
@@ -837,3 +837,10 @@ sup.cite a:hover { color: #fff; }
 .page-empty h2 { font-size: 18px; font-weight: 500; margin-bottom: 8px; }
 .page-empty p { color: var(--ink-2); max-width: 40em; }
 .page-empty .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+/* No WebGL: a static plate stands in for the 3D model; controls that only work in 3D are hidden. */
+.atlas.no-webgl .toolbar, .atlas.no-webgl .views, .atlas.no-webgl .legend-mini, .atlas.no-webgl .v-compass,
+.atlas.no-webgl .side-label:has(#all-on), .atlas.no-webgl #layers, .atlas.no-webgl [data-act="fly"], .atlas.no-webgl [data-act="isolate"] { display: none; }
+.stage-loading .nogl { margin: 0; padding: 64px 16px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; }
+.stage-loading .nogl img { max-width: 100%; max-height: calc(100% - 80px); object-fit: contain; border-radius: 16px; }
+.stage-loading .nogl figcaption { font-size: 13px; color: var(--muted); text-align: center; max-width: 34em; }
+.stage-loading .nogl figcaption b { color: #fff; font-weight: 500; }

@@ -4,8 +4,14 @@ import { plateSrc } from '../images.js';
 import { getViewer, webglOK, nextFrame } from '../viewerHost.js';
 import { imgFade } from '../motion.js';
 
-let viewer = null, root = null, off = [], alive = false;
-const st = { sp: 'dog', sex: 'male', sel: null, q: '', focus: true, sys: null };
+// visit: each render of the page gets a number; async work from an earlier visit (still waiting for a
+// frame or for the 3D code to download) checks it and stops instead of taking over the new page.
+let viewer = null, root = null, off = [], alive = false, visit = 0;
+const st = { sp: 'dog', sex: 'male', sel: null, q: '', focus: true, sys: null, plate: null };
+// Groups the visitor opened in the structure list stay open across re-renders (selection, model switch).
+const openGroups = new Set();
+// No WebGL: the stage shows the static plate of a system instead of the 3D model.
+let noGL = false;
 
 const VIEWS = [['left', '左侧'], ['right', '右侧'], ['dorsal', '背侧'], ['ventral', '腹侧'], ['cranial', '头侧'], ['oblique', '斜视']];
 const SPN = { dog: '犬', cat: '猫' }, SEXN = { male: '公', female: '母' };
@@ -110,8 +116,8 @@ function listHTML() {
     const items = ids.filter((id) => kb.get(id) && sysOf(id) === sy.id)
       .filter((id) => { if (!q) return true; const s = kb.get(id); return [s.name, s.latin, s.en].join(' ').toLowerCase().includes(q); });
     if (!items.length) return '';
-    const open = q || (st.sel && items.includes(st.sel));
-    return `<details class="struct-group" ${open ? 'open' : ''}><summary><span class="dot" style="background:${esc(sy.color)}"></span>${esc(sy.name)}<span class="ct">${items.length}</span></summary>
+    const open = q || (st.sel && items.includes(st.sel)) || openGroups.has(sy.id);
+    return `<details class="struct-group" data-sys="${sy.id}" ${open ? 'open' : ''}><summary><span class="dot" style="background:${esc(sy.color)}"></span>${esc(sy.name)}<span class="ct">${items.length}</span></summary>
       ${items.map((id) => `<button class="struct-item ${id === st.sel ? 'on' : ''}" data-id="${id}">${esc(kb.get(id).name)}</button>`).join('')}</details>`;
   }).join('');
   if (html) return html;
@@ -139,15 +145,25 @@ function writeURL() {
   history.replaceState(history.state, '', `#/anatomy?${q}`);
 }
 
+function showPlate() {
+  if (!noGL || !root) return;
+  const id = [st.plate, st.sel && kb.get(st.sel)?.system].find((x) => x && kb.system(x)) || kb.systems[0]?.id;
+  const sys = kb.system(id);
+  if (!sys) return;
+  root.querySelector('#atlas-loading').innerHTML = `<figure class="nogl"><img src="${plateSrc(st.sp, sys.id)}" alt="${SPN[st.sp]}${esc(sys.name)}系统示意图版" width="1200" height="720">
+    <figcaption>当前浏览器不支持 WebGL，这里显示<b>${esc(sys.name)}</b>的静态图版。点左侧的结构或右侧的系统图版可以切换，结构知识照常查看。</figcaption></figure>`;
+}
+
 async function applyModel() {
+  const myVisit = visit;
   const s = st.sel && kb.get(st.sel);
   if (s?.only) st.sp = s.only;
   if (s?.sex) st.sex = s.sex;
-  if (!viewer) { refresh(); return; }
+  if (!viewer) { writeURL(); refresh(); showPlate(); return; }
   if (viewer.species !== st.sp || viewer.sex !== st.sex) {
     const ld = root.querySelector('#atlas-loading');
     ld.hidden = false; await nextFrame();
-    if (!alive) return;
+    if (!alive || myVisit !== visit) return;
     viewer.load(st.sp, st.sex);
     ld.hidden = true;
   }
@@ -165,7 +181,9 @@ export const title = (r) => { const s = kb.get(r.params.get('s')); return (s ? s
 
 export function render(el, r) {
   alive = true;
+  const thisVisit = ++visit;
   root = el;
+  noGL = false; st.plate = null; openGroups.clear();
   st.sp = r.params.get('sp') === 'cat' ? 'cat' : 'dog';
   st.sex = r.params.get('sex') === 'female' ? 'female' : 'male';
   st.sel = r.params.get('s') || null;
@@ -209,14 +227,14 @@ export function render(el, r) {
   </div>`;
   refresh();
   bindUI();
-  start3D(el);
+  start3D(el, thisVisit);
 }
 
-async function start3D(el) {
-  if (!webglOK()) { el.querySelector('#atlas-loading').innerHTML = '<div>当前浏览器不支持 WebGL，无法显示 3D 模型。列表中的结构知识仍可查看。</div>'; return; }
+async function start3D(el, myVisit) {
+  if (!webglOK()) { noGL = true; el.querySelector('.atlas').classList.add('no-webgl'); showPlate(); return; }
   await nextFrame();
   const v = await getViewer();
-  if (!alive || !el.isConnected) return;
+  if (!alive || myVisit !== visit || !el.isConnected) return;
   viewer = v;
   viewer.mount(el.querySelector('#atlas-host'));
   viewer.setInteractive(true);
@@ -243,9 +261,12 @@ function bindUI() {
   el.querySelector('#sex-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.sex = b.dataset.sex; if (st.sel && kb.get(st.sel)?.sex && kb.get(st.sel).sex !== st.sex) st.sel = null; applyModel(); });
   el.querySelector('#st-q').addEventListener('input', (e) => { st.q = e.target.value; refresh('list'); });
   el.querySelector('#struct-list').addEventListener('click', (e) => {
+    const sum = e.target.closest('summary'); // the visitor opens or closes a group (the click comes before the toggle)
+    if (sum) { const d = sum.parentElement; if (d.open) openGroups.delete(d.dataset.sys); else openGroups.add(d.dataset.sys); return; }
     const b = e.target.closest('.struct-item'); if (!b) return;
     st.sel = b.dataset.id;
-    if (viewer && !viewer.has(st.sel)) { applyModel(); return; } // lives in the other species or sex
+    st.plate = null; // without 3D the plate follows the chosen structure's system
+    if (!viewer || !viewer.has(st.sel)) { applyModel(); return; } // no 3D, or it lives in the other species or sex
     if (viewer) {
       const sys = viewer.systemOf(st.sel);
       if (sys && !viewer.visible.has(sys)) { viewer.setSystemVisible(sys, true); refresh('layers'); }
@@ -280,6 +301,7 @@ function bindUI() {
   });
   el.querySelector('#panel').addEventListener('click', (e) => {
     const only = e.target.closest('[data-only]');
+    if (only && !viewer) { st.plate = only.dataset.only; showPlate(); if (innerWidth < 960) root.querySelector('.atlas-stage').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (only && viewer) { viewer.setOnlySystem(only.dataset.only); refresh('layers'); viewer.setView('left'); return; }
     const b = e.target.closest('[data-act]'); if (!b || !st.sel) return;
     if (b.dataset.act === 'retry') { details.delete(st.sel); refresh('panel'); return; }
@@ -292,6 +314,7 @@ function bindUI() {
 
 export function update(r) {
   st.sel = r.params.get('s') || null;
+  st.plate = null;
   st.sp = r.params.get('sp') === 'cat' ? 'cat' : 'dog';
   st.sex = r.params.get('sex') === 'female' ? 'female' : 'male';
   st.sys = kb.system(r.params.get('sys')) ? r.params.get('sys') : null;
