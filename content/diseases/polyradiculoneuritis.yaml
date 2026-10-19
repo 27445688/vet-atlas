@@ -1,0 +1,29 @@
+id: polyradiculoneuritis
+name: 急性多发性神经根神经炎
+en: Acute polyradiculoneuritis
+system: nervous
+species: [ dog, cat ]
+urgency: emergency
+order: 1740
+aliases: [ 浣熊猎犬麻痹, 四肢瘫痪, 弛缓性瘫痪 ]
+structures: [ sciatic, brachialPlexus, femoralNerve ]
+figure: { structures: [ sciatic, brachialPlexus ] }
+summary: 免疫介导的周围神经根炎症，表现为从后肢开始、迅速上行的弛缓性瘫痪，意识和痛觉保留，类似人的吉兰-巴雷综合征。[@msd]
+risk: 任何犬均可发生；部分在接触浣熊、接种疫苗或感染之后。[@msd]
+signs:
+  - 后肢无力，数天内发展为四肢弛缓性瘫痪[@msd]
+  - 脊髓反射减弱或消失、肌张力低[@msd]
+  - 叫声嘶哑；严重者呼吸肌受累[@msd]
+  - 仍能摇尾，意识清楚，有痛觉[@msd]
+dx:
+  - 典型临床表现和神经学检查[@msd]
+  - 排除肉毒中毒、蜱麻痹、重症肌无力[@msd]
+tx:
+  - 以护理为主：勤翻身、软垫防褥疮、膀胱护理、营养支持、康复理疗[@msd]
+  - 呼吸衰竭时需要机械通气[@msd]
+prognosis: 多数在数周到数月内逐渐恢复。[@msd]
+tips:
+  - 护理质量决定预后，要和主人讲清楚恢复需要时间[@msd]
+diff: 猫少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

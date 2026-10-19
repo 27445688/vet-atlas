@@ -1,0 +1,28 @@
+id: ocdShoulder
+name: 剥脱性骨软骨炎
+en: Osteochondritis dissecans
+system: skeletal
+species: [ dog ]
+urgency: routine
+order: 1800
+aliases: [ OCD, 骨软骨病, 肩关节病 ]
+structures: [ humerus, scapula ]
+figure: { structures: [ humerus, scapula ] }
+summary: 生长期关节软骨骨化障碍，软骨增厚、开裂形成软骨瓣，引起关节炎症和跛行。肩关节（肱骨头后缘）最常见，也可见于肘、膝、跗关节。[@msd]
+risk: 快速生长的大型犬（拉布拉多、金毛、伯恩山、大丹），4–8 月龄；过度营养和额外补钙。[@msd]
+signs:
+  - 前肢跛行，休息后起身或运动后加重[@msd]
+  - 肩关节伸展时疼痛[@msd]
+  - 常双侧发生[@msd]
+dx:
+  - 肩关节 X 线片：肱骨头后缘扁平或缺损[@msd]
+  - CT 或关节镜[@msd]
+tx:
+  - 关节镜或手术取出软骨瓣[@msd]
+  - 控制体重、合理营养[@msd]
+prognosis: 肩关节病变术后预后很好；其他关节较差。[@msd]
+tips:
+  - 大型幼犬不要额外补钙，过度营养会增加骨软骨病风险[@msd]
+diff: 猫罕见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

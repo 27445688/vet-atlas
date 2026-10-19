@@ -1,0 +1,32 @@
+id: headTrauma
+name: 头部外伤
+en: Traumatic brain injury
+system: nervous
+species: [ dog, cat ]
+urgency: emergency
+order: 1760
+aliases: [ 脑外伤, 颅脑损伤, 车祸, 高处坠落 ]
+structures: [ cerebrum, skull ]
+figure: { structures: [ cerebrum, skull ] }
+summary: 车祸、坠落、咬伤等造成的颅脑损伤。原发损伤之后出现的继发性脑损伤（缺氧、低血压、颅内压升高），是救治可以减轻的部分。[@ettinger]
+risk: 车祸、高处坠落、头部被大型犬咬伤。[@ettinger]
+signs:
+  - 意识改变：迟钝、昏睡、昏迷[@ettinger]
+  - 瞳孔大小不等、对光反射异常[@ettinger]
+  - 异常姿势、抽搐[@ettinger]
+  - 鼻腔或耳道出血[@ettinger]
+dx:
+  - 先评估并稳定呼吸和循环[@ettinger]
+  - 用改良格拉斯哥昏迷评分连续评估并记录[@ettinger]
+  - 病情稳定后做 CT[@ettinger]
+tx:
+  - 优先纠正缺氧和低血压，维持脑灌注[@ettinger]
+  - 头部抬高约 30°，避免压迫颈静脉[@ettinger]
+  - 需要时用高渗液降低颅内压（具体按处方集）[@ettinger]
+  - 控制抽搐、体温和血糖[@ettinger]
+prognosis: 取决于损伤严重程度和对治疗的反应；评分持续改善者预后较好。[@ettinger]
+tips:
+  - 头部外伤不要使用皮质类固醇，会使预后变差[@ettinger]
+diff: 猫高处坠落常同时伴有胸部外伤和硬腭裂。[@ettinger]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,28 @@
+id: longBoneFracture
+name: 长骨骨折
+en: Long bone fractures
+system: skeletal
+species: [ dog, cat ]
+urgency: emergency
+order: 1810
+aliases: [ 骨折, 腿断了, 股骨骨折, 桡尺骨骨折 ]
+structures: [ femur, radiusUlna, tibiaFibula ]
+figure: { structures: [ radiusUlna, femur ] }
+summary: 四肢长骨的骨折，多由车祸、坠落、被踩或被咬引起。玩具犬的桡尺骨很细，从沙发或主人怀里跳下就可能骨折。[@msd]
+risk: 车祸、高处坠落；玩具犬跳下；猫从高处坠落。[@msd]
+signs:
+  - 患肢不负重，出现异常成角或活动[@msd]
+  - 肿胀、剧痛、骨擦感[@msd]
+dx:
+  - 先评估全身：胸部外伤、膀胱破裂、休克，再处理骨折[@msd]
+  - 患肢至少两个体位的 X 线片[@msd]
+tx:
+  - 镇痛，稳定全身状况[@msd]
+  - 骨折在肘或膝以下时可临时用夹板固定；以上的不要强行包扎[@msd]
+  - 根据骨折类型手术内固定或外固定[@msd]
+prognosis: 多数手术后愈合良好；玩具犬桡尺骨骨折愈合较难，需要选择合适的固定方式。[@msd]
+tips:
+  - 外伤动物不要只盯着断腿：先拍胸片、检查膀胱[@msd]
+diff: 猫多见于高处坠落，常伴其他损伤。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

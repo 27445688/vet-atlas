@@ -1,0 +1,29 @@
+id: brainTumor
+name: 脑肿瘤
+en: Intracranial neoplasia
+system: nervous
+species: [ dog, cat ]
+urgency: urgent
+order: 1710
+aliases: [ 脑瘤, 脑膜瘤, 胶质瘤, 老年癫痫 ]
+structures: [ cerebrum ]
+figure: { structures: [ cerebrum ] }
+summary: 老年犬猫的颅内肿瘤，犬以脑膜瘤和胶质瘤最常见（胶质瘤多见于短头品种），猫以脑膜瘤为主。5 岁以后才首次出现癫痫的犬，要高度怀疑结构性病变。[@ettinger]
+risk: 老年；短头品种犬（胶质瘤）；猫（脑膜瘤）。[@ettinger]
+signs:
+  - 中年以后才出现的癫痫[@ettinger]
+  - 行为改变、转圈、头抵墙[@ettinger]
+  - 视力下降、共济失调[@ettinger]
+dx:
+  - MRI（或 CT）[@ettinger]
+  - 确诊需要活检[@ettinger]
+tx:
+  - 手术切除（猫的脑膜瘤效果较好）[@ettinger]
+  - 放疗[@ettinger]
+  - 姑息治疗：控制癫痫和脑水肿（具体药物按处方集）[@ettinger]
+prognosis: 取决于类型和治疗方式：猫脑膜瘤手术后预后较好；只做姑息治疗者生存期通常为数月。[@ettinger]
+tips:
+  - 首次癫痫发作的老年犬，不要直接按“特发性癫痫”处理[@ettinger]
+diff: 猫的脑膜瘤边界清楚，手术效果比犬好。[@ettinger]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }

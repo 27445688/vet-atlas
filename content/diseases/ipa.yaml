@@ -1,0 +1,29 @@
+id: ipa
+name: 免疫介导性多关节炎
+en: Immune-mediated polyarthritis
+system: skeletal
+species: [ dog, cat ]
+urgency: urgent
+order: 1830
+aliases: [ 多关节炎, 免疫性关节炎, IMPA, 不明原因发热 ]
+structures: [ radiusUlna, tibiaFibula ]
+figure: { structures: [ radiusUlna, tibiaFibula ] }
+summary: 免疫复合物沉积在多个关节引起的非感染性关节炎，是犬“不明原因发热”的常见原因；可以是特发性，也可继发于感染、肿瘤、药物或疫苗。[@msd]
+risk: 中年中大型犬；秋田、伯恩山等品种；继发于蜱传病等。[@msd]
+signs:
+  - 发热、精神沉郁、食欲下降[@msd]
+  - 步态僵硬、不愿走动，多个关节（尤其腕、跗关节）肿胀疼痛[@msd]
+  - 部分只表现为发热[@msd]
+dx:
+  - 多个关节穿刺，滑液细胞学见非退行性中性粒细胞增多[@msd]
+  - 排除感染性病因（如蜱传病）和系统性红斑狼疮[@msd]
+  - X 线片判断是否为侵蚀性[@msd]
+tx:
+  - 免疫抑制治疗（具体药物与剂量按处方集）[@msd]
+  - 继发性病例治疗原发病[@msd]
+prognosis: 非侵蚀性多数预后良好，部分复发；侵蚀性预后差。[@msd]
+tips:
+  - 不明原因发热的犬，做关节穿刺：很多病例没有明显的关节肿胀[@msd]
+diff: 猫少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

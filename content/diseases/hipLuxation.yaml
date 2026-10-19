@@ -1,0 +1,26 @@
+id: hipLuxation
+name: 髋关节脱位
+en: Coxofemoral luxation
+system: skeletal
+species: [ dog, cat ]
+urgency: urgent
+order: 1820
+aliases: [ 股骨头脱位, 后腿脱臼 ]
+structures: [ femur, pelvis ]
+figure: { structures: [ femur, pelvis ] }
+summary: 股骨头脱出髋臼，多由外伤引起，最常见向上前方（头背侧）脱位；髋关节发育不良的犬更容易发生。[@msd]
+risk: 车祸、坠落等外伤；髋关节发育不良。[@msd]
+signs:
+  - 突然后肢不负重或只用脚尖着地[@msd]
+  - 患肢看起来变短、向外旋转[@msd]
+dx:
+  - 骨盆 X 线片（腹背位和侧位），同时排除骨盆和髋臼骨折[@msd]
+tx:
+  - 尽早在全麻下闭合复位，之后用吊带固定一段时间[@msd]
+  - 复位失败或反复脱位时手术：切开复位固定或股骨头颈切除[@msd]
+prognosis: 及时复位多数预后好；伴髋关节发育不良者容易再脱位。[@msd]
+tips:
+  - 脱位越早复位，成功率越高[@msd]
+diff: 猫也常因外伤发生。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,29 @@
+id: hydrocephalus
+name: 脑积水
+en: Hydrocephalus
+system: nervous
+species: [ dog, cat ]
+urgency: urgent
+order: 1720
+aliases: [ 头大, 囟门未闭, 先天性脑积水 ]
+structures: [ cerebrum ]
+figure: { structures: [ cerebrum ] }
+summary: 脑室内脑脊液过多导致脑室扩张、脑组织受压。先天性多见于玩具犬和短头品种幼犬，常伴囟门未闭。[@msd]
+risk: 吉娃娃、约克夏、马尔济斯、博美、巴哥等。[@msd]
+signs:
+  - 圆顶状头颅、囟门未闭[@msd]
+  - 双眼向外下方斜视[@msd]
+  - 学习困难、行为异常、转圈、失明、癫痫[@msd]
+dx:
+  - 经囟门超声[@msd]
+  - MRI 或 CT[@msd]
+  - 许多玩具犬有轻度脑室扩大但没有症状，诊断要结合临床表现[@msd]
+tx:
+  - 用药物减少脑脊液生成并控制癫痫（具体按处方集）[@msd]
+  - 脑室腹腔分流手术[@msd]
+prognosis: 轻症可长期控制；重症预后谨慎。[@msd]
+tips:
+  - 囟门未闭本身不等于脑积水，要结合神经症状判断[@msd]
+diff: 猫较少见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

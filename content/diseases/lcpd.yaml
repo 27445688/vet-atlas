@@ -1,0 +1,28 @@
+id: lcpd
+name: 股骨头缺血性坏死
+en: Legg-Calvé-Perthes disease
+system: skeletal
+species: [ dog ]
+urgency: routine
+order: 1780
+aliases: [ 股骨头坏死, Legg-Perthes, 小型犬后腿瘸 ]
+structures: [ femur, pelvis ]
+figure: { structures: [ femur, pelvis ] }
+summary: 小型犬幼年时股骨头血液供应中断，导致骨坏死和塌陷，引起疼痛性后肢跛行。[@msd]
+risk: 玩具犬和小型犬（约克夏、西高地白㹴、迷你贵宾等），4–12 月龄。[@msd]
+signs:
+  - 逐渐加重的单侧后肢跛行，最终不负重[@msd]
+  - 髋关节伸展时疼痛[@msd]
+  - 大腿肌肉萎缩[@msd]
+dx:
+  - 髋关节 X 线片：股骨头密度不均、变形塌陷[@msd]
+tx:
+  - 股骨头颈切除术，术后积极康复[@msd]
+  - 部分病例可选择全髋关节置换[@msd]
+prognosis: 手术加康复后多数恢复良好功能。[@msd]
+tips:
+  - 小型犬幼犬后腿瘸、髋关节一伸就疼，拍髋关节片[@msd]
+  - 与髌骨脱位鉴别，见 [[mpl]][@msd]
+diff: 猫罕见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

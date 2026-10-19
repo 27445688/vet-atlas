@@ -1,0 +1,30 @@
+id: myasthenia
+name: 重症肌无力
+en: Myasthenia gravis
+system: nervous
+species: [ dog, cat ]
+urgency: urgent
+order: 1730
+aliases: [ 肌无力, 运动后无力 ]
+structures: [ esophagus, phrenic ]
+figure: { structures: [ esophagus ] }
+summary: 自身抗体攻击神经肌肉接头的乙酰胆碱受体，导致运动后迅速加重、休息后缓解的肌无力。获得性病例常伴巨食道，部分与胸腺瘤有关。[@msd]
+risk: 金毛、德牧、秋田、纽芬兰等；部分伴胸腺瘤。[@msd]
+signs:
+  - 运动后无力、步幅变短、趴下，休息后好转[@msd]
+  - 反流（巨食道）[@msd]
+  - 吸入性肺炎[@msd]
+  - 眨眼反射减弱[@msd]
+dx:
+  - 乙酰胆碱受体抗体检测是确诊的金标准[@msd]
+  - 胸部 X 线片：巨食道、吸入性肺炎、前纵隔肿块[@msd]
+tx:
+  - 使用胆碱酯酶抑制剂（具体药物与剂量按处方集）[@msd]
+  - 巨食道者直立喂食[@msd]
+  - 治疗吸入性肺炎；胸腺瘤手术切除[@msd]
+prognosis: 获得性病例多数在数月内缓解；吸入性肺炎是主要死因。[@msd]
+tips:
+  - 新发巨食道的成年犬，都应该查乙酰胆碱受体抗体[@msd]
+diff: 猫的重症肌无力更常与胸腺瘤有关。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

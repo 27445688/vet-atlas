@@ -1,0 +1,29 @@
+id: wobbler
+name: 颈椎脊髓病
+en: Cervical spondylomyelopathy (wobbler syndrome)
+system: nervous
+species: [ dog ]
+urgency: urgent
+order: 1680
+aliases: [ 摇摆综合征, Wobbler, 颈椎病, CSM, 颈椎不稳 ]
+structures: [ cervical, spinalCord ]
+figure: { structures: [ cervical, spinalCord ] }
+summary: 颈椎骨骼、椎间盘或韧带异常导致颈部脊髓受压，表现为逐渐加重的后肢步态不稳。大型犬（如杜宾）多为椎间盘相关型，巨型犬（如大丹）多为骨性压迫。[@msd]
+risk: 中老年杜宾；年轻的大丹、獒犬等巨型犬。[@msd]
+signs:
+  - 后肢共济失调、步幅宽、摇摆，前肢步幅短[@msd]
+  - 脚趾磨损、拖地[@msd]
+  - 颈部疼痛、低头[@msd]
+  - 严重者四肢瘫痪[@msd]
+dx:
+  - 神经学定位在颈段[@msd]
+  - MRI 是首选，显示受压部位和程度[@msd]
+tx:
+  - 轻度：限制活动、用胸背带，药物控制疼痛和炎症（具体按处方集）[@msd]
+  - 中重度或进行性加重：手术减压或固定[@msd]
+prognosis: 手术和保守治疗都可能改善，但部分会进展或复发。[@msd]
+tips:
+  - 大型犬后肢“走路像喝醉”，要检查颈椎[@msd]
+diff: 猫罕见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

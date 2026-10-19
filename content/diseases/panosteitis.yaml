@@ -1,0 +1,27 @@
+id: panosteitis
+name: 全骨炎
+en: Panosteitis
+system: skeletal
+species: [ dog ]
+urgency: routine
+order: 1790
+aliases: [ 生长痛, 游走性跛行, 嗜酸性全骨炎 ]
+structures: [ humerus, femur, radiusUlna, tibiaFibula ]
+figure: { structures: [ humerus, femur ] }
+summary: 生长期大型犬长骨骨髓腔的自限性炎症，原因不明，表现为在不同肢体之间“游走”的跛行，通常成年后自行消失。[@msd]
+risk: 5–18 月龄、快速生长的大型犬，尤其德国牧羊犬；公犬多见。[@msd]
+signs:
+  - 突然出现跛行，数周后转移到其他腿[@msd]
+  - 按压长骨骨干时疼痛[@msd]
+  - 可伴发热、食欲下降[@msd]
+dx:
+  - 长骨 X 线片见骨髓腔内斑片状密度增高，早期可能正常[@msd]
+  - 排除其他生长期骨病[@msd]
+tx:
+  - 止痛并适当限制活动（具体药物按处方集）[@msd]
+prognosis: 极好，通常在 2 岁前自愈。[@msd]
+tips:
+  - 大型幼犬“这个月这条腿瘸，下个月那条腿瘸”，想到全骨炎[@msd]
+diff: 猫不发生。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

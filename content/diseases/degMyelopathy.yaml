@@ -1,0 +1,30 @@
+id: degMyelopathy
+name: 退行性脊髓病
+en: Degenerative myelopathy
+system: nervous
+species: [ dog ]
+urgency: routine
+order: 1690
+aliases: [ DM, 后肢无力, 后肢慢慢瘫痪 ]
+structures: [ spinalCord ]
+figure: { structures: [ spinalCord ] }
+summary: 老年犬脊髓白质进行性退化的疾病，与 SOD1 基因突变有关，表现为不痛的后肢进行性无力和共济失调，最终瘫痪。[@msd]
+risk: 德国牧羊犬、柯基、拳师犬等；通常 8 岁以上发病。[@msd]
+signs:
+  - 后肢无力、共济失调、脚趾拖地，常一侧更明显[@msd]
+  - 不伴疼痛[@msd]
+  - 数月到一两年内进展为后肢瘫痪，后期大小便失禁、前肢也受累[@msd]
+dx:
+  - 排除性诊断：先用 MRI 等排除椎间盘突出、肿瘤和骨科疾病[@msd]
+  - SOD1 基因检测可支持诊断，但不能单独确诊[@msd]
+  - 确诊依靠死后病理[@msd]
+tx:
+  - 目前没有能阻止进展的治疗[@msd]
+  - 积极的康复理疗和运动可以延缓功能丧失[@msd]
+  - 辅助轮椅，防褥疮，做好膀胱护理[@msd]
+prognosis: 进行性加重，多数在发病后数年内出现严重残疾。[@msd]
+tips:
+  - 老年柯基、德牧后肢慢慢“不听使唤”又不痛，要想到退行性脊髓病[@msd]
+diff: 猫罕见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

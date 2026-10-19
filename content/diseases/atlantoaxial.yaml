@@ -1,0 +1,28 @@
+id: atlantoaxial
+name: 寰枢椎不稳
+en: Atlantoaxial instability
+system: nervous
+species: [ dog ]
+urgency: emergency
+order: 1750
+aliases: [ 寰枢椎脱位, 寰枢关节不稳, 齿突发育不全, 颈部疼痛 ]
+structures: [ cervical, spinalCord ]
+figure: { structures: [ cervical, spinalCord ] }
+summary: 第一和第二颈椎之间连接异常（常因齿突发育不良或韧带缺损），导致颈部脊髓受压。多见于玩具犬幼犬，轻微外伤就可能诱发严重症状。[@msd]
+risk: 约克夏、吉娃娃、博美、马尔济斯、贵宾等玩具犬，多在 1 岁以内发病。[@msd]
+signs:
+  - 颈部疼痛、低头、不愿被抱[@msd]
+  - 四肢共济失调直至四肢瘫痪[@msd]
+  - 严重时呼吸抑制、猝死[@msd]
+dx:
+  - 颈部 X 线片、CT 或 MRI；屈曲位拍片有危险，不建议[@msd]
+tx:
+  - 严格限制活动并佩戴颈部支具（轻症或不适合手术者）[@msd]
+  - 多数中重度病例推荐手术固定[@msd]
+prognosis: 手术后多数改善，但手术风险较高；保守治疗复发常见。[@msd]
+tips:
+  - 检查疑似病例时，不要大幅度屈曲颈部[@msd]
+  - 玩具犬幼犬“一抱就叫、低着头”，要想到这个病[@msd]
+diff: 猫罕见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

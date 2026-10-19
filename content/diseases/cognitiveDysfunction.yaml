@@ -1,0 +1,30 @@
+id: cognitiveDysfunction
+name: 认知功能障碍综合征
+en: Cognitive dysfunction syndrome
+system: nervous
+species: [ dog, cat ]
+urgency: routine
+order: 1770
+aliases: [ 老年痴呆, 认知障碍, CDS, 夜里叫, 老年狗糊涂 ]
+structures: [ cerebrum ]
+figure: { structures: [ cerebrum ] }
+summary: 与年龄相关的大脑退行性改变，老年犬猫出现定向障碍、社交互动改变、睡眠-觉醒周期紊乱、随地大小便和活动改变。[@msd]
+risk: 老年犬猫，年龄越大越常见。[@msd]
+signs:
+  - 在熟悉的环境中迷路、卡在角落[@msd]
+  - 夜间不睡、来回走动、叫唤[@msd]
+  - 不认识家人、互动减少[@msd]
+  - 随地大小便[@msd]
+dx:
+  - 排除性诊断：先排除疼痛、听力和视力下降、内分泌病、高血压（猫）和脑肿瘤等[@msd]
+  - 用量表记录症状，便于追踪[@msd]
+tx:
+  - 环境丰富化、规律作息、益智游戏[@msd]
+  - 专用处方粮或营养补充[@msd]
+  - 药物治疗（具体按处方集）[@msd]
+prognosis: 会逐渐进展，但早期干预可以改善生活质量。[@msd]
+tips:
+  - 老年动物“变得奇怪”时，不要只说“老了”，先排除疼痛和可治疗的疾病[@msd]
+diff: 猫也常见，夜间嚎叫是主人最常抱怨的问题；要先排除甲亢和高血压。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

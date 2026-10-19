@@ -1,0 +1,29 @@
+id: muo
+name: 不明原因脑膜脑炎
+en: Meningoencephalitis of unknown origin
+system: nervous
+species: [ dog, cat ]
+urgency: emergency
+order: 1700
+aliases: [ MUO, 脑炎, 肉芽肿性脑膜脑炎, GME, 坏死性脑炎 ]
+structures: [ cerebrum, cerebellum, brainstem ]
+figure: { structures: [ cerebrum, cerebellum, brainstem ] }
+summary: 一组免疫介导的中枢神经系统炎症性疾病（包括肉芽肿性脑膜脑炎、坏死性脑膜脑炎等），多见于年轻到中年的小型犬。生前诊断依靠 MRI 和脑脊液，确切分型需要病理。[@ettinger]
+risk: 小型犬（巴哥、马尔济斯、约克夏、吉娃娃、法斗等）；年轻到中年。[@ettinger]
+signs:
+  - 癫痫发作[@ettinger]
+  - 转圈、头倾斜、失明、行为改变[@ettinger]
+  - 颈部疼痛；病情进展迅速[@ettinger]
+dx:
+  - MRI 见多灶性炎症病变[@ettinger]
+  - 脑脊液细胞增多[@ettinger]
+  - 排除感染性病因（犬瘟热、弓形虫等）[@ettinger]
+tx:
+  - 免疫抑制治疗，常需联合用药，由神经专科制定方案（具体药物与剂量按处方集）[@ettinger]
+  - 控制癫痫[@ettinger]
+prognosis: 个体差异很大：部分长期缓解，部分迅速恶化死亡。[@ettinger]
+tips:
+  - 年轻小型犬突然出现癫痫或多处神经症状，建议做 MRI 和脑脊液检查[@ettinger]
+diff: 猫较少见，猫的脑炎更多由 FIP、弓形虫等感染引起。[@ettinger]
+sources: [ ettinger ]
+review: { status: pending, by: null, date: null }
