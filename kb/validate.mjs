@@ -21,7 +21,7 @@ const SCHEMA = {
   source: { id: 'id', tier: 'tier', title: 'str', who: 'str', year: 'int', journal: 'str?', doi: 'str?', url: 'url?', note: 'str?', verified: 'bool?' },
   epi: { id: 'id', source: 'id', species: 'species', year: 'int', n: 'int', clinics: 'int?', withDisorder: 'int', precise: 'rows', grouped: 'rows' },
   // One card on the data page (content/epi/global/). Row shapes depend on kind, see checkStudy.
-  study: { id: 'id', order: 'int', region: 'str', name: 'str', source: 'id', period: 'label', population: 'population', n: 'label', metric: 'str', kind: 'studyKind', anchor: 'bool?', decimals: 'int?', series: 'list?', rows: 'list?', note: 'text?', tables: 'list?' },
+  study: { id: 'id', order: 'int', region: 'str', name: 'str', tab: 'str?', source: 'id', period: 'label', population: 'population', n: 'label', metric: 'str', kind: 'studyKind', anchor: 'bool?', decimals: 'int?', series: 'list?', rows: 'list?', note: 'text?', tables: 'list?' },
 };
 
 // What the 速查 page reads from each block's data (src/views/reference.js, home.js). A block missing

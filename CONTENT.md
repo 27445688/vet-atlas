@@ -31,6 +31,7 @@
 | 临床指引 | `content/topics/` | 按业务场景写的指引，见下方字段 |
 | 速查块 | `content/reference/` | 速查页的各节，结构与页面组件对应，改数据可以，新增块需要改页面 |
 | 来源 | `content/sources.yaml` | 新来源加在 `sources:` 列表里 |
+| 数据页（全球数据） | `content/epi/global/` 和 `content/epi/global.yaml` | 一个研究一张卡片；跨国位次对照和口径说明在 `global.yaml`，见第 4 节末尾 |
 
 ## 4. 字段
 
@@ -63,6 +64,23 @@
 | `related` | ✓ | 相关的疾病、结构、指引 id（可为空 `[]`） |
 
 示例见 `tests/fixtures/topics/triage-sample.yaml`。
+
+**数据页研究卡片**（`content/epi/global/*.yaml`，同一 `region` 的卡片合成一张，用标签页切换）
+
+| 字段 | 必填 | 内容 |
+|---|---|---|
+| `region` | ✓ | 国家/地区，如 `日本`、`美国 · 北美` |
+| `name`、`tab` | ✓ / | 卡片标题；`tab` 是标签页上的短名（可选） |
+| `source` | ✓ | 来源 id |
+| `period` | ✓ | **数据年份**（不是发表年份），如 `2025`、`2016–2021` |
+| `population` | ✓ | `clinic` 诊所病历 / `insurance` 保险理赔 / `survey` 主人问卷 / `hospital` 连锁医院病历 |
+| `n`、`metric` | ✓ | 样本量（没有就写“未披露”）；一句话说明指标怎么算 |
+| `kind` | ✓ | `rate` 有比例（画条形图）/ `ranked` 只有排名 / `single` 单个数字 |
+| `series` | rate、ranked | `- { sp: dog, label: 犬, rows: [...] }`。rate 每行 `[中文, 原文, 数值, 疾病id 或 null]`；ranked 按名次排列，每行 `[中文, 原文, 疾病id 或 null, 上期位次]`，上期位次可省略，新进榜写 `new` |
+| `rows` | single | 每行 `[指标, dog 或 cat, 数值, 下限, 上限, 疾病id 或 null, 来源id]`；没有置信区间写 `null`，来源 id 可省略 |
+| `decimals` `tables` `note` `anchor` | | 小数位数；附加表格 `{ title, head, rows }`；说明（可写引用）；`anchor: true` 放在英国部分 |
+
+`content/epi/global.yaml` 里 `ranks` 是跨国位次对照表：每个单元格写 `[位次, 原文名称]`，原文没有位次写 `[null, 说明]`，不在该来源前 N 名里写 `null`。`notes` 是口径说明，每条一段，必须注明出处。**不同来源的数字不能放在同一条数值轴上比较**，新增数据时请写清人群和指标。
 
 ## 5. 写作规则
 

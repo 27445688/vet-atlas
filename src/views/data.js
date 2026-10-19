@@ -1,4 +1,4 @@
-import { icon, esc, sourceList, fmtPct, diseaseHref } from '../util.js';
+import { icon, esc, sourceList, fmtPct, diseaseHref, richText } from '../util.js';
 import { api } from '../kb.js';
 import { mountChart, tooltipBase } from '../charts.js';
 import { footer } from './footer.js';
@@ -8,10 +8,10 @@ export const title = () => '数据';
 export const load = () => Promise.all([api.epi(), api.reference(), api.sources()]).then(([epi, ref, src]) => ({ epi, ref, src }));
 
 // Filled from the API on render; the chart builders below read them.
-let DOG_PRECISE, CAT_PRECISE, DOG_GROUPED, CAT_GROUPED, COMPARE, DOG_META, CAT_META, VITALS, SOURCES = [];
+let DOG_PRECISE, CAT_PRECISE, DOG_GROUPED, CAT_GROUPED, COMPARE, DOG_META, CAT_META, VITALS, SOURCES = [], SRC = [];
 
-let cleanups = [];
-let level = 'precise';
+let cleanups = [], rateCleanups = []; // rate charts live apart: the 精确/分组 switch redraws only the UK charts
+let level = 'precise', rankSp = 'dog';
 
 function rankedOption(rows, sp, withCI) {
   return (t) => {
@@ -131,40 +131,173 @@ function mountRanked(el) {
   });
 }
 
+// ——— Global data (content/epi/global/*.yaml) ———
+const POP = { clinic: '诊所病历', insurance: '保险理赔', survey: '主人问卷', hospital: '连锁医院病历' };
+const SP = { dog: '犬', cat: '猫' };
+const cite = (id) => richText(`[@${id}]`, SRC);
+const fmt = (st, v) => (st.decimals != null ? v.toFixed(st.decimals) : String(v));
+const named = (name, id) => (id ? `<a href="${diseaseHref(id)}">${esc(name)}</a>` : esc(name));
+
+// Every source the page shows, in the order a reader meets them; citation numbers follow this list.
+function pageSources(epi) {
+  const ids = [];
+  const add = (id) => { if (id && !ids.includes(id)) ids.push(id); };
+  const cites = (t) => [...String(t ?? '').matchAll(/\[@([a-z0-9_]+)/g)].forEach((m) => add(m[1]));
+  add(epi.dog.meta.source); add(epi.cat.meta.source);
+  for (const st of [...epi.studies.filter((s) => s.anchor), ...epi.studies.filter((s) => !s.anchor)]) {
+    add(st.source); (st.kind === 'single' ? st.rows : []).forEach((r) => add(r[6])); cites(st.note);
+  }
+  for (const m of Object.values(epi.ranks)) m.cols.forEach((c) => add(c.source));
+  epi.notes.forEach(cites);
+  add('msd');
+  return ids.map((id) => SOURCES.find((s) => s.id === id)).filter(Boolean);
+}
+
+function rateOption(st) {
+  const names = st.series[0].rows.map((r) => r[0]);
+  const val = (g, n) => g.rows.find((r) => r[0] === n)?.[2] ?? null;
+  return (t) => ({
+    textStyle: { fontFamily: t.font },
+    grid: { left: 8, right: 40, top: 8, bottom: 24, containLabel: true },
+    xAxis: { type: 'value', axisLabel: { color: t.muted, formatter: '{value}%', fontSize: 11 }, splitLine: { lineStyle: { color: t.line } } },
+    yAxis: { type: 'category', data: names, inverse: true, axisTick: { show: false }, axisLine: { lineStyle: { color: t.line } }, axisLabel: { color: t.ink, fontSize: 12.5 } },
+    tooltip: { ...tooltipBase(t), trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(127,127,127,0.08)' } },
+      formatter: (ps) => {
+        const r = st.series[0].rows[ps[0].dataIndex];
+        return `<b>${esc(r[0])}</b> <span style="opacity:.6">${esc(r[1])}</span><br>${ps.map((p) => `${p.marker}${esc(p.seriesName)} <b>${p.value == null ? '—' : fmt(st, p.value) + '%'}</b>`).join('<br>')}`;
+      } },
+    series: st.series.map((g, i) => ({
+      name: g.label, type: 'bar', data: names.map((n) => val(g, n)), barMaxWidth: 10, barGap: '20%', barCategoryGap: '32%',
+      itemStyle: { color: t[g.sp], opacity: st.series.slice(0, i).some((x) => x.sp === g.sp) ? 0.45 : 1, borderRadius: [0, 3, 3, 0] },
+    })),
+  });
+}
+
+function rateTable(st) {
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>类别</th><th>原文</th>${st.series.map((g) => `<th>${esc(g.label)}</th>`).join('')}</tr></thead><tbody>
+    ${st.series[0].rows.map((r) => `<tr><td>${named(r[0], r[3])}</td><td class="muted">${esc(r[1])}</td>${st.series.map((g) => { const x = g.rows.find((y) => y[0] === r[0]); return `<td class="num">${x ? fmt(st, x[2]) + '%' : '—'}</td>`; }).join('')}</tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+function rankedLists(st) {
+  const chg = (rank, prev) => {
+    if (prev === undefined || prev === null) return '';
+    if (prev === 'new') return '<span class="chg new" title="上期未进榜">新进</span>';
+    const d = prev - rank;
+    return `<span class="chg${d > 0 ? ' up' : d < 0 ? ' down' : ''}" title="上期第 ${prev} 位">${d > 0 ? '↑' + d : d < 0 ? '↓' + -d : '='}</span>`;
+  };
+  return `<div class="rank-cols">${st.series.map((g) => `<div><h4><span class="badge ${g.sp}">${esc(g.label)}</span></h4><ol class="rank-list">
+    ${g.rows.map((r, i) => `<li><span class="no">${i + 1}</span><span class="nm">${named(r[0], r[2])}<i>${esc(r[1])}</i></span>${chg(i + 1, r[3])}</li>`).join('')}
+  </ol></div>`).join('')}</div>`;
+}
+
+function singles(st) {
+  return `<div class="singles">${st.rows.map((r) => `<div class="single"><span class="badge ${r[1]}">${SP[r[1]]}</span>
+    <div class="v">${fmt(st, r[2])}<small>%</small></div>${r[3] != null ? `<div class="ci">95% CI ${fmt(st, r[3])}–${fmt(st, r[4])}%</div>` : ''}
+    <div class="lb">${named(r[0], r[5])}${r[6] ? cite(r[6]) : ''}</div></div>`).join('')}</div>`;
+}
+
+// A card whose rows name their own papers lists those; otherwise the card's one source.
+function srcLine(st, s) {
+  const own = [...new Set(st.kind === 'single' ? st.rows.map((r) => r[6]).filter(Boolean) : [])].map((id) => SOURCES.find((x) => x.id === id)).filter(Boolean);
+  const list = own.length ? own : s ? [s] : [];
+  if (!list.length) return '';
+  const badge = list.every((x) => x.verified) ? '<span class="badge ok">已核对原文</span>' : `<span class="badge review" title="${esc(list.map((x) => x.note ?? '').join('；'))}">部分核对</span>`;
+  return `<div class="st-src">来源：${list.map((x) => `${esc(x.title)}${cite(x.id)}`).join('；')} ${badge}</div>`;
+}
+
+function study(st) {
+  const s = SOURCES.find((x) => x.id === st.source);
+  const body = st.kind === 'rate'
+    ? `<div class="legend">${st.series.map((g, i) => `<span><i style="background:var(--${g.sp});opacity:${st.series.slice(0, i).some((x) => x.sp === g.sp) ? 0.45 : 1}"></i>${esc(g.label)}</span>`).join('')}</div>
+       <div class="chart" data-rate="${esc(st.id)}" style="height:${st.series[0].rows.length * (st.series.length * 13 + 14) + 40}px"></div>
+       <div class="chart-foot"><span></span><button class="linkish" data-rate-table="${esc(st.id)}">${icon('table')} 查看数据表</button></div>`
+    : st.kind === 'ranked' ? rankedLists(st) : singles(st);
+  const tables = (st.tables ?? []).map((t) => `<h4 class="st-sub">${esc(t.title)}</h4><div class="tbl-wrap"><table class="tbl"><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>
+    ${t.rows.map((r) => `<tr>${r.map((c, i) => (i && typeof c === 'number' ? `<td class="num">${c.toFixed(1)}</td>` : `<td>${esc(c)}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
+  return `<div class="study">
+    <header class="st-head"><h3>${esc(st.name)}</h3>
+      <div class="st-meta"><span class="badge pop">${POP[st.population]}</span><span>数据：${esc(st.period)}</span><span>样本：${esc(st.n)}</span></div>
+      <p class="cap">${esc(st.metric)}</p></header>
+    ${body}${tables}
+    ${st.note ? `<p class="st-note">${richText(st.note, SRC)}</p>` : ''}
+    ${srcLine(st, s)}
+  </div>`;
+}
+
+function regionCards(studies) {
+  const regions = [...new Set(studies.map((s) => s.region))];
+  return regions.map((reg, ri) => {
+    const list = studies.filter((s) => s.region === reg);
+    const tabs = list.length > 1 ? `<div class="st-tabs seg" role="tablist">${list.map((s, i) => `<button role="tab" data-tab="${i}" class="${i ? '' : 'on'}" aria-selected="${!i}">${esc(s.tab ?? s.name)}</button>`).join('')}</div>` : '';
+    return `<article class="card region" data-reveal style="--i:${ri % 3}"><header class="region-head"><h3>${esc(reg)}</h3>${tabs}</header>
+      ${list.map((s, i) => `<div class="st-panel" data-panel="${i}"${i ? ' hidden' : ''}>${study(s)}</div>`).join('')}</article>`;
+  }).join('');
+}
+
+function heatTable(m) {
+  const tier = (r) => (r === null ? 'x' : r <= 3 ? 1 : r <= 6 ? 2 : r <= 10 ? 3 : 4);
+  return `<div class="tbl-wrap"><table class="tbl heat"><thead><tr><th>类别</th>${m.cols.map((c) => `<th>${esc(c.label)}${cite(c.source)}</th>`).join('')}</tr></thead><tbody>
+    ${m.rows.map((row) => `<tr><th scope="row">${esc(row.name)}</th>${row.cells.map((c) => (c ? `<td class="h${tier(c[0])}" title="${esc(c[1])}"><b>${c[0] ?? '·'}</b><span>${esc(c[1])}</span></td>` : '<td class="h0"></td>')).join('')}</tr>`).join('')}
+  </tbody></table></div>`;
+}
+
 export function render(el, r, { epi, ref, src }) {
   ({ precise: DOG_PRECISE, grouped: DOG_GROUPED, meta: DOG_META } = epi.dog);
   ({ precise: CAT_PRECISE, grouped: CAT_GROUPED, meta: CAT_META } = epi.cat);
   COMPARE = epi.compare;
   VITALS = ref.blocks.find((b) => b.id === 'vitals').data.vitals;
   SOURCES = src.sources;
+  SRC = pageSources(epi);
+  const anchor = epi.studies.filter((s) => s.anchor), world = epi.studies.filter((s) => !s.anchor);
+  const nRegions = new Set(['英国', ...world.map((s) => s.region)]).size;
+  const nData = SRC.filter((s) => s.id !== 'msd').length;
   el.innerHTML = `<div class="wrap">
-    <div class="page-head"><div class="eyebrow" data-reveal>数据 · VetCompass</div><h1 data-reveal style="--i:1">犬猫初级诊疗中的常见病</h1><span class="latin" data-reveal style="--i:2">Epidemiologia in praxi</span>
-      <p data-reveal style="--i:3">数据来自英国皇家兽医学院 VetCompass 项目对初级诊疗电子病历的大样本随机抽样研究。所有数字均已逐行对照原文表格核对。注意：这是英国人群的数据，用来了解“临床上最常遇到什么”，不能直接外推为国内患病率。</p></div>
+    <div class="page-head"><div class="eyebrow" data-reveal>数据 · 全球</div><h1 data-reveal style="--i:1">犬猫常见病 · 全球数据</h1><span class="latin" data-reveal style="--i:2">Epidemiologia in praxi</span>
+      <p data-reveal style="--i:3">不同国家、不同人群、不同口径的数据只能各自解读。英国 VetCompass 是唯一随机抽样、给出置信区间的全病种研究，犬的最新全病种数据仍是 2016 年样本；各国保险数据更新、覆盖面更广，但看不到肥胖、预防和部分牙科问题。每组数字都标明了数据年份、人群和来源。</p></div>
     <div class="kpis">
-      <div class="card kpi" data-reveal><div class="lbl">犬样本量（2016）</div><div class="val" data-count="${DOG_META.n}">${DOG_META.n.toLocaleString()}</div><div class="sub">来自 ${DOG_META.clinics} 家诊所</div></div>
-      <div class="card kpi" data-reveal style="--i:1"><div class="lbl">至少有一种诊断的犬</div><div class="val" data-count="65.8" data-dec="1" data-suffix="%">65.8%</div><div class="sub">${DOG_META.withDisorder.toLocaleString()} 只</div></div>
-      <div class="card kpi" data-reveal style="--i:2"><div class="lbl">猫样本量（2019）</div><div class="val" data-count="${CAT_META.n}">${CAT_META.n.toLocaleString()}</div><div class="sub">占当年 125.5 万只猫的 1.4%</div></div>
-      <div class="card kpi" data-reveal style="--i:3"><div class="lbl">至少有一种诊断的猫</div><div class="val" data-count="66" data-dec="1" data-suffix="%">66.0%</div><div class="sub">${CAT_META.withDisorder.toLocaleString()} 只</div></div>
+      <div class="card kpi" data-reveal><div class="lbl">英国犬样本（2016）</div><div class="val" data-count="${DOG_META.n}">${DOG_META.n.toLocaleString()}</div><div class="sub">${DOG_META.clinics} 家诊所 · 随机抽样</div></div>
+      <div class="card kpi" data-reveal style="--i:1"><div class="lbl">英国猫样本（2019）</div><div class="val" data-count="${CAT_META.n}">${CAT_META.n.toLocaleString()}</div><div class="sub">占当年 125.5 万只猫的 1.4%</div></div>
+      <div class="card kpi" data-reveal style="--i:2"><div class="lbl">VetCompass 2019 在诊犬猫</div><div class="val" data-count="350.6" data-dec="1" data-suffix=" 万">350.6 万</div><div class="sub">犬 2,250,417 · 猫 1,255,130</div></div>
+      <div class="card kpi" data-reveal style="--i:3"><div class="lbl">覆盖国家/地区</div><div class="val" data-count="${nRegions}">${nRegions}</div><div class="sub">${nData} 个数据来源</div></div>
     </div>
-    <div class="sec-head" style="margin-top:28px"><div><span class="k">§ I</span><h2>最常见的诊断</h2><span class="latin">Diagnoses frequentissimae</span></div>
-      <div class="seg" id="lvl" role="group" aria-label="诊断精度"><button data-l="precise" class="on">精确诊断</button><button data-l="grouped">分组诊断</button></div></div>
-    <div class="two-col" id="ranked"></div>
 
-    <div class="sec-head" style="margin-top:40px"><div><span class="k">§ II</span><h2>犬猫对比</h2><span class="latin">Canis et felis comparati</span></div></div>
+    <div class="sec-head" style="margin-top:28px"><div><span class="k">§ I</span><h2>英国 VetCompass · 方法学基准</h2><span class="latin">Diagnoses frequentissimae</span></div>
+      <div class="seg" id="lvl" role="group" aria-label="诊断精度"><button data-l="precise" class="${level === 'precise' ? 'on' : ''}">精确诊断</button><button data-l="grouped" class="${level === 'grouped' ? 'on' : ''}">分组诊断</button></div></div>
+    <div class="two-col" id="ranked"></div>
     <div class="card chart-card" data-reveal>
-      <header><div><h3>分组诊断患病率</h3><div class="cap">两项研究年份与人群不同，仅作趋势参考</div></div>
+      <header><div><h3>犬猫对比 · 分组诊断患病率</h3><div class="cap">两项研究年份与人群不同，仅作趋势参考</div></div>
         <div class="legend"><span><i style="background:var(--dog)"></i>犬（2016，n=22,333）</span><span><i style="background:var(--cat)"></i>猫（2019，n=18,249）</span></div></header>
       <div class="chart md" id="cmp"></div>
       <div class="chart-foot"><span>牙科疾病在犬猫中都排第一；猫的肥胖、寄生虫和心脏病相对更常见，犬的皮肤、肌肉骨骼和眼科问题更常见。</span></div>
     </div>
+    ${anchor.map((s) => `<article class="card region" data-reveal>${study(s)}</article>`).join('')}
 
-    <div class="sec-head" style="margin-top:40px"><div><span class="k">§ III</span><h2>生命体征参考范围</h2><span class="latin">Signa vitalia</span></div><a class="u" href="#/reference?to=vitals">更多参考值 →</a></div>
-    <div class="vitals-grid">${VITALS.map((v, i) => `<div class="card chart-card" data-reveal style="--i:${i}"><header><div><h3>${v.name}</h3><div class="cap">单位：${v.unit}${v.note ? ' · ' + v.note : ''}</div></div></header><div class="chart sm" data-vital="${v.key}"></div></div>`).join('')}</div>
+    <div class="sec-head" style="margin-top:56px"><div><span class="k">§ II</span><h2>各国数据</h2><span class="latin">Orbis terrarum</span></div></div>
+    <div class="regions">${regionCards(world)}</div>
+
+    <div class="sec-head" style="margin-top:56px"><div><span class="k">§ III</span><h2>跨国位次对照</h2><span class="latin">Ordines comparati</span></div>
+      <div class="seg" id="rk-sp" role="group" aria-label="物种">${Object.keys(epi.ranks).map((sp) => `<button data-sp="${sp}" class="${sp === rankSp ? 'on' : ''}">${SP[sp]}</button>`).join('')}</div></div>
+    <p class="note heat-note">只比较位次，不比较数值。数字是该类别在各来源中的最高位次，下面是原文名称；空白表示不在该来源公布的前 N 名里，<b>不代表罕见</b>。颜色越深越靠前。</p>
+    <div id="heat"></div>
+
+    <div class="sec-head" style="margin-top:56px"><div><span class="k">§ IV</span><h2>口径说明</h2><span class="latin">De comparatione</span></div></div>
+    <details class="card notes" open><summary>为什么这些数字不能直接比较</summary><ol>${epi.notes.map((n) => `<li>${richText(n, SRC)}</li>`).join('')}</ol></details>
+
+    <div class="sec-head" style="margin-top:56px"><div><span class="k">§ V</span><h2>生命体征参考范围</h2><span class="latin">Signa vitalia</span></div><a class="u" href="#/reference?to=vitals">更多参考值 →</a></div>
+    <div class="vitals-grid">${VITALS.map((v, i) => `<div class="card chart-card" data-reveal style="--i:${i}"><header><div><h3>${esc(v.name)}</h3><div class="cap">单位：${esc(v.unit)}${v.note ? ' · ' + esc(v.note) : ''}</div></div></header><div class="chart sm" data-vital="${esc(v.key)}"></div></div>`).join('')}</div>
     <p class="note" style="margin:10px 0 40px">参考范围因测量条件、品种和个体而异；来源：MSD Veterinary Manual。</p>
 
-    <section class="block"><h2 style="font-size:18px;margin-bottom:10px">数据来源</h2>${sourceList(['vc_dog', 'vc_cat', 'msd'].map((id) => SOURCES.find((s) => s.id === id)).filter(Boolean))}</section>
+    <section class="block"><h2 style="font-size:18px;margin-bottom:10px">数据来源</h2>${sourceList(SRC)}</section>
   </div>${footer()}`;
 
+  // Charts only mount while visible (ECharts needs a size), so tab panels mount on first show.
+  const mountRates = (root) => root.querySelectorAll('[data-rate]:not([data-mounted])').forEach((host) => {
+    if (host.closest('[hidden]')) return;
+    const st = epi.studies.find((s) => s.id === host.dataset.rate);
+    host.dataset.mounted = '1';
+    rateCleanups.push(mountChart(host, rateOption(st), (p) => { const row = st.series[p.seriesIndex].rows.find((x) => x[0] === p.name); if (row?.[3]) location.hash = diseaseHref(row[3]).slice(1); }));
+  });
   const drawRanked = () => {
     cleanups.forEach((f) => f()); cleanups = [];
     el.querySelector('#ranked').innerHTML = rankCard('dog') + rankCard('cat');
@@ -173,13 +306,38 @@ export function render(el, r, { epi, ref, src }) {
     cleanups.push(mountChart(el.querySelector('#cmp'), compareOption));
     VITALS.forEach((v) => cleanups.push(mountChart(el.querySelector(`[data-vital="${v.key}"]`), vitalOptionFixed(v))));
   };
+  const drawHeat = () => { el.querySelector('#heat').innerHTML = heatTable(epi.ranks[rankSp]); };
   el.querySelector('#lvl').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     level = b.dataset.l;
     el.querySelectorAll('#lvl button').forEach((x) => x.classList.toggle('on', x === b));
     drawRanked();
   });
-  drawRanked();
+  el.querySelector('#rk-sp').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    rankSp = b.dataset.sp;
+    el.querySelectorAll('#rk-sp button').forEach((x) => x.classList.toggle('on', x === b));
+    drawHeat();
+  });
+  el.querySelectorAll('.region').forEach((card) => card.addEventListener('click', (e) => {
+    const tab = e.target.closest('[data-tab]');
+    if (tab) {
+      card.querySelectorAll('[data-tab]').forEach((x) => { x.classList.toggle('on', x === tab); x.setAttribute('aria-selected', String(x === tab)); });
+      card.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== tab.dataset.tab; });
+      mountRates(card);
+      return;
+    }
+    const tb = e.target.closest('[data-rate-table]');
+    if (tb) {
+      const st = epi.studies.find((s) => s.id === tb.dataset.rateTable), host = card.querySelector(`[data-rate="${st.id}"]`);
+      const showing = host.parentElement.querySelector('.rate-tbl');
+      if (showing) { showing.remove(); host.hidden = false; tb.innerHTML = `${icon('table')} 查看数据表`; return; }
+      host.hidden = true;
+      host.insertAdjacentHTML('afterend', `<div class="rate-tbl">${rateTable(st)}</div>`);
+      tb.innerHTML = `${icon('chart')} 查看图表`;
+    }
+  }));
+  drawRanked(); drawHeat(); mountRates(el);
 }
 
-export function destroy() { cleanups.forEach((f) => f()); cleanups = []; }
+export function destroy() { [...cleanups, ...rateCleanups].forEach((f) => f()); cleanups = []; rateCleanups = []; }

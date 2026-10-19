@@ -2,11 +2,12 @@ id: nationwide-2025
 order: 40
 region: 美国 · 北美
 name: Nationwide 宠物保险年度理赔排行
+tab: Nationwide
 source: nationwide26
 period: 2025
 population: insurance
 n: 超过 330 万条理赔 · 超过 100 万只投保犬猫
-metric: 理赔最多的前 10 种病，只公布排名，不公布数量或比例；右侧为 2024 年位次
+metric: 理赔最多的前 10 种病，只公布排名，不公布数量或比例；右侧是与 2024 年相比的位次变化（= 不变，↑ 上升，↓ 下降）
 kind: ranked
 series:
   - sp: dog

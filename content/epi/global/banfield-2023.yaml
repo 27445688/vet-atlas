@@ -2,6 +2,7 @@ id: banfield-2023
 order: 60
 region: 美国 · 北美
 name: Banfield 连锁医院牙科报告
+tab: Banfield
 source: banfield_dental24
 period: 2023
 population: hospital
