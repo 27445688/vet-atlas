@@ -1,0 +1,29 @@
+id: anaphylaxis
+name: 过敏性休克与疫苗反应
+en: Anaphylaxis and vaccine reactions
+system: cardiovascular
+species: [ dog, cat ]
+urgency: emergency
+order: 1920
+aliases: [ 过敏, 过敏性休克, 疫苗反应, 疫苗过敏, 脸肿, 风团, 蜂蛰 ]
+structures: [ heart, liver, lungs ]
+figure: { structures: [ heart, liver ] }
+summary: 严重的急性全身性过敏反应，常见诱因有疫苗、药物、蜂类蜇伤和食物。较轻的反应表现为面部肿胀和荨麻疹；严重时出现循环衰竭。[@msd][@wsava_vacc]
+risk: 疫苗接种，尤其小型犬一次接种多种疫苗；昆虫蜇伤；某些药物。[@wsava_vacc]
+signs:
+  - 轻度：面部和眼周肿胀、皮肤风团、瘙痒，多在接触后数分钟到数小时出现[@msd]
+  - 重度：突然呕吐、腹泻（可带血）、虚弱、黏膜苍白、虚脱[@msd]
+  - 猫：呼吸困难、流涎[@msd]
+dx:
+  - 临床诊断：接触史加典型表现[@msd]
+tx:
+  - 重度：立即使用肾上腺素，建立静脉通路快速输液、吸氧（具体药物与剂量按处方集）[@msd]
+  - 轻度面部肿胀：使用抗组胺药等，并观察数小时[@msd]
+  - 在病历中醒目记录过敏史[@wsava_vacc]
+prognosis: 及时处理多数可以恢复；重度过敏性休克有致命风险。[@msd]
+tips:
+  - 接种疫苗后让动物在医院观察一段时间再离开[@wsava_vacc]
+  - 有过敏史的动物，下次接种前重新评估必要性，必要时分开接种[@wsava_vacc]
+diff: 犬的主要受累器官是肝脏和胃肠道，猫主要是呼吸道。[@msd]
+sources: [ msd, wsava_vacc ]
+review: { status: pending, by: null, date: null }

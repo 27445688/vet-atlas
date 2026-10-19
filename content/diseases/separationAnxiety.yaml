@@ -1,0 +1,31 @@
+id: separationAnxiety
+name: 分离焦虑
+en: Separation anxiety
+system: nervous
+species: [ dog, cat ]
+urgency: routine
+order: 1960
+aliases: [ 拆家, 独自在家叫, 焦虑, 行为问题 ]
+structures: [ cerebrum ]
+figure: { structures: [ cerebrum ] }
+summary: 犬在与主人分离或独处时出现的焦虑反应，表现为破坏、嚎叫、随地大小便等，只在主人不在时发生，不是“报复”或“不听话”。[@aaha_behavior]
+risk: 从收容所领养；生活变动（搬家、主人作息改变）；过度依赖主人；老年犬。[@aaha_behavior]
+signs:
+  - 主人离开后不久就开始吠叫、嚎叫、抓门窗[@aaha_behavior]
+  - 破坏物品，集中在门口附近[@aaha_behavior]
+  - 随地大小便、流涎、喘气[@aaha_behavior]
+  - 主人准备出门时就开始紧张[@aaha_behavior]
+dx:
+  - 录像观察独处时的行为[@aaha_behavior]
+  - 排除疾病（尿失禁、疼痛、认知功能障碍）和其他行为问题[@aaha_behavior]
+tx:
+  - 行为矫正：从很短的分离开始逐步脱敏，出门和回家时保持平静[@aaha_behavior]
+  - 提供充足的运动和益智玩具[@aaha_behavior]
+  - 中重度病例结合药物治疗（具体按处方集）[@aaha_behavior]
+  - 不要惩罚[@aaha_behavior]
+prognosis: 多数可以明显改善，需要数周到数月的坚持。[@aaha_behavior]
+tips:
+  - 请主人用手机录下独处时的视频，比口头描述有用得多[@aaha_behavior]
+diff: 猫也可出现，但表现更隐蔽。[@aaha_behavior]
+sources: [ aaha_behavior ]
+review: { status: pending, by: null, date: null }

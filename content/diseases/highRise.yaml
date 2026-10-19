@@ -1,0 +1,30 @@
+id: highRise
+name: 猫高处坠落综合征
+en: Feline high-rise syndrome
+system: skeletal
+species: [ cat ]
+urgency: emergency
+order: 1980
+aliases: [ 高楼坠落, 坠楼, 猫跳楼, 高空坠落 ]
+structures: [ lungs, mandible, tibiaFibula ]
+figure: { structures: [ lungs, tibiaFibula ] }
+summary: 猫从高处（多为住宅楼）坠落导致的一组典型损伤：胸部外伤（气胸、肺挫伤）、面部外伤（硬腭裂、下颌骨折、牙折）和四肢骨折。[@msd]
+risk: 不封窗的阳台和窗户；年轻猫；夏季开窗。[@msd]
+signs:
+  - 呼吸困难（气胸、肺挫伤）[@msd]
+  - 鼻出血、口腔出血、下颌歪斜[@msd]
+  - 跛行或不能站立[@msd]
+  - 休克[@msd]
+dx:
+  - 先评估并稳定呼吸和循环[@msd]
+  - 胸部影像（床旁超声或 X 线）[@msd]
+  - 口腔检查（硬腭、下颌联合）和四肢检查[@msd]
+tx:
+  - 吸氧，处理气胸和休克，镇痛[@msd]
+  - 病情稳定后修复硬腭裂、下颌和四肢骨折[@msd]
+prognosis: 多数经及时救治后可以存活。[@msd]
+tips:
+  - 提醒养猫家庭封窗、装纱网[@msd]
+diff: 主要见于猫。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

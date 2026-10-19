@@ -1,0 +1,31 @@
+id: houseSoiling
+name: 猫乱尿
+en: Feline house soiling
+system: urinary
+species: [ cat ]
+urgency: routine
+order: 1970
+aliases: [ 猫乱拉, 尿标记, 喷尿, 猫砂盆问题, 不当排泄 ]
+structures: [ bladder ]
+figure: { structures: [ bladder ] }
+summary: 猫在猫砂盆以外的地方排尿或排便，是主人放弃猫的常见原因。可能是疾病（下尿路病、关节炎、肾病、糖尿病）、猫砂盆问题、应激或尿液标记，往往多种因素并存。[@isfm_env][@aaha_behavior]
+risk: 猫砂盆数量不足、位置不好、不干净；多猫家庭冲突；环境变化；未绝育公猫（标记）。[@isfm_env]
+signs:
+  - 在床、衣物、地毯等柔软表面排尿（多提示疾病或厌恶猫砂盆）[@isfm_env]
+  - 站立向墙面等垂直面喷尿（标记）[@isfm_env]
+  - 在猫砂盆附近排泄[@isfm_env]
+dx:
+  - 先排除疾病：尿检、血检，必要时影像学[@isfm_env]
+  - 详细了解猫砂盆（数量、位置、清洁频率、猫砂种类）和家庭环境[@isfm_env]
+tx:
+  - 治疗疾病[@isfm_env]
+  - 猫砂盆数量为猫数加一，放在安静、分散的位置，每天清理[@isfm_env]
+  - 减少应激，多猫家庭提供充足资源[@isfm_env]
+  - 用酶类清洁剂彻底清洁被弄脏的地方；未绝育的猫绝育[@isfm_env]
+prognosis: 找到原因并纠正后多数改善。[@isfm_env]
+tips:
+  - 先排除疾病再谈行为：很多“乱尿”的猫其实有膀胱炎或关节痛[@isfm_env]
+  - 公猫频繁去猫砂盆却尿不出来是急症，见 [[uo]][@isfm_env]
+diff: 本条讨论猫。[@isfm_env]
+sources: [ isfm_env, aaha_behavior ]
+review: { status: pending, by: null, date: null }

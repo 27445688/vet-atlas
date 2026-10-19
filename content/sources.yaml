@@ -239,3 +239,5 @@ sources:
   - { id: esvc_dcm, tier: A, title: Proposed guidelines for the diagnosis of canine idiopathic dilated cardiomyopathy, who: "Dukes-McEwan J, Borgarelli M, Tidholm A, Vollmar AC, Häggström J", year: 2003, journal: "J Vet Cardiol 5(2):7–19" }
   - { id: gelatt, tier: B, title: "Veterinary Ophthalmology, 6th ed.", who: "Gelatt KN, Ben-Shlomo G, Gilger BC, et al. (eds)", year: 2021, note: Wiley-Blackwell }
   - { id: prc_adl, tier: D, title: 《中华人民共和国动物防疫法》（2021 年修订）, who: 全国人民代表大会常务委员会, year: 2021, note: 2021 年 5 月 1 日起施行 }
+  - { id: aaha_behavior, tier: A, title: 2015 AAHA Canine and Feline Behavior Management Guidelines, who: "Hammerle M, Horst C, Levine E, et al.", year: 2015, journal: "J Am Anim Hosp Assoc 51(4):205–221" }
+  - { id: isfm_env, tier: A, title: AAFP and ISFM Feline Environmental Needs Guidelines, who: "Ellis SLH, Rodan I, Carney HC, et al.", year: 2013, journal: "J Feline Med Surg 15(3):219–230" }

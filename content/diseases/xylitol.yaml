@@ -1,0 +1,28 @@
+id: xylitol
+name: 木糖醇中毒
+en: Xylitol toxicosis
+system: endocrine
+species: [ dog ]
+urgency: emergency
+order: 1850
+aliases: [ 木糖醇, 无糖口香糖, 代糖中毒 ]
+structures: [ pancreas, liver ]
+figure: { structures: [ pancreas, liver ] }
+summary: 木糖醇刺激犬胰腺大量释放胰岛素，可在摄入后 30–60 分钟内引起严重低血糖；剂量较大时可致急性肝衰竭。常见于无糖口香糖、无糖糖果，以及部分花生酱和牙膏。[@aspca][@msd]
+risk: 家中有无糖口香糖、无糖零食或含木糖醇的花生酱。[@aspca]
+signs:
+  - 呕吐，随后出现低血糖：乏力、共济失调、抽搐、昏迷[@msd]
+  - 12–72 小时后可出现肝衰竭：黄疸、出血[@msd]
+dx:
+  - 接触史，查看成分表[@aspca]
+  - 反复测血糖；监测肝酶和凝血功能[@msd]
+tx:
+  - 无症状且刚摄入时由兽医催吐；活性炭对木糖醇吸附效果差[@msd]
+  - 静脉补充葡萄糖，频繁监测血糖至少 12 小时[@msd]
+  - 护肝，处理凝血障碍[@msd]
+prognosis: 只有低血糖且及时纠正者预后好；出现肝衰竭者预后谨慎。[@msd]
+tips:
+  - 提醒主人检查家里的口香糖、“无糖”零食和花生酱的成分[@aspca]
+diff: 猫的敏感性尚不明确，报道很少。[@aspca]
+sources: [ aspca, msd ]
+review: { status: pending, by: null, date: null }

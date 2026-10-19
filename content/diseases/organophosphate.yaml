@@ -1,0 +1,29 @@
+id: organophosphate
+name: 有机磷与氨基甲酸酯中毒
+en: Organophosphate and carbamate toxicosis
+system: nervous
+species: [ dog, cat ]
+urgency: emergency
+order: 1910
+aliases: [ 有机磷中毒, 农药中毒, 敌敌畏, 杀虫剂中毒, 氨基甲酸酯 ]
+structures: [ cerebrum, vagus ]
+figure: { structures: [ cerebrum, vagus ] }
+summary: 有机磷和氨基甲酸酯类杀虫剂抑制胆碱酯酶，使乙酰胆碱在神经末梢堆积，引起毒蕈碱样、烟碱样和中枢神经症状。可经口、皮肤或吸入中毒。[@aspca][@msd]
+risk: 误食农药或毒饵；被喷洒杀虫剂；使用含此类成分的驱虫产品。[@aspca]
+signs:
+  - 大量流涎、流泪、排尿、腹泻、呕吐，瞳孔缩小、心动过缓、气道分泌物增多[@msd]
+  - 肌肉震颤、无力、瘫痪[@msd]
+  - 抽搐、昏迷[@msd]
+dx:
+  - 接触史和典型症状[@msd]
+  - 血液胆碱酯酶活性降低[@msd]
+tx:
+  - 维持呼吸：必要时插管、吸痰、通气[@msd]
+  - 使用解毒药物控制毒蕈碱样症状，部分有机磷中毒可加用胆碱酯酶复能剂（具体药物与剂量按处方集）[@msd]
+  - 皮肤接触者洗澡去污；经口摄入者病情稳定后去污[@msd]
+prognosis: 及时治疗多数可恢复；呼吸衰竭是主要死因。[@msd]
+tips:
+  - 流口水、流眼泪、拉稀、瞳孔针尖样、肌肉抽动同时出现，要想到有机磷中毒[@msd]
+diff: 猫对有机磷更敏感。[@msd]
+sources: [ aspca, msd ]
+review: { status: pending, by: null, date: null }

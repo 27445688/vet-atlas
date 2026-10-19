@@ -1,0 +1,28 @@
+id: permethrin
+name: 猫拟除虫菊酯中毒
+en: Permethrin toxicosis in cats
+system: nervous
+species: [ cat ]
+urgency: emergency
+order: 1880
+aliases: [ 犬用驱虫药中毒, 氯菊酯, 拟除虫菊酯, 猫用了狗的驱虫药 ]
+structures: [ cerebrum, spinalCord ]
+figure: { structures: [ cerebrum, spinalCord ] }
+summary: 猫缺乏代谢拟除虫菊酯（如氯菊酯）的能力。误用犬用的高浓度驱虫滴剂，或与刚用药的犬亲密接触后，可出现严重的神经毒性。[@aspca][@msd]
+risk: 主人把犬用驱虫产品用在猫身上；猫与刚滴药的犬互相舔毛。[@aspca]
+signs:
+  - 数小时内出现肌肉震颤、抽搐[@msd]
+  - 流涎、过度兴奋、耳朵和皮肤抽动[@msd]
+  - 高热（肌肉活动产热）[@msd]
+dx:
+  - 接触史和典型症状[@msd]
+tx:
+  - 控制震颤和抽搐（具体药物与剂量按处方集）[@msd]
+  - 病情稳定后用温和的洗洁精和温水洗澡，去除皮肤上的药物，注意防止受凉[@msd]
+  - 静脉输液，管理体温[@msd]
+prognosis: 及时治疗多数在 24–72 小时内恢复。[@msd]
+tips:
+  - 开驱虫药时明确告诉主人：犬用产品绝对不能用在猫身上[@aspca]
+diff: 犬对拟除虫菊酯的耐受性远高于猫。[@aspca]
+sources: [ aspca, msd ]
+review: { status: pending, by: null, date: null }

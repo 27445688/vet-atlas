@@ -1,0 +1,30 @@
+id: vwd
+name: 血管性血友病
+en: von Willebrand disease
+system: lymphatic
+species: [ dog ]
+urgency: urgent
+order: 1950
+aliases: [ vWD, 血友病, 凝血障碍, 出血不止 ]
+structures: [ spleen ]
+figure: { structures: [ spleen ] }
+summary: 犬最常见的遗传性出血性疾病。血管性血友病因子缺乏或功能异常，导致血小板黏附障碍，表现为黏膜出血，以及手术、外伤后出血不止。[@msd]
+risk: 杜宾犬（1 型最常见）、德国牧羊犬、苏格兰㹴、喜乐蒂牧羊犬等。[@msd]
+signs:
+  - 多数平时没有症状[@msd]
+  - 换牙、手术、外伤后出血时间延长[@msd]
+  - 鼻出血、牙龈出血、血尿、黑便[@msd]
+dx:
+  - 血小板计数和常规凝血（PT、APTT）通常正常[@msd]
+  - 口腔黏膜出血时间延长[@msd]
+  - 血浆 vWF 测定确诊；可做基因检测[@msd]
+tx:
+  - 出血时输注新鲜冰冻血浆或冷沉淀[@msd]
+  - 术前可使用去氨加压素（具体按处方集）[@msd]
+  - 避免使用影响血小板功能的药物[@msd]
+prognosis: 多数可以正常生活，但手术前要做好准备。[@msd]
+tips:
+  - 高危品种（如杜宾）绝育或其他手术前，先做口腔黏膜出血时间或 vWF 检测[@msd]
+diff: 猫罕见。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

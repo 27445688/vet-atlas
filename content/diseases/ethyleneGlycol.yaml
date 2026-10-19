@@ -1,0 +1,29 @@
+id: ethyleneGlycol
+name: 防冻液中毒
+en: Ethylene glycol toxicosis
+system: urinary
+species: [ dog, cat ]
+urgency: emergency
+order: 1900
+aliases: [ 乙二醇中毒, 汽车防冻液, 草酸钙结晶 ]
+structures: [ kidneys ]
+figure: { structures: [ kidneys ] }
+summary: 汽车防冻液中的乙二醇味甜，犬猫容易舔食。乙二醇在体内代谢为毒性产物，先引起类似醉酒的神经症状，随后在 1–3 天内导致严重的急性肾损伤，死亡率很高。[@aspca][@msd]
+risk: 车库、停车场的防冻液泄漏。[@aspca]
+signs:
+  - 摄入后 30 分钟到数小时：步态不稳、像喝醉、呕吐、多饮多尿[@msd]
+  - 随后一段时间看似好转[@msd]
+  - 猫约 12–24 小时、犬约 36–72 小时后出现少尿、无尿性肾衰[@msd]
+dx:
+  - 尽早做乙二醇快速检测（有时效性）[@msd]
+  - 尿中草酸钙结晶；渗透压间隙和阴离子间隙升高的代谢性酸中毒[@msd]
+tx:
+  - 解毒剂必须在摄入后数小时内使用才有效：猫约 3 小时、犬约 8 小时以内（具体药物与剂量按处方集）[@msd]
+  - 输液，纠正酸中毒[@msd]
+  - 已发生肾衰时需要透析[@msd]
+prognosis: 早期使用解毒剂者预后好；出现肾衰后预后很差。[@msd]
+tips:
+  - 怀疑接触防冻液时不要等症状出现，立刻就医[@aspca]
+diff: 猫的致死量比犬更低，治疗时间窗更短。[@msd]
+sources: [ aspca, msd ]
+review: { status: pending, by: null, date: null }

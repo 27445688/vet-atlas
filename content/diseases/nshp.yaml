@@ -1,0 +1,29 @@
+id: nshp
+name: 营养性继发性甲状旁腺功能亢进
+en: Nutritional secondary hyperparathyroidism
+system: skeletal
+species: [ cat, dog ]
+urgency: urgent
+order: 1990
+aliases: [ 幼猫缺钙, 骨质疏松, 全肉饮食, 病理性骨折, 软骨病 ]
+structures: [ femur, pelvis, thoracic ]
+figure: { structures: [ femur, pelvis ] }
+summary: 幼猫幼犬长期只吃肉（钙少磷多）的日粮，钙磷失衡导致甲状旁腺代偿性分泌增多，骨骼脱钙变薄，容易发生病理性骨折。[@wsava_nutrition][@msd]
+risk: 只喂肉、内脏或未经配方的自制饮食的幼年动物。[@wsava_nutrition]
+signs:
+  - 跛行、不愿走动、触碰时疼痛[@msd]
+  - 骨骼变形、病理性骨折[@msd]
+  - 严重时后肢瘫痪（脊柱压缩性骨折）、便秘[@msd]
+dx:
+  - 饮食史[@wsava_nutrition]
+  - X 线片：骨皮质变薄、骨密度低、折叠样骨折[@msd]
+tx:
+  - 改为营养均衡的商品粮，或由营养师配方的自制饮食[@wsava_nutrition]
+  - 严格限制活动、笼养防止骨折，镇痛[@msd]
+  - 不要急于手术固定，骨骼太薄[@msd]
+prognosis: 纠正饮食后骨骼在数周到数月内恢复；已有严重脊柱骨折者预后差。[@msd]
+tips:
+  - 问诊时一定问“平时吃什么”，自制饮食要请营养师配方[@wsava_nutrition]
+diff: 犬猫均可发生，幼猫更常见。[@msd]
+sources: [ wsava_nutrition, msd ]
+review: { status: pending, by: null, date: null }

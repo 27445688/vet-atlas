@@ -1,0 +1,28 @@
+id: onion
+name: 洋葱大蒜中毒
+en: Allium (onion, garlic) toxicosis
+system: lymphatic
+species: [ dog, cat ]
+urgency: urgent
+order: 1870
+aliases: [ 洋葱中毒, 大蒜中毒, 葱类中毒, 韭菜中毒, 海因茨小体 ]
+structures: [ spleen ]
+figure: { structures: [ spleen ] }
+summary: 葱属植物（洋葱、大蒜、韭菜、葱）中的有机硫化合物使红细胞发生氧化损伤、形成海因茨小体，导致溶血性贫血。熟的、干的、粉状的同样有毒；猫比犬更敏感。[@aspca][@msd]
+risk: 吃剩菜，或含洋葱粉、蒜粉的食物（汤料、婴儿辅食等）；一次大量或长期少量。[@aspca]
+signs:
+  - 摄入后 1–5 天出现乏力、黏膜苍白、呼吸急促[@msd]
+  - 尿色变深（血红蛋白尿）[@msd]
+  - 可有呕吐、腹泻[@msd]
+dx:
+  - 接触史[@msd]
+  - 血涂片见海因茨小体和偏心红细胞；再生性贫血[@msd]
+tx:
+  - 刚摄入时由兽医催吐并给予活性炭[@msd]
+  - 支持治疗，严重贫血时输血，必要时吸氧[@msd]
+prognosis: 多数预后良好，停止摄入后贫血逐渐恢复。[@msd]
+tips:
+  - 提醒主人：给宠物吃的“人类食物”里常藏着洋葱粉和蒜粉[@aspca]
+diff: 猫对氧化损伤更敏感，更小的量就可能中毒。[@aspca]
+sources: [ aspca, msd ]
+review: { status: pending, by: null, date: null }

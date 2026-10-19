@@ -1,0 +1,29 @@
+id: grapes
+name: 葡萄与葡萄干中毒
+en: Grape and raisin toxicosis
+system: urinary
+species: [ dog, cat ]
+urgency: emergency
+order: 1860
+aliases: [ 葡萄中毒, 葡萄干中毒 ]
+structures: [ kidneys ]
+figure: { structures: [ kidneys ] }
+summary: 犬摄入葡萄、葡萄干可引起急性肾损伤，个体敏感性差异很大，没有公认的安全剂量。毒性成分被认为与酒石酸有关。[@aspca][@msd]
+risk: 误食葡萄、葡萄干，或含葡萄干的面包、糕点。[@aspca]
+signs:
+  - 摄入后数小时内呕吐，呕吐物中可见葡萄[@msd]
+  - 厌食、腹痛、精神沉郁[@msd]
+  - 1–3 天内出现少尿或无尿[@msd]
+dx:
+  - 接触史[@aspca]
+  - 连续监测肾功能（至少 72 小时）和尿量[@msd]
+tx:
+  - 尽早由兽医催吐并给予活性炭[@msd]
+  - 静脉输液至少 48 小时，并监测肾功能[@msd]
+  - 出现无尿时可能需要透析[@msd]
+prognosis: 及时去污和输液者预后好；无尿性肾衰者预后差。[@msd]
+tips:
+  - 无论吃了多少都按可能中毒处理，不要等症状出现[@aspca]
+diff: 猫也有中毒报道，同样按风险处理。[@aspca]
+sources: [ aspca, msd ]
+review: { status: pending, by: null, date: null }

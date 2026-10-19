@@ -1,0 +1,29 @@
+id: snakebite
+name: 毒蛇咬伤
+en: Venomous snakebite
+system: cardiovascular
+species: [ dog, cat ]
+urgency: emergency
+order: 1930
+aliases: [ 蛇咬伤, 毒蛇, 蝮蛇, 竹叶青, 眼镜蛇, 银环蛇 ]
+structures: [ skin, heart ]
+figure: { structures: [ skin ] }
+summary: 我国常见的毒蛇按毒性大致分为血循毒（如竹叶青、蝮蛇、尖吻蝮）和神经毒（如银环蛇、眼镜蛇），可引起局部组织坏死、凝血障碍或肌肉麻痹。犬多被咬在面部和前肢。[@msd]
+risk: 在野外、山区、草丛中活动；夏秋季。[@msd]
+signs:
+  - 血循毒：咬伤处迅速肿胀、疼痛、出血、瘀斑[@msd]
+  - 全身出血、凝血时间延长、休克[@msd]
+  - 神经毒：局部症状轻，随后眼睑下垂、流涎、吞咽困难、进行性麻痹、呼吸衰竭[@msd]
+dx:
+  - 病史；请主人尽量拍下蛇的照片，但不要去抓蛇[@msd]
+  - 反复监测凝血功能、血小板和血常规[@msd]
+tx:
+  - 保持安静、限制活动，尽快就医；不要切开、吸吮、冰敷或绑扎伤口[@msd]
+  - 按蛇种使用抗蛇毒血清（具体按处方集）[@msd]
+  - 输液、镇痛、处理凝血障碍；神经毒需要呼吸支持[@msd]
+prognosis: 取决于蛇种、注毒量和就医时间；早期使用抗蛇毒血清者预后较好。[@msd]
+tips:
+  - 神经毒蛇咬伤早期症状轻，容易被低估，至少要住院观察[@msd]
+diff: 猫被咬较少，但同样危险。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

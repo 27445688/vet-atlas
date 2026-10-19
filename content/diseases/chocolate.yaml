@@ -1,0 +1,29 @@
+id: chocolate
+name: 巧克力中毒
+en: Chocolate (methylxanthine) toxicosis
+system: cardiovascular
+species: [ dog, cat ]
+urgency: emergency
+order: 1840
+aliases: [ 巧克力, 可可, 可可碱, 咖啡因中毒 ]
+structures: [ heart, stomach ]
+figure: { structures: [ heart ] }
+summary: 巧克力中的可可碱和咖啡因（甲基黄嘌呤类）兴奋心脏和中枢神经。犬代谢慢，较小剂量即可中毒；可可含量越高的巧克力（黑巧克力、烘焙巧克力、可可粉）越危险。[@aspca][@msd]
+risk: 犬误食；节日期间多发。[@aspca]
+signs:
+  - 呕吐、腹泻、多饮多尿[@msd]
+  - 兴奋不安、喘气、心动过速[@msd]
+  - 严重时心律失常、肌肉震颤、抽搐、高热[@msd]
+dx:
+  - 接触史，估算摄入的种类和量[@aspca]
+  - 心电图监测心律[@msd]
+tx:
+  - 摄入后不久且无症状时，由兽医催吐并给予活性炭[@msd]
+  - 输液，控制心律失常和抽搐（具体药物与剂量按处方集）[@msd]
+  - 勤排尿或导尿，减少膀胱内的可可碱被重吸收[@msd]
+prognosis: 及时处理多数预后良好；出现抽搐或严重心律失常时预后谨慎。[@msd]
+tips:
+  - 请主人拍下包装（种类、可可含量、重量），便于估算风险[@aspca]
+diff: 猫较少主动吃巧克力，但同样敏感。[@aspca]
+sources: [ aspca, msd ]
+review: { status: pending, by: null, date: null }

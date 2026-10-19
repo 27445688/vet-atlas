@@ -1,0 +1,30 @@
+id: hypothermia
+name: 低体温
+en: Hypothermia
+system: cardiovascular
+species: [ dog, cat ]
+urgency: urgent
+order: 2000
+aliases: [ 失温, 体温低, 麻醉后低体温 ]
+structures: [ heart ]
+figure: { structures: [ heart ] }
+summary: 体温低于正常范围，常见于麻醉期间和麻醉后、新生幼崽、小体型动物、休克及寒冷潮湿环境。低体温会延缓麻醉苏醒，影响凝血和免疫，增加感染风险。[@msd]
+risk: 麻醉和手术（时间长、体腔开放）；新生幼崽；小型犬和猫；休克；湿冷环境。[@msd]
+signs:
+  - 寒战（严重时反而消失）[@msd]
+  - 精神沉郁、反应迟钝[@msd]
+  - 心动过缓、呼吸变慢[@msd]
+  - 麻醉后苏醒延迟[@msd]
+dx:
+  - 测量直肠体温，判断低体温程度[@msd]
+tx:
+  - 轻度：被动复温（毯子，隔离冰冷的台面）[@msd]
+  - 中重度：主动复温（暖风毯、加温输液），复温不宜过快[@msd]
+  - 新生幼崽体温很低时不要喂奶[@msd]
+prognosis: 及时复温多数恢复良好。[@msd]
+tips:
+  - 麻醉期间定期监测并记录体温，从诱导开始就做好保温[@msd]
+  - 不要用热水袋直接接触皮肤，容易烫伤[@msd]
+diff: 猫和小型犬体表面积相对大，更容易发生。[@msd]
+sources: [ msd ]
+review: { status: pending, by: null, date: null }

@@ -1,0 +1,31 @@
+id: biteWounds
+name: 咬伤
+en: Bite wounds
+system: integument
+species: [ dog, cat ]
+urgency: emergency
+order: 1940
+aliases: [ 被狗咬, 大狗咬小狗, 打架, 撕裂伤 ]
+structures: [ skin, ribs ]
+figure: { structures: [ skin ] }
+summary: 动物之间的咬伤，尤其是大型犬咬小型犬或猫，常有“冰山效应”：皮肤上只有几个小孔，下面却有广泛的肌肉撕裂，甚至胸腔或腹腔穿透伤。[@msd]
+risk: 体型悬殊的动物打斗；遛狗不牵绳。[@msd]
+signs:
+  - 皮肤穿刺伤或撕裂伤，周围肿胀、皮下气肿[@msd]
+  - 呼吸困难（胸部穿透、气胸）[@msd]
+  - 休克[@msd]
+dx:
+  - 先评估呼吸和循环[@msd]
+  - 剃毛，全面检查所有伤口[@msd]
+  - 胸腹部影像检查：气胸、肋骨骨折、腹腔穿透[@msd]
+tx:
+  - 稳定全身状况、镇痛[@msd]
+  - 剃毛、冲洗、清创，必要时手术探查[@msd]
+  - 按需使用抗菌药（具体药物与剂量按处方集）[@msd]
+prognosis: 取决于损伤深度；胸腹部穿透伤需要积极处理。[@msd]
+tips:
+  - 胸部和腹部的咬伤，即使外面只有小洞，也要考虑手术探查[@msd]
+  - 确认被咬和咬人动物的狂犬病免疫情况，见 [[rabies]][@prc_adl]
+diff: 猫打架伤多形成脓肿，见 [[catBiteAbscess]]。[@msd]
+sources: [ msd, prc_adl ]
+review: { status: pending, by: null, date: null }

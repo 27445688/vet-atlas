@@ -1,0 +1,29 @@
+id: nsaidTox
+name: 人用止痛药中毒
+en: Human NSAID toxicosis
+system: urinary
+species: [ dog, cat ]
+urgency: emergency
+order: 1890
+aliases: [ 布洛芬中毒, 萘普生中毒, 阿司匹林中毒, 止痛药中毒, 消炎药中毒 ]
+structures: [ kidneys, stomach ]
+figure: { structures: [ kidneys, stomach ] }
+summary: 犬猫误食或被主人喂了人用非甾体抗炎药（布洛芬、萘普生、阿司匹林等）后，可引起胃肠道溃疡和急性肾损伤，大剂量时出现神经症状。犬猫的耐受量都远低于人。[@aspca][@msd]
+risk: 主人自行给宠物吃止痛药或退烧药；药品放在宠物够得到的地方。[@aspca]
+signs:
+  - 呕吐（可带血）、黑便、腹痛[@msd]
+  - 多饮多尿或少尿（肾损伤）[@msd]
+  - 大剂量时共济失调、抽搐、昏迷[@msd]
+dx:
+  - 接触史，估算剂量[@aspca]
+  - 监测肾功能和电解质[@msd]
+tx:
+  - 尽早由兽医催吐并给予活性炭[@msd]
+  - 胃黏膜保护，并输液保护肾脏（具体药物与剂量按处方集）[@msd]
+  - 严重者可能需要血液净化[@msd]
+prognosis: 及时处理多数预后良好；发生肾衰或胃穿孔时预后谨慎。[@msd]
+tips:
+  - 反复告诉主人：不要给宠物吃任何人用止痛药或退烧药，另见 [[paracetamol]][@aspca]
+diff: 猫对此类药物更敏感。[@aspca]
+sources: [ aspca, msd ]
+review: { status: pending, by: null, date: null }
