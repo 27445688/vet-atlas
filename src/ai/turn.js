@@ -4,22 +4,16 @@ import { icon, esc, entryHref } from '../util.js';
 import { kb } from '../kb.js';
 import { renderAnswer } from './render.js';
 import { hasDose } from '../kb/dose.js';
+import { trimHistory } from './history.js';
 
 // The server's `done` event may say why an answer ended early; the answer itself still counts as finished.
 export const TRUNCATED = { length: '回答到达长度上限被截断，可以追问“继续”。', content_filter: '部分内容被服务商过滤。' };
 
-// API messages: finished questions and answers, oldest first, then the new question. Only what the
-// server reads is sent — its last 12 messages, older answers cut to 4,000 characters — so a long
-// conversation stays far under the server's 256 KB request limit.
-const HISTORY = 12, ANSWER = 4000;
-export function toMessages(turns) {
-  const all = turns.flatMap((t) => (t.answer.trim()
-    ? [{ role: 'user', content: t.q }, { role: 'assistant', content: t.answer.length > ANSWER ? t.answer.slice(0, ANSWER) + '…' : t.answer }]
-    : [{ role: 'user', content: t.q }]));
-  const kept = all.slice(-HISTORY);
-  while (kept[0]?.role === 'assistant') kept.shift();
-  return kept;
-}
+// API messages: only what the server reads (history.js) — every question of the case (later ones up
+// to a limit) and the last two answers — so a long conversation stays far under the request limit.
+export const toMessages = (turns) => trimHistory(turns.flatMap((t) => (t.answer.trim()
+  ? [{ role: 'user', content: t.q }, { role: 'assistant', content: t.answer }]
+  : [{ role: 'user', content: t.q }])));
 
 // The conversation kept in sessionStorage, or null when it isn't one (an older format, an edited
 // value): a bad value must not break 病例助手 for the rest of the tab's life.

@@ -237,3 +237,15 @@ test('知识库（D1）出错时照常回答，只是没有参考条目', async 
   } finally { console.error = orig; }
   assert.ok(errors.some((e) => e.includes('ai_retrieve')), errors.join('\n'));
 });
+
+test('追问时模型收到病例卡：第一问一直在最前面，最近两轮回答也在', async () => {
+  let sent;
+  const fetchImpl = async (u, i) => { sent = JSON.parse(i.body); return new Response('data: {"choices":[{"delta":{"content":"好"}}]}\n\ndata: [DONE]\n\n'); };
+  const msgs = [{ role: 'user', content: '3岁公猫，耳廓发红' }, { role: 'assistant', content: 'A1' }, { role: 'user', content: '两周了' }, { role: 'assistant', content: 'A2' }, { role: 'user', content: '有黑色分泌物' }, { role: 'assistant', content: 'A3' }, { role: 'user', content: '那要做什么检查' }];
+  await (await handleAi(post({ messages: msgs }), { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl })).text();
+  const hist = sent.messages.slice(1);
+  assert.ok(hist[0].content.startsWith('【病例卡】\n病例描述：3岁公猫，耳廓发红'), hist[0].content);
+  const text = hist.map((m) => m.content).join('\n');
+  assert.ok(text.includes('A2') && text.includes('A3') && !text.includes('A1'), text);
+  assert.ok(hist.at(-1).content.includes('【本站资料】') && hist.at(-1).content.endsWith('那要做什么检查'));
+});

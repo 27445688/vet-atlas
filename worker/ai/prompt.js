@@ -1,4 +1,6 @@
 // The fixed instructions for the clinical assistant, and how retrieved entries join the conversation.
+import { buildHistory } from '../../src/ai/history.js';
+
 export const SYSTEM_PROMPT = `你是“宠医图谱”的临床助手，面向在犬猫小动物医院实习的兽医学生和新手兽医。只回答犬猫临床相关的问题；与此无关的问题，礼貌说明你只能回答犬猫临床问题。
 
 每个问题前会附上【本站资料】：从本站知识库检索到的条目，每条以 [[条目id]] 开头。回答规则：
@@ -17,15 +19,14 @@ export const SYSTEM_PROMPT = `你是“宠医图谱”的临床助手，面向�
 7. 用简体中文，简洁、具体。格式只用：### 小标题、- 列表、**加粗**、[[条目id]]；不要用表格、代码块或其他 Markdown。
 8. 页面已经提示“仅供学习参考，不能代替执业兽医诊断”，不需要在每次回答里重复。`;
 
-const MAX_HISTORY = 12;
-
-// history: [{ role: 'user' | 'assistant', content }], ending with the new question.
-export function buildMessages(history, refs) {
-  const recent = history.slice(-MAX_HISTORY).map((m) => ({ role: m.role, content: m.content }));
-  const lastUser = recent.findLastIndex((m) => m.role === 'user');
-  if (lastUser >= 0) {
-    const docs = refs.length ? refs.map((r) => r.context).join('\n\n') : '（没有检索到相关条目）';
-    recent[lastUser] = { role: 'user', content: `【本站资料】\n${docs}\n\n【问题】\n${recent[lastUser].content}` };
-  }
-  return [{ role: 'system', content: SYSTEM_PROMPT }, ...recent];
+// trimmed: trimHistory() output, ending with the new question; images: the case's photos (data URLs).
+// The case card leads (history.js); the site's knowledge goes with the new question.
+export function buildMessages(trimmed, refs, images = []) {
+  const ms = buildHistory(trimmed, images);
+  const docs = refs.length ? refs.map((r) => r.context).join('\n\n') : '（没有检索到相关条目）';
+  const wrap = (text) => `【本站资料】\n${docs}\n\n【问题】\n${text}`;
+  const last = ms.at(-1);
+  if (typeof last.content === 'string') last.content = wrap(last.content);
+  else { const t = last.content.find((p) => p.type === 'text'); t.text = wrap(t.text); }
+  return [{ role: 'system', content: SYSTEM_PROMPT }, ...ms];
 }

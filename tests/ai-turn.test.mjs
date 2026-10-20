@@ -40,16 +40,19 @@ test('病例助手：流式回答分成已写完的行和正在写的一行', ()
   assert.deepEqual(splitLive('a\n'), ['a\n', '']);
 });
 
-test('病例助手：发给服务器的历史只带最近 12 条，过长的旧回答截短（服务器有请求体上限）', () => {
-  const turns = Array.from({ length: 20 }, (_, i) => ({ q: `问${i}`, answer: i === 15 ? '长'.repeat(9000) : `答${i}`, status: 'done' }));
+test('病例助手：长对话发给服务器的只有病例卡需要的内容：所有提问（补充按上限截）+ 最近两轮回答，请求体 < 200 KB', () => {
+  const turns = Array.from({ length: 30 }, (_, i) => ({ q: `问${i}` + '述'.repeat(1990), answer: `答${i}` + '长'.repeat(9000), status: 'done' }));
   turns.push({ q: '最新的问题', answer: '', status: 'streaming' });
   const m = toMessages(turns);
-  assert.ok(m.length <= 12, String(m.length));
-  assert.equal(m[0].role, 'user');
+  assert.equal(m[0].content, turns[0].q, '第一问永远在');
   assert.deepEqual(m.at(-1), { role: 'user', content: '最新的问题' });
-  assert.ok(m.every((x) => x.content.length <= 4001), '旧回答截短');
+  const answers = m.filter((x) => x.role === 'assistant');
+  assert.equal(answers.length, 2);
+  assert.ok(answers[0].content.startsWith('答28') && answers[1].content.startsWith('答29'));
+  assert.ok(answers.every((x) => x.content.length <= 4001), '旧回答截短');
   assert.ok(new TextEncoder().encode(JSON.stringify(m)).length < 200_000);
 });
+
 
 test('病例助手：会话存储里的内容格式不对时丢弃（页面照常打开），格式正确的照常恢复', () => {
   for (const v of [{ turns: 5 }, { turns: [{ q: 1, answer: '' }] }, { turns: [{ q: '问', answer: null }] }, { turns: [null] }, [], 'x', 7]) assert.equal(savedState(v), null, JSON.stringify(v));

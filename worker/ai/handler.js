@@ -1,14 +1,16 @@
 // /api/ai/config and /api/ai/chat. No passcode and no usage limits (owner's decision); only
 // per-request bounds so one request can't run away: a 256 KB body of at most 100 messages, 2,000
-// characters per question, the last 12 messages, a capped answer length (stream.js, models.js). Keys live only in env (DASHSCOPE_API_KEY,
+// characters per question, the case card and the last two answers (src/ai/history.js), a capped
+// answer length (stream.js, models.js). Keys live only in env (DASHSCOPE_API_KEY,
 // GEMINI_API_KEY, DEEPSEEK_API_KEY). SSE events: meta, thinking, delta, then done ({} or
 // { truncated: 'length' | 'content_filter' } when the answer was cut off) or error.
 import { availableModels, PROVIDERS, providerOf, upstreamId } from './models.js';
 import { retrieve } from './retrieve.js';
 import { buildMessages } from './prompt.js';
+import { trimHistory, retrievalText } from '../../src/ai/history.js';
 import { streamChat, AiError } from './stream.js';
 
-const MAX_CHARS = 2000, MAX_ANSWER = 4000, MAX_HISTORY = 12, MAX_MESSAGES = 100, MAX_BODY = 256 * 1024;
+const MAX_CHARS = 2000, MAX_MESSAGES = 100, MAX_BODY = 256 * 1024;
 const MESSAGES = {
   auth: 'AI 服务拒绝了访问：密钥无效或已过期，或这个模型需要开通付费。可以换一个模型试试。',
   busy: 'AI 服务暂时繁忙，请稍等片刻再试。',
@@ -58,19 +60,6 @@ async function readCapped(request, max) {
 // rather than rejected, so one long answer never blocks every later follow-up.
 const validMessages = (m) => Array.isArray(m) && m.length > 0 && m.at(-1)?.role === 'user'
   && m.every((x) => (x?.role === 'user' && typeof x.content === 'string' && x.content.trim()) || (x?.role === 'assistant' && typeof x.content === 'string'));
-function tidy(messages) {
-  const kept = messages.filter((m) => m.role === 'user' || m.content.trim())
-    .map((m) => (m.role === 'assistant' && m.content.length > MAX_ANSWER ? { ...m, content: m.content.slice(0, MAX_ANSWER) + '…' } : m))
-    .slice(-MAX_HISTORY);
-  while (kept[0]?.role === 'assistant') kept.shift(); // some OpenAI-compatible APIs want a user turn first
-  // A failed or stopped question leaves two user turns in a row; providers expect them to alternate.
-  return kept.reduce((out, m) => {
-    const prev = out.at(-1);
-    if (prev?.role === 'user' && m.role === 'user') out[out.length - 1] = { ...prev, content: `${prev.content}\n${m.content}` };
-    else out.push(m);
-    return out;
-  }, []);
-}
 
 // Local development without a key: a canned answer that exercises every part of the answer view.
 async function* mockAnswer(refs, delay) {
@@ -110,11 +99,11 @@ export async function handleAi(request, env, deps = {}) {
   if (!validMessages(body?.messages)) return json({ error: 'bad_request' }, 400);
   if (body.messages.some((m) => m.role === 'user' && m.content.length > MAX_CHARS)) return json({ error: 'too_long', message: `每条消息最多 ${MAX_CHARS} 字` }, 400);
 
-  const history = tidy(body.messages);
+  const history = trimHistory(body.messages);
   const model = models.find((m) => m.id === body.model)?.id ?? models[0].id;
   const provider = PROVIDERS[providerOf(model)];
-  // Follow-ups ("那需要做什么检查？") lean on the previous question for retrieval.
-  const query = history.filter((m) => m.role === 'user').slice(-2).map((m) => m.content).join('\n');
+  // Follow-ups ("那需要做什么检查？") are searched with the whole case's questions.
+  const query = retrievalText(history);
   // Without the knowledge base the model still answers; the page then marks the whole answer as the model's own.
   const refs = await retrieve(env.DB, query).catch((e) => { console.error('ai_retrieve', e?.message ?? 'unknown'); return []; });
 
