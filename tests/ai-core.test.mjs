@@ -7,6 +7,7 @@ import { makeD1 } from './helpers/d1.mjs';
 import { parseModels } from '../worker/ai/models.js';
 import { retrieve } from '../worker/ai/retrieve.js';
 import { SYSTEM_PROMPT, buildMessages } from '../worker/ai/prompt.js';
+import { trimHistory } from '../src/ai/history.js';
 
 const schema = await readFile('kb/schema.sql', 'utf8');
 const realDb = makeD1(toSQL(buildRows(await loadContent('content'), { dates: new Map(), version: 'v', builtAt: '2026-10-19T00:00:00Z' }), schema));
@@ -29,7 +30,7 @@ test('检索：只有标点时返回空列表', async () => {
   assert.deepEqual(await retrieve(realDb, '！！'), []);
 });
 
-test('提示词：规则、资料与问题拼在最后一条，历史只留最近 12 条', () => {
+test('提示词：规则、资料与问题拼在最后一条；长对话发病例卡和最近两轮回答', () => {
   assert.ok(SYSTEM_PROMPT.includes('不提供任何药物剂量') && SYSTEM_PROMPT.includes('【模型补充】'));
   const refs = [{ id: 'fic', context: '[[fic]] 特发性膀胱炎\n概述：x' }];
   const msgs = buildMessages([{ role: 'user', content: '公猫尿少怎么办' }], refs);
@@ -37,7 +38,9 @@ test('提示词：规则、资料与问题拼在最后一条，历史只留最�
   assert.ok(msgs.at(-1).content.includes('[[fic]] 特发性膀胱炎') && msgs.at(-1).content.includes('公猫尿少怎么办'));
   const long = Array.from({ length: 20 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `m${i}` }));
   long.push({ role: 'user', content: 'last' });
-  assert.equal(buildMessages(long, []).length, 13);
+  const built = buildMessages(trimHistory(long), []);
+  assert.equal(built.length, 6, '系统提示、病例卡、最近两轮问答、新问题');
+  assert.ok(built[1].content.startsWith('【病例卡】\n病例描述：m0'), built[1].content);
   assert.ok(buildMessages([{ role: 'user', content: 'x' }], []).at(-1).content.includes('没有检索到相关条目'));
 });
 
