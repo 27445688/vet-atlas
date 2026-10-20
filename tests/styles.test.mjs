@@ -130,3 +130,18 @@ test('3D 页判断“窄屏”（列表排在模型下方）用的宽度，与�
   const rules = await loadRules();
   assert.ok(rules.some((r) => r.media === `@media (max-width: ${m[1]}px)` && r.sels.some((x) => x.startsWith('.atlas'))), `样式表在 ${m[1]}px 切换 3D 页布局`);
 });
+
+test('照片托盘：缩略图换行排列，窄屏上不撑宽页面；删除按钮至少 32 px 可点', async () => {
+  const rules = await loadRules();
+  const tray = rules.find((r) => !r.media && r.sels.includes('.ask-photos'));
+  assert.ok(tray, '缺少 .ask-photos');
+  assert.ok(decl(tray.body, 'flex-wrap') === 'wrap' || /minmax\(0/.test(decl(tray.body, 'grid-template-columns') ?? ''), tray.body);
+  const del = rules.find((r) => !r.media && r.sels.includes('.ask-photo button'));
+  assert.ok(del, '缺少 .ask-photo button');
+  for (const p of ['width', 'height']) assert.ok(parseFloat(decl(del.body, p)) >= 32, `${p}: ${decl(del.body, p)}`);
+});
+
+test('剂量标记与用药提示有样式', async () => {
+  const rules = await loadRules();
+  for (const sel of ['.ai-dose-mark', '.ask-dosenote']) assert.ok(rules.some((r) => r.sels.includes(sel)), sel);
+});

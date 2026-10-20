@@ -33,10 +33,11 @@ export function aiConfig() {
 
 // onEvent(event, data) for meta / thinking / delta / done / error. Rejects with ApiError(status)
 // when the request itself fails (status 0 = network), and with an AbortError when aborted.
-export async function ask({ messages, model, think, signal }, onEvent) {
+// images: the case's photos (data URLs), sent on every turn; omitted when there are none.
+export async function ask({ messages, model, think, signal, images = [] }, onEvent) {
   let res;
   try {
-    res = await fetch('/api/ai/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages, model, think }), signal });
+    res = await fetch('/api/ai/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages, model, think, ...(images.length ? { images } : {}) }), signal });
   } catch (e) {
     if (e?.name === 'AbortError') throw e;
     throw new ApiError(0, '网络连接失败');
