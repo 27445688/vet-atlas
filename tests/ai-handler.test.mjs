@@ -344,12 +344,12 @@ test('鼓励的话：用最快的通义千问，关闭思考、限制长度；�
   const sent = [];
   const reply = (content) => async (u, i) => { sent.push({ url: u, body: JSON.parse(i.body) }); return new Response(`data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\ndata: [DONE]\n\n`); };
   const env = { DB: db, DASHSCOPE_API_KEY: SECRET };
-  const r = await handleAi(cheerReq(), env, { fetchImpl: reply('{"text": "“你认真生活的样子很动人。”", "quote": "Q1"}'), random: () => 0.01 });
+  const r = await handleAi(cheerReq(), env, { fetchImpl: reply('{"text": "“你认真生活的样子很动人。”", "quote": "凡是过去，皆为序章。", "author": "莎士比亚", "book": "暴风雨"}'), random: () => 0.01 });
   assert.equal(r.status, 200);
   const j = await r.json();
   assert.equal(j.text, '你认真生活的样子很动人。');
-  assert.match(j.extra, /^“.+”——.*《.+》/);
-  await (await handleAi(cheerReq(), env, { fetchImpl: reply('{"text": "你很好。", "review": "写尽了苦难，也写尽了活下去的力量。"}'), random: () => 0.97 })).json();
+  assert.equal(j.extra, '“凡是过去，皆为序章。”——莎士比亚《暴风雨》');
+  await (await handleAi(cheerReq(), env, { fetchImpl: reply('{"text": "你很好。", "review": "写尽了苦难，也写尽了活下去的力量。", "author": "余华", "book": "活着"}'), random: () => 0.97 })).json();
   const [a, b] = sent;
   assert.match(a.url, /dashscope/);
   assert.equal(a.body.model, 'qwen3.8-flash');

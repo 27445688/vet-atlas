@@ -5,44 +5,52 @@ import { QUOTES, formatQuote } from '../src/quotes.js';
 
 const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
 const user = (plan) => plan.messages.find((m) => m.role === 'user').content;
+const library = QUOTES.map(formatQuote);
 
-test('提示词（名句）：给 8 句名句库里的候选，只让模型选编号；写作要求具体、不用套话；不出现名字', () => {
-  const plan = planCheer(seq(0.1, 0.4, 0.2, 0.7, 0.3, 0.9, 0.5, 0.15, 0.85, 0.6, 0.35, 0.05));
+test('提示词（经典语句）：由模型写出原句、作者和书名；只写非常确定的，不确定就改写书评；列出常见的伪名言', () => {
+  const plan = planCheer(seq(0.1, 0.4, 0.2, 0.3));
   assert.equal(plan.mode, 'quote');
-  assert.equal(plan.candidates.length, 8);
-  assert.ok(plan.candidates.every((c) => QUOTES.includes(c)));
   const u = user(plan);
-  for (const [i, c] of plan.candidates.entries()) assert.ok(u.includes(`Q${i + 1}：${c.text}`), `Q${i + 1}`);
-  for (const t of ['只填它的编号', '不要自己写名言', '加油', '用画面说话', '50 到 90 个字', '"quote"']) assert.ok(u.includes(t), t);
+  for (const t of ['"quote"', '"book"', '"author"', '非常确定', '不要改写', '六便士', '用画面说话', '50 到 90 个字', '加油', '不要编造发生过的具体事情']) assert.ok(u.includes(t), t);
   assert.ok(!JSON.stringify(plan.messages).includes('高艳茹'));
 });
 
-test('提示词（书评）：给一本真实的书，只写感受，不复述情节、不编原句', () => {
+test('提示词（书评）：由模型挑一本真实的书写书评，只写感受，不复述情节、不引用', () => {
   const plan = planCheer(seq(0.1, 0.4, 0.9, 0.3));
   assert.equal(plan.mode, 'review');
   const u = user(plan);
-  assert.ok(u.includes(`《${plan.book.title}》`) && u.includes(plan.book.author));
-  for (const t of ['不复述情节', '不引用', '"review"']) assert.ok(u.includes(t), t);
+  for (const t of ['"review"', '"book"', '真实存在', '不复述情节', '不引用']) assert.ok(u.includes(t), t);
 });
 
-test('解析：名句只按编号从名句库取原文和出处；编号不对或不是 JSON 时换成候选里的一句', () => {
-  const plan = planCheer(seq(0.1, 0.4, 0.2, 0.7, 0.3, 0.9, 0.5, 0.15, 0.85, 0.6, 0.35, 0.05));
-  const ok = parseCheer('{"text": "“你把小事做好的样子很好看。”", "quote": "Q3"}', plan);
-  assert.deepEqual(ok, { text: '你把小事做好的样子很好看。', extra: formatQuote(plan.candidates[2]) });
-  const bad = parseCheer('{"text": "你很好。", "quote": "Q99"}', plan, () => 0.5);
-  assert.ok(plan.candidates.map(formatQuote).includes(bad.extra));
-  const loose = parseCheer('你认真生活的样子很动人。\n\n“某句编的名言”——某人', plan, () => 0);
-  assert.equal(loose.text, '你认真生活的样子很动人。');
-  assert.equal(loose.extra, formatQuote(plan.candidates[0]));
-  assert.throws(() => parseCheer('{"text": "", "quote": "Q1"}', plan), /empty/);
+test('解析经典语句：排成“原句”——作者《书名》；多余的引号和书名号去掉', () => {
+  const plan = planCheer(seq(0.1, 0.4, 0.2, 0.3));
+  const r = parseCheer('{"text": "“你把小事做好的样子很好看。”", "quote": "“一个人可以被毁灭，但不能被打败。”", "author": "海明威", "book": "《老人与海》"}', plan);
+  assert.deepEqual(r, { text: '你把小事做好的样子很好看。', extra: '“一个人可以被毁灭，但不能被打败。”——海明威《老人与海》' });
+  assert.equal(parseCheer('{"text": "你很好。", "quote": "天行健，君子以自强不息。", "book": "周易·乾·象传"}', plan).extra, '“天行健，君子以自强不息。”——《周易·乾·象传》');
 });
 
-test('解析：书评带上书名；书评里出现引号（像在引用原句）就不用，改用名句库的一句', () => {
+test('解析经典语句：常见伪名言、缺书名或太长太短时不用，改用核对过的一句', () => {
+  const plan = planCheer(seq(0.1, 0.4, 0.2, 0.3));
+  for (const bad of [
+    '{"text": "你很好。", "quote": "满地都是六便士，他却抬头看见了月亮。", "author": "毛姆", "book": "月亮与六便士"}',
+    '{"text": "你很好。", "quote": "我用尽了全力，过着平凡的一生。", "author": "毛姆", "book": "月亮与六便士"}',
+    '{"text": "你很好。", "quote": "好。", "author": "某人", "book": "某书"}',
+    '{"text": "你很好。", "quote": "一句没有出处的话。"}',
+  ]) assert.ok(library.includes(parseCheer(bad, plan, () => 0.3).extra), bad);
+});
+
+test('解析书评：带上作者和书名；书评里出现引号（像在引用原句）或太短时不用', () => {
   const plan = planCheer(seq(0.1, 0.4, 0.9, 0.3));
-  const r = parseCheer('{"text": "你很好。", "review": "写尽了苦难，也写尽了活下去的力量。"}', plan);
-  assert.equal(r.extra, `书评 · ${plan.book.author}《${plan.book.title}》：写尽了苦难，也写尽了活下去的力量。`);
-  const quoting = parseCheer('{"text": "你很好。", "review": "书里说“人是为活着本身而活着”。"}', plan, () => 0.2);
-  assert.ok(QUOTES.map(formatQuote).includes(quoting.extra), quoting.extra);
-  const tooShort = parseCheer('{"text": "你很好。", "review": "好书"}', plan, () => 0.2);
-  assert.ok(QUOTES.map(formatQuote).includes(tooShort.extra));
+  const r = parseCheer('{"text": "你很好。", "review": "写尽了苦难，也写尽了活下去的力量。", "author": "余华", "book": "《活着》"}', plan);
+  assert.equal(r.extra, '书评 · 余华《活着》：写尽了苦难，也写尽了活下去的力量。');
+  assert.ok(library.includes(parseCheer('{"text": "你很好。", "review": "书里说“人是为活着本身而活着”。", "author": "余华", "book": "活着"}', plan, () => 0.2).extra));
+  assert.ok(library.includes(parseCheer('{"text": "你很好。", "review": "好书", "author": "余华", "book": "活着"}', plan, () => 0.2).extra));
+});
+
+test('解析：不是 JSON 时取第一段做鼓励，第二段用核对过的一句；没有鼓励的话就报错', () => {
+  const plan = planCheer(seq(0.1, 0.4, 0.2, 0.3));
+  const loose = parseCheer('你认真生活的样子很动人。\n\n“某句话”——某人', plan, () => 0);
+  assert.equal(loose.text, '你认真生活的样子很动人。');
+  assert.equal(loose.extra, library[0]);
+  assert.throws(() => parseCheer('{"text": "", "quote": "x"}', plan), /empty/);
 });
