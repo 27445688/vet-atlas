@@ -7,7 +7,7 @@ import { enhance, forgetReveals, reducedMotion } from './motion.js';
 import { renderView, isStaleChunk } from './render.js';
 import { transition } from './transition.js';
 import { looksLikeAsk } from './ai/intent.js';
-import { matchNote, noteHTML } from './search-notes.js';
+import { matchNote, noteHTML, fetchCheer, waitHTML } from './search-notes.js';
 
 const NAV = [['/anatomy', '3D 解剖'], ['/diseases', '疾病库'], ['/guides', '临床指引'], ['/data', '数据'], ['/reference', '临床速查'], ['/sources', '来源与方法'], ['/ask', '病例助手']];
 const ROUTES = {
@@ -239,7 +239,12 @@ function openSearch(initial = '') {
     if (note) {
       clearTimeout(timer); ++seq; shown = text; hits = []; sel = 0; pendingEnter = false;
       q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant');
-      res.innerHTML = noteHTML(note); res.scrollTop = 0;
+      res.scrollTop = 0;
+      if (note.kind !== 'cheer') { res.innerHTML = noteHTML(note); return; }
+      // A fresh paragraph from the AI each time; this note's own paragraph if the AI can't answer.
+      res.innerHTML = waitHTML();
+      const mine = seq;
+      fetchCheer().then((text) => { if (mine === seq) res.innerHTML = noteHTML({ kind: 'cheer', paragraphs: [text ?? note.paragraphs[0]] }); });
       return;
     }
     const mine = ++seq;

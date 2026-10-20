@@ -9,6 +9,7 @@ import { retrieve } from './retrieve.js';
 import { buildMessages } from './prompt.js';
 import { trimHistory, retrievalText } from '../../src/ai/history.js';
 import { streamChat, AiError } from './stream.js';
+import { writeCheer } from './cheer.js';
 
 const MAX_CHARS = 2000, MAX_MESSAGES = 100, MAX_TEXT = 256 * 1024;
 // Photos: base64 data URLs made by the page (src/ai/photo.js). 10 at the per-photo limit encode to
@@ -107,10 +108,26 @@ async function* mockAnswer(refs, delay, photos = 0) {
   yield { type: 'done' };
 }
 
+// POST /api/ai/cheer → { text }: one fresh paragraph of encouragement (cheer.js). Any failure is a
+// 502/503 and the page shows one of its own paragraphs instead.
+async function cheer(request, env, deps) {
+  if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  if (!originOk(request, env)) return json({ error: 'forbidden_origin' }, 403);
+  if (mock(env)) return json({ text: `本地模拟：你认真生活的样子，本身就很动人（第 ${1 + Math.floor((deps.random ?? Math.random)() * 99)} 句）。` });
+  if (!env.DASHSCOPE_API_KEY) return json({ error: 'not_configured' }, 503);
+  try {
+    return json({ text: await writeCheer(env, { fetchImpl: deps.fetchImpl ?? fetch, random: deps.random, signal: request.signal }) });
+  } catch (e) {
+    console.error('ai_cheer', e instanceof AiError ? e.code : e?.name ?? 'unknown', e?.status || '');
+    return json({ error: e instanceof AiError ? e.code : 'upstream' }, 502);
+  }
+}
+
 export async function handleAi(request, env, deps = {}) {
   const { pathname } = new URL(request.url);
   const models = availableModels(env);
   if (pathname === '/api/ai/config') return json({ enabled: models.length > 0, models, default: models[0]?.id ?? null });
+  if (pathname === '/api/ai/cheer') return cheer(request, env, deps);
   if (pathname !== '/api/ai/chat') return json({ error: 'not_found' }, 404);
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   if (!originOk(request, env)) return json({ error: 'forbidden_origin' }, 403);

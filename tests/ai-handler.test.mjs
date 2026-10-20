@@ -331,3 +331,40 @@ test('请求体是 JSON null 时返回 400，而不是服务器出错', async ()
   const r = await handleAi(new Request(`${ORIGIN}/api/ai/chat`, { method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN }, body: 'null' }), { DB: db, AI_MOCK: '1' });
   assert.equal(r.status, 400);
 });
+
+const cheerReq = (origin = ORIGIN) => new Request(`${ORIGIN}/api/ai/cheer`, { method: 'POST', headers: { 'content-type': 'application/json', ...(origin ? { origin } : {}) }, body: '{}' });
+
+test('鼓励的话：只接受本站页面；没有通义千问密钥时 503', async () => {
+  assert.equal((await handleAi(cheerReq('https://evil.example'), { DB: db, DASHSCOPE_API_KEY: SECRET })).status, 403);
+  assert.equal((await handleAi(cheerReq(), { DB: db, GEMINI_API_KEY: SECRET })).status, 503);
+  assert.equal((await handleAi(new Request(`${ORIGIN}/api/ai/cheer`), { DB: db, DASHSCOPE_API_KEY: SECRET })).status, 405);
+});
+
+test('鼓励的话：用最快的通义千问现写一段，关闭思考、限制长度；提示里不带她的名字，每次主题随机', async () => {
+  const sent = [];
+  const fetchImpl = async (u, i) => { sent.push({ url: u, body: JSON.parse(i.body) }); return new Response('data: {"choices":[{"delta":{"content":"“你认真生活的样子很动人。\\n\\n第二段不要。”"}}]}\n\ndata: [DONE]\n\n'); };
+  const env = { DB: db, DASHSCOPE_API_KEY: SECRET };
+  const r = await handleAi(cheerReq(), env, { fetchImpl, random: () => 0.01 });
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { text: '你认真生活的样子很动人。' }, '只留第一段，去掉引号');
+  await (await handleAi(cheerReq(), env, { fetchImpl, random: () => 0.97 })).json();
+  const [a, b] = sent;
+  assert.match(a.url, /dashscope/);
+  assert.equal(a.body.model, 'qwen3.8-flash');
+  assert.equal(a.body.enable_thinking, false);
+  assert.ok(a.body.max_tokens <= 300);
+  const prompt = JSON.stringify(a.body.messages);
+  assert.ok(!prompt.includes('高艳茹'), '不把名字发给服务商');
+  assert.notEqual(JSON.stringify(a.body.messages), JSON.stringify(b.body.messages), '主题随机');
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+});
+
+test('鼓励的话：服务商出错或没写出内容时返回 502（页面改用本地的话）', async () => {
+  const env = { DB: db, DASHSCOPE_API_KEY: SECRET };
+  const fail = async () => new Response('{"error":{"message":"busy"}}', { status: 429 });
+  assert.equal((await handleAi(cheerReq(), env, { fetchImpl: fail })).status, 502);
+  const empty = async () => new Response('data: [DONE]\n\n');
+  assert.equal((await handleAi(cheerReq(), env, { fetchImpl: empty })).status, 502);
+  const mock = await (await handleAi(cheerReq(), { DB: db, AI_MOCK: '1' })).json();
+  assert.ok(mock.text.length > 4, '本地模拟也有一段话');
+});

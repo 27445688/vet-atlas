@@ -11,7 +11,8 @@ export const LETTER = [
   '最后，我想说的是，我爱你，这份爱，不仅仅是甜言蜜语，更是我想去用实际行动去做的努力。',
 ];
 
-// “高艳茹”: three of these, picked at random on every search.
+// “高艳茹”: a paragraph Qwen writes fresh on every search (POST /api/ai/cheer, worker/ai/cheer.js).
+// One of these is shown while it is being written and stays if the AI can't answer.
 export const CHEERS = [
   '你认真生活的样子，本身就很动人。那些别人看不见的坚持，时间都会替你记得。',
   '累了就停一停，没关系。你已经做得比自己以为的好太多了。',
@@ -33,13 +34,22 @@ const key = (text) => String(text ?? '').replace(/[\s，。！？!?、,.~～…�
 export function matchNote(text, rng = Math.random) {
   const k = key(text);
   if (k === '我喜欢你') return { kind: 'letter', paragraphs: LETTER };
-  if (k === '高艳茹') {
-    const pool = [...CHEERS];
-    for (let i = 0; i < 3; i++) { const j = i + Math.floor(rng() * (pool.length - i)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    return { kind: 'cheer', paragraphs: pool.slice(0, 3) };
-  }
+  if (k === '高艳茹') return { kind: 'cheer', paragraphs: [CHEERS[Math.min(CHEERS.length - 1, Math.floor(rng() * CHEERS.length))]] };
   return null;
+}
+
+// The AI's paragraph, or null on any failure or after `timeout` ms (the page keeps its own paragraph).
+export async function fetchCheer({ fetchImpl = globalThis.fetch, timeout = 12000 } = {}) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const r = await fetchImpl('/api/ai/cheer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', signal: ctl.signal });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return typeof j?.text === 'string' && j.text.trim() ? j.text.trim() : null;
+  } catch { return null; } finally { clearTimeout(timer); }
 }
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const noteHTML = (note) => `<article class="sd-letter" data-kind="${note.kind}">${note.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</article>`;
+// While the AI writes: a quiet line in the same card, so the layout doesn't jump.
+export const waitHTML = () => '<article class="sd-letter" data-kind="cheer"><p class="sd-wait"><span class="spinner sm"></span>正在为你写一段话…</p></article>';

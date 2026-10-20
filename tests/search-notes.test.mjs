@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { matchNote, noteHTML, LETTER, CHEERS } from '../src/search-notes.js';
+import { matchNote, noteHTML, fetchCheer, waitHTML, LETTER, CHEERS } from '../src/search-notes.js';
 
 // The owner's text, paragraph by paragraph, exactly as given.
 const EXPECTED = [
@@ -25,23 +25,37 @@ test('只在整句匹配时出现：包含这几个字的其他搜索照常', ()
   for (const q of ['我喜欢你们', '喜欢', '猫我喜欢你', '高艳', '高艳茹们', '心脏', '']) assert.equal(matchNote(q), null, q);
 });
 
-test('搜索“高艳茹”：每次从鼓励与夸赞的话里随机挑 3 段，不重复，换一次就变', () => {
+test('搜索“高艳茹”：只显示一段；先给一段本地的话作为兜底，由页面换成 AI 现写的', () => {
   assert.ok(CHEERS.length >= 10);
-  const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
-  const a = matchNote('高艳茹', seq(0.01, 0.5, 0.99, 0.3, 0.7, 0.2));
-  const b = matchNote(' 高艳茹 ', seq(0.9, 0.05, 0.6, 0.4, 0.8, 0.1));
+  const a = matchNote('高艳茹', () => 0.01), b = matchNote(' 高艳茹 ', () => 0.95);
   for (const n of [a, b]) {
     assert.equal(n.kind, 'cheer');
-    assert.equal(n.paragraphs.length, 3);
-    assert.equal(new Set(n.paragraphs).size, 3);
-    assert.ok(n.paragraphs.every((p) => CHEERS.includes(p)));
+    assert.equal(n.paragraphs.length, 1);
+    assert.ok(CHEERS.includes(n.paragraphs[0]));
   }
-  assert.notDeepEqual(a.paragraphs, b.paragraphs);
+  assert.notEqual(a.paragraphs[0], b.paragraphs[0]);
 });
+
+test('fetchCheer：拿到 AI 现写的一段话；出错、空回答或超时时返回 null（页面显示兜底的话）', async () => {
+  const reply = (body, status = 200) => async (url, init) => { reply.last = { url, init }; return new Response(JSON.stringify(body), { status }); };
+  assert.equal(await fetchCheer({ fetchImpl: reply({ text: ' 你很好。 ' }) }), '你很好。');
+  assert.equal(reply.last.url, '/api/ai/cheer');
+  assert.equal(reply.last.init.method, 'POST');
+  assert.equal(await fetchCheer({ fetchImpl: reply({ error: 'upstream' }, 502) }), null);
+  assert.equal(await fetchCheer({ fetchImpl: reply({ text: '' }) }), null);
+  assert.equal(await fetchCheer({ fetchImpl: async () => { throw new TypeError('offline'); } }), null);
+  const slow = (url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))));
+  assert.equal(await fetchCheer({ fetchImpl: slow, timeout: 20 }), null);
+});
+
 
 test('卡片按段落输出，文字被转义', () => {
   const html = noteHTML({ kind: 'letter', paragraphs: ['第一段<b>', '第二段'] });
   assert.equal((html.match(/<p>/g) || []).length, 2);
   assert.ok(html.includes('第一段&lt;b&gt;') && !html.includes('<b>'));
   assert.match(noteHTML(matchNote('我喜欢你')), /class="sd-letter"/);
+});
+
+test('等待 AI 时显示一行“正在为你写一段话…”，用同一个卡片', () => {
+  assert.match(waitHTML(), /class="sd-letter"[\s\S]*正在为你写一段话/);
 });
