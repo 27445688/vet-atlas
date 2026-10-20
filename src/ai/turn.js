@@ -5,6 +5,7 @@ import { kb } from '../kb.js';
 import { renderAnswer } from './render.js';
 import { hasDose } from '../kb/dose.js';
 import { trimHistory } from './history.js';
+import { isPhoto, MAX_PHOTOS } from './photo.js';
 
 // The server's `done` event may say why an answer ended early; the answer itself still counts as finished.
 export const TRUNCATED = { length: '回答到达长度上限被截断，可以追问“继续”。', content_filter: '部分内容被服务商过滤。' };
@@ -18,9 +19,11 @@ export const toMessages = (turns) => trimHistory(turns.flatMap((t) => (t.answer.
 // The conversation kept in sessionStorage, or null when it isn't one (an older format, an edited
 // value): a bad value must not break 病例助手 for the rest of the tab's life.
 const isTurn = (t) => !!t && typeof t === 'object' && typeof t.q === 'string' && typeof t.answer === 'string';
+// Photos that aren't a list of up to 10 photo data URLs are dropped; the conversation is kept.
 export function savedState(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v) || !Array.isArray(v.turns) || !v.turns.every(isTurn)) return null;
-  return { ...v, turns: v.turns.map((t) => (Array.isArray(t.refs) ? t : { ...t, refs: [] })) };
+  const photos = Array.isArray(v.photos) && v.photos.length <= MAX_PHOTOS && v.photos.every(isPhoto) ? v.photos : [];
+  return { ...v, photos, turns: v.turns.map((t) => (Array.isArray(t.refs) ? t : { ...t, refs: [] })) };
 }
 
 // A question about cats opens structures on the cat model.

@@ -162,3 +162,15 @@ test('renderAnswer：含剂量的行带“剂量仅供参考”标记，化验�
   assert.equal(first.split('剂量仅供参考').length - 1, 1, '模型自己写的“（剂量仅供参考）”不重复');
   assert.ok(!second.includes('ai-dose-mark'), html);
 });
+
+test('模型选择框：有照片时不能看图的模型置灰并注明；visionDefault 选能看图的模型', async () => {
+  const { modelOptions, visionDefault } = await import('../src/ai/models.js');
+  const models = [{ id: 'q', label: 'Qwen', group: 'A', vision: false }, { id: 'g', label: 'Gemini', group: 'B', vision: true }];
+  const html = modelOptions(models, 'q', { needVision: true });
+  assert.match(html, /<option value="q"[^>]*\bdisabled\b[^>]*>Qwen（不能看图片）<\/option>/);
+  assert.match(html, /<option value="g">Gemini<\/option>/);
+  assert.doesNotMatch(modelOptions(models, 'q'), /disabled|不能看图片/);
+  assert.equal(visionDefault(models, 'q'), 'g');
+  assert.equal(visionDefault(models, 'g'), 'g');
+  assert.equal(visionDefault([{ id: 'q', vision: false }], 'q'), null);
+});

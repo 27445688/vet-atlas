@@ -58,7 +58,7 @@ test('病例助手：会话存储里的内容格式不对时丢弃（页面照�
   for (const v of [{ turns: 5 }, { turns: [{ q: 1, answer: '' }] }, { turns: [{ q: '问', answer: null }] }, { turns: [null] }, [], 'x', 7]) assert.equal(savedState(v), null, JSON.stringify(v));
   assert.equal(savedState(null), null);
   const ok = { turns: [{ q: '问', answer: '答', status: 'done', refs: [{ id: 'uo', name: '公猫尿道梗阻' }] }], model: 'm', think: true };
-  assert.deepEqual(savedState(ok), ok);
+  assert.deepEqual(savedState(ok), { ...ok, photos: [] });
   assert.deepEqual(savedState({ turns: [{ q: '问', answer: '答', refs: 'bad' }] }).turns[0].refs, [], '坏掉的参考列表换成空列表');
 });
 
@@ -66,4 +66,15 @@ test('doseNoteHTML：回答里有剂量才显示用药提示', () => {
   const note = doseNoteHTML({ answer: '- 抗菌药物：每日 bid 口服' });
   assert.ok(note.includes('回答中的药物剂量由 AI 给出，仅供参考。用药前请核对最新处方集和药品说明书，并结合动物的体重、年龄、肝肾功能和合并用药。'), note);
   assert.equal(doseNoteHTML({ answer: '体格检查' }), '');
+});
+
+test('病例助手：保存的照片格式不对时丢掉照片，对话照常恢复', () => {
+  const turns = [{ q: '问', answer: '答' }];
+  assert.deepEqual(savedState({ turns, photos: ['data:image/jpeg;base64,/9j/AAAA'] }).photos, ['data:image/jpeg;base64,/9j/AAAA']);
+  for (const photos of ['x', [1], ['javascript:alert(1)'], Array.from({ length: 11 }, () => 'data:image/jpeg;base64,AA')]) {
+    const s = savedState({ turns, photos });
+    assert.deepEqual(s.photos, [], JSON.stringify(photos).slice(0, 40));
+    assert.equal(s.turns.length, 1);
+  }
+  assert.deepEqual(savedState({ turns }).photos, []);
 });
