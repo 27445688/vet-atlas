@@ -31,7 +31,7 @@ test('检索：只有标点时返回空列表', async () => {
 });
 
 test('提示词：规则、资料与问题拼在最后一条；长对话发病例卡和最近两轮回答', () => {
-  assert.ok(SYSTEM_PROMPT.includes('不提供任何药物剂量') && SYSTEM_PROMPT.includes('【模型补充】'));
+  assert.ok(SYSTEM_PROMPT.includes('【模型补充】'));
   const refs = [{ id: 'fic', context: '[[fic]] 特发性膀胱炎\n概述：x' }];
   const msgs = buildMessages([{ role: 'user', content: '公猫尿少怎么办' }], refs);
   assert.equal(msgs[0].role, 'system');
@@ -89,4 +89,19 @@ test('检索：英文缩写和英文名只按整词加分；症状词不再算�
   assert.ok((await ids('gdv ckd')).slice(0, 2).includes('gdv'));
   const itch = await ids('猫皮肤过敏，一直挠脖子');
   assert.notEqual(itch[0], 'anaphylaxis', itch.join());
+});
+
+test('系统提示：可以给剂量但必须注明仅供参考；猫要单独注明；剂量不附 [[id]]', () => {
+  assert.ok(SYSTEM_PROMPT.includes('（剂量仅供参考）'), '剂量句末注明');
+  assert.ok(!SYSTEM_PROMPT.includes('不提供任何药物剂量'));
+  assert.match(SYSTEM_PROMPT, /猫[^。]*(禁用|不同)/);
+  assert.match(SYSTEM_PROMPT, /剂量[^。]*不(要)?写 \[\[条目id\]\]/);
+});
+
+test('系统提示：有照片时先写“照片所见”，不能只凭照片确诊；照片看不清就说明并建议重拍', () => {
+  for (const t of ['### 照片所见', '不能只凭照片确诊', '重拍']) assert.ok(SYSTEM_PROMPT.includes(t), t);
+});
+
+test('系统提示：追问时写“根据补充信息更新”，不重复完整结构；像是新病例时提示点“新对话”', () => {
+  for (const t of ['### 根据补充信息更新', '不要重复', '新对话']) assert.ok(SYSTEM_PROMPT.includes(t), t);
 });

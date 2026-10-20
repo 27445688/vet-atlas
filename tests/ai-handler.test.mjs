@@ -249,3 +249,10 @@ test('追问时模型收到病例卡：第一问一直在最前面，最近两�
   assert.ok(text.includes('A2') && text.includes('A3') && !text.includes('A1'), text);
   assert.ok(hist.at(-1).content.includes('【本站资料】') && hist.at(-1).content.endsWith('那要做什么检查'));
 });
+
+test('模拟回答（本地开发）里有一行剂量，用来检查页面上的剂量标记', async () => {
+  const { doseIn } = await import('../src/kb/dose.js');
+  const evs = events(await (await handleAi(post(ask('猫耳朵红')), { DB: db, AI_MOCK: '1', AI_MOCK_DELAY: '0' })).text());
+  const text = evs.filter((e) => e.event === 'delta').map((e) => e.data.t).join('');
+  assert.ok(doseIn(text), text);
+});
