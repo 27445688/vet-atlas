@@ -241,10 +241,10 @@ function openSearch(initial = '') {
       q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant');
       res.scrollTop = 0;
       if (note.kind !== 'cheer') { res.innerHTML = noteHTML(note); return; }
-      // A fresh paragraph from the AI each time; this note's own paragraph if the AI can't answer.
+      // Two fresh paragraphs from the AI each time; this note's own two if the AI can't answer.
       res.innerHTML = waitHTML();
       const mine = seq;
-      fetchCheer().then((text) => { if (mine === seq) res.innerHTML = noteHTML({ kind: 'cheer', paragraphs: [text ?? note.paragraphs[0]] }); });
+      fetchCheer().then((r) => { if (mine === seq) res.innerHTML = noteHTML({ kind: 'cheer', paragraphs: r ? [r.text, r.extra ?? note.paragraphs[1]] : note.paragraphs }); });
       return;
     }
     const mine = ++seq;

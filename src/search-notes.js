@@ -1,6 +1,8 @@
 // Two notes the site owner placed in site search (main.js): typing exactly one of these phrases shows
 // the note instead of search results. Spaces and punctuation around the words don't matter.
 
+import { QUOTES, formatQuote } from './quotes.js';
+
 // “我喜欢你”: the owner's letter, word for word, one string per paragraph.
 export const LETTER = [
   '“其实，怎么说呢？我不清楚你现在是怎么想的，但是最近挺困扰我的，并且对于我们其实我心里确实挺遗憾的。我不知道你现在是否还愿意相信我，所以我其实很想得到一个答案吧，一个能让我坚持下去的答案。',
@@ -11,8 +13,9 @@ export const LETTER = [
   '最后，我想说的是，我爱你，这份爱，不仅仅是甜言蜜语，更是我想去用实际行动去做的努力。',
 ];
 
-// “高艳茹”: a paragraph Qwen writes fresh on every search (POST /api/ai/cheer, worker/ai/cheer.js).
-// One of these is shown while it is being written and stays if the AI can't answer.
+// “高艳茹”: two paragraphs Qwen writes fresh on every search (POST /api/ai/cheer, worker/ai/cheer.js):
+// encouragement and praise, then a classic line or a short book review. If the AI can't answer, one
+// of these and a line from src/quotes.js are shown instead.
 export const CHEERS = [
   '你认真生活的样子，本身就很动人。那些别人看不见的坚持，时间都会替你记得。',
   '累了就停一停，没关系。你已经做得比自己以为的好太多了。',
@@ -34,18 +37,23 @@ const key = (text) => String(text ?? '').replace(/[\s，。！？!?、,.~～…�
 export function matchNote(text, rng = Math.random) {
   const k = key(text);
   if (k === '我喜欢你') return { kind: 'letter', paragraphs: LETTER };
-  if (k === '高艳茹') return { kind: 'cheer', paragraphs: [CHEERS[Math.min(CHEERS.length - 1, Math.floor(rng() * CHEERS.length))]] };
+  if (k === '高艳茹') {
+    const at = (list) => list[Math.min(list.length - 1, Math.floor(rng() * list.length))];
+    return { kind: 'cheer', paragraphs: [at(CHEERS), formatQuote(at(QUOTES))] };
+  }
   return null;
 }
 
-// The AI's paragraph, or null on any failure or after `timeout` ms (the page keeps its own paragraph).
+// The AI's { text, extra } (extra may be null), or null on any failure or after `timeout` ms (the page
+// keeps its own paragraphs).
 export async function fetchCheer({ fetchImpl = globalThis.fetch, timeout = 12000 } = {}) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeout);
   try {
     const r = await fetchImpl('/api/ai/cheer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', signal: ctl.signal });
     if (!r.ok) return null;
     const j = await r.json();
-    return typeof j?.text === 'string' && j.text.trim() ? j.text.trim() : null;
+    if (typeof j?.text !== 'string' || !j.text.trim()) return null;
+    return { text: j.text.trim(), extra: typeof j.extra === 'string' && j.extra.trim() ? j.extra.trim() : null };
   } catch { return null; } finally { clearTimeout(timer); }
 }
 

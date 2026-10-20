@@ -599,6 +599,7 @@ video.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: 
 .sd-note { padding: 8px 12px 10px 44px; font-size: 13px; color: var(--muted); }
 /* A note the owner placed in search (src/search-notes.js): plain paragraphs, fixed rhythm. */
 .sd-letter { padding: 18px 20px 8px; }
+.sd-letter[data-kind="cheer"] p + p { font-size: 14px; color: var(--ink-2); }
 .sd-letter .sd-wait { display: flex; align-items: center; gap: 10px; color: var(--muted); }
 .sd-letter p { margin: 0 0 14px; font-size: 15px; line-height: 1.9; color: var(--ink); text-align: justify; overflow-wrap: anywhere; }
 /* Touch screens have no Esc key: a close button beside the search box. */

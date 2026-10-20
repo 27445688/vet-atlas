@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { matchNote, noteHTML, fetchCheer, waitHTML, LETTER, CHEERS } from '../src/search-notes.js';
+import { QUOTES, formatQuote } from '../src/quotes.js';
 
 // The owner's text, paragraph by paragraph, exactly as given.
 const EXPECTED = [
@@ -25,28 +26,31 @@ test('只在整句匹配时出现：包含这几个字的其他搜索照常', ()
   for (const q of ['我喜欢你们', '喜欢', '猫我喜欢你', '高艳', '高艳茹们', '心脏', '']) assert.equal(matchNote(q), null, q);
 });
 
-test('搜索“高艳茹”：只显示一段；先给一段本地的话作为兜底，由页面换成 AI 现写的', () => {
-  assert.ok(CHEERS.length >= 10);
+test('搜索“高艳茹”：两段——本地的一段鼓励和名句库的一句作为兜底，由页面换成 AI 写的', () => {
   const a = matchNote('高艳茹', () => 0.01), b = matchNote(' 高艳茹 ', () => 0.95);
   for (const n of [a, b]) {
     assert.equal(n.kind, 'cheer');
-    assert.equal(n.paragraphs.length, 1);
+    assert.equal(n.paragraphs.length, 2);
     assert.ok(CHEERS.includes(n.paragraphs[0]));
+    assert.ok(QUOTES.map(formatQuote).includes(n.paragraphs[1]), n.paragraphs[1]);
   }
-  assert.notEqual(a.paragraphs[0], b.paragraphs[0]);
+  assert.notDeepEqual(a.paragraphs, b.paragraphs);
 });
 
-test('fetchCheer：拿到 AI 现写的一段话；出错、空回答或超时时返回 null（页面显示兜底的话）', async () => {
+
+test('fetchCheer：拿到 AI 写的两段；出错、空回答或超时时返回 null（页面显示兜底的两段）', async () => {
   const reply = (body, status = 200) => async (url, init) => { reply.last = { url, init }; return new Response(JSON.stringify(body), { status }); };
-  assert.equal(await fetchCheer({ fetchImpl: reply({ text: ' 你很好。 ' }) }), '你很好。');
+  assert.deepEqual(await fetchCheer({ fetchImpl: reply({ text: ' 你很好。 ', extra: '“凡是过去，皆为序章。”——莎士比亚《暴风雨》' }) }), { text: '你很好。', extra: '“凡是过去，皆为序章。”——莎士比亚《暴风雨》' });
   assert.equal(reply.last.url, '/api/ai/cheer');
   assert.equal(reply.last.init.method, 'POST');
+  assert.deepEqual(await fetchCheer({ fetchImpl: reply({ text: '你很好。' }) }), { text: '你很好。', extra: null });
   assert.equal(await fetchCheer({ fetchImpl: reply({ error: 'upstream' }, 502) }), null);
   assert.equal(await fetchCheer({ fetchImpl: reply({ text: '' }) }), null);
   assert.equal(await fetchCheer({ fetchImpl: async () => { throw new TypeError('offline'); } }), null);
   const slow = (url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))));
   assert.equal(await fetchCheer({ fetchImpl: slow, timeout: 20 }), null);
 });
+
 
 
 test('卡片按段落输出，文字被转义', () => {

@@ -10,6 +10,7 @@ import { buildMessages } from './prompt.js';
 import { trimHistory, retrievalText } from '../../src/ai/history.js';
 import { streamChat, AiError } from './stream.js';
 import { writeCheer } from './cheer.js';
+import { QUOTES, formatQuote } from '../../src/quotes.js';
 
 const MAX_CHARS = 2000, MAX_MESSAGES = 100, MAX_TEXT = 256 * 1024;
 // Photos: base64 data URLs made by the page (src/ai/photo.js). 10 at the per-photo limit encode to
@@ -108,15 +109,16 @@ async function* mockAnswer(refs, delay, photos = 0) {
   yield { type: 'done' };
 }
 
-// POST /api/ai/cheer → { text }: one fresh paragraph of encouragement (cheer.js). Any failure is a
-// 502/503 and the page shows one of its own paragraphs instead.
+// POST /api/ai/cheer → { text, extra }: a fresh paragraph of encouragement and a classic line or a
+// short book review (cheer.js). Any failure is a 502/503 and the page shows its own two paragraphs.
 async function cheer(request, env, deps) {
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   if (!originOk(request, env)) return json({ error: 'forbidden_origin' }, 403);
-  if (mock(env)) return json({ text: `本地模拟：你认真生活的样子，本身就很动人（第 ${1 + Math.floor((deps.random ?? Math.random)() * 99)} 句）。` });
+  const random = deps.random ?? Math.random;
+  if (mock(env)) return json({ text: `本地模拟：你认真生活的样子，本身就很动人（第 ${1 + Math.floor(random() * 99)} 句）。`, extra: formatQuote(QUOTES[Math.floor(random() * QUOTES.length)]) });
   if (!env.DASHSCOPE_API_KEY) return json({ error: 'not_configured' }, 503);
   try {
-    return json({ text: await writeCheer(env, { fetchImpl: deps.fetchImpl ?? fetch, random: deps.random, signal: request.signal }) });
+    return json(await writeCheer(env, { fetchImpl: deps.fetchImpl ?? fetch, random, signal: request.signal }));
   } catch (e) {
     console.error('ai_cheer', e instanceof AiError ? e.code : e?.name ?? 'unknown', e?.status || '');
     return json({ error: e instanceof AiError ? e.code : 'upstream' }, 502);
