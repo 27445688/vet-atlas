@@ -7,10 +7,14 @@
 // “（模型补充）” gets a small tag, and opts.modelOnly (no site knowledge at all) boxes the whole answer.
 // opts.bare leaves out the box (the caller places the text; used for the line still being streamed).
 import { renderText } from '../kb/text.js';
+import { doseIn } from '../kb/dose.js';
 
 const EXTRA = /^\s*(?:[-*•]\s*)?(?:#{1,6}\s*)?(?:\*\*)?【模型补充】(?:\*\*)?[:：]?\s*/; // also as a list item
 const MID = /(?:\*\*)?【模型补充】/;
 const splitMid = (ln) => { const m = ln.match(MID); return m && m.index > 0 && !EXTRA.test(ln) ? [ln.slice(0, m.index), ln.slice(m.index)] : [ln]; };
+// A line with a drug dose: the AI gave it, so it is marked 仅供参考 whatever the model wrote.
+const DOSE_TAG = /\s*[（(]剂量仅供参考[）)]\s*$/;
+const DOSE_MARK = '<span class="ai-dose-mark" title="AI 给出的剂量，未经本站核对">剂量仅供参考</span>';
 const SUPPLEMENT = /\s*[（(]模型补充[）)]((?:\*\*)?[。．.！!；;]?(?:\*\*)?)\s*$/; // at the end of a line
 const BOX_TAG = '<span class="ai-extra-tag">模型补充 · 未经本站核对</span>';
 // Emergencies are marked with an icon and words, never colour alone (DESIGN.md).
@@ -24,7 +28,11 @@ export function renderAnswer(text, refs = new Map(), { modelOnly = false, nameOf
   const main = [], extra = [];
   let out = main, list = null;
   // One line's inline content; a line the model marked “（模型补充）” is tagged unless it is already boxed.
-  const line = (s) => {
+  const line = (raw) => {
+    const dosed = !!doseIn(raw), s = dosed ? raw.replace(DOSE_TAG, '') : raw;
+    return dosed ? marked(s) + DOSE_MARK : marked(s);
+  };
+  const marked = (s) => {
     const m = s.match(SUPPLEMENT);
     if (!m) return renderText(s, ctx);
     const html = renderText(s.slice(0, m.index) + m[1], ctx);

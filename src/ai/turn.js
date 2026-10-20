@@ -3,6 +3,7 @@
 import { icon, esc, entryHref } from '../util.js';
 import { kb } from '../kb.js';
 import { renderAnswer } from './render.js';
+import { hasDose } from '../kb/dose.js';
 
 // The server's `done` event may say why an answer ended early; the answer itself still counts as finished.
 export const TRUNCATED = { length: '回答到达长度上限被截断，可以追问“继续”。', content_filter: '部分内容被服务商过滤。' };
@@ -55,6 +56,10 @@ export function footHTML(t, last, label = (id) => id) {
   const note = TRUNCATED[t.truncated] ? `<div class="ask-status ask-trunc">${icon('info')}${TRUNCATED[t.truncated]}</div>` : '';
   return note + (t.model ? `<div class="ask-model">${esc(label(t.model))}</div>` : '');
 }
+
+// Above an answer that gives any drug dose (the page checks, not the model).
+export const DOSE_NOTE = '回答中的药物剂量由 AI 给出，仅供参考。用药前请核对最新处方集和药品说明书，并结合动物的体重、年龄、肝肾功能和合并用药。';
+export const doseNoteHTML = (t) => (hasDose(t.answer) ? `<div class="ask-dosenote" role="note">${icon('alert')}<span>${DOSE_NOTE}</span></div>` : '');
 
 // While streaming: the finished lines (re-rendered only when a line completes) and the line still being written.
 export const splitLive = (s) => { const cut = s.lastIndexOf('\n') + 1; return [s.slice(0, cut), s.slice(cut)]; };

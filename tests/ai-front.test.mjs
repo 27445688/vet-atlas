@@ -154,3 +154,11 @@ test('renderAnswer：写在行中间的【模型补充】，它后面的文字�
   const bold = renderAnswer('正文。**【模型补充】**另一种说法。', refs);
   assert.ok(bold.slice(bold.indexOf('class="ai-extra"')).includes('另一种说法') && !bold.includes('**'), bold);
 });
+
+test('renderAnswer：含剂量的行带“剂量仅供参考”标记，化验单位不算', () => {
+  const html = renderAnswer('- 美洛昔康 0.05 mg/kg PO q24h（剂量仅供参考）\n- 血糖 5 mmol/L', refs);
+  const [first, second] = html.split('</li>');
+  assert.ok(first.includes('class="ai-dose-mark"'), html);
+  assert.equal(first.split('剂量仅供参考').length - 1, 1, '模型自己写的“（剂量仅供参考）”不重复');
+  assert.ok(!second.includes('ai-dose-mark'), html);
+});

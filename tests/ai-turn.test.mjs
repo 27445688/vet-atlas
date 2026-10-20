@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chipsHTML, answerHTML, footHTML, splitLive, toMessages, savedState } from '../src/ai/turn.js';
+import { chipsHTML, answerHTML, footHTML, splitLive, toMessages, savedState, doseNoteHTML } from '../src/ai/turn.js';
 
 const uo = { id: 'uo', type: 'disease', name: '公猫尿道梗阻' };
 
@@ -57,4 +57,10 @@ test('病例助手：会话存储里的内容格式不对时丢弃（页面照�
   const ok = { turns: [{ q: '问', answer: '答', status: 'done', refs: [{ id: 'uo', name: '公猫尿道梗阻' }] }], model: 'm', think: true };
   assert.deepEqual(savedState(ok), ok);
   assert.deepEqual(savedState({ turns: [{ q: '问', answer: '答', refs: 'bad' }] }).turns[0].refs, [], '坏掉的参考列表换成空列表');
+});
+
+test('doseNoteHTML：回答里有剂量才显示用药提示', () => {
+  const note = doseNoteHTML({ answer: '- 抗菌药物：每日 bid 口服' });
+  assert.ok(note.includes('回答中的药物剂量由 AI 给出，仅供参考。用药前请核对最新处方集和药品说明书，并结合动物的体重、年龄、肝肾功能和合并用药。'), note);
+  assert.equal(doseNoteHTML({ answer: '体格检查' }), '');
 });
