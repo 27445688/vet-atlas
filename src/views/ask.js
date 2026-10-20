@@ -7,7 +7,7 @@ import { icon, esc, spBadge, urgencyBadge, entryHref } from '../util.js';
 import { api, ApiError } from '../kb.js';
 import { stripMarkup } from '../kb/text.js';
 import { aiConfig, ask } from '../ai/client.js';
-import { TRUNCATED, spOf, modelOnly, chipsHTML, answerHTML, footHTML, splitLive, toMessages, savedState, doseNoteHTML } from '../ai/turn.js';
+import { TRUNCATED, spOf, modelOnly, chipsHTML, answerHTML, footHTML, splitLive, toMessages, savedState, doseNoteHTML, persist } from '../ai/turn.js';
 import { pickExamples } from '../ai/examples.js';
 import { modelOptions, visionDefault } from '../ai/models.js';
 import { compressPhoto, MAX_PHOTOS } from '../ai/photo.js';
@@ -20,7 +20,7 @@ export const load = () => aiConfig();
 const STORE = 'va-ai', PENDING = 'va-ai-pending', MAX_CHARS = 2000;
 const NOTE = 'AI 生成，仅供学习参考，不能代替执业兽医诊断；回答中的药物剂量仅供参考。照片和文字会发送给 AI 服务商处理，请不要拍到或输入主人的面部、姓名、电话等个人信息。';
 const read = () => { try { return JSON.parse(sessionStorage.getItem(STORE)) ?? null; } catch { return null; } };
-const write = (s) => { try { sessionStorage.setItem(STORE, JSON.stringify(s)); } catch { /* private mode: keep in memory only */ } };
+const write = (s) => { try { persist(sessionStorage, STORE, s); } catch { /* storage unavailable: memory only */ } };
 // A question handed over by site search (main.js) — asked once. A link with ?q= only fills the box,
 // so no other page can make the site spend AI calls by linking or framing.
 const takePending = () => { try { const q = sessionStorage.getItem(PENDING); sessionStorage.removeItem(PENDING); return q; } catch { return null; } };

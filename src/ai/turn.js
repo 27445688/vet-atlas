@@ -26,6 +26,15 @@ export function savedState(v) {
   return { ...v, photos, turns: v.turns.map((t) => (Array.isArray(t.refs) ? t : { ...t, refs: [] })) };
 }
 
+// Saves the conversation. When storage is full (many photos), it is saved without the photos; if even
+// that fails, the saved copy is removed, so a reload never brings back an older conversation.
+export function persist(storage, key, state) {
+  for (const s of [state, { ...state, photos: [] }]) {
+    try { storage.setItem(key, JSON.stringify(s)); return; } catch { /* full or unavailable */ }
+  }
+  try { storage.removeItem(key); } catch { /* storage unavailable: memory only */ }
+}
+
 // A question about cats opens structures on the cat model.
 export const spOf = (q) => (/猫/.test(q) && !/犬|狗/.test(q) ? 'cat' : undefined);
 const refMap = (refs, sp) => new Map((refs ?? []).map((r) => [r.id, { href: entryHref(r, sp), name: r.name }]));

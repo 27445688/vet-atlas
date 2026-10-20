@@ -326,3 +326,8 @@ test('模拟回答：带照片时有“照片所见”', async () => {
   const text = evs.filter((e) => e.event === 'delta').map((e) => e.data.t).join('');
   assert.ok(text.includes('### 照片所见'), text.slice(0, 120));
 });
+
+test('请求体是 JSON null 时返回 400，而不是服务器出错', async () => {
+  const r = await handleAi(new Request(`${ORIGIN}/api/ai/chat`, { method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN }, body: 'null' }), { DB: db, AI_MOCK: '1' });
+  assert.equal(r.status, 400);
+});

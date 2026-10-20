@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chipsHTML, answerHTML, footHTML, splitLive, toMessages, savedState, doseNoteHTML } from '../src/ai/turn.js';
+import { chipsHTML, answerHTML, footHTML, splitLive, toMessages, savedState, doseNoteHTML, persist } from '../src/ai/turn.js';
 
 const uo = { id: 'uo', type: 'disease', name: '公猫尿道梗阻' };
 
@@ -77,4 +77,15 @@ test('病例助手：保存的照片格式不对时丢掉照片，对话照常�
     assert.equal(s.turns.length, 1);
   }
   assert.deepEqual(savedState({ turns }).photos, []);
+});
+
+test('会话存不下（照片太多）时先去掉照片再存；还存不下就清掉，刷新后不会出现过时的对话', () => {
+  const store = (limit) => { const m = new Map([['k', 'OLD']]); return { m, setItem: (k, v) => { if (v.length > limit) throw new Error('QuotaExceededError'); m.set(k, v); }, removeItem: (k) => m.delete(k) }; };
+  const state = { turns: [{ q: '问', answer: '答' }], photos: ['data:image/jpeg;base64,' + 'A'.repeat(5000)] };
+  const roomy = store(1e6); persist(roomy, 'k', state);
+  assert.equal(JSON.parse(roomy.m.get('k')).photos.length, 1);
+  const tight = store(500); persist(tight, 'k', state);
+  assert.deepEqual(JSON.parse(tight.m.get('k')), { ...state, photos: [] }, '对话留下，照片不存');
+  const tiny = store(10); persist(tiny, 'k', state);
+  assert.equal(tiny.m.has('k'), false, '不留过时的版本');
 });

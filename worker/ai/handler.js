@@ -122,7 +122,7 @@ export async function handleAi(request, env, deps = {}) {
   try { body = JSON.parse(text); } catch { return json({ error: 'bad_request' }, 400); }
   const photoError = checkPhotos(body?.images);
   if (photoError) { const [status, message] = PHOTO_ERRORS[photoError]; return json({ error: photoError, message }, status); }
-  const images = body.images ?? [];
+  const images = body?.images ?? [];
   if (new TextEncoder().encode(text).length - images.reduce((n, s) => n + s.length, 0) > MAX_TEXT) return tooLarge();
   if (Array.isArray(body?.messages) && body.messages.length > MAX_MESSAGES) return json({ error: 'too_many', message: '这次对话太长了，请点“新对话”重新开始。' }, 400);
   if (!validMessages(body?.messages)) return json({ error: 'bad_request' }, 400);
