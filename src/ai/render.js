@@ -13,7 +13,7 @@ const EXTRA = /^\s*(?:[-*•]\s*)?(?:#{1,6}\s*)?(?:\*\*)?【模型补充】(?:\*
 const MID = /(?:\*\*)?【模型补充】/;
 const splitMid = (ln) => { const m = ln.match(MID); return m && m.index > 0 && !EXTRA.test(ln) ? [ln.slice(0, m.index), ln.slice(m.index)] : [ln]; };
 // A line with a drug dose: the AI gave it, so it is marked 仅供参考 whatever the model wrote.
-const DOSE_TAG = /\s*[（(]剂量仅供参考[）)]\s*$/;
+const DOSE_TAG = /\s*[（(]剂量仅供参考[）)]/g; // wherever the model put it (often before the full stop)
 const DOSE_MARK = '<span class="ai-dose-mark" title="AI 给出的剂量，未经本站核对">剂量仅供参考</span>';
 const SUPPLEMENT = /\s*[（(]模型补充[）)]((?:\*\*)?[。．.！!；;]?(?:\*\*)?)\s*$/; // at the end of a line
 const BOX_TAG = '<span class="ai-extra-tag">模型补充 · 未经本站核对</span>';

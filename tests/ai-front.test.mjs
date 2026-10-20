@@ -174,3 +174,11 @@ test('模型选择框：有照片时不能看图的模型置灰并注明；visio
   assert.equal(visionDefault(models, 'g'), 'g');
   assert.equal(visionDefault([{ id: 'q', vision: false }], 'q'), null);
 });
+
+test('renderAnswer：模型把“（剂量仅供参考）”写在句号前或句中，也不会和标记重复', () => {
+  for (const s of ['- 塞拉菌素：猫 6 mg/kg 外用，每 30 天一次（剂量仅供参考）。', '- 泼尼松龙 0.5 mg/kg（剂量仅供参考），PO q24h，短期使用']) {
+    const html = renderAnswer(s, refs);
+    assert.ok(html.includes('class="ai-dose-mark"'), html);
+    assert.equal(html.split('剂量仅供参考').length - 1, 1, html);
+  }
+});
