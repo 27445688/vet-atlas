@@ -145,3 +145,12 @@ test('剂量标记与用药提示有样式', async () => {
   const rules = await loadRules();
   for (const sel of ['.ai-dose-mark', '.ask-dosenote']) assert.ok(rules.some((r) => r.sels.includes(sel)), sel);
 });
+
+test('搜索里的信件卡片：按段落排版，段间距和行高固定，手机上自动换行', async () => {
+  const rules = await loadRules();
+  const card = rules.find((r) => !r.media && r.sels.includes('.sd-letter'));
+  const p = rules.find((r) => !r.media && r.sels.includes('.sd-letter p'));
+  assert.ok(card && decl(card.body, 'padding'), '缺少 .sd-letter');
+  assert.ok(p && decl(p.body, 'line-height') && decl(p.body, 'margin'), '缺少 .sd-letter p');
+  assert.equal(decl(p.body, 'overflow-wrap'), 'anywhere');
+});

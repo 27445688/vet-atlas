@@ -7,6 +7,7 @@ import { enhance, forgetReveals, reducedMotion } from './motion.js';
 import { renderView, isStaleChunk } from './render.js';
 import { transition } from './transition.js';
 import { looksLikeAsk } from './ai/intent.js';
+import { matchNote, noteHTML } from './search-notes.js';
 
 const NAV = [['/anatomy', '3D 解剖'], ['/diseases', '疾病库'], ['/guides', '临床指引'], ['/data', '数据'], ['/reference', '临床速查'], ['/sources', '来源与方法'], ['/ask', '病例助手']];
 const ROUTES = {
@@ -233,6 +234,14 @@ function openSearch(initial = '') {
   const draw = (now = false) => {
     const text = q.value.trim();
     if (!text) { clearTimeout(timer); ++seq; shown = ''; paint([...(hasSavedChat() ? [resume] : []), ...defaults()], ''); return; }
+    // The owner's notes (search-notes.js) replace the results; nothing is searched or opened.
+    const note = matchNote(text);
+    if (note) {
+      clearTimeout(timer); ++seq; shown = text; hits = []; sel = 0; pendingEnter = false;
+      q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant');
+      res.innerHTML = noteHTML(note); res.scrollTop = 0;
+      return;
+    }
     const mine = ++seq;
     clearTimeout(timer);
     timer = setTimeout(async () => {
