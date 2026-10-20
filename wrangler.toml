@@ -32,4 +32,5 @@ AI_MODELS = "qwen3.8-max:Qwen3.8-Max（最新旗舰）,qwen3.7-plus:Qwen3.7-Plus
 DASHSCOPE_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 # Models that may receive photos (病例助手 → 添加照片). Set from a live test of each model with a small
 # image (docs/superpowers/plans/2026-10-20-ai-photo.md, Task 8); a model not listed never gets photos.
-AI_VISION = "qwen3.8-max,qwen3.7-plus,qwen3.8-flash,gemini/gemini-4-argon,deepseek/deepseek-flash,deepseek/deepseek-v4-pro"
+# Live test 2026-10-20: all saw the test image except deepseek-v4-pro ("图片无法显示"), which is left out.
+AI_VISION = "qwen3.8-max,qwen3.7-plus,qwen3.8-flash,gemini/gemini-4-argon,deepseek/deepseek-flash"
