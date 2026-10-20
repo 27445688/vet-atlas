@@ -63,3 +63,11 @@ test('卡片按段落输出，文字被转义', () => {
 test('等待 AI 时显示一行“正在为你写一段话…”，用同一个卡片', () => {
   assert.match(waitHTML(), /class="sd-letter"[\s\S]*正在为你写一段话/);
 });
+
+test('页面最多等 22 秒（服务器那边会在 7 秒没回时再发一次）', async () => {
+  let waited = null;
+  const realSetTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = (fn, ms) => { if (ms > 1000) waited = ms; return realSetTimeout(fn, 0); };
+  try { await fetchCheer({ fetchImpl: async () => new Response('{"text":"好"}') }); } finally { globalThis.setTimeout = realSetTimeout; }
+  assert.equal(waited, 22000);
+});

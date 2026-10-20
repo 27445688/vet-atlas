@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planCheer, parseCheer } from '../worker/ai/cheer.js';
+import { planCheer, parseCheer, writeCheer } from '../worker/ai/cheer.js';
 import { QUOTES, formatQuote } from '../src/quotes.js';
 
 const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
@@ -53,4 +53,54 @@ test('解析：不是 JSON 时取第一段做鼓励，第二段用核对过的�
   assert.equal(loose.text, '你认真生活的样子很动人。');
   assert.equal(loose.extra, library[0]);
   assert.throws(() => parseCheer('{"text": "", "quote": "x"}', plan), /empty/);
+});
+
+test('经典语句只用中文：英文原句或英文作者书名不用；缺句末标点时补上句号', () => {
+  const plan = planCheer(seq(0.1, 0.4, 0.2, 0.3));
+  assert.ok(user(plan).includes('通行的中文译文'));
+  const en = parseCheer('{"text": "你很好。", "quote": "It is not in the stars to hold our destiny but in ourselves.", "author": "William Shakespeare", "book": "Julius Caesar"}', plan, () => 0.3);
+  assert.ok(library.includes(en.extra), en.extra);
+  const enName = parseCheer('{"text": "你很好。", "quote": "凡是过去，皆为序章。", "author": "William Shakespeare", "book": "The Tempest"}', plan, () => 0.3);
+  assert.ok(library.includes(enName.extra), enName.extra);
+  assert.equal(parseCheer('{"text": "你很好。", "quote": "莫听穿林打叶声，何妨吟啸且徐行", "author": "苏轼", "book": "定风波"}', plan).extra, '“莫听穿林打叶声，何妨吟啸且徐行。”——苏轼《定风波》');
+  assert.equal(parseCheer('{"text": "你很好。", "quote": "决定我们成为什么样的人的，不是我们的能力，而是我们的选择。", "author": "J.K.罗琳", "book": "哈利·波特与密室"}', plan).extra, '“决定我们成为什么样的人的，不是我们的能力，而是我们的选择。”——J.K.罗琳《哈利·波特与密室》');
+});
+
+// A provider that answers after `ms` (or fails), and stops when the request is cancelled.
+function provider(script) {
+  const calls = [];
+  const fetchImpl = (url, init) => new Promise((resolve, reject) => {
+    const step = script[calls.length] ?? script.at(-1); calls.push({ aborted: false });
+    const me = calls.at(-1);
+    init.signal?.addEventListener('abort', () => { me.aborted = true; reject(Object.assign(new Error('aborted'), { name: 'AbortError' })); });
+    setTimeout(() => {
+      if (step.fail) resolve(new Response('{"error":{"message":"busy"}}', { status: 503 }));
+      else resolve(new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: JSON.stringify({ text: step.text, review: '它让人相信平凡的日子里也有尊严和光亮。', author: '路遥', book: '平凡的世界' }) } }] })}\n\ndata: [DONE]\n\n`));
+    }, step.ms);
+  });
+  return { calls, fetchImpl };
+}
+const env = { DASHSCOPE_API_KEY: 'k' };
+const review = () => 0.9; // review mode for every draw
+
+test('第一次请求迟迟不回时再发一次，用先回来的；慢的那次被取消', async () => {
+  const p = provider([{ ms: 1000, text: '慢的' }, { ms: 5, text: '快的' }]);
+  const r = await writeCheer(env, { fetchImpl: p.fetchImpl, random: review, hedgeMs: 20, capMs: 2000 });
+  assert.equal(r.text, '快的');
+  assert.equal(p.calls.length, 2);
+  assert.equal(p.calls[0].aborted, true);
+});
+
+test('第一次很快就失败时立刻重试一次；两次都失败才报错', async () => {
+  const ok = provider([{ ms: 1, fail: true }, { ms: 5, text: '第二次' }]);
+  assert.equal((await writeCheer(env, { fetchImpl: ok.fetchImpl, random: review, hedgeMs: 500, capMs: 2000 })).text, '第二次');
+  const bad = provider([{ ms: 1, fail: true }, { ms: 1, fail: true }]);
+  await assert.rejects(writeCheer(env, { fetchImpl: bad.fetchImpl, random: review, hedgeMs: 500, capMs: 2000 }));
+  assert.equal(bad.calls.length, 2);
+});
+
+test('总时长有上限：都没回来就放弃并取消请求（页面显示兜底的两段）', async () => {
+  const p = provider([{ ms: 5000, text: 'x' }]);
+  await assert.rejects(writeCheer(env, { fetchImpl: p.fetchImpl, random: review, hedgeMs: 20, capMs: 80 }), /timeout|upstream/);
+  assert.ok(p.calls.every((c) => c.aborted));
 });

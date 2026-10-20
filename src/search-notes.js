@@ -46,7 +46,8 @@ export function matchNote(text, rng = Math.random) {
 
 // The AI's { text, extra } (extra may be null), or null on any failure or after `timeout` ms (the page
 // keeps its own paragraphs).
-export async function fetchCheer({ fetchImpl = globalThis.fetch, timeout = 12000 } = {}) {
+// 22 s: the server sends a second request if the first stalls (7 s) and gives up at 20 s.
+export async function fetchCheer({ fetchImpl = globalThis.fetch, timeout = 22000 } = {}) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeout);
   try {
     const r = await fetchImpl('/api/ai/cheer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', signal: ctl.signal });
