@@ -1,6 +1,6 @@
 // /api/ai/config and /api/ai/chat. No passcode and no usage limits (owner's decision); only
-// per-request bounds so one request can't run away: a 256 KB body of at most 100 messages, 2,000
-// characters per question, the case card and the last two answers (src/ai/history.js), a capped
+// per-request bounds so one request can't run away: 256 KB of text in at most 100 messages, 2,000
+// characters per question, up to 10 photos of 400 KB each (6 MB in all) for models that can see, the case card and the last two answers (src/ai/history.js), a capped
 // answer length (stream.js, models.js). Keys live only in env (DASHSCOPE_API_KEY,
 // GEMINI_API_KEY, DEEPSEEK_API_KEY). SSE events: meta, thinking, delta, then done ({} or
 // { truncated: 'length' | 'content_filter' } when the answer was cut off) or error.
@@ -10,7 +10,28 @@ import { buildMessages } from './prompt.js';
 import { trimHistory, retrievalText } from '../../src/ai/history.js';
 import { streamChat, AiError } from './stream.js';
 
-const MAX_CHARS = 2000, MAX_MESSAGES = 100, MAX_BODY = 256 * 1024;
+const MAX_CHARS = 2000, MAX_MESSAGES = 100, MAX_TEXT = 256 * 1024;
+// Photos: base64 data URLs made by the page (src/ai/photo.js). 10 at the per-photo limit encode to
+// about 5.5 MB, hence the 6 MB request cap. Never stored, never logged.
+const MAX_PHOTOS = 10, MAX_PHOTO = 400 * 1024, MAX_REQUEST = 6 * 1024 * 1024;
+const PHOTO = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
+const photoBytes = (b64) => Math.floor((b64.length * 3) / 4) - (b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0);
+const PHOTO_ERRORS = {
+  too_many_images: [400, `每个病例最多 ${MAX_PHOTOS} 张照片。`],
+  bad_image: [400, '照片格式不支持，请用 JPG、PNG 或 WebP。'],
+  image_too_large: [413, '照片太大了，请删掉后重新添加（页面会自动压缩）。'],
+};
+function checkPhotos(images) {
+  if (images === undefined) return null;
+  if (!Array.isArray(images)) return 'bad_image';
+  if (images.length > MAX_PHOTOS) return 'too_many_images';
+  for (const img of images) {
+    const m = typeof img === 'string' && img.match(PHOTO);
+    if (!m) return 'bad_image';
+    if (photoBytes(m[2]) > MAX_PHOTO) return 'image_too_large';
+  }
+  return null;
+}
 const MESSAGES = {
   auth: 'AI 服务拒绝了访问：密钥无效或已过期，或这个模型需要开通付费。可以换一个模型试试。',
   busy: 'AI 服务暂时繁忙，请稍等片刻再试。',
@@ -62,9 +83,10 @@ const validMessages = (m) => Array.isArray(m) && m.length > 0 && m.at(-1)?.role 
   && m.every((x) => (x?.role === 'user' && typeof x.content === 'string' && x.content.trim()) || (x?.role === 'assistant' && typeof x.content === 'string'));
 
 // Local development without a key: a canned answer that exercises every part of the answer view.
-async function* mockAnswer(refs, delay) {
+async function* mockAnswer(refs, delay, photos = 0) {
   const [a, b] = refs;
   const text = [
+    ...(photos ? ['### 照片所见', `- 本地模拟回答：收到 ${photos} 张照片。真实模型会在这里逐条写出看得到的发现。`] : []),
     '### 先排除的急症',
     `- 这是本地模拟回答，用来测试界面。${a ? `需要先排除 **${a.name}** [[${a.id}]]。` : '暂无明显急症信号。'}`,
     '### 可能的诊断',
@@ -93,16 +115,23 @@ export async function handleAi(request, env, deps = {}) {
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   if (!originOk(request, env)) return json({ error: 'forbidden_origin' }, 403);
   if (!models.length) return json({ error: 'not_configured', message: 'AI 暂未开通' }, 503);
-  const text = await readCapped(request, MAX_BODY);
-  if (text === null) return json({ error: 'too_large', message: '这次对话太长了，请点“新对话”重新开始。' }, 413);
+  const tooLarge = () => json({ error: 'too_large', message: '这次对话太长了，请点“新对话”重新开始。' }, 413);
+  const text = await readCapped(request, MAX_REQUEST);
+  if (text === null) return tooLarge();
   let body;
   try { body = JSON.parse(text); } catch { return json({ error: 'bad_request' }, 400); }
+  const photoError = checkPhotos(body?.images);
+  if (photoError) { const [status, message] = PHOTO_ERRORS[photoError]; return json({ error: photoError, message }, status); }
+  const images = body.images ?? [];
+  if (new TextEncoder().encode(text).length - images.reduce((n, s) => n + s.length, 0) > MAX_TEXT) return tooLarge();
   if (Array.isArray(body?.messages) && body.messages.length > MAX_MESSAGES) return json({ error: 'too_many', message: '这次对话太长了，请点“新对话”重新开始。' }, 400);
   if (!validMessages(body?.messages)) return json({ error: 'bad_request' }, 400);
   if (body.messages.some((m) => m.role === 'user' && m.content.length > MAX_CHARS)) return json({ error: 'too_long', message: `每条消息最多 ${MAX_CHARS} 字` }, 400);
 
   const history = trimHistory(body.messages);
-  const model = models.find((m) => m.id === body.model)?.id ?? models[0].id;
+  const chosen = models.find((m) => m.id === body.model) ?? models[0], model = chosen.id;
+  // Photos only go to a model that can see them; never answer as if they had been looked at.
+  if (images.length && !chosen.vision) return json({ error: 'model_cannot_see', message: '这个模型不能看图片，请换一个能看图的模型。' }, 400);
   const provider = PROVIDERS[providerOf(model)];
   // Follow-ups ("那需要做什么检查？") are searched with the whole case's questions.
   const query = retrievalText(history);
@@ -116,10 +145,10 @@ export async function handleAi(request, env, deps = {}) {
     try {
       await send('meta', { model, refs: refs.map((r) => ({ id: r.id, type: r.type, name: r.name, urgency: r.urgency, species: r.species, summary: r.summary })) });
       const events = mock(env)
-        ? mockAnswer(refs, Number(env.AI_MOCK_DELAY ?? 25))
+        ? mockAnswer(refs, Number(env.AI_MOCK_DELAY ?? 25), images.length)
         : streamChat({
           baseUrl: env[provider.baseVar] || provider.base, key: env[provider.keyVar], model: upstreamId(model),
-          messages: buildMessages(history, refs), extra: provider.body(!!body.think), fetchImpl: deps.fetchImpl ?? fetch, signal: request.signal,
+          messages: buildMessages(history, refs, images), extra: provider.body(!!body.think), fetchImpl: deps.fetchImpl ?? fetch, signal: request.signal,
         });
       let wrote = false;
       for await (const ev of events) {

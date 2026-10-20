@@ -35,7 +35,13 @@ export function parseModels(str) {
   return list.length ? list : parseModels(DEFAULT_MODELS);
 }
 
-// Each offered model carries its platform name, so the page can group the list by platform.
-export const availableModels = (env) => parseModels(env.AI_MODELS)
-  .filter((m) => env.AI_MOCK === '1' || !!env[PROVIDERS[providerOf(m.id)].keyVar])
-  .map((m) => ({ ...m, group: PROVIDERS[providerOf(m.id)].group }));
+// Each offered model carries its platform name (the page groups the list by platform) and whether it
+// can see photos: AI_VISION lists those model ids, comma-separated (set from a live test, not from
+// the providers' marketing). In local mock mode every model can.
+const visionIds = (env) => new Set(String(env.AI_VISION ?? '').split(',').map((s) => s.trim()).filter(Boolean));
+export const availableModels = (env) => {
+  const vision = visionIds(env);
+  return parseModels(env.AI_MODELS)
+    .filter((m) => env.AI_MOCK === '1' || !!env[PROVIDERS[providerOf(m.id)].keyVar])
+    .map((m) => ({ ...m, group: PROVIDERS[providerOf(m.id)].group, vision: env.AI_MOCK === '1' || vision.has(m.id) }));
+};

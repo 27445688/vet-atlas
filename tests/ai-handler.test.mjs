@@ -256,3 +256,73 @@ test('模拟回答（本地开发）里有一行剂量，用来检查页面上�
   const text = evs.filter((e) => e.event === 'delta').map((e) => e.data.t).join('');
   assert.ok(doseIn(text), text);
 });
+
+// A photo as the page sends it: a base64 data URL of `bytes` decoded bytes.
+const photo = (bytes = 2000, type = 'jpeg') => `data:image/${type};base64,${Buffer.alloc(bytes, 7).toString('base64')}`;
+const VISION = { DB: db, DASHSCOPE_API_KEY: SECRET, GEMINI_API_KEY: SECRET, AI_VISION: 'gemini/gemini-4-argon' };
+const capture = () => {
+  const cap = { body: null };
+  cap.fetchImpl = async (u, i) => { cap.body = JSON.parse(i.body); return new Response('data: {"choices":[{"delta":{"content":"好"}}]}\n\ndata: [DONE]\n\n'); };
+  return cap;
+};
+
+test('config：每个模型带 vision 标记（AI_VISION 列出的才是 true）', async () => {
+  const j = await (await handleAi(new Request(`${ORIGIN}/api/ai/config`), VISION)).json();
+  assert.equal(j.models.find((m) => m.id === 'gemini/gemini-4-argon').vision, true);
+  assert.equal(j.models.find((m) => m.id === 'qwen3.8-max').vision, false);
+});
+
+test('照片：最多 10 张，只收 JPEG/PNG/WebP 的 base64，每张不超过 400 KB，错误带中文说明', async () => {
+  const send = async (images) => { const r = await handleAi(post({ ...ask('看看这张'), model: 'gemini/gemini-4-argon', images }), VISION, capture()); return [r.status, await r.json()]; };
+  const [s1, j1] = await send(Array.from({ length: 11 }, () => photo()));
+  assert.equal(s1, 400); assert.equal(j1.error, 'too_many_images'); assert.match(j1.message, /10 张/);
+  const [s2, j2] = await send([photo(2000, 'gif')]);
+  assert.equal(s2, 400); assert.equal(j2.error, 'bad_image'); assert.match(j2.message, /JPG/);
+  const [s3, j3] = await send([photo(500 * 1024)]);
+  assert.equal(s3, 413); assert.equal(j3.error, 'image_too_large'); assert.ok(j3.message);
+  const [s4] = await send(['data:image/png;base64,not base64!']);
+  assert.equal(s4, 400);
+});
+
+test('照片：请求体上限 5 MB；纯文字部分仍是 256 KB', async () => {
+  const ten = Array.from({ length: 10 }, () => photo(380 * 1024));
+  const r = await handleAi(post({ ...ask('看看这些'), model: 'gemini/gemini-4-argon', images: ten }), VISION, capture());
+  assert.equal(r.status, 200);
+  const text = await handleAi(post({ ...ask('问'), pad: 'x'.repeat(300_000), images: [photo()] , model: 'gemini/gemini-4-argon' }), VISION, capture());
+  assert.equal(text.status, 413);
+});
+
+test('照片：选了不能看图的模型时返回 400 model_cannot_see，不悄悄丢掉照片', async () => {
+  const r = await handleAi(post({ ...ask('看看这张'), model: 'qwen3.8-max', images: [photo()] }), VISION, capture());
+  assert.equal(r.status, 400);
+  const j = await r.json();
+  assert.equal(j.error, 'model_cannot_see'); assert.match(j.message, /看图/);
+});
+
+test('照片随每一轮请求转发给服务商，放在病例卡那条消息里；不写进日志', async () => {
+  const cap = capture();
+  const msgs = [{ role: 'user', content: '3岁公猫，耳廓发红' }, { role: 'assistant', content: 'A1' }, { role: 'user', content: '两周了' }];
+  await (await handleAi(post({ messages: msgs, model: 'gemini/gemini-4-argon', images: [photo(), photo(3000, 'png')] }), VISION, cap)).text();
+  const card = cap.body.messages[1];
+  assert.ok(Array.isArray(card.content), JSON.stringify(card).slice(0, 200));
+  assert.equal(card.content.filter((p) => p.type === 'image_url').length, 2);
+  assert.ok(card.content[0].text.startsWith('【病例卡】'));
+  const logs = [], orig = console.error;
+  console.error = (...a) => logs.push(a.join(' '));
+  try {
+    const fail = async () => new Response('{"error":{"message":"bad key"}}', { status: 401 });
+    await (await handleAi(post({ ...ask('看看'), model: 'gemini/gemini-4-argon', images: [photo()] }), VISION, { fetchImpl: fail })).text();
+  } finally { console.error = orig; }
+  assert.ok(logs.length && !logs.some((l) => /base64|data:image/.test(l)), logs.join('\n'));
+});
+
+test('旧页面（没有 images 字段）照常回答', async () => {
+  const r = await handleAi(post(ask('猫尿少')), VISION, capture());
+  assert.equal(r.status, 200);
+});
+
+test('模拟回答：带照片时有“照片所见”', async () => {
+  const evs = events(await (await handleAi(post({ ...ask('看看耳朵'), images: [photo()] }), { DB: db, AI_MOCK: '1', AI_MOCK_DELAY: '0' })).text());
+  const text = evs.filter((e) => e.event === 'delta').map((e) => e.data.t).join('');
+  assert.ok(text.includes('### 照片所见'), text.slice(0, 120));
+});
