@@ -154,3 +154,9 @@ test('搜索里的信件卡片：按段落排版，段间距和行高固定，�
   assert.ok(p && decl(p.body, 'line-height') && decl(p.body, 'margin'), '缺少 .sd-letter p');
   assert.equal(decl(p.body, 'overflow-wrap'), 'anywhere');
 });
+
+test('信件标题有自己的样式（比正文醒目，和正文隔开）', async () => {
+  const rules = await loadRules();
+  const t = rules.find((r) => !r.media && r.sels.includes('.sd-letter-title'));
+  assert.ok(t && decl(t.body, 'font-weight') && decl(t.body, 'margin'), '缺少 .sd-letter-title');
+});
