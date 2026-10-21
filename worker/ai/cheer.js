@@ -1,12 +1,13 @@
 // The owner's search note (src/search-notes.js → POST /api/ai/cheer): two paragraphs written fresh by
 // Qwen on every search, each by its own request (both sent at once), so neither follows the other.
-//   1. Encouragement and praise, from the very first prompt: a random theme and tone, no examples. One
-//      that repeats a recent text, or mentions work (never named in the prompt), is written again.
+//   1. Encouragement and praise, from the very first prompt: a random theme and tone, no examples, and
+//      (the owner's call) no longer told to say “你”, so not every paragraph opens with it. One that
+//      repeats a recent text, or mentions work (never named in the prompt), is written again.
 //   2. Chosen at random by the server: a classic line (the model writes the line, the author and the
 //      book) or the model's own short review of a book, labelled 书评. Both are always shown; a doubtful
 //      classic line is marked “（出处待考）”. A checked line from src/quotes.js is used only when the
 //      model gave none, or one she saw lately.
-// Only “你” is used: the name searched for is never sent to the provider.
+// The name searched for is never sent to the provider.
 import { PROVIDERS } from './models.js';
 import { streamChat, AiError } from './stream.js';
 import { QUOTES, formatQuote, formatReview } from '../../src/quotes.js';
@@ -32,7 +33,7 @@ const FAKES = [
 const at = (list, random) => list[Math.min(list.length - 1, Math.floor(random() * list.length))];
 
 const TEXT_SYSTEM = '你是一位温暖、真诚的朋友，擅长写简短的鼓励和夸赞。';
-const textPrompt = (theme, tone, recent) => `写一段给一位女生的鼓励和夸赞的话，围绕“${theme}”，语气${tone}。要求：用“你”称呼她；简体中文；只写一段，1 到 3 句，40 到 90 字；真诚、具体、不肉麻；不要标题、引号、表情符号，也不要提到 AI。${recent.length ? `
+const textPrompt = (theme, tone, recent) => `写一段给一位女生的鼓励和夸赞的话，围绕“${theme}”，语气${tone}。要求：简体中文；只写一段，1 到 3 句，40 到 90 字；真诚、具体、不肉麻；不要标题、引号、表情符号，也不要提到 AI。${recent.length ? `
 最近已经写过下面这些，这次的意思和句式都换一换：
 ${recent.map((r) => `· ${r.text}`).join('\n')}` : ''}`;
 

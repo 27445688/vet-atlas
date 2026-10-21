@@ -16,7 +16,8 @@ const WORK = /上班|下班|加班|工作|通勤|写字楼|同事|领导|老板|
 
 test('第一段用最早那版提示词：给一位女生写鼓励和夸赞，随机主题和语气；不给示例', () => {
   const plan = QUOTE_PLAN(), u = user(plan.text);
-  for (const t of ['写一段给一位女生的鼓励和夸赞的话', '用“你”称呼她', '1 到 3 句，40 到 90 字', '真诚、具体、不肉麻', '不要标题、引号、表情符号']) assert.ok(u.includes(t), t);
+  for (const t of ['写一段给一位女生的鼓励和夸赞的话', '1 到 3 句，40 到 90 字', '真诚、具体、不肉麻', '不要标题、引号、表情符号']) assert.ok(u.includes(t), t);
+  assert.ok(!u.includes('“你”'), '不要求用“你”称呼（不然每段都以“你”开头）');
   assert.equal(plan.text[0].content, '你是一位温暖、真诚的朋友，擅长写简短的鼓励和夸赞。');
   assert.ok(THEMES.some((t) => u.includes(`围绕“${t}”`)));
   for (const old of ['风格参考', '照抄', '向下扎根', '旷野', '励志、夸赞、鼓舞人心的短文案']) assert.ok(!u.includes(old), `去掉了：${old}`);
