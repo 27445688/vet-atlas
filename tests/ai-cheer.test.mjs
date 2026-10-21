@@ -19,7 +19,7 @@ test('提示词（书评）：由模型挑一本真实的书写书评，只写�
   const plan = planCheer(seq(0.1, 0.4, 0.9, 0.3));
   assert.equal(plan.mode, 'review');
   const u = user(plan);
-  for (const t of ['"review"', '"book"', '真实存在', '不复述情节', '不引用']) assert.ok(u.includes(t), t);
+  for (const t of ['"review"', '"book"', '真实存在', '不复述情节', '不引用', '不写作者名']) assert.ok(u.includes(t), t);
 });
 
 test('解析经典语句：排成“原句”——作者《书名》；多余的引号和书名号去掉', () => {

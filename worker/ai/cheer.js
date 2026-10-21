@@ -79,7 +79,7 @@ ${one}
 二、review：从${field}里挑一本真实存在、广为人知的书，写一句书评，最好与上面那段话呼应。
 - author 写作者，book 写书名，不加书名号；书名和作者必须真实对应。
 - 书评 1 到 2 句，30 到 60 个字，写这本书带给读者的东西：只写读后的感受和这本书想告诉人的道理，不复述情节，不写人物名字和具体细节，不引用、也不编造书中的句子。
-- 不加引号，不写“书评”二字，不重复书名。${avoidExtras(recent)}`;
+- 不加引号，不写“书评”二字，不重复书名，也不写作者名（前面会标出“作者《书名》”），直接从这本书带给人的东西说起。${avoidExtras(recent)}`;
   return { mode, recent, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }] };
 }
 
