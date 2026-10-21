@@ -1,7 +1,7 @@
 // The owner's search note (src/search-notes.js → POST /api/ai/cheer): two paragraphs written fresh by
 // Qwen on every search.
-//   1. One sentence that encourages, inspires and praises her (short prompt, one random keyword); one
-//      that mentions work, or repeats one she saw lately, is written again (work: then a local one).
+//   1. An uplifting short piece in any direction, in the style of the owner's examples. One that copies
+//      an example or a recent text, or mentions work (never named in the prompt), is written again.
 //   2. Chosen at random by the server: a classic line (the model writes the line, the author and the
 //      book) or the model's own short review of a book, labelled 书评. Both are always shown; a doubtful
 //      classic line is marked “（出处待考）”. A checked line from src/quotes.js is used only when the
@@ -14,9 +14,26 @@ import { CHEERS } from '../../src/search-notes.js';
 
 export const CHEER_MODEL = 'qwen3.7-plus'; // writes better than flash at a similar speed; CHEER_MODEL in env overrides it
 
-// The first paragraph: one sentence that encourages, inspires and praises her. The prompt stays short on
-// purpose (a long list of rules lost the feeling); one random keyword keeps the sentences apart.
-export const KEYWORDS = ['勇气', '坚持', '温柔', '自信', '善良', '成长', '热爱', '闪光点', '相信自己', '未来', '努力', '勇敢做自己', '韧性', '乐观', '真诚', '梦想', '独一无二', '向前走'];
+// The first paragraph is left to the model: an uplifting short piece in any direction. The owner's own
+// examples show the feel (3 at random each time); they are reference only, never shown or used as a
+// fallback, and a text that copies one is written again.
+export const STYLE_EXAMPLES = [
+  '那些看似波澜不惊的日复一日，终会在某一天让你看到坚持的意义。向下扎根的日子没人看见，但向上开花的那一刻，风都会为你鼓掌。',
+  '山高路远，看世界，也找自己。哪怕此刻身处低谷，也请记得：接下来无论怎么走，都是在向上。',
+  '迷茫的时候，就去做眼前最具体的事。读十页书、跑三公里、睡一个好觉，行动永远是击碎焦虑最好的解药。',
+  '人生不是单一的轨道，而是一片辽阔的旷野。允许自己偶尔慢下来，不必在别人的时区里跑得精疲力竭。',
+  '昨日之深渊，今日之浅谈。那些没能打垮你的风雨，终将变成你翻山越岭的勋章。',
+  '种一棵树最好的时间是十年前，其次是现在。只要出发，就永远不算晚；只要在路上，就没有到不了的远方。',
+  '别怕现在的无人问津，所有的惊艳都曾被平庸反复打磨。你在暗处流下的每一滴汗，都在为日后的闪耀攒足底气。',
+  '愿你有随时翻篇的能力，也有从头再来的勇气。不迎合冷漠，不辜负热爱，把日子过成自己喜欢的模样。',
+  '生活不一定总是鲜花着锦、烈火烹油。在满地鸡毛里依然愿意抬头看月亮的人，本身就是自己的英雄。',
+  '哪怕此刻步履蹒跚，也请别熄灭心里的火。漫长黑夜里，正是因为你不肯放弃的微光，才迎来了破晓的黎明。',
+];
+const pickExamples = (random) => {
+  const pool = [...STYLE_EXAMPLES];
+  for (let i = 0; i < 3; i++) { const j = i + Math.floor(random() * (pool.length - i)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, 3);
+};
 const MAX_RECENT = 6;
 
 // Where the classic line or the reviewed book comes from, so the second paragraph varies too.
@@ -31,13 +48,15 @@ const FAKES = [
 ];
 const at = (list, random) => list[Math.min(list.length - 1, Math.floor(random() * list.length))];
 
-const SYSTEM = '你是一个真诚、温暖的朋友，也读过很多书，对名句的出处非常严谨。你只按要求输出一个 JSON 对象，不加别的文字。';
+const SYSTEM = '你是一位擅长写励志短文案的作者，文字有哲理、有画面感，治愈而不说教。你也读过很多书，对名句的出处非常严谨。你只按要求输出一个 JSON 对象，不加别的文字。';
 
-const PART_ONE = (keyword, recent) => `一、text：写一句鼓励、励志、夸赞她的话，送给一位努力又善良的女生。
-- 一句话，最多两句；用“你”称呼她，不出现名字。
-- 这次的关键词：${keyword}。
-- 让她读了心里一暖，也更有劲儿。${recent.length ? `
-- 最近已经写过下面这些，这次写一句不一样的：
+const PART_ONE = (examples, recent) => `一、text：写一段励志、夸赞、鼓舞人心的短文案。
+- 方向不限：励志、夸赞、称赞、鼓励、人生感悟都可以。
+- 两句话左右，40 到 80 个字。可以用一个有画面的比喻、一个人生道理，或化用一句常见的俗语名言，再落到让人振作、被肯定的那一句上。
+- 风格参考（只学感觉和结构，不要照抄或改写其中的句子）：
+${examples.map((x) => `  · ${x}`).join('\n')}
+- 写给所有正在努力生活的人，可以偶尔用泛指的“你”，不出现名字。${recent.length ? `
+- 最近已经写过下面这些，这次的意思、比喻和句式都换一换：
 ${recent.map((r) => `  · ${r.text}`).join('\n')}` : ''}`;
 
 // What she saw recently, for the second paragraph: don't pick these books and lines again.
@@ -48,8 +67,7 @@ ${recent.filter((r) => r.extra).map((r) => `  · ${r.extra}`).join('\n')}` : '')
 // random → { mode: 'quote' | 'review', messages }. recent: [{ text, extra }] she saw lately (newest first).
 export function planCheer(random = Math.random, recent = []) {
   recent = recent.slice(0, MAX_RECENT);
-  const keyword = at(KEYWORDS, random);
-  const partOne = () => PART_ONE(keyword, recent);
+  const partOne = () => PART_ONE(pickExamples(random), recent);
   const mode = random() < 0.5 ? 'quote' : 'review';
   if (mode === 'quote') {
     const field = at(QUOTE_FIELDS, random), one = partOne();
@@ -57,7 +75,7 @@ export function planCheer(random = Math.random, recent = []) {
 
 ${one}
 
-二、quote：写一句与上面那句话呼应的经典语句，这次从${field}里找。
+二、quote：写一句与上面的文案呼应的经典语句，这次从${field}里找。
 - 必须是书中（或诗文中）真实存在的原句，并且是广为流传、你非常确定原文和出处的；不要改写，不要拼接，不要自己创作。
 - author 写作者（古代经典如《论语》可以留空），book 写书名或篇名，不加书名号。原句、作者、书名必须真实对应。
 - 原句、作者、书名都用中文：外国作品用通行的中文译文和中文译名，不写外文。
@@ -72,7 +90,7 @@ ${one}
 
 ${one}
 
-二、review：从${field}里挑一本真实存在、广为人知的书，写一句书评，最好与上面那句话呼应。
+二、review：从${field}里挑一本真实存在、广为人知的书，写一句书评，最好与上面的文案呼应。
 - author 写作者，book 写书名，不加书名号；书名和作者必须真实对应。
 - 书评 1 到 2 句，30 到 60 个字，写这本书带给读者的东西：只写读后的感受和这本书想告诉人的道理，不复述情节，不写人物名字和具体细节，不引用、也不编造书中的句子。
 - 不加引号，不写“书评”二字，不重复书名，也不写作者名（前面会标出“作者《书名》”），直接从这本书带给人的东西说起。${avoidExtras(recent)}`;
@@ -156,6 +174,7 @@ function sharedRun(a, b) {
   return best;
 }
 const repeats = (text, recent) => recent.some((r) => sharedRun(text, r.text ?? '') >= 10);
+const EXAMPLE_TEXTS = STYLE_EXAMPLES.map((text) => ({ text }));
 // The owner asked for no work at all in the first paragraph (she is tired of it already).
 const WORK = /上班|下班|加班|工作|通勤|写字楼|同事|领导|老板|职场|打卡|开会|地铁|公交/;
 
@@ -180,7 +199,7 @@ export function writeCheer(env, { fetchImpl = fetch, random = Math.random, signa
       signal?.addEventListener('abort', () => ctl.abort());
       once(env, plan, { fetchImpl, random, signal: ctl.signal }).then((r) => {
         running--;
-        if (!WORK.test(r.text) && !repeats(r.text, plan.recent)) return finish(resolve, r);
+        if (!WORK.test(r.text) && !repeats(r.text, [...plan.recent, ...EXAMPLE_TEXTS])) return finish(resolve, r);
         backup ??= r;
         if (started < 2) start(); else if (!running) giveUp();
       }, (e) => {

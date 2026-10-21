@@ -1,32 +1,42 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planCheer, parseCheer, writeCheer, KEYWORDS } from '../worker/ai/cheer.js';
+import { planCheer, parseCheer, writeCheer, STYLE_EXAMPLES } from '../worker/ai/cheer.js';
 import { QUOTES, formatQuote } from '../src/quotes.js';
 import { CHEERS } from '../src/search-notes.js';
 
 const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
 const user = (plan) => plan.messages.find((m) => m.role === 'user').content;
 const library = QUOTES.map(formatQuote);
-const QUOTE_PLAN = () => planCheer(seq(0.1, 0.2, 0.3));
-const REVIEW_PLAN = (recent) => planCheer(seq(0.1, 0.9, 0.3), recent);
+const QUOTE_PLAN = () => planCheer(seq(0.2, 0.3, 0.5, 0.7));
+const REVIEW_PLAN = (recent) => planCheer(seq(0.9, 0.3, 0.5, 0.7), recent);
 const WORK = /上班|下班|加班|工作|通勤|写字楼|同事|领导|老板|职场|打卡|开会|地铁|公交|周一早上/;
 
 // ---- first paragraph ----
 
-test('第一段：只要一句鼓励、励志、夸赞她的话；提示词很短，每次一个随机关键词', () => {
+test('第一段：励志、夸赞、鼓舞人心的短文案，方向不限；每次随机放 3 条风格参考，要求不照抄', () => {
   const u = user(QUOTE_PLAN());
-  for (const t of ['一句', '鼓励', '励志', '夸赞', '用“你”称呼她']) assert.ok(u.includes(t), t);
-  assert.ok(KEYWORDS.length >= 12 && KEYWORDS.some((k) => u.includes(`这次的关键词：${k}`)));
-  const one = u.slice(u.indexOf('一、text'), u.indexOf('二、'));
-  assert.ok(one.length < 200, `第一段的要求要短：${one.length} 字`);
-  for (const old of ['这次的切入点', '这次的写法', '结尾：', '空泛或用滥的词', '60 到 110 个字', '开头不要用“当你”', '看得见、摸得着', '比喻最多一个']) assert.ok(!u.includes(old), `去掉了：${old}`);
+  for (const t of ['励志、夸赞、鼓舞人心的短文案', '方向不限', '40 到 80 个字', '有画面的比喻', '化用一句常见的俗语名言', '风格参考', '不要照抄或改写', '写给所有正在努力生活的人']) assert.ok(u.includes(t), t);
+  assert.equal(STYLE_EXAMPLES.length, 10);
+  assert.equal(STYLE_EXAMPLES.filter((x) => u.includes(x)).length, 3, '每次 3 条');
+  for (const old of ['这次的关键词', '一句鼓励、励志、夸赞她的话', '这次的切入点', '小标题']) assert.ok(!u.includes(old), `去掉了：${old}`);
+});
+
+test('提示词里不提上班、工作（免得把模型带偏）', () => {
+  for (const plan of [QUOTE_PLAN(), REVIEW_PLAN()]) assert.ok(!/上班|下班|加班|工作|职场/.test(JSON.stringify(plan.messages)));
   assert.ok(!JSON.stringify(QUOTE_PLAN().messages).includes('高艳茹'));
+});
+
+test('示例只作风格参考：写出来的和某条示例有 10 个字以上相同时重写一次', async () => {
+  const copied = STYLE_EXAMPLES[0].slice(0, 20) + '，然后改了一点。';
+  const p = provider([{ text: copied }, { text: '完全自己写的一段新文案。' }]);
+  assert.equal((await writeCheer(env, { fetchImpl: p.fetchImpl, random: review, hedgeMs: 500, capMs: 2000 })).text, '完全自己写的一段新文案。');
+  assert.equal(p.calls.length, 2);
 });
 
 test('提示词带上她最近看过的几句：这次写一句不一样的，书和句子也不重复', () => {
   const recent = [{ text: '你安静坚持的时候，像深冬里沉稳的脉搏。', extra: '书评 · 汪曾祺《人间草木》：好。' }, { text: '第二段旧的。', extra: '“德不孤，必有邻。”——《论语》' }];
-  const u = user(planCheer(seq(0.1, 0.2, 0.3), recent));
-  assert.ok(u.includes('你安静坚持的时候，像深冬里沉稳的脉搏。') && u.includes('不一样'));
+  const u = user(planCheer(seq(0.2, 0.3, 0.5, 0.7), recent));
+  assert.ok(u.includes('你安静坚持的时候，像深冬里沉稳的脉搏。') && u.includes('换一换'));
   assert.ok(u.includes('汪曾祺《人间草木》') && u.includes('德不孤，必有邻'));
   assert.ok(!user(QUOTE_PLAN()).includes('最近已经看过'));
 });
@@ -84,7 +94,7 @@ test('第二段和最近看过的同一本书或同一句话时，换成没用�
   const recent = [{ text: '旧的。', extra: '书评 · 维克多·弗兰克尔《活出意义来》：旧书评。' }, { text: '旧的二。', extra: '“德不孤，必有邻。”——《论语》' }];
   const r1 = parseCheer('{"text": "你很好。", "review": "又一句关于这本书的书评，换了说法。", "author": "维克多·弗兰克尔", "book": "活出意义来"}', REVIEW_PLAN(recent), () => 0.5);
   assert.ok(library.includes(r1.extra) && !r1.extra.includes('活出意义来'), r1.extra);
-  const r2 = parseCheer('{"text": "你很好。", "quote": "德不孤，必有邻。", "author": "", "book": "论语", "sure": true}', planCheer(seq(0.1, 0.2, 0.3), recent), () => 0.5);
+  const r2 = parseCheer('{"text": "你很好。", "quote": "德不孤，必有邻。", "author": "", "book": "论语", "sure": true}', planCheer(seq(0.2, 0.3, 0.5, 0.7), recent), () => 0.5);
   assert.ok(library.includes(r2.extra) && !r2.extra.includes('德不孤'), r2.extra);
 });
 
