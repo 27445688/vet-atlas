@@ -26,7 +26,12 @@ const MAX_RECENT = 6;
 const QUOTE_FIELDS = ['中国古典诗词', '中国古代经典（如《论语》《庄子》《史记》）', '中国现当代文学（小说、散文、诗歌）', '外国经典小说', '外国诗歌或散文'];
 const REVIEW_FIELDS = ['中国现当代小说', '中国散文或随笔', '外国经典小说', '外国当代小说', '传记或非虚构', '诗集'];
 // Lines that circulate under a famous name but are not in the book. Refused even if the model writes them.
-const FAKES = ['六便士，他却抬头', '我用尽了全力，过着平凡的一生', '我们曾如此渴望命运的波澜', '生命中曾经有过的所有灿烂', '摆脱他人的期待，找到真正的自己', '你若安好便是晴天', '岁月静好'];
+// Add a line here when one turns up (a short distinctive part of it is enough).
+const FAKES = [
+  '六便士，他却抬头', '我用尽了全力，过着平凡的一生', '我们曾如此渴望命运的波澜', '生命中曾经有过的所有灿烂',
+  '摆脱他人的期待，找到真正的自己', '你若安好便是晴天', '岁月静好',
+  '在乌云周围寻索着浪漫的微光', // attributed to 村上春树《海边的卡夫卡》; no source (2026-10-21)
+];
 const at = (list, random) => list[Math.min(list.length - 1, Math.floor(random() * list.length))];
 
 const SYSTEM = '你是一个说话真诚、细腻、有生活感的朋友，文字功底很好，擅长从具体的小事里说出暖心的话，最讨厌空话和鸡汤。你也读过很多书，对名句的出处非常严谨。你只按要求输出一个 JSON 对象，不解释，不加别的文字。';

@@ -34,6 +34,7 @@ test('解析经典语句：常见伪名言、缺书名或太长太短时不用�
   for (const bad of [
     '{"text": "你很好。", "quote": "满地都是六便士，他却抬头看见了月亮。", "author": "毛姆", "book": "月亮与六便士"}',
     '{"text": "你很好。", "quote": "我用尽了全力，过着平凡的一生。", "author": "毛姆", "book": "月亮与六便士"}',
+    '{"text": "你很好。", "quote": "无论何人，无论何时，人们总要在乌云周围寻索着浪漫的微光活下去。", "author": "村上春树", "book": "海边的卡夫卡"}',
     '{"text": "你很好。", "quote": "好。", "author": "某人", "book": "某书"}',
     '{"text": "你很好。", "quote": "一句没有出处的话。"}',
   ]) assert.ok(library.includes(parseCheer(bad, plan, () => 0.3).extra), bad);
