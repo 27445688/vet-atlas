@@ -340,24 +340,36 @@ test('鼓励的话：只接受本站页面；没有通义千问密钥时 503', a
   assert.equal((await handleAi(new Request(`${ORIGIN}/api/ai/cheer`), { DB: db, DASHSCOPE_API_KEY: SECRET })).status, 405);
 });
 
-test('鼓励的话：用最快的通义千问，关闭思考、限制长度；返回第一段和第二段（名句或书评）；提示里不带她的名字', async () => {
+// The cheer makes two requests: the first paragraph (plain text) and the second (JSON). Answers each.
+const isCheerExtra = (body) => body.messages[0].content.includes('JSON');
+const cheerReply = (text, extra, sent = []) => async (u, i) => {
+  const body = JSON.parse(i.body);
+  sent.push({ url: u, body });
+  return new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: isCheerExtra(body) ? extra : text } }] })}\n\ndata: [DONE]\n\n`);
+};
+const BOOK_REVIEW = '{"review": "写尽了苦难，也写尽了活下去的力量。", "author": "余华", "book": "活着"}';
+
+test('鼓励的话：两段各发一个请求（通义千问，关闭思考、限制长度），返回第一段和第二段（名句或书评）；提示里不带她的名字', async () => {
   const sent = [];
-  const reply = (content) => async (u, i) => { sent.push({ url: u, body: JSON.parse(i.body) }); return new Response(`data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\ndata: [DONE]\n\n`); };
   const env = { DB: db, DASHSCOPE_API_KEY: SECRET };
-  const r = await handleAi(cheerReq(), env, { fetchImpl: reply('{"text": "“你认真生活的样子很动人。”", "quote": "凡是过去，皆为序章。", "author": "莎士比亚", "book": "暴风雨"}'), random: () => 0.01 });
+  const r = await handleAi(cheerReq(), env, { fetchImpl: cheerReply('“你认真生活的样子很动人。”', '{"quote": "凡是过去，皆为序章。", "author": "莎士比亚", "book": "暴风雨"}', sent), random: () => 0.01 });
   assert.equal(r.status, 200);
   const j = await r.json();
   assert.equal(j.text, '你认真生活的样子很动人。');
   assert.equal(j.extra, '“凡是过去，皆为序章。”——莎士比亚《暴风雨》');
-  await (await handleAi(cheerReq(), env, { fetchImpl: reply('{"text": "你很好。", "review": "写尽了苦难，也写尽了活下去的力量。", "author": "余华", "book": "活着"}'), random: () => 0.97 })).json();
-  const [a, b] = sent;
-  assert.match(a.url, /dashscope/);
-  assert.equal(a.body.model, 'qwen3.7-plus');
-  assert.equal(a.body.enable_thinking, false);
-  assert.ok(a.body.max_tokens <= 500);
-  assert.ok(a.body.presence_penalty > 0, '减少重复用词');
+  assert.equal(sent.length, 2);
+  await (await handleAi(cheerReq(), env, { fetchImpl: cheerReply('你很好。', BOOK_REVIEW, sent), random: () => 0.97 })).json();
+  for (const { url, body } of sent) {
+    assert.match(url, /dashscope/);
+    assert.equal(body.model, 'qwen3.7-plus');
+    assert.equal(body.enable_thinking, false);
+    assert.ok(body.max_tokens <= 500);
+    assert.ok(body.presence_penalty > 0, '减少重复用词');
+  }
   assert.ok(!JSON.stringify(sent).includes('高艳茹'), '不把名字发给服务商');
-  assert.notEqual(JSON.stringify(a.body.messages), JSON.stringify(b.body.messages), '主题和第二段随机');
+  const [t1, t2] = sent.filter((s) => !isCheerExtra(s.body)), [x1, x2] = sent.filter((s) => isCheerExtra(s.body));
+  assert.notEqual(JSON.stringify(t1.body.messages), JSON.stringify(t2.body.messages), '主题随机');
+  assert.notEqual(JSON.stringify(x1.body.messages), JSON.stringify(x2.body.messages), '第二段随机');
   assert.equal(r.headers.get('cache-control'), 'no-store');
 });
 
@@ -373,12 +385,12 @@ test('鼓励的话：服务商出错或没写出内容时返回 502（页面改�
 });
 
 test('鼓励的话：页面带来的最近几段被放进提示词；格式不对或太多太长时截掉', async () => {
-  let sent = null;
-  const fetchImpl = async (u, i) => { sent = JSON.parse(i.body); return new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: '{"text": "你很好。", "review": "写尽了苦难，也写尽了活下去的力量。", "author": "余华", "book": "活着"}' } }] })}\n\ndata: [DONE]\n\n`); };
+  const sent = [];
+  const fetchImpl = cheerReply('你很好。', BOOK_REVIEW, sent);
   const recent = [{ text: '旧的一段话。', extra: '书评 · 汪曾祺《人间草木》：好。' }, ...Array.from({ length: 9 }, (_, i) => ({ text: `旧${i}` + '长'.repeat(500), extra: 5 }))];
   const req = new Request(`${ORIGIN}/api/ai/cheer`, { method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN }, body: JSON.stringify({ recent }) });
   assert.equal((await handleAi(req, { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl, random: () => 0.97 })).status, 200);
-  const prompt = sent.messages.at(-1).content;
+  const prompt = sent.map((s) => s.body.messages.at(-1).content).join('\n');
   assert.ok(prompt.includes('旧的一段话。') && prompt.includes('汪曾祺《人间草木》'));
   assert.ok(!prompt.includes('旧6'), '最多 6 段');
   assert.ok(!prompt.includes('长'.repeat(300)), '每段截短');
