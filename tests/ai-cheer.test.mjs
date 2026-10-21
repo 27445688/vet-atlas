@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planCheer, parseCheer, writeCheer, SCENES, FORMS } from '../worker/ai/cheer.js';
+import { planCheer, parseCheer, writeCheer, SCENES, FORMS, ENDINGS } from '../worker/ai/cheer.js';
 import { QUOTES, formatQuote } from '../src/quotes.js';
 
 const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
@@ -120,4 +120,41 @@ test('提示词：带上她最近看过的几段，要求这次的意思、句�
   assert.ok(u.includes('你安静坚持的时候，像深冬里沉稳的脉搏。') && u.includes('明显不同'));
   assert.ok(u.includes('汪曾祺《人间草木》') && u.includes('德不孤，必有邻'));
   assert.ok(!user(planCheer(seq(0.1, 0.4, 0.2, 0.3))).includes('最近已经写过'));
+});
+
+test('提示词：开头不用“当你”，结尾方式每次随机，不用“如果今天觉得累，就……”', () => {
+  const u = user(planCheer(seq(0.1, 0.4, 0.2, 0.3, 0.6)));
+  assert.ok(u.includes('开头不要用“当你”') && u.includes('如果今天觉得累，就'));
+  assert.ok(ENDINGS.length >= 5 && ENDINGS.some((x) => u.includes(x)));
+});
+
+test('书评开头重复了作者和书名时去掉', () => {
+  const plan = planCheer(seq(0.1, 0.4, 0.9, 0.3));
+  const r = parseCheer('{"text": "你很好。", "review": "维克多·弗兰克尔《活出意义来》：它让人明白，人永远拥有选择态度的自由。", "author": "维克多·弗兰克尔", "book": "活出意义来"}', plan);
+  assert.equal(r.extra, '书评 · 维克多·弗兰克尔《活出意义来》：它让人明白，人永远拥有选择态度的自由。');
+});
+
+test('第二段和最近看过的同一本书或同一句话时，换成没用过的核对过的一句', () => {
+  const recent = [{ text: '旧的。', extra: '书评 · 维克多·弗兰克尔《活出意义来》：旧书评。' }, { text: '旧的二。', extra: '“德不孤，必有邻。”——《论语》' }];
+  const review = planCheer(seq(0.1, 0.4, 0.9, 0.3), recent);
+  const r1 = parseCheer('{"text": "你很好。", "review": "又一句关于这本书的书评，换了说法。", "author": "维克多·弗兰克尔", "book": "活出意义来"}', review, () => 0.5);
+  assert.ok(library.includes(r1.extra) && !r1.extra.includes('活出意义来'), r1.extra);
+  const quote = planCheer(seq(0.1, 0.4, 0.2, 0.3), recent);
+  const r2 = parseCheer('{"text": "你很好。", "quote": "德不孤，必有邻。", "author": "", "book": "论语"}', quote, () => 0.5);
+  assert.ok(library.includes(r2.extra) && !r2.extra.includes('德不孤'), r2.extra);
+});
+
+test('和最近看过的某段有 10 个字以上相同时重写一次；第二次还是像也照常返回', async () => {
+  const recent = [{ text: '你一直默默扛着工作的琐碎，这份韧性比任何口号都珍贵。', extra: '' }];
+  const answers = ['新的一段，可是这份韧性比任何口号都珍贵，又重复了。', '完全不一样的第二段话。'];
+  const calls = [];
+  const fetchImpl = async () => { const text = answers[calls.length] ?? answers.at(-1); calls.push(text); return new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: JSON.stringify({ text, review: '它让人相信平凡的日子里也有尊严和光亮。', author: '路遥', book: '平凡的世界' }) } }] })}\n\ndata: [DONE]\n\n`); };
+  const r = await writeCheer({ DASHSCOPE_API_KEY: 'k' }, { fetchImpl, random: () => 0.9, recent, hedgeMs: 500, capMs: 2000 });
+  assert.equal(r.text, '完全不一样的第二段话。');
+  assert.equal(calls.length, 2);
+  const same = ['还是这份韧性比任何口号都珍贵啊。'];
+  let n = 0;
+  const again = async () => { n++; return new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: JSON.stringify({ text: same[0], review: '它让人相信平凡的日子里也有尊严和光亮。', author: '路遥', book: '平凡的世界' }) } }] })}\n\ndata: [DONE]\n\n`); };
+  assert.equal((await writeCheer({ DASHSCOPE_API_KEY: 'k' }, { fetchImpl: again, random: () => 0.9, recent, hedgeMs: 500, capMs: 2000 })).text, same[0]);
+  assert.equal(n, 2);
 });
