@@ -111,6 +111,15 @@ async function* mockAnswer(refs, delay, photos = 0) {
 
 // POST /api/ai/cheer → { text, extra }: a fresh paragraph of encouragement and a classic line or a
 // short book review (cheer.js). Any failure is a 502/503 and the page shows its own two paragraphs.
+// The paragraphs the visitor saw lately (sent by the page, so a new one can differ): at most 6, each cut short.
+async function recentOf(request) {
+  let body = null;
+  try { body = JSON.parse((await readCapped(request, 16 * 1024)) ?? 'null'); } catch { return []; }
+  if (!Array.isArray(body?.recent)) return [];
+  const str = (v) => (typeof v === 'string' ? v.trim().slice(0, 160) : '');
+  return body.recent.slice(0, 6).map((r) => ({ text: str(r?.text), extra: str(r?.extra) })).filter((r) => r.text);
+}
+
 async function cheer(request, env, deps) {
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   if (!originOk(request, env)) return json({ error: 'forbidden_origin' }, 403);
@@ -118,7 +127,7 @@ async function cheer(request, env, deps) {
   if (mock(env)) return json({ text: `本地模拟：你认真生活的样子，本身就很动人（第 ${1 + Math.floor(random() * 99)} 句）。`, extra: formatQuote(QUOTES[Math.floor(random() * QUOTES.length)]) });
   if (!env.DASHSCOPE_API_KEY) return json({ error: 'not_configured' }, 503);
   try {
-    return json(await writeCheer(env, { fetchImpl: deps.fetchImpl ?? fetch, random, signal: request.signal }));
+    return json(await writeCheer(env, { fetchImpl: deps.fetchImpl ?? fetch, random, signal: request.signal, recent: await recentOf(request) }));
   } catch (e) {
     console.error('ai_cheer', e instanceof AiError ? e.code : e?.name ?? 'unknown', e?.status || '');
     return json({ error: e instanceof AiError ? e.code : 'upstream' }, 502);

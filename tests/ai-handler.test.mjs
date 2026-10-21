@@ -352,9 +352,10 @@ test('鼓励的话：用最快的通义千问，关闭思考、限制长度；�
   await (await handleAi(cheerReq(), env, { fetchImpl: reply('{"text": "你很好。", "review": "写尽了苦难，也写尽了活下去的力量。", "author": "余华", "book": "活着"}'), random: () => 0.97 })).json();
   const [a, b] = sent;
   assert.match(a.url, /dashscope/);
-  assert.equal(a.body.model, 'qwen3.8-flash');
+  assert.equal(a.body.model, 'qwen3.7-plus');
   assert.equal(a.body.enable_thinking, false);
-  assert.ok(a.body.max_tokens <= 400);
+  assert.ok(a.body.max_tokens <= 500);
+  assert.ok(a.body.presence_penalty > 0, '减少重复用词');
   assert.ok(!JSON.stringify(sent).includes('高艳茹'), '不把名字发给服务商');
   assert.notEqual(JSON.stringify(a.body.messages), JSON.stringify(b.body.messages), '主题和第二段随机');
   assert.equal(r.headers.get('cache-control'), 'no-store');
@@ -369,4 +370,18 @@ test('鼓励的话：服务商出错或没写出内容时返回 502（页面改�
   assert.equal((await handleAi(cheerReq(), env, { fetchImpl: empty })).status, 502);
   const mock = await (await handleAi(cheerReq(), { DB: db, AI_MOCK: '1' })).json();
   assert.ok(mock.text.length > 4 && mock.extra.length > 4, '本地模拟也有两段');
+});
+
+test('鼓励的话：页面带来的最近几段被放进提示词；格式不对或太多太长时截掉', async () => {
+  let sent = null;
+  const fetchImpl = async (u, i) => { sent = JSON.parse(i.body); return new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: '{"text": "你很好。", "review": "写尽了苦难，也写尽了活下去的力量。", "author": "余华", "book": "活着"}' } }] })}\n\ndata: [DONE]\n\n`); };
+  const recent = [{ text: '旧的一段话。', extra: '书评 · 汪曾祺《人间草木》：好。' }, ...Array.from({ length: 9 }, (_, i) => ({ text: `旧${i}` + '长'.repeat(500), extra: 5 }))];
+  const req = new Request(`${ORIGIN}/api/ai/cheer`, { method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN }, body: JSON.stringify({ recent }) });
+  assert.equal((await handleAi(req, { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl, random: () => 0.97 })).status, 200);
+  const prompt = sent.messages.at(-1).content;
+  assert.ok(prompt.includes('旧的一段话。') && prompt.includes('汪曾祺《人间草木》'));
+  assert.ok(!prompt.includes('旧6'), '最多 6 段');
+  assert.ok(!prompt.includes('长'.repeat(300)), '每段截短');
+  const bad = new Request(`${ORIGIN}/api/ai/cheer`, { method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN }, body: '{"recent": "x"}' });
+  assert.equal((await handleAi(bad, { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl, random: () => 0.97 })).status, 200);
 });

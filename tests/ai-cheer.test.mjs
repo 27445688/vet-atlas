@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planCheer, parseCheer, writeCheer } from '../worker/ai/cheer.js';
+import { planCheer, parseCheer, writeCheer, SCENES, FORMS } from '../worker/ai/cheer.js';
 import { QUOTES, formatQuote } from '../src/quotes.js';
 
 const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
@@ -11,7 +11,7 @@ test('提示词（经典语句）：由模型写出原句、作者和书名；�
   const plan = planCheer(seq(0.1, 0.4, 0.2, 0.3));
   assert.equal(plan.mode, 'quote');
   const u = user(plan);
-  for (const t of ['"quote"', '"book"', '"author"', '非常确定', '不要改写', '六便士', '用画面说话', '50 到 90 个字', '加油', '不要编造发生过的具体事情']) assert.ok(u.includes(t), t);
+  for (const t of ['"quote"', '"book"', '"author"', '非常确定', '不要改写', '六便士', '有画面', '60 到 110 个字', '加油', '不要假装知道她做过什么']) assert.ok(u.includes(t), t);
   assert.ok(!JSON.stringify(plan.messages).includes('高艳茹'));
 });
 
@@ -103,4 +103,21 @@ test('总时长有上限：都没回来就放弃并取消请求（页面显示�
   const p = provider([{ ms: 5000, text: 'x' }]);
   await assert.rejects(writeCheer(env, { fetchImpl: p.fetchImpl, random: review, hedgeMs: 20, capMs: 80 }), /timeout|upstream/);
   assert.ok(p.calls.every((c) => c.aborted));
+});
+
+test('提示词（第一段）：每次一个具体的生活场景和一种写法；要求具体细节，不许编造经历；点名禁用空泛的词', () => {
+  const plan = planCheer(seq(0.1, 0.4, 0.2, 0.3));
+  const u = user(plan);
+  for (const t of ['这次的切入点', '这次的写法', '看得见、摸得着的细节', '不要假装知道她做过什么', '笃定', '从容', '静水流深', '本身就', '比喻最多一个', '60 到 110 个字', '工作常常很累']) assert.ok(u.includes(t), t);
+  assert.ok(SCENES.length >= 35 && FORMS.length >= 8);
+  assert.ok(SCENES.some((x) => u.includes(x)) && FORMS.some((x) => u.includes(x)));
+  assert.ok(!JSON.stringify(plan.messages).includes('高艳茹'));
+});
+
+test('提示词：带上她最近看过的几段，要求这次的意思、句式、比喻明显不同，书和句子也不重复', () => {
+  const recent = [{ text: '你安静坚持的时候，像深冬里沉稳的脉搏。', extra: '书评 · 汪曾祺《人间草木》：好。' }, { text: '第二段旧的。', extra: '“德不孤，必有邻。”——《论语》' }];
+  const u = user(planCheer(seq(0.1, 0.4, 0.2, 0.3), recent));
+  assert.ok(u.includes('你安静坚持的时候，像深冬里沉稳的脉搏。') && u.includes('明显不同'));
+  assert.ok(u.includes('汪曾祺《人间草木》') && u.includes('德不孤，必有邻'));
+  assert.ok(!user(planCheer(seq(0.1, 0.4, 0.2, 0.3))).includes('最近已经写过'));
 });

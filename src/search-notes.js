@@ -5,7 +5,7 @@ import { QUOTES, formatQuote } from './quotes.js';
 
 // “我喜欢你”: the owner's letter, word for word as given (blank lines separate paragraphs). The first
 // line is its title.
-const LETTER_TEXT = `至高艳茹的一封信，其实与其说这是一封信吧，不如说这是一份独属我自己内心深处的独白
+const LETTER_TEXT = `致高艳茹的一封信，其实与其说这是一封信吧，不如说这是一份独属我自己内心深处的独白
 
 其实，怎么说呢？我不清楚你现在是怎么想的，但是最近挺困扰我的，并且对于我们其实我心里确实挺遗憾的。
 
@@ -83,15 +83,23 @@ export function matchNote(text, rng = Math.random) {
 
 // The AI's { text, extra } (extra may be null), or null on any failure or after `timeout` ms (the page
 // keeps its own paragraphs).
+// The last 6 results this browser showed, sent along so the next one differs (localStorage; optional).
+const RECENT = 'va-cheer-recent';
+const defaultStorage = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
+const readRecent = (storage) => { try { const v = JSON.parse(storage?.getItem(RECENT) ?? '[]'); return Array.isArray(v) ? v.slice(0, 6) : []; } catch { return []; } };
+
 // 22 s: the server sends a second request if the first stalls (7 s) and gives up at 20 s.
-export async function fetchCheer({ fetchImpl = globalThis.fetch, timeout = 22000 } = {}) {
+export async function fetchCheer({ fetchImpl = globalThis.fetch, timeout = 22000, storage = defaultStorage() } = {}) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeout);
+  const recent = readRecent(storage);
   try {
-    const r = await fetchImpl('/api/ai/cheer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', signal: ctl.signal });
+    const r = await fetchImpl('/api/ai/cheer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ recent }), signal: ctl.signal });
     if (!r.ok) return null;
     const j = await r.json();
     if (typeof j?.text !== 'string' || !j.text.trim()) return null;
-    return { text: j.text.trim(), extra: typeof j.extra === 'string' && j.extra.trim() ? j.extra.trim() : null };
+    const out = { text: j.text.trim(), extra: typeof j.extra === 'string' && j.extra.trim() ? j.extra.trim() : null };
+    try { storage?.setItem(RECENT, JSON.stringify([out, ...recent].slice(0, 6))); } catch { /* full or blocked: fine */ }
+    return out;
   } catch { return null; } finally { clearTimeout(timer); }
 }
 

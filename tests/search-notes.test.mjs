@@ -4,7 +4,7 @@ import { matchNote, noteHTML, fetchCheer, waitHTML, LETTER, LETTER_TITLE, CHEERS
 import { QUOTES, formatQuote } from '../src/quotes.js';
 
 test('搜索“我喜欢你”：原样给出整封信——第一行是标题，其余 20 段段落不变', () => {
-  assert.equal(LETTER_TITLE, '至高艳茹的一封信，其实与其说这是一封信吧，不如说这是一份独属我自己内心深处的独白');
+  assert.equal(LETTER_TITLE, '致高艳茹的一封信，其实与其说这是一封信吧，不如说这是一份独属我自己内心深处的独白');
   assert.equal(LETTER.length, 20);
   assert.equal(LETTER[0], '其实，怎么说呢？我不清楚你现在是怎么想的，但是最近挺困扰我的，并且对于我们其实我心里确实挺遗憾的。');
   assert.equal(LETTER[1], '我不知道你现在是否还愿意“相信”我，又或者说是否愿意“信任”我，因为对我来说，一路经历这么多知道自己想要什么。');
@@ -21,7 +21,7 @@ test('搜索“我喜欢你”：原样给出整封信——第一行是标题�
 
 test('信件卡片：标题单独一行，正文按段落输出', () => {
   const html = noteHTML(matchNote('我喜欢你'));
-  assert.match(html, /^<article class="sd-letter" data-kind="letter"><h3 class="sd-letter-title">至高艳茹的一封信/);
+  assert.match(html, /^<article class="sd-letter" data-kind="letter"><h3 class="sd-letter-title">致高艳茹的一封信/);
   assert.equal((html.match(/<p>/g) || []).length, 20);
 });
 
@@ -73,4 +73,17 @@ test('页面最多等 22 秒（服务器那边会在 7 秒没回时再发一次�
   globalThis.setTimeout = (fn, ms) => { if (ms > 1000) waited = ms; return realSetTimeout(fn, 0); };
   try { await fetchCheer({ fetchImpl: async () => new Response('{"text":"好"}') }); } finally { globalThis.setTimeout = realSetTimeout; }
   assert.equal(waited, 22000);
+});
+
+test('fetchCheer：把最近看过的 6 段带给服务器（避免重复），并记下这次的', async () => {
+  const mem = new Map();
+  const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  let sent = null;
+  const reply = (n) => async (url, init) => { sent = JSON.parse(init.body); return new Response(JSON.stringify({ text: `第${n}段。`, extra: `书评 · 某人《某书${n}》：好。` })); };
+  for (let n = 1; n <= 8; n++) await fetchCheer({ fetchImpl: reply(n), storage });
+  assert.equal(sent.recent.length, 6);
+  assert.deepEqual(sent.recent[0], { text: '第7段。', extra: '书评 · 某人《某书7》：好。' }, '最新的在前');
+  assert.deepEqual(JSON.parse(mem.get('va-cheer-recent')).map((r) => r.text), ['第8段。', '第7段。', '第6段。', '第5段。', '第4段。', '第3段。']);
+  const broken = { getItem: () => '{bad', setItem: () => { throw new Error('full'); } };
+  assert.ok(await fetchCheer({ fetchImpl: reply(9), storage: broken }), '存储坏了也照常');
 });
