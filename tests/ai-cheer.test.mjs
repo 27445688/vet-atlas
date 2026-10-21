@@ -1,39 +1,32 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planCheer, parseCheer, writeCheer, SCENES, FORMS, ENDINGS, KINDS } from '../worker/ai/cheer.js';
+import { planCheer, parseCheer, writeCheer, KEYWORDS } from '../worker/ai/cheer.js';
 import { QUOTES, formatQuote } from '../src/quotes.js';
 import { CHEERS } from '../src/search-notes.js';
 
 const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
 const user = (plan) => plan.messages.find((m) => m.role === 'user').content;
 const library = QUOTES.map(formatQuote);
-const QUOTE_PLAN = () => planCheer(seq(0.1, 0.4, 0.2, 0.3));
-const REVIEW_PLAN = (recent) => planCheer(seq(0.1, 0.4, 0.9, 0.3), recent);
+const QUOTE_PLAN = () => planCheer(seq(0.1, 0.2, 0.3));
+const REVIEW_PLAN = (recent) => planCheer(seq(0.1, 0.9, 0.3), recent);
 const WORK = /上班|下班|加班|工作|通勤|写字楼|同事|领导|老板|职场|打卡|开会|地铁|公交|周一早上/;
 
 // ---- first paragraph ----
 
-test('第一段：任何暖心、正能量的话都行，每次随机一种；场景、写法、结尾也随机', () => {
+test('第一段：只要一句鼓励、励志、夸赞她的话；提示词很短，每次一个随机关键词', () => {
   const u = user(QUOTE_PLAN());
-  assert.ok(KINDS.length >= 8 && KINDS.some((k) => u.includes(k)), '这次写的是哪一种');
-  assert.ok(SCENES.length >= 30 && SCENES.some((x) => u.includes(x)));
-  assert.ok(FORMS.length >= 8 && FORMS.some((x) => u.includes(x)));
-  assert.ok(ENDINGS.length >= 5 && ENDINGS.some((x) => u.includes(x)));
-  for (const t of ['正能量', '看得见、摸得着的细节', '不要假装知道她做过什么', '开头不要用“当你”', '如果今天觉得累，就', '笃定', '静水流深', '本身就', '比喻最多一个', '60 到 110 个字']) assert.ok(u.includes(t), t);
+  for (const t of ['一句', '鼓励', '励志', '夸赞', '用“你”称呼她']) assert.ok(u.includes(t), t);
+  assert.ok(KEYWORDS.length >= 12 && KEYWORDS.some((k) => u.includes(`这次的关键词：${k}`)));
+  const one = u.slice(u.indexOf('一、text'), u.indexOf('二、'));
+  assert.ok(one.length < 200, `第一段的要求要短：${one.length} 字`);
+  for (const old of ['这次的切入点', '这次的写法', '结尾：', '空泛或用滥的词', '60 到 110 个字', '开头不要用“当你”', '看得见、摸得着', '比喻最多一个']) assert.ok(!u.includes(old), `去掉了：${old}`);
   assert.ok(!JSON.stringify(QUOTE_PLAN().messages).includes('高艳茹'));
 });
 
-test('第一段：不写上班、工作——场景里没有，提示里也不再说她在上班，还点名不许写', () => {
-  assert.ok(SCENES.every((s) => !WORK.test(s)), SCENES.filter((s) => WORK.test(s)).join('、'));
-  const u = user(QUOTE_PLAN());
-  assert.ok(!u.includes('在上班的年轻女生') && !u.includes('工作常常很累'));
-  assert.ok(u.includes('不要写到上班、下班、加班、工作'));
-});
-
-test('提示词带上她最近看过的几段：意思、句式、比喻明显不同，书和句子也不重复', () => {
+test('提示词带上她最近看过的几句：这次写一句不一样的，书和句子也不重复', () => {
   const recent = [{ text: '你安静坚持的时候，像深冬里沉稳的脉搏。', extra: '书评 · 汪曾祺《人间草木》：好。' }, { text: '第二段旧的。', extra: '“德不孤，必有邻。”——《论语》' }];
-  const u = user(planCheer(seq(0.1, 0.4, 0.2, 0.3), recent));
-  assert.ok(u.includes('你安静坚持的时候，像深冬里沉稳的脉搏。') && u.includes('明显不同'));
+  const u = user(planCheer(seq(0.1, 0.2, 0.3), recent));
+  assert.ok(u.includes('你安静坚持的时候，像深冬里沉稳的脉搏。') && u.includes('不一样'));
   assert.ok(u.includes('汪曾祺《人间草木》') && u.includes('德不孤，必有邻'));
   assert.ok(!user(QUOTE_PLAN()).includes('最近已经看过'));
 });
@@ -91,7 +84,7 @@ test('第二段和最近看过的同一本书或同一句话时，换成没用�
   const recent = [{ text: '旧的。', extra: '书评 · 维克多·弗兰克尔《活出意义来》：旧书评。' }, { text: '旧的二。', extra: '“德不孤，必有邻。”——《论语》' }];
   const r1 = parseCheer('{"text": "你很好。", "review": "又一句关于这本书的书评，换了说法。", "author": "维克多·弗兰克尔", "book": "活出意义来"}', REVIEW_PLAN(recent), () => 0.5);
   assert.ok(library.includes(r1.extra) && !r1.extra.includes('活出意义来'), r1.extra);
-  const r2 = parseCheer('{"text": "你很好。", "quote": "德不孤，必有邻。", "author": "", "book": "论语", "sure": true}', planCheer(seq(0.1, 0.4, 0.2, 0.3), recent), () => 0.5);
+  const r2 = parseCheer('{"text": "你很好。", "quote": "德不孤，必有邻。", "author": "", "book": "论语", "sure": true}', planCheer(seq(0.1, 0.2, 0.3), recent), () => 0.5);
   assert.ok(library.includes(r2.extra) && !r2.extra.includes('德不孤'), r2.extra);
 });
 
