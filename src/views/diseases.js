@@ -1,7 +1,7 @@
 import { icon, esc, spBadge, urgencyBadge, diseaseHref, fmtPct } from '../util.js';
 import { stripMarkup } from '../kb/text.js';
 import { kb, api } from '../kb.js';
-import { terms } from '../kb/normalize.js';
+import { normalize, terms } from '../kb/normalize.js';
 import { splitSpecies, suits } from '../kb/species.js';
 import { SPECIES_LABEL, URGENCY_LABEL } from '../kb/labels.js';
 import { dxSrc } from '../images.js';
@@ -14,13 +14,20 @@ let root = null, DISEASES = [], current = [], shown = PAGE, io = null;
 const memo = { key: null, shown: PAGE };
 // The box filters with site search's own rules: each card carries the entry's normalized search text
 // (built from the same fields as /api/search), and 犬/狗/猫 in the box pick a species instead of matching text.
+// A list saved by the browser before cards carried it (an older publish) is searched by its own fields.
+const older = new WeakMap();
+const searchText = (d) => {
+  if (typeof d.search === 'string') return d.search;
+  if (!older.has(d)) older.set(d, [d.name, d.en, ...(d.aliases ?? []), ...(d.keywords ?? []), d.summary, ...(d.signs ?? [])].map((t) => normalize(stripMarkup(t ?? ''))).join('\u0001'));
+  return older.get(d);
+};
 export function filterDiseases(list, { q = '', sp = 'all', sys = 'all', u = 'all' } = {}) {
   const { text, species } = splitSpecies(q), ts = terms(text);
   return list.filter((d) => (sp === 'all' || d.species.includes(sp))
     && (sys === 'all' || d.system === sys)
     && (u === 'all' || d.urgency === u)
     && suits(d.species, species)
-    && ts.every((t) => (d.search ?? '').includes(t)));
+    && ts.every((t) => searchText(d).includes(t)));
 }
 const filtered = () => filterDiseases(DISEASES, st);
 

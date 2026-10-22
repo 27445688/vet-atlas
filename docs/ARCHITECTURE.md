@@ -85,7 +85,7 @@ content/*.yaml ──(kb/load → kb/validate)──▶ npm run check      ← �
 |---|---|---|
 | `/api/ai/cheer` | `handleCheer`（`worker/extras/cheer.js`） | 不缓存 |
 | `/api/ai/*` | `handleAi`，流式 | 不缓存 |
-| `/api/*` | `handleApi(url, env.DB)`，GET 先查 `caches.default` | 成功 `public, max-age=60`，失败 `no-store` |
+| `/api/*` | `handleApi(url, env.DB)`，GET 先查 `caches.default` | 成功 `public, max-age=60`（缓存命中时也重新设为 60 秒，否则区域的“浏览器缓存 TTL”会把它改成 4 小时），失败 `no-store` |
 | `/video/*` | `serveRange`：整段读入后按 `Range` 切片返回 206 | 7 天 |
 | `/sitemap.xml` | `sitemap` | 1 小时 |
 | 页面（GET/HEAD） | `servePage` | `max-age=0, must-revalidate` |

@@ -20,3 +20,11 @@ test('疾病库筛选：和全站搜索同样的规则——每个词都要在�
   assert.deepEqual(filterDiseases(list, { q: '呕吐', sp: 'dog' }).map((d) => d.id), ['acuteGE']);
   assert.deepEqual(filterDiseases(list, { q: '' }).length, 3);
 });
+
+test('疾病库筛选：浏览器里存着旧版本的列表（卡片没有搜索文本）时，按卡片自己的字段找', async () => {
+  const { filterDiseases } = await import('../src/views/diseases.js');
+  const old = [{ id: 'gdv', species: ['dog'], system: 'digestive', urgency: 'emergency', name: '胃扩张-扭转', en: 'GDV', aliases: ['胃扭转'], keywords: [], summary: '胃内充满气体[@msd]。', signs: ['干呕却吐不出东西'] }];
+  assert.equal(filterDiseases(old, { q: '干呕' }).length, 1);
+  assert.equal(filterDiseases(old, { q: '犬 胃扭转' }).length, 1);
+  assert.equal(filterDiseases(old, { q: 'msd' }).length, 0, '引用标记不参与匹配');
+});

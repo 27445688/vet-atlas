@@ -12,8 +12,10 @@ const API_CACHE = 'public, max-age=60'; // a new publish is visible within a min
 
 async function api(request, env, ctx) {
   const cache = request.method === 'GET' ? globalThis.caches?.default : null; // only on the custom domain
+  // A cached copy goes out with this Worker's own browser lifetime: served from the cache as it is, it
+  // would carry the zone's Browser Cache TTL (4 h), and browsers would keep data from before a publish.
   const hit = cache && (await cache.match(request));
-  if (hit) return hit;
+  if (hit) { const res = new Response(hit.body, hit); res.headers.set('cache-control', API_CACHE); return res; }
   let res;
   try { res = await handleApi(new URL(request.url), env.DB); } catch (e) {
     console.error('api error', e);

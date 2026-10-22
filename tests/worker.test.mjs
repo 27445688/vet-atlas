@@ -54,6 +54,17 @@ test('Worker：/api/* 走接口，带短缓存头', async () => {
   assert.equal(r.headers.get('cache-control'), 'public, max-age=60');
 });
 
+test('Worker：边缘缓存命中时仍带本站的 60 秒浏览器缓存，而不是区域默认的 4 小时', async () => {
+  const stale = new Response('{"ok":1}', { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=14400' } });
+  const prev = globalThis.caches;
+  globalThis.caches = { default: { match: async () => stale, put: async () => {} } };
+  try {
+    const r = await worker.fetch(new Request('https://vet.test/api/meta'), { DB: null }, { waitUntil() {} });
+    assert.equal(r.headers.get('cache-control'), 'public, max-age=60');
+    assert.equal(await r.text(), '{"ok":1}');
+  } finally { globalThis.caches = prev; }
+});
+
 test('Worker：接口出错返回 500 JSON', async () => {
   const broken = { prepare() { throw new Error('boom'); } };
   const r = await worker.fetch(req('/api/meta'), { ...env, DB: broken }, {});
