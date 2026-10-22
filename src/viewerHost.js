@@ -13,7 +13,7 @@ export function getViewer() {
   if (!pending) {
     const p = (pending = Promise.resolve()
       .then(() => loadModule())
-      .then(({ AnatomyViewer }) => new AnatomyViewer({ nameOf: (id) => kb.get(id)?.name || id })));
+      .then(({ AnatomyViewer }) => new AnatomyViewer({ nameOf: (id) => kb.get(id)?.name || id, systems: kb.systems.map((s) => s.id) })));
     p.catch(() => { if (pending === p) pending = null; });
   }
   return pending;

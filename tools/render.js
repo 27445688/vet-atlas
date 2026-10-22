@@ -13,7 +13,7 @@ const DX_FIGURES = diseases.items.map((d) => ({ id: d.id, ...figureOf(d) }));
 const stage = document.getElementById('stage');
 const logEl = document.getElementById('log');
 const log = (m) => { logEl.textContent += '\n' + m; logEl.scrollTop = 1e9; };
-const v = new AnatomyViewer({ nameOf: (id) => NAMES.get(id) || id });
+const v = new AnatomyViewer({ nameOf: (id) => NAMES.get(id) || id, systems: SYSTEMS.map((s) => s.id) });
 v.renderer.setPixelRatio(1);
 window.v = v;
 

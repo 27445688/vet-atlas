@@ -1,17 +1,18 @@
-// The owner's search note (src/search-notes.js → POST /api/ai/cheer): two paragraphs written fresh by
+// The owner's search note (src/extras/search-notes.js → POST /api/ai/cheer): two paragraphs written fresh by
 // Qwen on every search, each by its own request (both sent at once), so neither follows the other.
 //   1. Encouragement and praise, from the very first prompt: a random theme and tone, no examples, and
 //      (the owner's call) no longer told to say “你”, so not every paragraph opens with it. One that
 //      repeats a recent text, or mentions work (never named in the prompt), is written again.
 //   2. Chosen at random by the server: a classic line (the model writes the line, the author and the
 //      book) or the model's own short review of a book, labelled 书评. Both are always shown; a doubtful
-//      classic line is marked “（出处待考）”. A checked line from src/quotes.js is used only when the
+//      classic line is marked “（出处待考）”. A checked line from src/extras/quotes.js is used only when the
 //      model gave none, or one she saw lately.
-// The name searched for is never sent to the provider.
-import { PROVIDERS } from './models.js';
-import { streamChat, AiError } from './stream.js';
-import { QUOTES, formatQuote, formatReview } from '../../src/quotes.js';
-import { CHEERS } from '../../src/search-notes.js';
+// The name searched for is never sent to the provider. Kept apart from 病例助手: it shares only the
+// provider client (ai/models.js, ai/stream.js) and the request helpers (http.js).
+import { PROVIDERS } from '../ai/models.js';
+import { streamChat, AiError } from '../ai/stream.js';
+import { json as jsonOf, NO_STORE, originOk, readCapped } from '../http.js';
+import { QUOTES, CHEERS, formatQuote, formatReview } from '../../src/extras/quotes.js';
 
 export const CHEER_MODEL = 'qwen3.7-plus'; // writes better than flash at a similar speed; CHEER_MODEL in env overrides it
 
@@ -210,5 +211,30 @@ export async function writeCheer(env, { fetchImpl = fetch, random = Math.random,
   } finally {
     stop();
     signal?.removeEventListener('abort', stop);
+  }
+}
+
+// POST /api/ai/cheer → { text, extra }. Any failure is a 502/503 and the page shows its own two paragraphs.
+const json = (body, status = 200) => jsonOf(body, status, NO_STORE);
+// The paragraphs the visitor saw lately (sent by the page, so a new one can differ): at most 6, each cut short.
+async function recentOf(request) {
+  let body = null;
+  try { body = JSON.parse((await readCapped(request, 16 * 1024)) ?? 'null'); } catch { return []; }
+  if (!Array.isArray(body?.recent)) return [];
+  const str = (v) => (typeof v === 'string' ? v.trim().slice(0, 160) : '');
+  return body.recent.slice(0, MAX_RECENT).map((r) => ({ text: str(r?.text), extra: str(r?.extra) })).filter((r) => r.text);
+}
+
+export async function handleCheer(request, env, deps = {}) {
+  if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  if (!originOk(request, env)) return json({ error: 'forbidden_origin' }, 403);
+  const random = deps.random ?? Math.random;
+  if (env.AI_MOCK === '1') return json({ text: `本地模拟：你认真生活的样子，本身就很动人（第 ${1 + Math.floor(random() * 99)} 句）。`, extra: formatQuote(at(QUOTES, random)) });
+  if (!env.DASHSCOPE_API_KEY) return json({ error: 'not_configured' }, 503);
+  try {
+    return json(await writeCheer(env, { fetchImpl: deps.fetchImpl ?? fetch, random, signal: request.signal, recent: await recentOf(request) }));
+  } catch (e) {
+    console.error('ai_cheer', e instanceof AiError ? e.code : e?.name ?? 'unknown', e?.status || '');
+    return json({ error: e instanceof AiError ? e.code : 'upstream' }, 502);
   }
 }

@@ -4,6 +4,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { parseDocument } from 'yaml';
+import { isRecord } from '../src/kb/guards.js';
 
 export class ContentError extends Error {
   constructor(issues) {
@@ -13,7 +14,6 @@ export class ContentError extends Error {
 }
 
 const COLLECTIONS = ['structures', 'diseases', 'topics', 'reference'];
-const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
 
 export async function loadContent(dir) {
@@ -70,8 +70,9 @@ export async function loadContent(dir) {
   const systems = (systemsDoc.systems ?? []).map((s) => tag(s, sysFile)).sort(byOrder);
   const sources = (sourcesDoc.sources ?? []).map((s) => tag(s, srcFile));
   const [structures, diseases, topics, reference] = cols.map((c) => c.sort(byOrder));
-  // epi/: VetCompass datasets, plus two special files: compare.yaml (dog vs cat) and global.yaml
-  // (cross-country rank matrix and notes). epi/global/: one file per study card on the data page.
+  // epi/: VetCompass datasets, plus two special files: compare.yaml (dog vs cat rows and the note under
+  // the chart) and global.yaml (number cards, cross-country rank matrix and notes). epi/global/: one
+  // file per study card on the data page.
   const special = (name) => epiDocs.find((d) => path.basename(d._file) === name);
   const tagged = (v, file) => (file && v && typeof v === 'object' ? Object.defineProperty(v, '_file', { value: file }) : v);
   const compareDoc = special('compare.yaml'), globalDoc = special('global.yaml');
@@ -79,8 +80,9 @@ export async function loadContent(dir) {
     systems, tiers: sourcesDoc.tiers ?? {}, sources, structures, diseases, topics, reference,
     epi: {
       datasets: epiDocs.filter((d) => d !== compareDoc && d !== globalDoc), compare: tagged(compareDoc?.rows ?? [], compareDoc?._file),
+      compareNote: compareDoc?.note ?? null,
       studies: studies.sort(byOrder),
-      global: globalDoc ? Object.defineProperty({ notes: globalDoc.notes ?? [], ranks: globalDoc.ranks ?? {} }, '_file', { value: globalDoc._file }) : { notes: [], ranks: {} },
+      global: globalDoc ? Object.defineProperty({ notes: globalDoc.notes ?? [], ranks: globalDoc.ranks ?? {}, kpis: globalDoc.kpis ?? [] }, '_file', { value: globalDoc._file }) : { notes: [], ranks: {}, kpis: [] },
     },
   };
 }

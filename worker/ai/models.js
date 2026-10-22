@@ -1,8 +1,7 @@
-// Selectable models and the providers behind them. Set AI_MODELS in wrangler.toml as
-// "id:label,id:label"; ids starting with "gemini/" go to Google, "deepseek/" to DeepSeek, the rest to
-// Alibaba Cloud.
-// A model is offered only when its provider's key is set; the first offered model is the default.
-export const DEFAULT_MODELS = 'qwen3.8-max:Qwen3.8-Max（最新旗舰）,qwen3.7-plus:Qwen3.7-Plus（均衡）,qwen3.8-flash:Qwen3.8-Flash（最快）,gemini/gemini-4-argon:Gemini 4 Argon（Google 最新）,deepseek/deepseek-flash:DeepSeek V4.1 Flash（最新发布）,deepseek/deepseek-v4-pro:DeepSeek V4 Pro';
+// Selectable models and the providers behind them. The list lives in one place: AI_MODELS in
+// wrangler.toml ("id:label,id:label"); ids starting with "gemini/" go to Google, "deepseek/" to
+// DeepSeek, the rest to Alibaba Cloud. A model is offered only when its provider's key is set; the
+// first offered model is the default. Without AI_MODELS no model is offered (AI 暂未开通).
 
 // All use the OpenAI-compatible chat API; they differ in address, key and how thinking is set.
 // Gemini and DeepSeek count reasoning against max_tokens, so their cap is raised: Gemini still
@@ -28,11 +27,10 @@ export const providerOf = (id) => (id.startsWith('gemini/') ? 'gemini' : id.star
 export const upstreamId = (id) => id.replace(/^(gemini|deepseek)\//, '');
 
 export function parseModels(str) {
-  const list = String(str || DEFAULT_MODELS).split(',').map((p) => p.trim()).filter(Boolean).map((p) => {
+  return String(str ?? '').split(',').map((p) => p.trim()).filter(Boolean).map((p) => {
     const i = p.indexOf(':');
     return i < 0 ? { id: p, label: p } : { id: p.slice(0, i).trim(), label: p.slice(i + 1).trim() || p.slice(0, i).trim() };
   }).filter((m) => m.id);
-  return list.length ? list : parseModels(DEFAULT_MODELS);
 }
 
 // Each offered model carries its platform name (the page groups the list by platform) and whether it

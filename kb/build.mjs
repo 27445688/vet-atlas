@@ -1,7 +1,7 @@
 // Content → database rows → one SQL file that rebuilds the D1 database from scratch.
 import { parseMarkers, stripMarkup } from '../src/kb/text.js';
 import { normalize } from '../src/kb/normalize.js';
-import { texts } from './fields.mjs';
+import { texts } from '../src/kb/fields.js';
 
 const TABLES = ['entries', 'links', 'systems', 'tiers', 'sources', 'citations', 'epi_datasets', 'epi_rows', 'epi_compare', 'epi_studies', 'epi_global', 'meta'];
 const INDEX_KEYS = ['id', 'name', 'en', 'latin', 'system', 'species', 'only', 'sex', 'kind', 'urgency', 'order', 'aliases', 'summary', 'review'];
@@ -68,11 +68,12 @@ export function buildRows(c, { dates = new Map(), reviewChanged = new Set(), ver
   c.systems.forEach((s) => rows.systems.push({ id: s.id, name: s.name, en: s.en, latin: s.latin, color: s.color, descr: s.desc, ord: s.order }));
   for (const [tier, t] of Object.entries(c.tiers)) rows.tiers.push({ tier, name: t.name, descr: t.desc });
   // Sources shown on the data page count once more ("cited by the data page").
-  const g = c.epi.global ?? { notes: [], ranks: {} };
+  const g = c.epi.global ?? { notes: [], ranks: {}, kpis: [] };
+  const prose = [...(c.epi.studies ?? []).map((s) => s.note), ...g.notes, ...(g.kpis ?? []).map((k) => k.sub), ...c.epi.datasets.map((d) => d.sampleNote), c.epi.compareNote];
   const onDataPage = new Set([
     ...c.epi.datasets.map((d) => d.source), ...(c.epi.studies ?? []).flatMap((s) => [s.source, ...(s.kind === 'single' ? (s.rows ?? []).map((r) => r[6]).filter(Boolean) : [])]),
     ...Object.values(g.ranks).flatMap((m) => m.cols.map((col) => col.source)),
-    ...[...(c.epi.studies ?? []).map((s) => s.note), ...g.notes].flatMap((t) => (t ? parseMarkers(t).cites.map((ci) => ci.id) : [])),
+    ...prose.flatMap((t) => (t ? parseMarkers(t).cites.map((ci) => ci.id) : [])),
   ]);
   const citedBy = (id) => new Set(rows.citations.filter((r) => r.source_id === id).map((r) => r.entry_id)).size + (onDataPage.has(id) ? 1 : 0);
   c.sources.forEach((s, i) => rows.sources.push({
@@ -81,13 +82,16 @@ export function buildRows(c, { dates = new Map(), reviewChanged = new Set(), ver
   }));
 
   for (const d of c.epi.datasets) {
-    rows.epi_datasets.push({ id: d.id, source_id: d.source, species: d.species, year: d.year, n: d.n, clinics: d.clinics ?? null, with_disorder: d.withDisorder });
+    rows.epi_datasets.push({ id: d.id, source_id: d.source, species: d.species, year: d.year, n: d.n, clinics: d.clinics ?? null, with_disorder: d.withDisorder, sample_note: d.sampleNote ?? null });
     d.precise.forEach((r, i) => rows.epi_rows.push({ dataset_id: d.id, kind: 'precise', rank: i + 1, name: r[0], en: r[1], pct: r[2], lo: r[3], hi: r[4], disease_id: r[5] ?? null }));
     d.grouped.forEach((r, i) => rows.epi_rows.push({ dataset_id: d.id, kind: 'grouped', rank: i + 1, name: r[0], en: r[1], pct: r[2], lo: null, hi: null, disease_id: null }));
   }
   c.epi.compare.forEach((r, i) => rows.epi_compare.push({ ord: i, name: r[0], dog_pct: r[1], cat_pct: r[2] }));
   (c.epi.studies ?? []).forEach((st, i) => rows.epi_studies.push({ id: st.id, ord: i, body: JSON.stringify(omit(st, ['id', 'order'])) }));
-  rows.epi_global.push({ key: 'ranks', body: JSON.stringify(g.ranks) }, { key: 'notes', body: JSON.stringify(g.notes) });
+  rows.epi_global.push(
+    { key: 'ranks', body: JSON.stringify(g.ranks) }, { key: 'notes', body: JSON.stringify(g.notes) },
+    { key: 'kpis', body: JSON.stringify(g.kpis ?? []) }, { key: 'compareNote', body: JSON.stringify(c.epi.compareNote ?? null) },
+  );
 
   const count = (type) => rows.entries.filter((e) => e.type === type).length;
   const meta = {

@@ -1,4 +1,4 @@
-// /api/ai/config and /api/ai/chat. No passcode and no usage limits (owner's decision); only
+// /api/ai/config and /api/ai/chat (病例助手). No passcode and no usage limits (owner's decision); only
 // per-request bounds so one request can't run away: 256 KB of text in at most 100 messages, 2,000
 // characters per question, up to 10 photos of 400 KB each (6 MB in all) for models that can see, the case card and the last two answers (src/ai/history.js), a capped
 // answer length (stream.js, models.js). Keys live only in env (DASHSCOPE_API_KEY,
@@ -9,15 +9,14 @@ import { retrieve } from './retrieve.js';
 import { buildMessages } from './prompt.js';
 import { trimHistory, retrievalText } from '../../src/ai/history.js';
 import { streamChat, AiError } from './stream.js';
-import { writeCheer } from './cheer.js';
-import { QUOTES, formatQuote } from '../../src/quotes.js';
+import { MAX_PHOTOS, MAX_PHOTO_BYTES, isPhoto, photoBytes } from '../../src/ai/photo-rules.js';
+import { json as jsonOf, NO_STORE, originOk, readCapped } from '../http.js';
 
 const MAX_CHARS = 2000, MAX_MESSAGES = 100, MAX_TEXT = 256 * 1024;
-// Photos: base64 data URLs made by the page (src/ai/photo.js). 10 at the per-photo limit encode to
-// about 5.5 MB, hence the 6 MB request cap. Never stored, never logged.
-const MAX_PHOTOS = 10, MAX_PHOTO = 400 * 1024, MAX_REQUEST = 6 * 1024 * 1024;
-const PHOTO = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
-const photoBytes = (b64) => Math.floor((b64.length * 3) / 4) - (b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0);
+// Photos: base64 data URLs made by the page (src/ai/photo.js), checked against the rules both sides
+// share (src/ai/photo-rules.js). 10 at the per-photo limit encode to about 5.5 MB, hence the 6 MB
+// request cap. Never stored, never logged.
+const MAX_REQUEST = 6 * 1024 * 1024;
 const PHOTO_ERRORS = {
   too_many_images: [400, `每个病例最多 ${MAX_PHOTOS} 张照片。`],
   bad_image: [400, '照片格式不支持，请用 JPG、PNG 或 WebP。'],
@@ -28,9 +27,8 @@ function checkPhotos(images) {
   if (!Array.isArray(images)) return 'bad_image';
   if (images.length > MAX_PHOTOS) return 'too_many_images';
   for (const img of images) {
-    const m = typeof img === 'string' && img.match(PHOTO);
-    if (!m) return 'bad_image';
-    if (photoBytes(m[2]) > MAX_PHOTO) return 'image_too_large';
+    if (!isPhoto(img)) return 'bad_image';
+    if (photoBytes(img) > MAX_PHOTO_BYTES) return 'image_too_large';
   }
   return null;
 }
@@ -44,40 +42,8 @@ const MESSAGES = {
   empty: '这次没有生成回答。可以关闭“深度思考”，或换一个模型再试。',
 };
 
-const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const json = (body, status = 200) => jsonOf(body, status, NO_STORE);
 const mock = (env) => env.AI_MOCK === '1';
-
-// Only pages of this site may call the chat endpoint. In local development the page (Vite) runs on
-// another port; `npm run dev` sets LOCAL_DEV for the local Worker (wrangler dev rewrites the request
-// URL to the live host, so the URL can't tell), and the live site never accepts a localhost page.
-const LOCAL = ['localhost', '127.0.0.1'];
-function originOk(request, env) {
-  const origin = request.headers.get('origin');
-  if (!origin) return false;
-  try {
-    const o = new URL(origin);
-    return o.host === new URL(request.url).host || (env.LOCAL_DEV === '1' && LOCAL.includes(o.hostname));
-  } catch { return false; }
-}
-
-// The body as text, or null once it passes `max` bytes (stops reading instead of buffering it all).
-async function readCapped(request, max) {
-  if (Number(request.headers.get('content-length')) > max) return null;
-  if (!request.body) return '';
-  const reader = request.body.getReader(), chunks = [];
-  let size = 0;
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > max) { reader.cancel().catch(() => {}); return null; }
-    chunks.push(value);
-  }
-  const all = new Uint8Array(size);
-  let at = 0;
-  for (const c of chunks) { all.set(c, at); at += c.byteLength; }
-  return new TextDecoder().decode(all);
-}
 
 // Questions must be real text; earlier answers may be long or empty (a stopped answer) and are tidied
 // rather than rejected, so one long answer never blocks every later follow-up.
@@ -109,36 +75,10 @@ async function* mockAnswer(refs, delay, photos = 0) {
   yield { type: 'done' };
 }
 
-// POST /api/ai/cheer → { text, extra }: a fresh paragraph of encouragement and a classic line or a
-// short book review (cheer.js). Any failure is a 502/503 and the page shows its own two paragraphs.
-// The paragraphs the visitor saw lately (sent by the page, so a new one can differ): at most 6, each cut short.
-async function recentOf(request) {
-  let body = null;
-  try { body = JSON.parse((await readCapped(request, 16 * 1024)) ?? 'null'); } catch { return []; }
-  if (!Array.isArray(body?.recent)) return [];
-  const str = (v) => (typeof v === 'string' ? v.trim().slice(0, 160) : '');
-  return body.recent.slice(0, 6).map((r) => ({ text: str(r?.text), extra: str(r?.extra) })).filter((r) => r.text);
-}
-
-async function cheer(request, env, deps) {
-  if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
-  if (!originOk(request, env)) return json({ error: 'forbidden_origin' }, 403);
-  const random = deps.random ?? Math.random;
-  if (mock(env)) return json({ text: `本地模拟：你认真生活的样子，本身就很动人（第 ${1 + Math.floor(random() * 99)} 句）。`, extra: formatQuote(QUOTES[Math.floor(random() * QUOTES.length)]) });
-  if (!env.DASHSCOPE_API_KEY) return json({ error: 'not_configured' }, 503);
-  try {
-    return json(await writeCheer(env, { fetchImpl: deps.fetchImpl ?? fetch, random, signal: request.signal, recent: await recentOf(request) }));
-  } catch (e) {
-    console.error('ai_cheer', e instanceof AiError ? e.code : e?.name ?? 'unknown', e?.status || '');
-    return json({ error: e instanceof AiError ? e.code : 'upstream' }, 502);
-  }
-}
-
 export async function handleAi(request, env, deps = {}) {
   const { pathname } = new URL(request.url);
   const models = availableModels(env);
   if (pathname === '/api/ai/config') return json({ enabled: models.length > 0, models, default: models[0]?.id ?? null });
-  if (pathname === '/api/ai/cheer') return cheer(request, env, deps);
   if (pathname !== '/api/ai/chat') return json({ error: 'not_found' }, 404);
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   if (!originOk(request, env)) return json({ error: 'forbidden_origin' }, 403);

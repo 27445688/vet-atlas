@@ -1,17 +1,14 @@
-// Worker entry. Runs only for /api/* and /video/* (run_worker_first in wrangler.toml);
-// everything else is served straight from the static assets.
+// Worker entry. Runs only for the paths in run_worker_first (wrangler.toml): /api/*, /video/*, the
+// site's pages and /sitemap.xml; every other file is served straight from the static assets.
 import { handleApi } from './api.js';
 import { serveRange } from './range.js';
 import { handleAi } from './ai/handler.js';
+import { handleCheer } from './extras/cheer.js';
+import { servePage, sitemap } from './pages.js';
+import { serverError, secure } from './http.js';
+import { isPage } from '../src/pages.js';
 
 const API_CACHE = 'public, max-age=60'; // a new publish is visible within a minute
-// public/_headers covers static assets only; the Worker's own responses get these here.
-const SECURITY = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin' };
-function secure(res) {
-  const out = new Response(res.body, res); // responses from fetch() have immutable headers
-  for (const [k, v] of Object.entries(SECURITY)) out.headers.set(k, v);
-  return out;
-}
 
 async function api(request, env, ctx) {
   const cache = request.method === 'GET' ? globalThis.caches?.default : null; // only on the custom domain
@@ -20,23 +17,29 @@ async function api(request, env, ctx) {
   let res;
   try { res = await handleApi(new URL(request.url), env.DB); } catch (e) {
     console.error('api error', e);
-    return new Response(JSON.stringify({ error: 'server_error' }), { status: 500, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+    return serverError();
   }
   res.headers.set('cache-control', res.ok ? API_CACHE : 'no-store');
   if (cache && res.ok) ctx.waitUntil?.(cache.put(request, res.clone()));
   return res;
 }
 
+// AI responses are streamed and never cached. A failure logs only the error's name (never content).
+async function ai(handler, request, env, ctx) {
+  try { return await handler(request, env, { waitUntil: (p) => ctx.waitUntil?.(p) }); } catch (e) {
+    console.error('ai_error', e?.name ?? 'unknown');
+    return serverError();
+  }
+}
+
 async function route(request, env, ctx) {
   const { pathname } = new URL(request.url);
-  if (pathname.startsWith('/api/ai/')) { // streamed, never cached
-    try { return await handleAi(request, env, { waitUntil: (p) => ctx.waitUntil?.(p) }); } catch (e) {
-      console.error('ai_error', e?.name ?? 'unknown');
-      return new Response(JSON.stringify({ error: 'server_error' }), { status: 500, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
-    }
-  }
+  if (pathname === '/api/ai/cheer') return ai(handleCheer, request, env, ctx);
+  if (pathname.startsWith('/api/ai/')) return ai(handleAi, request, env, ctx);
   if (pathname.startsWith('/api/')) return api(request, env, ctx);
   if (pathname.startsWith('/video/')) return serveRange(request, env.ASSETS);
+  if (pathname === '/sitemap.xml') { try { return await sitemap(request, env); } catch (e) { console.error('sitemap', e?.message ?? 'unknown'); return serverError(); } }
+  if ((request.method === 'GET' || request.method === 'HEAD') && isPage(pathname)) return servePage(request, env);
   return env.ASSETS.fetch(request);
 }
 

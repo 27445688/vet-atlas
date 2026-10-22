@@ -11,19 +11,20 @@ import { TRUNCATED, spOf, modelOnly, chipsHTML, answerHTML, footHTML, splitLive,
 import { pickExamples } from '../ai/examples.js';
 import { modelOptions, visionDefault } from '../ai/models.js';
 import { compressPhoto, MAX_PHOTOS } from '../ai/photo.js';
+import { CHAT_KEY, takePending } from '../ai/session.js';
+import { TYPE_LABEL } from '../kb/labels.js';
+import { replaceURL } from '../nav.js';
 import { enhance } from '../motion.js';
 import { footer } from './footer.js';
 
-export const title = () => '病例助手';
 export const load = () => aiConfig();
 
-const STORE = 'va-ai', PENDING = 'va-ai-pending', MAX_CHARS = 2000;
+const MAX_CHARS = 2000;
 const NOTE = 'AI 生成，仅供学习参考，不能代替执业兽医诊断；回答中的药物剂量仅供参考。照片和文字会发送给 AI 服务商处理，请不要拍到或输入主人的面部、姓名、电话等个人信息。';
-const read = () => { try { return JSON.parse(sessionStorage.getItem(STORE)) ?? null; } catch { return null; } };
-const write = (s) => { try { persist(sessionStorage, STORE, s); } catch { /* storage unavailable: memory only */ } };
-// A question handed over by site search (main.js) — asked once. A link with ?q= only fills the box,
-// so no other page can make the site spend AI calls by linking or framing.
-const takePending = () => { try { const q = sessionStorage.getItem(PENDING); sessionStorage.removeItem(PENDING); return q; } catch { return null; } };
+const read = () => { try { return JSON.parse(sessionStorage.getItem(CHAT_KEY)) ?? null; } catch { return null; } };
+const write = (s) => { try { persist(sessionStorage, CHAT_KEY, s); } catch { /* storage unavailable: memory only */ } };
+// A question handed over by site search (src/search.js) is asked once (takePending). A link with ?q=
+// only fills the box, so no other page can make the site spend AI calls by linking or framing.
 
 // state (the conversation), ctl (the running request) and the paint timer outlive the view; root and
 // host are the view on screen (null while the visitor is on another page).
@@ -37,7 +38,7 @@ const streaming = () => state?.turns.at(-1)?.status === 'streaming';
 function refCard(r, sp) {
   return `<a class="ask-ref" href="${entryHref(r, sp)}">
     <span class="t">${esc(r.name)}</span>
-    <span class="m">${(r.species ?? []).map(spBadge).join('')}${urgencyBadge(r.urgency)}${r.type !== 'disease' ? `<span class="badge">${{ structure: '解剖结构', topic: '临床指引', reference: '临床速查' }[r.type] ?? ''}</span>` : ''}</span>
+    <span class="m">${(r.species ?? []).map(spBadge).join('')}${urgencyBadge(r.urgency)}${r.type !== 'disease' ? `<span class="badge">${TYPE_LABEL[r.type] ?? ''}</span>` : ''}</span>
     ${r.summary ? `<span class="s">${esc(stripMarkup(r.summary))}</span>` : ''}</a>`;
 }
 
@@ -303,7 +304,7 @@ export function update(r) {
   if (!root) return;
   const pending = takePending(), q = r.params.get('q');
   if (q) {
-    window.history.replaceState(window.history.state, '', '#/ask');
+    replaceURL('/ask');
     if (!pending) { const box = root.querySelector('#ask-q'); box.value = q.slice(0, MAX_CHARS); box.focus(); }
   }
   if (pending) {

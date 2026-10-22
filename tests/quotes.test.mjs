@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { QUOTES, BOOKS, formatQuote, formatReview } from '../src/quotes.js';
+import { QUOTES, BOOKS, formatQuote, formatReview } from '../src/extras/quotes.js';
 
 test('名句库：每条都有原句和出处（作者《书名》），没有重复', () => {
   assert.ok(QUOTES.length >= 50, String(QUOTES.length));

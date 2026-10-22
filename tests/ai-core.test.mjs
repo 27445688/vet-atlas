@@ -8,14 +8,16 @@ import { parseModels } from '../worker/ai/models.js';
 import { retrieve } from '../worker/ai/retrieve.js';
 import { SYSTEM_PROMPT, buildMessages } from '../worker/ai/prompt.js';
 import { trimHistory } from '../src/ai/history.js';
+import { VARS } from './helpers/vars.mjs';
 
 const schema = await readFile('kb/schema.sql', 'utf8');
 const realDb = makeD1(toSQL(buildRows(await loadContent('content'), { dates: new Map(), version: 'v', builtAt: '2026-10-19T00:00:00Z' }), schema));
 
-test('模型清单：默认最新旗舰，可由配置覆盖', () => {
-  assert.equal(parseModels(undefined)[0].id, 'qwen3.8-max');
+test('模型清单只在 wrangler.toml：默认最新旗舰；没有配置时不提供任何模型', () => {
+  assert.equal(parseModels(VARS.AI_MODELS)[0].id, 'qwen3.8-max');
   assert.deepEqual(parseModels('a:A,b:B'), [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]);
-  assert.ok(parseModels(undefined).some((m) => m.id === 'gemini/gemini-4-argon'));
+  assert.ok(parseModels(VARS.AI_MODELS).some((m) => m.id === 'gemini/gemini-4-argon'));
+  assert.deepEqual(parseModels(undefined), []);
 });
 
 test('检索：病例描述找到相关疾病，每条带 [[id]] 开头的上下文，最多 8 条', async () => {
@@ -71,7 +73,7 @@ test('检索质量：页面上的三个示例、典型 ATE 描述和英文病名
 });
 
 test('默认模型清单包含 DeepSeek 最新发布的 deepseek-flash', () => {
-  assert.ok(parseModels(undefined).some((m) => m.id === 'deepseek/deepseek-flash'));
+  assert.ok(parseModels(VARS.AI_MODELS).some((m) => m.id === 'deepseek/deepseek-flash'));
 });
 
 test('检索：问题里单独的“狗”“猫”等单字不参与相关度打分，不把主要疾病挤下去', async () => {

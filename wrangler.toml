@@ -18,14 +18,17 @@ database_id = "69cca2e8-f0c6-4b91-9da1-af9c43ed6440"
 directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
-# Only the API and videos (byte ranges for Safari) go through the Worker; everything else is served straight from assets.
-run_worker_first = ["/api/*", "/video/*"]
+# Through the Worker: the API, videos (byte ranges for Safari), the site's pages (each served with its own
+# title, description and canonical address; the list must match src/pages.js, tests/pages.test.mjs checks)
+# and the sitemap. Everything else (bundles, images, fonts) is served straight from assets.
+run_worker_first = ["/api/*", "/video/*", "/sitemap.xml", "/", "/anatomy", "/diseases", "/disease/*", "/guides", "/topic/*", "/data", "/reference", "/sources", "/ask"]
 
 # AI search (worker/ai). Keys are secrets, set by the owner:
 #   npx wrangler secret put DASHSCOPE_API_KEY --name vet-atlas   (Alibaba Cloud, Qwen)
 #   npx wrangler secret put GEMINI_API_KEY --name vet-atlas      (Google, models prefixed "gemini/")
 #   npx wrangler secret put DEEPSEEK_API_KEY --name vet-atlas    (DeepSeek, models prefixed "deepseek/")
-# AI_MODELS: "model-id:label,…"; only models whose key is set are offered, the first is the default.
+# AI_MODELS: "model-id:label,…" (the only list of models; worker/ai/models.js has none of its own); only
+# models whose key is set are offered, the first is the default.
 # Local development: AI_MOCK=1 in .dev.vars.
 [vars]
 AI_MODELS = "qwen3.8-max:Qwen3.8-Max（最新旗舰）,qwen3.7-plus:Qwen3.7-Plus（均衡）,qwen3.8-flash:Qwen3.8-Flash（最快）,gemini/gemini-4-argon:Gemini 4 Argon（Google 最新）,deepseek/deepseek-flash:DeepSeek V4.1 Flash（最新发布）,deepseek/deepseek-v4-pro:DeepSeek V4 Pro"

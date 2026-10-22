@@ -2,6 +2,7 @@ import { icon, esc, spBadge, urgencyBadge, reviewBadge, sysChip, anatomyHref, di
 import { kb, api, ApiError } from '../kb.js';
 import { dxSrc, figureOf } from '../images.js';
 import { footer } from './footer.js';
+import { SPECIES_LABEL } from '../kb/labels.js';
 
 export const title = (r, data) => data?.d.name || '疾病库';
 
@@ -27,7 +28,7 @@ export function render(el, r, { d, sources, epi }) {
   const sec = (title, body, extra = '') => `<section class="d-sec ${extra}" data-reveal><h2><span class="n">${String(++n).padStart(2, '0')}</span>${title}</h2>${body}</section>`;
   const figSt = kb.get(fig.s);
   el.innerHTML = `<div class="wrap">
-    <div class="crumbs"><a class="u" href="#/diseases">疾病库</a> / ${esc(kb.system(d.system)?.name || '')}</div>
+    <div class="crumbs"><a class="u" href="/diseases">疾病库</a> / ${esc(kb.system(d.system)?.name || '')}</div>
     <div class="detail">
       <article>
         <h1 data-reveal>${esc(d.name)}</h1>
@@ -52,14 +53,14 @@ export function render(el, r, { d, sources, epi }) {
       <aside class="aside">
         <figure class="card fig-card" data-reveal>
           <a class="img" href="${anatomyHref(fig.s, sp0)}" aria-label="在 3D 中查看${esc(figSt?.name || '')}"><img class="img-fade" src="${dxSrc(d.id)}" alt="${esc(d.name)}受累结构示意" width="800" height="500"></a>
-          <figcaption class="plate-cap"><span class="no">图</span><span>${esc(figSt?.name || '')}（${sp0 === 'dog' ? '犬' : '猫'}）</span><span class="latin">${esc(figSt?.latin || '')}</span></figcaption>
+          <figcaption class="plate-cap"><span class="no">图</span><span>${esc(figSt?.name || '')}（${SPECIES_LABEL[sp0]}）</span><span class="latin">${esc(figSt?.latin || '')}</span></figcaption>
         </figure>
         <div class="card" data-reveal style="--i:1"><h3>在 3D 模型中查看</h3><div class="struct-links">
           ${d.structures.map((id) => kb.get(id)).filter(Boolean).map((s) => `<a href="${anatomyHref(s.id, sp0)}"><span class="dot" style="background:${kb.system(s.system)?.color}"></span>${esc(s.name)}${icon('arrow')}</a>`).join('')}
         </div></div>
         ${d.epi?.length && META ? `<div class="card" data-reveal style="--i:2"><h3>初级诊疗患病率 · VetCompass</h3>
-          ${d.epi.map((e) => `<div class="stat-tile"><span class="lbl">${e.sp === 'dog' ? '英国犬' : '英国猫'} · ${e.label ? esc(e.label) + ' · ' : ''}第 ${e.rank} 位</span><span class="val">${fmtPct(e.pct, e.sp)}%<small>${META[e.sp].year} 年 · n=${META[e.sp].n.toLocaleString()}</small></span></div>`).join('')}
-          <p class="note" style="margin-top:8px"><a class="u" href="#/data">查看完整数据 →</a></p></div>` : ''}
+          ${d.epi.map((e) => `<div class="stat-tile"><span class="lbl">英国${SPECIES_LABEL[e.sp]} · ${e.label ? esc(e.label) + ' · ' : ''}第 ${e.rank} 位</span><span class="val">${fmtPct(e.pct, e.sp)}%<small>${META[e.sp].year} 年 · n=${META[e.sp].n.toLocaleString()}</small></span></div>`).join('')}
+          <p class="note" style="margin-top:8px"><a class="u" href="/data">查看完整数据 →</a></p></div>` : ''}
         <div class="card" data-reveal style="--i:3"><h3>审核状态</h3><p>${reviewBadge(d.review, d)}</p><p class="note" style="margin-top:8px">${d.review.status === 'reviewed' ? `由 ${esc(d.review.by)} 于 ${esc(d.review.date)} 审核。` : '本条目依据所列来源整理改写，尚待执业兽医逐条审核。'}如与最新指南不一致，以最新指南为准。最后更新 ${esc(d.updated)}。</p></div>
       </aside>
     </div>

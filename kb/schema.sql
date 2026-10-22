@@ -19,10 +19,11 @@ CREATE TABLE systems (id TEXT PRIMARY KEY, name TEXT, en TEXT, latin TEXT, color
 CREATE TABLE tiers (tier TEXT PRIMARY KEY, name TEXT, descr TEXT);
 CREATE TABLE sources (id TEXT PRIMARY KEY, tier TEXT, title TEXT, who TEXT, year INTEGER, journal TEXT, doi TEXT, url TEXT, note TEXT, verified INTEGER, ord INTEGER, cited_by INTEGER);
 CREATE TABLE citations (entry_id TEXT NOT NULL, source_id TEXT NOT NULL, pos INTEGER NOT NULL, inline INTEGER NOT NULL, PRIMARY KEY (entry_id, source_id));
-CREATE TABLE epi_datasets (id TEXT PRIMARY KEY, source_id TEXT, species TEXT, year INTEGER, n INTEGER, clinics INTEGER, with_disorder INTEGER);
+CREATE TABLE epi_datasets (id TEXT PRIMARY KEY, source_id TEXT, species TEXT, year INTEGER, n INTEGER, clinics INTEGER, with_disorder INTEGER, sample_note TEXT);
 CREATE TABLE epi_rows (dataset_id TEXT, kind TEXT, rank INTEGER, name TEXT, en TEXT, pct REAL, lo REAL, hi REAL, disease_id TEXT);
 CREATE TABLE epi_compare (ord INTEGER PRIMARY KEY, name TEXT, dog_pct REAL, cat_pct REAL);
--- Data page: one row per study card (body = the YAML minus id/order), plus the rank matrix and notes.
+-- Data page: one row per study card (body = the YAML minus id/order), plus the number cards, rank
+-- matrix, comparability notes and the note under the dog/cat chart (epi_global keys kpis, ranks, notes, compareNote).
 CREATE TABLE epi_studies (id TEXT PRIMARY KEY, ord INTEGER, body TEXT);
 CREATE TABLE epi_global (key TEXT PRIMARY KEY, body TEXT);
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);

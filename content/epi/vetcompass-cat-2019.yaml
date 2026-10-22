@@ -4,6 +4,8 @@ species: cat
 year: 2019
 n: 18249
 withDisorder: 12042
+# 数据页样本量卡片下的一行说明（不写时显示“N 家诊所 · 随机抽样”）。18,249 ÷ 1,255,130 = 1.45%。
+sampleNote: 约占当年 VetCompass 在诊猫的 1.5%（共 125.5 万只[@vc_catdm19]）
 precise:
   - [ 牙周病, Periodontal disease, 15.2, 14.72, 15.76, periodontal ]
   - [ 肥胖, Obesity, 11.6, 11.12, 12.06, obesity ]

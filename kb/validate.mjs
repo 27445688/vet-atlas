@@ -2,12 +2,16 @@
 // Every message starts with the file it is about, so it can be fixed straight from the GitHub check log.
 import path from 'node:path';
 import { parseMarkers, findMarkupErrors } from '../src/kb/text.js';
-import { texts } from './fields.mjs';
+import { texts } from '../src/kb/fields.js';
 import { doseIn } from '../src/kb/dose.js';
+import { isRecord, isStr } from '../src/kb/guards.js';
+import { SPECIES_LABEL, URGENCY_LABEL, TOPIC_KIND } from '../src/kb/labels.js';
+import { REFERENCE_BLOCKS as BLOCKS } from '../src/kb/reference-blocks.js';
 
-const SPECIES = ['dog', 'cat'];
-const URGENCY = ['emergency', 'urgent', 'routine'];
-const KINDS = ['workflow', 'exam', 'lab', 'imaging', 'procedure', 'anesthesia', 'inpatient', 'emergency', 'drug', 'nutrition', 'behavior', 'prevention', 'biosecurity', 'communication', 'regulation'];
+// The accepted values are the keys of the label tables the pages use (src/kb/labels.js).
+const SPECIES = Object.keys(SPECIES_LABEL);
+const URGENCY = Object.keys(URGENCY_LABEL);
+const KINDS = Object.keys(TOPIC_KIND);
 const TIERS = ['A', 'B', 'C', 'D', 'E'];
 const POPULATIONS = ['clinic', 'insurance', 'survey', 'hospital'];
 const STUDY_KINDS = ['rate', 'ranked', 'single'];
@@ -20,34 +24,20 @@ const SCHEMA = {
   reference: { id: 'id', name: 'str', short: 'str?', latin: 'str', order: 'int', note: 'text?', footnote: 'text?', sources: 'idList', review: 'review', data: 'obj' },
   system: { id: 'id', name: 'str', en: 'str', latin: 'str', color: 'color', desc: 'str', order: 'int' },
   source: { id: 'id', tier: 'tier', title: 'str', who: 'str', year: 'int', journal: 'str?', doi: 'str?', url: 'url?', note: 'str?', verified: 'bool?' },
-  epi: { id: 'id', source: 'id', species: 'species', year: 'int', n: 'int', clinics: 'int?', withDisorder: 'int', precise: 'rows', grouped: 'rows' },
+  epi: { id: 'id', source: 'id', species: 'species', year: 'int', n: 'int', clinics: 'int?', withDisorder: 'int', sampleNote: 'text?', precise: 'rows', grouped: 'rows' },
+  // A number card at the top of the data page (content/epi/global.yaml kpis).
+  kpi: { label: 'str', value: 'num', decimals: 'int?', unit: 'str?', sub: 'text' },
   // One card on the data page (content/epi/global/). Row shapes depend on kind, see checkStudy.
   study: { id: 'id', order: 'int', region: 'str', name: 'str', tab: 'str?', source: 'id', period: 'label', population: 'population', n: 'label', metric: 'str', kind: 'studyKind', anchor: 'bool?', decimals: 'int?', series: 'list?', rows: 'list?', note: 'text?', tables: 'list?' },
 };
 
-// What the 速查 page reads from each block's data (src/views/reference.js, home.js). A block missing
-// here, or data without these keys, would break that page, so the check catches it first.
-// list: items with these keys; arrays: keys that must be lists; rows: table rows with n cells; strs: text items.
-const VACC = { obj: ['core', 'conditionalCore', 'schedule', 'nonCore', 'notRecommended'], arrays: ['conditionalCore', 'schedule'] };
-const BLOCKS = {
-  vitals: { vitals: { list: ['key', 'name', 'unit', 'dog', 'cat', 'axis'], arrays: ['dog', 'cat', 'axis'] }, table: { rows: 4 } },
-  vaccines: { dog: VACC, cat: VACC, notes: { strs: true } },
-  bcs: { bcs: { rows: 3 }, mcs: { rows: 2 } },
-  pain: { scales: { list: ['name', 'species', 'text', 'threshold'] } },
-  dehydration: { levels: { rows: 2 } },
-  toxins: { toxins: { list: ['name', 'sp', 'organ', 'signs', 'note'] } },
-  access: { venipuncture: { list: ['site', 'id', 'dog', 'cat'] }, injection: { rows: 3 } },
-  flags: { flags: { list: ['title', 'text'] } },
-  cpr: { steps: { strs: true } },
-  iris: { creatinine: { rows: 3 }, sdma: { rows: 3 } },
-};
+// What the 速查 page reads from each block's data: BLOCKS (src/kb/reference-blocks.js). A block missing,
+// or data without these keys, would break that page, so the check catches it first.
 
 // The knowledge base gives no drug doses (CONTENT.md §5); the patterns are shared with 病例助手,
 // whose answers may give doses and mark them (src/kb/dose.js).
 const doseMsg = (label, dose) => `${label}：疑似药物剂量“${dose}”（本站不写剂量，只写药物类别和原则）`;
 
-const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const isStr = (v) => typeof v === 'string' && v.trim() !== '';
 const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const hasTag = (v) => /<[a-zA-Z/!]/.test(v);
 const arr = (v) => (Array.isArray(v) ? v : []); // a list field written as one value is reported by checkShape
@@ -62,6 +52,7 @@ function checkKind(kind, k, v, ctx) {
     case 'url': return typeof v === 'string' && /^https?:\/\/[^\s"'<>]+$/.test(v) ? null : `字段 ${k} 必须以 http:// 或 https:// 开头`;
     case 'color': return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? null : `字段 ${k} 应为 #RRGGBB 颜色`;
     case 'int': return Number.isInteger(v) ? null : `字段 ${k} 应为整数`;
+    case 'num': return typeof v === 'number' && Number.isFinite(v) ? null : `字段 ${k} 应为数字`;
     case 'bool': return typeof v === 'boolean' ? null : `字段 ${k} 应为 true 或 false`;
     case 'obj': return isRecord(v) ? null : `字段 ${k} 应为“字段: 值”结构`;
     case 'strList': return !(Array.isArray(v) && v.every(isStr)) ? `字段 ${k} 应为文字列表` : v.some(hasTag) ? `字段 ${k} 不允许 HTML 标签` : null;
@@ -275,6 +266,7 @@ export function validate(c, opts = {}) {
   const rowName = (r) => (isStr(r?.[0]) ? `（${r[0]}）` : '');
   for (const d of c.epi.datasets) {
     if (d.source && !sourceIds.has(d.source)) err(d, `引用了不存在的来源 ${d.source}`); else cite(d.source);
+    if (isStr(d.sampleNote)) checkProse(d, 'sampleNote', d.sampleNote);
     arr(d.precise).forEach((r, i) => {
       const at = `precise 第 ${i + 1} 行${rowName(r)}`;
       if (!Array.isArray(r) || r.length !== 6 || !isStr(r[0]) || !isStr(r[1])) return err(d, `${at}应为 [中文名, 英文名, 百分比, 下限, 上限, 疾病 id 或 null]`);
@@ -293,6 +285,8 @@ export function validate(c, opts = {}) {
   else c.epi.compare.forEach((r, i) => {
     if (!Array.isArray(r) || r.length !== 3 || !isStr(r[0]) || !pctOk(r[1]) || !pctOk(r[2])) err(cmp, `compare.yaml 第 ${i + 1} 行${rowName(r)}应为 [名称, 犬 %, 猫 %]，百分比为 0–100 的数字`);
   });
+  const note = c.epi.compareNote;
+  if (note !== null && note !== undefined) { if (isStr(note)) checkProse(cmp, 'compare.yaml 的 note', note); else err(cmp, 'compare.yaml 的 note 应为一段文字'); }
 
   // Data page: study cards, the cross-country rank matrix and the comparability notes.
   const studySeen = new Map();
@@ -307,6 +301,12 @@ export function validate(c, opts = {}) {
   }
   const g = c.epi.global ?? { notes: [], ranks: {} };
   arr(g.notes).forEach((t, i) => (isStr(t) ? checkProse(g, `口径说明第 ${i + 1} 条`, t) : err(g, `口径说明第 ${i + 1} 条应为文字`)));
+  if (g.kpis !== undefined && !Array.isArray(g.kpis)) err(g, 'kpis 应为列表（每项以 “- ” 开头）');
+  arr(g.kpis).forEach((k, i) => {
+    const at = `kpis 第 ${i + 1} 项`;
+    if (!isRecord(k)) return err(g, `${at}应为 { label, value, sub }`);
+    if (checkShape('kpi', k, ctx, (o, m) => err(g, `${at}：${m}`))) checkProse(g, at, k.sub);
+  });
   // The data page draws a rank table for each species; one missing would break the page.
   if (isRecord(g.ranks) && Object.keys(g.ranks).length) for (const sp of SPECIES) if (!g.ranks[sp]) err(g, `ranks 缺少 ${sp}`);
   for (const [sp, m] of Object.entries(isRecord(g.ranks) ? g.ranks : {})) {

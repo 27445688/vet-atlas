@@ -1,19 +1,16 @@
 import { kb } from './kb.js';
-import { renderText } from './kb/text.js';
+import { renderText, esc } from './kb/text.js';
+import { SPECIES_LABEL, TYPE_LABEL, URGENCY_LABEL } from './kb/labels.js';
+import { entryPath } from './pages.js';
 
-export const TOPIC_KIND = {
-  workflow: '接诊与分诊', exam: '体格检查', lab: '实验室检查解读', imaging: '影像', procedure: '操作规范', anesthesia: '麻醉与镇痛',
-  inpatient: '住院护理与输液', emergency: '急诊与重症', drug: '药物（不含剂量）', nutrition: '营养', behavior: '行为', prevention: '预防保健',
-  biosecurity: '院感与人畜共患病', communication: '客户沟通', regulation: '法规与病历',
-};
+export { esc };
 
-export const URGENCY = {
-  emergency: { label: '急症', tone: 'critical' },
-  urgent: { label: '尽快处理', tone: 'warning' },
-  routine: { label: '常规', tone: 'neutral' },
-};
+const TONE = { emergency: 'critical', urgent: 'warning', routine: 'neutral' };
 
-export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Section numbers (首页 system plates, 临床速查 sections).
+export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
+// A round end for a bar scale: the largest value (times pad) rounded up to a multiple of step.
+export const axisMax = (values, { step = 4, pad = 1 } = {}) => Math.max(step, Math.ceil((Math.max(0, ...values) * pad) / step) * step);
 
 const P = {
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -45,11 +42,10 @@ const P = {
 export const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 export const PAW = '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="20.5" rx="5.6" ry="4.6"/><circle cx="9.2" cy="13.6" r="2.4"/><circle cx="13.4" cy="9.6" r="2.4"/><circle cx="18.6" cy="9.6" r="2.4"/><circle cx="22.8" cy="13.6" r="2.4"/></svg>';
 
-export const spBadge = (sp) => (sp === 'dog' ? '<span class="badge dog">犬</span>' : '<span class="badge cat">猫</span>');
+export const spBadge = (sp) => (SPECIES_LABEL[sp] ? `<span class="badge ${sp}">${SPECIES_LABEL[sp]}</span>` : '');
 export const urgencyBadge = (u) => {
-  const m = URGENCY[u];
-  if (!m || u === 'routine') return '';
-  return `<span class="badge ${m.tone}">${u === 'emergency' ? icon('alert') : ''}${m.label}</span>`;
+  if (!URGENCY_LABEL[u] || u === 'routine') return '';
+  return `<span class="badge ${TONE[u]}">${u === 'emergency' ? icon('alert') : ''}${URGENCY_LABEL[u]}</span>`;
 };
 // review: { status, by, date }; changedAfterReview comes from the entry API.
 export const reviewBadge = (review, { changedAfterReview = false } = {}) => {
@@ -62,30 +58,28 @@ export const sysChip = (sys) => { const s = kb.system(sys); return s ? `<span cl
 // Inside the 3D atlas, a link to another structure keeps the model on screen (species, sex) unless
 // the structure only exists in the other one — so jumping around doesn't silently swap cat for dog.
 const atlasModel = () => {
-  const h = globalThis.location?.hash ?? '';
-  return h.startsWith('#/anatomy') ? new URLSearchParams(h.split('?')[1] ?? '') : null;
+  const loc = globalThis.location;
+  return loc?.pathname === '/anatomy' ? new URLSearchParams(loc.search ?? '') : null;
 };
 export const anatomyHref = (id, sp) => {
   const st = kb.get(id), cur = atlasModel();
   const q = new URLSearchParams({ sp: st?.only || sp || cur?.get('sp') || 'dog', s: id });
   const sex = st?.sex || (cur?.get('sex') === 'female' ? 'female' : null);
   if (sex) q.set('sex', sex);
-  return `#/anatomy?${q}`;
+  return `/anatomy?${q}`;
 };
-export const diseaseHref = (id) => `#/disease/${id}`;
-export const topicHref = (id) => `#/topic/${id}`;
+export const diseaseHref = (id) => entryPath('disease', id);
+export const topicHref = (id) => entryPath('topic', id);
+export const referenceHref = (id) => `/reference?to=${encodeURIComponent(id)}`;
 export const entryHref = (e, sp) => {
   if (!e) return null;
   if (e.type === 'structure') return anatomyHref(e.id, sp);
-  if (e.type === 'disease') return diseaseHref(e.id);
-  if (e.type === 'topic') return topicHref(e.id);
-  if (e.type === 'reference') return `#/reference?to=${e.id}`;
-  return null;
+  if (e.type === 'reference') return referenceHref(e.id);
+  return entryPath(e.type, e.id);
 };
 // Global search results (main.js). hits: entries, plus 病例助手 rows ({ type: 'ai', name, resume }).
 // A listbox for the combobox input: options have ids (the input's aria-activedescendant), are chosen
 // with the arrow keys rather than Tab, and group headers are presentation only.
-const SEARCH_GROUP = { disease: '疾病', structure: '解剖结构', topic: '临床指引', reference: '临床速查' };
 export const searchOptionId = (i) => `sd-opt-${i}`;
 // opts.note: a status line after the first row (e.g. the search itself failed).
 export function searchResultsHTML(hits, sel, { note } = {}) {
@@ -97,7 +91,7 @@ export function searchResultsHTML(hits, sel, { note } = {}) {
       return `<a class="sd-item sd-ai ${i === sel ? 'on' : ''}" href="${h.href}" ${attrs}><span class="spark">✦</span>
           <span class="sd-main"><span>${h.resume ? '回到病例助手（继续上次的对话）' : `问 AI：「${esc(h.name)}」`}</span><span class="snip">病例助手：本站相关知识 + AI 分析</span></span></a>`;
     }
-    const g = h.type !== last ? `<div class="sd-grp" role="presentation">${SEARCH_GROUP[h.type] || ''}</div>` : '';
+    const g = h.type !== last ? `<div class="sd-grp" role="presentation">${TYPE_LABEL[h.type] || ''}</div>` : '';
     last = h.type;
     return `${g}<a class="sd-item ${i === sel ? 'on' : ''}" href="${entryHref(h)}" ${attrs}>
         <span class="sd-main"><span>${esc(h.name)}</span>${h.snippet ? `<span class="snip">${esc(h.snippet)}</span>` : ''}</span><small>${esc(h.sub || '')}</small></a>`;
@@ -107,7 +101,7 @@ export function searchResultsHTML(hits, sel, { note } = {}) {
 export const blockMeta = (b) => `<p class="ref-meta">${reviewBadge(b.review, b)}<span>最后更新 ${esc(b.updated ?? '—')}</span></p>`;
 // A red-flag card (首页 and 临床速查): an emergency carries an icon and words, never colour alone.
 // A flag without a disease (误食毒物) points at the toxin table.
-export const redFlagCard = (f, attrs = '') => `<a class="flag" href="${f.id ? diseaseHref(f.id) : '#/reference?to=toxins'}"${attrs ? ` ${attrs}` : ''}><b>${icon('alert')}${esc(f.title)}</b><span>${esc(f.text)}</span></a>`;
+export const redFlagCard = (f, attrs = '') => `<a class="flag" href="${f.id ? diseaseHref(f.id) : referenceHref('toxins')}"${attrs ? ` ${attrs}` : ''}><b>${icon('alert')}${esc(f.title)}</b><span>${esc(f.text)}</span></a>`;
 export const diseaseChip = (id) => { const d = kb.get(id); return d ? `<a class="chip" href="${diseaseHref(id)}">${esc(d.name)}</a>` : ''; };
 
 // Knowledge text → safe HTML. Citations are numbered by their position in `sources` (the entry's
@@ -116,12 +110,11 @@ export const diseaseChip = (id) => { const d = kb.get(id); return d ? `<a class=
 // A citation's href is the current page with ?to=<anchor>: a click scrolls in place (main.js), and
 // opening it in a new tab loads the page at that source instead of a 404.
 export function citeHref(anchor) {
-  const hash = globalThis.location?.hash;
-  if (!hash) return `#${anchor}`;
-  const [p, qs] = hash.split('?');
-  const params = new URLSearchParams(qs ?? '');
+  const loc = globalThis.location;
+  if (!loc?.pathname) return `#${anchor}`;
+  const params = new URLSearchParams(loc.search ?? '');
   params.set('to', anchor);
-  return `${p}?${params}`;
+  return `${loc.pathname}?${params}`;
 }
 
 export function richText(text, sources = [], sp, ns = 'ref') {

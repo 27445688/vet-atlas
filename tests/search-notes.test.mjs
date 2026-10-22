@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { matchNote, noteHTML, fetchCheer, waitHTML, LETTER, LETTER_TITLE, CHEERS } from '../src/search-notes.js';
-import { QUOTES, formatQuote } from '../src/quotes.js';
+import { matchNote, noteHTML, fetchCheer, waitHTML, LETTER, LETTER_TITLE } from '../src/extras/search-notes.js';
+import { QUOTES, CHEERS, formatQuote } from '../src/extras/quotes.js';
 
 test('搜索“我喜欢你”：原样给出整封信——第一行是标题，其余 20 段段落不变', () => {
   assert.equal(LETTER_TITLE, '致高艳茹的一封信，其实与其说这是一封信吧，不如说这是一份独属我自己内心深处的独白');

@@ -3,7 +3,11 @@ import { kb, api } from '../kb.js';
 import { plateSrc } from '../images.js';
 import { getViewer, webglOK, nextFrame } from '../viewerHost.js';
 import { imgFade, reducedMotion } from '../motion.js';
-import { isStaleChunk } from '../render.js';
+import { reloadForNewVersion } from '../render.js';
+import { normalize } from '../kb/normalize.js';
+import { SPECIES_LABEL as SPN, SEX_LABEL as SEXN } from '../kb/labels.js';
+import { PAGES, pageTitle } from '../pages.js';
+import { replaceURL } from '../nav.js';
 
 // visit: each render of the page gets a number; async work from an earlier visit (still waiting for a
 // frame or for the 3D code to download) checks it and stops instead of taking over the new page.
@@ -16,11 +20,7 @@ let noGL = false;
 
 const LOADING = '<div><span class="spinner"></span>正在生成 3D 模型…</div>';
 const RESTORING = '<div role="status"><span class="spinner"></span>3D 视图中断了，正在恢复…</div>';
-// Same guard as the router's: a tab opened before a new version asks for 3D code that no longer
-// exists; reload once to pick up the new version, but never loop on a real outage.
-const RELOAD_KEY = 'va-reloaded';
-const recentReload = () => { try { return Date.now() - Number(sessionStorage.getItem(RELOAD_KEY) || 0) < 60000; } catch { return true; } };
-const markReload = () => { try { sessionStorage.setItem(RELOAD_KEY, String(Date.now())); } catch { /* reload anyway */ } };
+
 
 // The layout puts the list below the model up to 900 px wide (styles.css: @media (max-width: 900px)).
 const narrow = () => matchMedia('(max-width: 900px)').matches;
@@ -32,7 +32,8 @@ function fitModel() {
 }
 
 const VIEWS = [['left', '左侧'], ['right', '右侧'], ['dorsal', '背侧'], ['ventral', '腹侧'], ['cranial', '头侧'], ['oblique', '斜视']];
-const SPN = { dog: '犬', cat: '猫' }, SEXN = { male: '公', female: '母' };
+// The page's title for a selected structure (or none): the same wording the Worker serves (src/pages.js).
+const atlasTitle = (s) => (s ? PAGES['/anatomy'].entry.title(s.name) : PAGES['/anatomy'].title);
 
 const DENTAL = {
   dog: { up: [110, 109, 108, 107, 106, 105, 104, 103, 102, 101], lo: [411, 410, 409, 408, 407, 406, 405, 404, 403, 402, 401] },
@@ -129,10 +130,12 @@ function layersHTML() {
 function listHTML() {
   const ids = viewer ? viewer.ids() : kb.all('structure').filter((e) => !e.only || e.only === st.sp).map((e) => e.id);
   const sysOf = (id) => (viewer ? viewer.systemOf(id) : kb.get(id)?.system);
-  const q = st.q.trim().toLowerCase();
+  // Same text rules as site search: full/half width, case, spaces and punctuation don't matter.
+  const q = normalize(st.q);
+  const hit = (s) => normalize([s.name, s.latin, s.en].join(' ')).includes(q);
   const html = kb.systems.map((sy) => {
     const items = ids.filter((id) => kb.get(id) && sysOf(id) === sy.id)
-      .filter((id) => { if (!q) return true; const s = kb.get(id); return [s.name, s.latin, s.en].join(' ').toLowerCase().includes(q); });
+      .filter((id) => !q || hit(kb.get(id)));
     if (!items.length) return '';
     const open = q || (st.sel && items.includes(st.sel)) || openGroups.has(sy.id);
     return `<details class="struct-group" data-sys="${sy.id}" ${open ? 'open' : ''}><summary><span class="dot" style="background:${esc(sy.color)}"></span>${esc(sy.name)}<span class="ct">${items.length}</span></summary>
@@ -140,8 +143,8 @@ function listHTML() {
   }).join('');
   if (html) return html;
   // Not in this model (子宫 on a male, 锁骨 on a dog): offer it anyway; selecting it switches the model.
-  const elsewhere = q ? kb.all('structure').filter((s) => !ids.includes(s.id) && [s.name, s.latin, s.en].join(' ').toLowerCase().includes(q)) : [];
-  const where = (s) => `${s.only ? (s.only === 'cat' ? '猫' : '犬') : ''}${s.sex ? (s.sex === 'female' ? '母' : '公') : ''}模型`;
+  const elsewhere = q ? kb.all('structure').filter((s) => !ids.includes(s.id) && hit(s)) : [];
+  const where = (s) => `${s.only ? SPN[s.only] : ''}${s.sex ? SEXN[s.sex] : ''}模型`;
   return elsewhere.length
     ? `<p class="note" style="padding:8px">当前模型里没有，下面的结构在其他模型中：</p>${elsewhere.map((s) => `<button class="struct-item" data-id="${s.id}">${esc(s.name)} <small class="muted">（${where(s)}）</small></button>`).join('')}`
     : `<p class="note" style="padding:8px">没有匹配“${esc(st.q)}”的结构</p>`;
@@ -172,7 +175,7 @@ function refresh(part) {
   if (!part || part === 'list') root.querySelector('#struct-list').innerHTML = listHTML();
   root.querySelectorAll('#sp-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sp === st.sp)));
   root.querySelectorAll('#sex-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sex === st.sex)));
-  document.title = `${st.sel && kb.get(st.sel) ? kb.get(st.sel).name + ' · ' : ''}3D 解剖 · 宠医图谱`;
+  document.title = pageTitle(atlasTitle(st.sel && kb.get(st.sel)));
   announce();
   restoreFocus(focused);
 }
@@ -188,7 +191,7 @@ function announce() {
 function writeURL() {
   const q = new URLSearchParams({ sp: st.sp, sex: st.sex });
   if (st.sel) q.set('s', st.sel);
-  history.replaceState(history.state, '', `#/anatomy?${q}`);
+  replaceURL(`/anatomy?${q}`);
 }
 
 function showPlate() {
@@ -226,7 +229,7 @@ async function applyModel() {
 // ?s= names the selected structure; anything else (a disease id, a typo) is ignored.
 const structureParam = (r) => { const id = r.params.get('s'); return id && kb.get(id)?.type === 'structure' ? id : null; };
 
-export const title = (r) => { const s = kb.get(structureParam(r)); return (s ? s.name + ' · ' : '') + '3D 解剖'; };
+export const title = (r) => atlasTitle(kb.get(structureParam(r)));
 
 export function render(el, r) {
   alive = true;
@@ -290,7 +293,7 @@ async function start3D(el, myVisit, { retried = false } = {}) {
   try { v = await getViewer(); } catch (e) {
     if (!alive || myVisit !== visit || !el.isConnected) return;
     console.error(e);
-    if (isStaleChunk(e) && !recentReload()) { markReload(); location.reload(); return; }
+    if (reloadForNewVersion(e)) return;
     // The 3D code didn't download or WebGL failed to start: say so instead of spinning forever.
     ld.innerHTML = `<div class="stage-fail" role="alert">${icon('alert')}<span>无法加载 3D 模型</span><button class="btn sm" data-act="retry-3d">重试</button></div>`;
     if (retried) ld.querySelector('button').focus();
@@ -318,7 +321,7 @@ async function start3D(el, myVisit, { retried = false } = {}) {
   off.push(viewer.on('select', (id) => {
     if (id === st.sel) return;
     st.sel = id; writeURL(); refresh('panel'); refresh('list');
-    document.title = `${id ? kb.get(id)?.name + ' · ' : ''}3D 解剖 · 宠医图谱`;
+    document.title = pageTitle(atlasTitle(id && kb.get(id)));
   }));
   off.push(viewer.on('autorotate', (on) => root?.querySelector('#spin')?.setAttribute('aria-pressed', String(on))));
   await applyModel();

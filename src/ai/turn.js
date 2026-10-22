@@ -5,7 +5,8 @@ import { kb } from '../kb.js';
 import { renderAnswer } from './render.js';
 import { hasDose } from '../kb/dose.js';
 import { trimHistory } from './history.js';
-import { isPhoto, MAX_PHOTOS } from './photo.js';
+import { isPhoto, MAX_PHOTOS } from './photo-rules.js';
+import { onlySpecies } from '../kb/species.js';
 
 // The server's `done` event may say why an answer ended early; the answer itself still counts as finished.
 export const TRUNCATED = { length: '回答到达长度上限被截断，可以追问“继续”。', content_filter: '部分内容被服务商过滤。' };
@@ -35,8 +36,8 @@ export function persist(storage, key, state) {
   try { storage.removeItem(key); } catch { /* storage unavailable: memory only */ }
 }
 
-// A question about cats opens structures on the cat model.
-export const spOf = (q) => (/猫/.test(q) && !/犬|狗/.test(q) ? 'cat' : undefined);
+// A question about one species opens structures on that species' model.
+export const spOf = (q) => onlySpecies(q) ?? undefined;
 const refMap = (refs, sp) => new Map((refs ?? []).map((r) => [r.id, { href: entryHref(r, sp), name: r.name }]));
 
 // The site found nothing for this question, so every word of the answer is the model's own. Known once

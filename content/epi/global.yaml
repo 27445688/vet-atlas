@@ -1,4 +1,7 @@
-# 数据页 § III 跨国位次对照与 § IV 口径说明（调研见 docs/research/2026-10-epi-global.md 第 5、6 节）。
+# 数据页顶部的数字卡片（kpis）、§ III 跨国位次对照与 § IV 口径说明（调研见 docs/research/2026-10-epi-global.md 第 5、6 节）。
+# kpis：英国两项抽样研究的样本量由数据集自动生成，这里写其余的卡片；value 是数字，sub 是一行说明，可以写引用。
+kpis:
+  - { label: VetCompass 2019 在诊犬猫, value: 350.6, decimals: 1, unit: 万, sub: "犬 2,250,417 只[@vc_diarrhoea19] · 猫 1,255,130 只[@vc_catdm19]" }
 # 单元格：[位次, 原文名称]；位次写 null 表示原文没有位次（如“计入全身性”）；整格 null 表示不在该来源公布的前 N 名里（不代表罕见）。
 notes:
   - 只有同一来源、同一指标的数字能放在一起比较，例如 Anicom 的犬和猫、Dog Aging Project 的混种犬和纯种犬。不同国家、不同保险公司的数据只能比位次。VetCompass 患病率、保险理赔比例、主人问卷的终生患病率、连锁医院的诊断比例之间，不能共用一条数值轴。

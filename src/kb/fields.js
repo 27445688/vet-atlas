@@ -1,7 +1,7 @@
 // Every piece of prose in an entry, in the order the site displays it (so citation numbers run in
-// reading order). Each item carries a label used in "missing citation" messages.
-const isStr = (v) => typeof v === 'string' && v.trim() !== '';
-const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+// reading order). Each item carries a label used in "missing citation" messages. Shared by the
+// content check and build (kb/) and the Worker (search snippets, AI context).
+import { isStr, isRecord } from './guards.js';
 
 export function texts(type, e) {
   const out = [];

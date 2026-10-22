@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planCheer, parseExtra, writeCheer, THEMES } from '../worker/ai/cheer.js';
-import { QUOTES, formatQuote } from '../src/quotes.js';
-import { CHEERS } from '../src/search-notes.js';
+import { planCheer, parseExtra, writeCheer, THEMES } from '../worker/extras/cheer.js';
+import { QUOTES, formatQuote } from '../src/extras/quotes.js';
+import { CHEERS } from '../src/extras/quotes.js';
 
 const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
 const user = (messages) => messages.find((m) => m.role === 'user').content;

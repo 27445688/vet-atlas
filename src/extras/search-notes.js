@@ -1,7 +1,8 @@
-// Two notes the site owner placed in site search (main.js): typing exactly one of these phrases shows
-// the note instead of search results. Spaces and punctuation around the words don't matter.
-
-import { QUOTES, formatQuote } from './quotes.js';
+// Two notes the site owner placed in site search (src/search.js): typing exactly one of these phrases
+// shows the note instead of search results. Spaces and punctuation around the words don't matter.
+// Kept apart from the knowledge base: nothing else on the site depends on this folder.
+import { QUOTES, CHEERS, formatQuote } from './quotes.js';
+import { esc } from '../kb/text.js';
 
 // “我喜欢你”: the owner's letter, word for word as given (blank lines separate paragraphs). The first
 // line is its title.
@@ -50,23 +51,7 @@ const [LETTER_HEAD, ...LETTER_BODY] = LETTER_TEXT.split(/\n\s*\n/).map((p) => p.
 export const LETTER_TITLE = LETTER_HEAD;
 export const LETTER = LETTER_BODY;
 
-// “高艳茹”: two paragraphs Qwen writes fresh on every search (POST /api/ai/cheer, worker/ai/cheer.js):
-// encouragement and praise, then a classic line or a short book review. If the AI can't answer, one
-// of these and a line from src/quotes.js are shown instead.
-export const CHEERS = [
-  '你认真生活的样子，本身就很动人。那些别人看不见的坚持，时间都会替你记得。',
-  '累了就停一停，没关系。你已经做得比自己以为的好太多了。',
-  '你的温柔不是软弱，而是一种很少见的力量。愿这个世界也同样温柔地待你。',
-  '不用急着成为谁。你现在的样子，就已经很值得被喜欢。',
-  '今天也许不太顺，但你从来不是会被一件小事打败的人。深呼吸，明天的风会比今天轻一点。',
-  '你笑起来的时候，身边的人都会不自觉地放松下来。这是你送给别人的礼物，也别忘了留一点给自己。',
-  '你比自己想象中更勇敢。那些咬着牙走过的路，都在悄悄把你变成更好的人。',
-  '愿你想要的都在路上，在乎的人都在身边，每天醒来都觉得生活值得。',
-  '你身上有一种很干净的认真：答应的事会做到，喜欢的事会做好。这真的很了不起。',
-  '别对自己太苛刻。允许自己偶尔慢下来、偶尔不完美，你依然闪闪发光。',
-  '世界很大，你很好。无论走到哪里，都会有人因为认识你而觉得幸运。',
-  '如果今天有点难，就把它当作故事里需要翻过去的一页。翻过去，后面还有很多好看的章节在等你。',
-];
+
 
 const key = (text) => String(text ?? '').replace(/[\s，。！？!?、,.~～…“”"'‘’：:；;]/g, '');
 
@@ -103,7 +88,7 @@ export async function fetchCheer({ fetchImpl = globalThis.fetch, timeout = 22000
   } catch { return null; } finally { clearTimeout(timer); }
 }
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 export const noteHTML = (note) => `<article class="sd-letter" data-kind="${note.kind}">${note.title ? `<h3 class="sd-letter-title">${esc(note.title)}</h3>` : ''}${note.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</article>`;
 // While the AI writes: a quiet line in the same card, so the layout doesn't jump.
 export const waitHTML = () => '<article class="sd-letter" data-kind="cheer"><p class="sd-wait"><span class="spinner sm"></span>正在为你写一段话…</p></article>';

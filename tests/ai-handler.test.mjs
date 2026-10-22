@@ -4,8 +4,14 @@ import { readFile } from 'node:fs/promises';
 import { loadContent } from '../kb/load.mjs';
 import { buildRows, toSQL } from '../kb/build.mjs';
 import { makeD1 } from './helpers/d1.mjs';
-import { handleAi } from '../worker/ai/handler.js';
+import { handleAi as handleChat } from '../worker/ai/handler.js';
+import { handleCheer } from '../worker/extras/cheer.js';
 import worker from '../worker/index.js';
+import { VARS } from './helpers/vars.mjs';
+
+// The deployed configuration's model list (wrangler.toml is its only source), unless a test sets its own.
+const withVars = (env) => ({ AI_MODELS: VARS.AI_MODELS, ...env });
+const handleAi = (request, env, deps) => handleChat(request, withVars(env), deps);
 
 const db = makeD1(toSQL(buildRows(await loadContent('content'), { dates: new Map(), version: 'v', builtAt: '2026-10-19T00:00:00Z' }), await readFile('kb/schema.sql', 'utf8')));
 const ORIGIN = 'https://vet.test';
@@ -73,10 +79,10 @@ test('Worker：/api/ai/chat 走 AI 接口，不进缓存', async () => {
   const prev = globalThis.caches;
   globalThis.caches = { default: { match: async () => undefined, put: async () => { puts++; } } };
   try {
-    const r = await worker.fetch(post(ask('猫尿少')), { DB: db, AI_MOCK: '1', AI_MOCK_DELAY: '0' }, { waitUntil() {} });
+    const r = await worker.fetch(post(ask('猫尿少')), withVars({ DB: db, AI_MOCK: '1', AI_MOCK_DELAY: '0' }), { waitUntil() {} });
     assert.match(r.headers.get('content-type'), /text\/event-stream/);
     await r.text();
-    const c = await worker.fetch(new Request(`${ORIGIN}/api/ai/config`), { DB: db }, { waitUntil() {} });
+    const c = await worker.fetch(new Request(`${ORIGIN}/api/ai/config`), withVars({ DB: db }), { waitUntil() {} });
     assert.equal(c.headers.get('cache-control'), 'no-store');
     assert.equal(puts, 0);
   } finally { globalThis.caches = prev; }
@@ -335,9 +341,9 @@ test('请求体是 JSON null 时返回 400，而不是服务器出错', async ()
 const cheerReq = (origin = ORIGIN) => new Request(`${ORIGIN}/api/ai/cheer`, { method: 'POST', headers: { 'content-type': 'application/json', ...(origin ? { origin } : {}) }, body: '{}' });
 
 test('鼓励的话：只接受本站页面；没有通义千问密钥时 503', async () => {
-  assert.equal((await handleAi(cheerReq('https://evil.example'), { DB: db, DASHSCOPE_API_KEY: SECRET })).status, 403);
-  assert.equal((await handleAi(cheerReq(), { DB: db, GEMINI_API_KEY: SECRET })).status, 503);
-  assert.equal((await handleAi(new Request(`${ORIGIN}/api/ai/cheer`), { DB: db, DASHSCOPE_API_KEY: SECRET })).status, 405);
+  assert.equal((await handleCheer(cheerReq('https://evil.example'), { DB: db, DASHSCOPE_API_KEY: SECRET })).status, 403);
+  assert.equal((await handleCheer(cheerReq(), { DB: db, GEMINI_API_KEY: SECRET })).status, 503);
+  assert.equal((await handleCheer(new Request(`${ORIGIN}/api/ai/cheer`), { DB: db, DASHSCOPE_API_KEY: SECRET })).status, 405);
 });
 
 // The cheer makes two requests: the first paragraph (plain text) and the second (JSON). Answers each.
@@ -352,13 +358,13 @@ const BOOK_REVIEW = '{"review": "写尽了苦难，也写尽了活下去的力�
 test('鼓励的话：两段各发一个请求（通义千问，关闭思考、限制长度），返回第一段和第二段（名句或书评）；提示里不带她的名字', async () => {
   const sent = [];
   const env = { DB: db, DASHSCOPE_API_KEY: SECRET };
-  const r = await handleAi(cheerReq(), env, { fetchImpl: cheerReply('“你认真生活的样子很动人。”', '{"quote": "凡是过去，皆为序章。", "author": "莎士比亚", "book": "暴风雨"}', sent), random: () => 0.01 });
+  const r = await handleCheer(cheerReq(), env, { fetchImpl: cheerReply('“你认真生活的样子很动人。”', '{"quote": "凡是过去，皆为序章。", "author": "莎士比亚", "book": "暴风雨"}', sent), random: () => 0.01 });
   assert.equal(r.status, 200);
   const j = await r.json();
   assert.equal(j.text, '你认真生活的样子很动人。');
   assert.equal(j.extra, '“凡是过去，皆为序章。”——莎士比亚《暴风雨》');
   assert.equal(sent.length, 2);
-  await (await handleAi(cheerReq(), env, { fetchImpl: cheerReply('你很好。', BOOK_REVIEW, sent), random: () => 0.97 })).json();
+  await (await handleCheer(cheerReq(), env, { fetchImpl: cheerReply('你很好。', BOOK_REVIEW, sent), random: () => 0.97 })).json();
   for (const { url, body } of sent) {
     assert.match(url, /dashscope/);
     assert.equal(body.model, 'qwen3.7-plus');
@@ -377,10 +383,10 @@ test('鼓励的话：两段各发一个请求（通义千问，关闭思考、�
 test('鼓励的话：服务商出错或没写出内容时返回 502（页面改用本地的话）', async () => {
   const env = { DB: db, DASHSCOPE_API_KEY: SECRET };
   const fail = async () => new Response('{"error":{"message":"busy"}}', { status: 429 });
-  assert.equal((await handleAi(cheerReq(), env, { fetchImpl: fail })).status, 502);
+  assert.equal((await handleCheer(cheerReq(), env, { fetchImpl: fail })).status, 502);
   const empty = async () => new Response('data: [DONE]\n\n');
-  assert.equal((await handleAi(cheerReq(), env, { fetchImpl: empty })).status, 502);
-  const mock = await (await handleAi(cheerReq(), { DB: db, AI_MOCK: '1' })).json();
+  assert.equal((await handleCheer(cheerReq(), env, { fetchImpl: empty })).status, 502);
+  const mock = await (await handleCheer(cheerReq(), { DB: db, AI_MOCK: '1' })).json();
   assert.ok(mock.text.length > 4 && mock.extra.length > 4, '本地模拟也有两段');
 });
 
@@ -389,11 +395,11 @@ test('鼓励的话：页面带来的最近几段被放进提示词；格式不�
   const fetchImpl = cheerReply('你很好。', BOOK_REVIEW, sent);
   const recent = [{ text: '旧的一段话。', extra: '书评 · 汪曾祺《人间草木》：好。' }, ...Array.from({ length: 9 }, (_, i) => ({ text: `旧${i}` + '长'.repeat(500), extra: 5 }))];
   const req = new Request(`${ORIGIN}/api/ai/cheer`, { method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN }, body: JSON.stringify({ recent }) });
-  assert.equal((await handleAi(req, { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl, random: () => 0.97 })).status, 200);
+  assert.equal((await handleCheer(req, { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl, random: () => 0.97 })).status, 200);
   const prompt = sent.map((s) => s.body.messages.at(-1).content).join('\n');
   assert.ok(prompt.includes('旧的一段话。') && prompt.includes('汪曾祺《人间草木》'));
   assert.ok(!prompt.includes('旧6'), '最多 6 段');
   assert.ok(!prompt.includes('长'.repeat(300)), '每段截短');
   const bad = new Request(`${ORIGIN}/api/ai/cheer`, { method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN }, body: '{"recent": "x"}' });
-  assert.equal((await handleAi(bad, { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl, random: () => 0.97 })).status, 200);
+  assert.equal((await handleCheer(bad, { DB: db, DASHSCOPE_API_KEY: SECRET }, { fetchImpl, random: () => 0.97 })).status, 200);
 });

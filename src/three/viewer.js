@@ -8,7 +8,7 @@ import { TapTracker, pickCandidates, skinAlpha } from './input.js';
 import { stepExplode } from './anim.js';
 import { reducedMotion } from '../motion.js';
 
-export const SYSTEMS = ['integument', 'skeletal', 'muscular', 'nervous', 'respiratory', 'cardiovascular', 'digestive', 'lymphatic', 'urinary', 'reproductive', 'endocrine', 'sensory'];
+// Hidden until the visitor turns them on (muscles would cover everything else).
 export const DEFAULT_HIDDEN = ['muscular'];
 
 export const VIEWS = {
@@ -66,8 +66,12 @@ function materialFor(kind, color) {
 }
 
 export class AnatomyViewer {
-  constructor({ nameOf = (id) => id } = {}) {
+  // systems: the system ids (content/systems.yaml, from the knowledge-base index); each part of the
+  // model names one of them (npm run check keeps the two in step).
+  constructor({ nameOf = (id) => id, systems } = {}) {
+    if (!Array.isArray(systems) || !systems.length) throw new Error('AnatomyViewer needs the list of system ids');
     this.nameOf = nameOf;
+    this.systems = systems;
     this.listeners = { select: [], hover: [], load: [], autorotate: [], contextlost: [], contextrestored: [] };
     const coarse = matchMedia('(pointer: coarse)').matches;
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }));
@@ -105,7 +109,7 @@ export class AnatomyViewer {
     this.scene.add(this.root);
     this.meshes = [];
     this.byId = new Map();
-    this.visible = new Set(SYSTEMS.filter((s) => !DEFAULT_HIDDEN.includes(s)));
+    this.visible = new Set(this.systems.filter((s) => !DEFAULT_HIDDEN.includes(s)));
     this.explode = 0; this.explodeTarget = 0;
     this.skinOpacity = 1;
     this.clip = { mode: 'none', value: 0 };
@@ -225,8 +229,8 @@ export class AnatomyViewer {
 
   setSystemVisible(sys, on) { if (on) this.visible.add(sys); else this.visible.delete(sys); this._applyVisibility(); }
   setOnlySystem(sys) { this.visible = new Set([sys]); this._applyVisibility(); }
-  setAllSystems(on = true) { this.visible = on ? new Set(SYSTEMS) : new Set(); this._applyVisibility(); }
-  setDefaultSystems() { this.visible = new Set(SYSTEMS.filter((s) => !DEFAULT_HIDDEN.includes(s))); this._applyVisibility(); }
+  setAllSystems(on = true) { this.visible = on ? new Set(this.systems) : new Set(); this._applyVisibility(); }
+  setDefaultSystems() { this.visible = new Set(this.systems.filter((s) => !DEFAULT_HIDDEN.includes(s))); this._applyVisibility(); }
   _applyVisibility() {
     for (const m of this.meshes) m.visible = this.visible.has(m.userData.sys) || (!!this.selected && m.userData.id === this.selected);
     this.dirty = true;

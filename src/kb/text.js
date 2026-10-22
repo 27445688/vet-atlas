@@ -3,7 +3,8 @@
 //   **bold**   [@sourceId] / [@sourceId, locator]   [[entryId]] / [[entryId|label]]
 const MARK = /\*\*(.+?)\*\*|\[@([a-z0-9_]+)(?:,\s*([^\]]+?))?\]|\[\[([A-Za-z0-9_-]+)(?:\|([^\]]+?))?\]\]/g;
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// The one HTML escape of the site (pages, the Worker's page metadata, notes).
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Walks the text once, calling onText for plain runs and onMark for each marker.
 function walk(text, onText, onMark) {

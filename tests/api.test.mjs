@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { loadContent } from '../kb/load.mjs';
 import { buildRows, toSQL } from '../kb/build.mjs';
-import { handleApi, entryIndex } from '../worker/api.js';
+import { handleApi } from '../worker/api.js';
+import { entryIndex } from '../worker/kb.js';
 import { makeD1 } from './helpers/d1.mjs';
+import { normalize } from '../src/kb/normalize.js';
 
 const schema = await readFile('kb/schema.sql', 'utf8');
 const opts = { dates: new Map(), version: 'abc1234', builtAt: '2026-10-19T00:00:00Z' };
@@ -41,8 +43,9 @@ test('list/disease 返回卡片字段并按 order 排序', async () => {
   const j = await get('/api/list/disease');
   assert.deepEqual(j.items.map((d) => d.id), ['mmvd', 'hcm', 'gdv']);
   assert.deepEqual(j.items[0].figure, { structures: ['heart'], species: 'dog', sex: 'male' });
-  assert.deepEqual(j.items[2].aliases, ['GDV', '胃扭转']);
-  assert.ok(Array.isArray(j.items[1].signs));
+  // Aliases and signs reach the list as the search text (normalized), not as their own fields.
+  assert.ok(j.items[2].search.includes('gdv') && j.items[2].search.includes('胃扭转'));
+  assert.ok(j.items[1].search.includes('张口呼吸'));
   assert.equal((await raw('/api/list/banana')).status, 404);
 });
 
@@ -100,8 +103,11 @@ test('epi 形状与旧模块一致', async () => {
   const j = await get('/api/epi', realDb);
   assert.deepEqual(j.dog.precise[0], ['牙周病', 'Periodontal disease', 12.52, 12.09, 12.97, 'periodontal']);
   assert.deepEqual(j.cat.grouped[0], ['牙科疾病', 'Dental disorder', 21.2]);
-  assert.deepEqual(j.dog.meta, { n: 22333, clinics: 784, year: 2016, withDisorder: 14704, source: 'vc_dog' });
+  assert.deepEqual(j.dog.meta, { n: 22333, clinics: 784, year: 2016, withDisorder: 14704, source: 'vc_dog', sampleNote: null });
   assert.equal(j.cat.meta.clinics, null);
+  assert.ok(j.cat.meta.sampleNote.includes('[@vc_catdm19]'), '猫样本卡片的说明来自内容文件，带出处');
+  assert.ok(j.kpis.some((k) => k.value === 350.6), '数据页的数字卡片来自 global.yaml');
+  assert.ok(j.compareNote.includes('[@vc_dog]'), '犬猫对比图下的结论来自 compare.yaml，带出处');
   assert.deepEqual(j.compare[0], ['牙科疾病', 14.1, 21.2]);
 });
 
@@ -215,10 +221,13 @@ test('搜索：症状词不是别名，不标记 exact（回车不会直接打�
   }
 });
 
-test('疾病列表卡片带上 keywords，疾病库筛选框也能用症状词找到条目', async () => {
+test('疾病列表卡片带上全站搜索用的规范化文本（含 keywords），疾病库筛选框按同样的规则找条目', async () => {
   const j = await get('/api/list/disease', realDb);
   const ep = j.items.find((i) => i.id === 'epilepsy');
-  assert.ok(Array.isArray(ep.keywords) && ep.keywords.length, JSON.stringify(ep.keywords));
+  const { entry } = await get('/api/entry/epilepsy', realDb);
+  assert.ok(entry.keywords?.length, '这一条有 keywords');
+  for (const k of entry.keywords) assert.ok(ep.search.includes(normalize(k)), k);
+  assert.ok(!('signs' in ep) && !('keywords' in ep), '卡片不再重复携带症状和搜索词');
 });
 
 // Records every SQL statement a handler prepares.

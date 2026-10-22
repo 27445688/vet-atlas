@@ -1,5 +1,5 @@
-// Real lines from real books and poems, for the second paragraph of the owner's search note
-// (worker/ai/cheer.js picks among them; the model never writes a quote itself). Only lines whose
+// Data of the owner's search note, shared by the page (search-notes.js) and the Worker
+// (worker/extras/cheer.js). Real lines from real books and poems for the second paragraph; only lines whose
 // wording and source are well established are kept; translations name the translator when the
 // wording is one translator's. Lines that circulate widely but are not in the book (for example
 // "满地都是六便士……" — a review of 《月亮与六便士》, not a line from it) stay out.
@@ -90,3 +90,21 @@ export const BOOKS = [
 
 export const formatQuote = (q) => `“${q.text}”——${q.by}`;
 export const formatReview = (book, review) => `书评 · ${book.author}《${book.title}》：${review}`;
+
+// “高艳茹”: two paragraphs Qwen writes fresh on every search (POST /api/ai/cheer, worker/extras/cheer.js):
+// encouragement and praise, then a classic line or a short book review. If the AI can't answer, one
+// of these and a line from QUOTES are shown instead.
+export const CHEERS = [
+  '你认真生活的样子，本身就很动人。那些别人看不见的坚持，时间都会替你记得。',
+  '累了就停一停，没关系。你已经做得比自己以为的好太多了。',
+  '你的温柔不是软弱，而是一种很少见的力量。愿这个世界也同样温柔地待你。',
+  '不用急着成为谁。你现在的样子，就已经很值得被喜欢。',
+  '今天也许不太顺，但你从来不是会被一件小事打败的人。深呼吸，明天的风会比今天轻一点。',
+  '你笑起来的时候，身边的人都会不自觉地放松下来。这是你送给别人的礼物，也别忘了留一点给自己。',
+  '你比自己想象中更勇敢。那些咬着牙走过的路，都在悄悄把你变成更好的人。',
+  '愿你想要的都在路上，在乎的人都在身边，每天醒来都觉得生活值得。',
+  '你身上有一种很干净的认真：答应的事会做到，喜欢的事会做好。这真的很了不起。',
+  '别对自己太苛刻。允许自己偶尔慢下来、偶尔不完美，你依然闪闪发光。',
+  '世界很大，你很好。无论走到哪里，都会有人因为认识你而觉得幸运。',
+  '如果今天有点难，就把它当作故事里需要翻过去的一页。翻过去，后面还有很多好看的章节在等你。',
+];

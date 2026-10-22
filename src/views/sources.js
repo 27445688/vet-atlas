@@ -2,7 +2,6 @@ import { icon, esc } from '../util.js';
 import { kb, api } from '../kb.js';
 import { footer } from './footer.js';
 
-export const title = () => '来源与方法';
 
 export const load = () => api.sources();
 

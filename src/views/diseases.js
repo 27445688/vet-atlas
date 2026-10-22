@@ -1,7 +1,9 @@
 import { icon, esc, spBadge, urgencyBadge, diseaseHref, fmtPct } from '../util.js';
 import { stripMarkup } from '../kb/text.js';
 import { kb, api } from '../kb.js';
-import { normalize, terms } from '../kb/normalize.js';
+import { terms } from '../kb/normalize.js';
+import { splitSpecies, suits } from '../kb/species.js';
+import { SPECIES_LABEL, URGENCY_LABEL } from '../kb/labels.js';
 import { dxSrc } from '../images.js';
 import { enhance } from '../motion.js';
 import { footer } from './footer.js';
@@ -10,21 +12,17 @@ const st = { q: '', sp: 'all', sys: 'all', u: 'all' };
 const PAGE = 24; // cards rendered per step; more load as the user nears the end of the list
 let root = null, DISEASES = [], current = [], shown = PAGE, io = null;
 const memo = { key: null, shown: PAGE };
-const hay = new WeakMap(); // disease → normalized searchable text (same rules as the server search)
-const textOf = (d) => {
-  // Readable text only: citation markers ([@msd]) must not make "msd" match every disease.
-  if (!hay.has(d)) hay.set(d, normalize([d.name, d.en, ...(d.aliases || []), ...(d.keywords || []), d.summary, ...(d.signs || [])].map((t) => stripMarkup(t ?? '', (id) => kb.get(id)?.name)).join('\u0001')));
-  return hay.get(d);
-};
-
-const URG_ORDER = { emergency: 0, urgent: 1, routine: 2 };
-function filtered() {
-  const ts = terms(st.q);
-  return DISEASES.filter((d) => (st.sp === 'all' || d.species.includes(st.sp))
-    && (st.sys === 'all' || d.system === st.sys)
-    && (st.u === 'all' || d.urgency === st.u)
-    && ts.every((t) => textOf(d).includes(t)));
+// The box filters with site search's own rules: each card carries the entry's normalized search text
+// (built from the same fields as /api/search), and 犬/狗/猫 in the box pick a species instead of matching text.
+export function filterDiseases(list, { q = '', sp = 'all', sys = 'all', u = 'all' } = {}) {
+  const { text, species } = splitSpecies(q), ts = terms(text);
+  return list.filter((d) => (sp === 'all' || d.species.includes(sp))
+    && (sys === 'all' || d.system === sys)
+    && (u === 'all' || d.urgency === u)
+    && suits(d.species, species)
+    && ts.every((t) => (d.search ?? '').includes(t)));
 }
+const filtered = () => filterDiseases(DISEASES, st);
 
 const EMPTY = `<div class="card" style="grid-column:1/-1;padding:40px;text-align:center"><p class="muted">没有符合条件的疾病。</p><button class="btn sm" data-clear style="margin-top:12px">清除筛选</button></div>`;
 
@@ -35,7 +33,7 @@ function cards(list, from, to) {
       <div><h3>${esc(d.name)}</h3><div class="en">${esc(d.en)}</div></div>
       <p>${esc(stripMarkup(d.summary, (id) => kb.get(id)?.name))}</p>
       <div class="meta">${d.species.map(spBadge).join('')}<span class="badge"><span class="dot" style="background:${esc(kb.system(d.system)?.color)}"></span>${esc(kb.system(d.system)?.name)}</span>
-      ${(d.epi || []).map((e) => `<span class="badge" title="VetCompass 初级诊疗患病率排名">${e.sp === 'dog' ? '犬' : '猫'}第 ${e.rank} 位 · ${fmtPct(e.pct, e.sp)}%</span>`).join('')}</div>
+      ${(d.epi || []).map((e) => `<span class="badge" title="VetCompass 初级诊疗患病率排名">${SPECIES_LABEL[e.sp]}第 ${e.rank} 位 · ${fmtPct(e.pct, e.sp)}%</span>`).join('')}</div>
     </div>
   </a>`).join('');
 }
@@ -67,8 +65,8 @@ function showMore() {
 }
 
 function draw() {
-  root.querySelector('#f-sp').innerHTML = chips('sp', [['all', '全部'], ['dog', '犬'], ['cat', '猫']]);
-  root.querySelector('#f-u').innerHTML = chips('u', [['all', '全部'], ['emergency', '急症'], ['urgent', '尽快处理'], ['routine', '常规']]);
+  root.querySelector('#f-sp').innerHTML = chips('sp', [['all', '全部'], ...Object.entries(SPECIES_LABEL)]);
+  root.querySelector('#f-u').innerHTML = chips('u', [['all', '全部'], ...Object.entries(URGENCY_LABEL)]);
   const used = new Set(DISEASES.map((d) => d.system));
   root.querySelector('#f-sys').innerHTML = chips('sys', [['all', '全部'], ...kb.systems.filter((s) => used.has(s.id)).map((s) => [s.id, s.name, s.color])]);
   current = filtered();
@@ -84,7 +82,6 @@ function draw() {
   drawMore();
 }
 
-export const title = () => '疾病库';
 export const load = () => api.list('disease');
 
 export function render(el, r, data) {
@@ -115,4 +112,3 @@ export function render(el, r, data) {
 }
 
 export function destroy() { io?.disconnect(); io = null; root = null; }
-export { URG_ORDER };
