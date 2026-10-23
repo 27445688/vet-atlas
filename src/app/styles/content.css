@@ -1,0 +1,107 @@
+/* Knowledge pages: badges, text, folds, figures, sources; the disease list and its filters. */
+:root { --tint: 18%; }
+:root[data-theme="light"] { --tint: 8%; } /* coloured badge text keeps 4.5:1 on its own tint */
+
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: var(--fs-min); font-weight: 500; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+.badge .ic { width: 12px; height: 12px; }
+.badge.dog { background: color-mix(in srgb, var(--dog) var(--tint), transparent); color: var(--dog); }
+.badge.cat { background: color-mix(in srgb, var(--cat) var(--tint), transparent); color: var(--cat); }
+.badge.critical { background: var(--critical-soft); color: var(--critical); }
+.badge.warning { background: var(--warning-soft); color: var(--warning); }
+.badge.review { color: var(--muted); }
+.badge.ok { background: color-mix(in srgb, var(--signal) var(--tint), transparent); color: var(--signal); }
+
+/* running text */
+.prose a.u, .lead a.u { color: var(--signal); }
+.prose ul { padding-left: 1.1em; display: grid; gap: 6px; }
+.prose li::marker { color: var(--faint); }
+.lead { font-size: var(--fs-body); color: var(--ink-2); margin-top: 14px; }
+sup.cite { font-size: 0.7em; line-height: 0; margin-left: 1px; }
+sup.cite a { color: var(--signal); padding: 0 2px; }
+
+/* a section below the folds */
+.block { margin-top: 28px; }
+.block > .section-title { margin-bottom: 10px; }
+
+/* the emergency bar: at the very top, colour plus icon plus words */
+.emergency-bar { display: flex; align-items: flex-start; gap: 8px; padding: 12px 14px; margin-bottom: 14px; border-radius: var(--r-small); background: var(--critical-soft); color: var(--critical); font-size: var(--fs-sub); line-height: 1.5; }
+.emergency-bar .ic { width: 18px; height: 18px; margin-top: 1px; }
+
+/* one disease */
+.d-head { display: grid; gap: 6px; }
+.d-head .latin { font-size: var(--fs-body); }
+.d-head .badges { margin-top: 4px; }
+
+/* the figures are drawn on black: a dark frame in both themes */
+.fig-frame { display: block; margin-top: 18px; border-radius: var(--r-card); overflow: hidden; background: var(--stage); }
+.fig-frame img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; }
+.fig-cap { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; font-size: var(--fs-sub); color: rgba(255, 255, 255, 0.74); }
+.fig-cap .go { display: inline-flex; align-items: center; gap: 2px; color: #9be7d2; white-space: nowrap; }
+.fig-cap .go .ic { width: 14px; height: 14px; }
+
+/* folding sections */
+.folds { margin-top: 20px; border-radius: var(--r-card); background: var(--surface); box-shadow: inset 0 0 0 0.5px var(--line); overflow: hidden; }
+.fold + .fold { box-shadow: inset 0 0.5px 0 var(--line); }
+.fold summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: var(--row); padding: 0 14px 0 16px; font-weight: 600; cursor: pointer; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary > .ic:last-child { margin-left: auto; width: 16px; height: 16px; color: var(--faint); transition: transform 0.2s var(--ease); }
+.fold[open] summary > .ic:last-child { transform: rotate(90deg); }
+.fold summary > .ic:first-child { width: 18px; height: 18px; color: var(--signal); }
+.fold-body { padding: 0 16px 16px; color: var(--ink-2); display: grid; gap: 10px; }
+
+/* numbers */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 4px; }
+.tile { display: grid; gap: 2px; padding: 14px; border-radius: var(--r-small); background: var(--surface); box-shadow: inset 0 0 0 0.5px var(--line); }
+.tile b { font-family: var(--serif); font-weight: 400; font-size: var(--fs-title-2); line-height: 1.1; }
+
+/* sources */
+.src-list { list-style: none; padding: 0; margin: 0; font-size: var(--fs-sub); color: var(--muted); counter-reset: s; line-height: 1.6; display: grid; gap: 8px; }
+.src-list li { counter-increment: s; padding-left: 28px; position: relative; border-radius: 6px; }
+.src-list li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--faint); font: 500 10.5px/20px var(--sans); text-align: center; }
+.src-list a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 2px; }
+
+.review-note { margin-top: 18px; line-height: 1.6; }
+.pn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
+.pn a { display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--r-small); background: var(--surface); box-shadow: inset 0 0 0 0.5px var(--line); min-height: var(--row); }
+.pn a:last-child { text-align: right; }
+.pn b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the disease list: search and filters stay at the top while it scrolls */
+.list-tools {
+  position: sticky; top: var(--safe-t); z-index: 4; display: grid; gap: 10px;
+  margin: 0 calc(-1 * (var(--pad) + var(--safe-r))) 0 calc(-1 * (var(--pad) + var(--safe-l)));
+  padding: 6px calc(var(--pad) + var(--safe-r)) 10px calc(var(--pad) + var(--safe-l));
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+}
+.search-box { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 12px; background: var(--surface-2); color: var(--muted); }
+.search-box input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 16px; color: var(--ink); }
+.search-box input::placeholder { color: var(--faint); }
+.search-box input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: var(--fs-sub); font-weight: 500; }
+.chip .ic { width: 14px; height: 14px; }
+.chip .ic.down { transform: rotate(90deg); width: 12px; height: 12px; }
+.chip.on { background: var(--accent); color: var(--on-accent); }
+.count { font-size: var(--fs-sub); color: var(--faint); margin: 8px 4px; }
+.d-row .row-main .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-tags { display: flex; gap: 4px; flex: none; }
+.more { display: grid; place-items: center; height: 64px; }
+
+/* sheets */
+.sheet-back { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0); transition: background 0.28s var(--ease); display: flex; align-items: flex-end; }
+.sheet-back.open { background: rgba(0, 0, 0, 0.4); }
+.sheet {
+  width: 100%; max-height: 82vh; display: flex; flex-direction: column; border-radius: 22px 22px 0 0;
+  padding: 6px 0 calc(var(--safe-b) + 12px); transform: translateY(100%); transition: transform 0.28s var(--spring);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+}
+.sheet-back.open .sheet { transform: none; }
+.sheet-grab { width: 36px; height: 5px; border-radius: 3px; background: var(--line-2); margin: 0 auto 4px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--pad); min-height: var(--tap); }
+.sheet-body { overflow-y: auto; padding: 4px var(--pad) 8px; overscroll-behavior: contain; }
+.sheet .row.on b { font-weight: 600; }
+.sheet .row > .ic:last-child { color: var(--signal); width: 18px; height: 18px; }

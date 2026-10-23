@@ -94,3 +94,71 @@ test('key 测试结果的文字', async () => {
   assert.equal(checkText({ ok: false, code: 'upstream' }), '服务商暂时不可用');
   assert.equal(checkText({ ok: false, code: 'busy' }), '服务商繁忙，稍后再试');
 });
+
+// ───────── 疾病 ─────────
+const R = (path, arg) => ({ path, arg, params: new URLSearchParams() });
+const diseaseData = async (id) => { const e = await get(`/api/entry/${id}`); return { d: e.entry, sources: e.sources, epi: await get('/api/epi') }; };
+const rowIds = (html) => [...html.matchAll(/class="row d-row" href="\/disease\/([^"]+)"/g)].map((m) => m[1]);
+const ALL = { q: '', sp: 'all', sys: 'all', u: 'all' };
+
+test('疾病列表：筛选“猫 呕吐”与网页结果相同（同一个 filterDiseases）；一批 30 条；没有结果时可清除筛选', async () => {
+  const { listHTML, BATCH } = await import('../src/app/views/diseases.js');
+  const { filterDiseases } = await import('../src/kb/disease-filter.js');
+  const { items } = await get('/api/list/disease');
+  assert.equal(BATCH, 30);
+  const st = { ...ALL, q: '猫 呕吐' };
+  const want = filterDiseases(items, st).map((d) => d.id);
+  assert.ok(want.length > 0);
+  assert.deepEqual(rowIds(listHTML(items, st, BATCH)), want.slice(0, BATCH));
+  assert.equal(rowIds(listHTML(items, ALL, BATCH)).length, 30);
+  const catEmergency = { ...ALL, sp: 'cat', u: 'emergency' };
+  const html = listHTML(items, catEmergency, 999);
+  assert.deepEqual(rowIds(html), filterDiseases(items, catEmergency).map((d) => d.id));
+  assert.match(html, /<span class="badge [a-z]+"><svg class="ic[^>]*>.*?<\/svg>急症<\/span>/, '急症带图标和文字');
+  const none = listHTML(items, { ...ALL, q: '没有这种病zzz' }, BATCH);
+  assert.ok(none.includes('没有符合条件的疾病') && none.includes('data-act="reset"'));
+});
+
+test('疾病详情：可折叠各节的标题与网页相同，默认展开临床症状和实习要点', async () => {
+  const web = await import('../src/views/disease.js');
+  const { diseaseHTML } = await import('../src/app/views/disease.js');
+  const clean = (s) => s.replace(/<span class="n">\d+<\/span>|<svg[\s\S]*?<\/svg>|<[^>]+>/g, '').trim();
+  for (const id of ['uo', 'ckd']) {
+    const data = await diseaseData(id), el = {};
+    web.render(el, R('/disease', id), data);
+    const webTitles = [...el.innerHTML.matchAll(/<h2>([\s\S]*?)<\/h2>/g)].map((m) => clean(m[1])).filter((t) => t !== '资料来源');
+    const html = diseaseHTML(data);
+    const folds = [...html.matchAll(/<details class="fold"( open)?><summary>([\s\S]*?)<\/summary>/g)];
+    assert.deepEqual(folds.map((m) => clean(m[2])), webTitles, id);
+    assert.deepEqual(folds.filter((m) => m[1]).map((m) => clean(m[2])), ['临床症状', '实习要点'], id);
+  }
+});
+
+test('疾病详情：缺少 epi、figure、keywords、aliases、diff 时照常渲染；急症顶部有红色提示条；有数据时显示 VetCompass 与示意图', async () => {
+  const { diseaseHTML } = await import('../src/app/views/disease.js');
+  const { d, sources } = await diseaseData('uo');
+  const { epi, figure, keywords, aliases, diff, ...bare } = d;
+  const html = diseaseHTML({ d: bare, sources, epi: null });
+  assert.ok(html.includes(d.name) && html.includes('临床症状'));
+  assert.ok(!html.includes('VetCompass') && !html.includes('class="fig-frame"'));
+  assert.ok(html.indexOf('class="emergency-bar"') < html.indexOf('<h1'), '提示条在最上面');
+  const ckd = diseaseHTML(await diseaseData('ckd'));
+  assert.ok(ckd.includes('VetCompass') && ckd.includes('class="fig-frame"') && ckd.includes('犬猫差异'));
+  assert.ok(!ckd.includes('class="emergency-bar"'));
+  assert.ok(ckd.includes('href="/anatomy?') && ckd.includes('上一种') && ckd.includes('下一种'));
+});
+
+test('疾病详情：索引里没有的新疾病照常打开；不是疾病的 id 是 404', async () => {
+  const { load } = await import('../src/app/views/disease.js');
+  await assert.rejects(load(R('/disease', 'heart')), (e) => e.status === 404);
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = new URL(String(url), 'https://vet.test'), j = await get(u.pathname + u.search);
+    if (u.pathname === '/api/index') j.entries = j.entries.filter((e) => e.id !== 'uo');
+    return new Response(JSON.stringify(j));
+  };
+  try {
+    _reset(); await boot();
+    assert.equal((await load(R('/disease', 'uo'))).d.id, 'uo');
+  } finally { globalThis.fetch = real; _reset(); await boot(); }
+});

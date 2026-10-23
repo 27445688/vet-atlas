@@ -19,6 +19,11 @@
 }
 .page-body { padding: 0 calc(var(--pad) + var(--safe-r)) var(--dock-room) calc(var(--pad) + var(--safe-l)); }
 .page.is-root .page-body { padding-top: calc(var(--safe-t) + 8px); }
+/* root pages have no bar: a strip under the status bar keeps it readable over what scrolls beneath */
+.page.is-root::before {
+  content: ""; position: sticky; z-index: 6; top: 0; display: block; height: var(--safe-t); margin-bottom: calc(-1 * var(--safe-t)); pointer-events: none;
+  background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
 .overlay-layer .page-body { padding-bottom: 0; }
 .page.entering { transform: translateX(100%); }
 .overlay-layer .page.entering { transform: translateY(100%); }
@@ -35,7 +40,8 @@
 }
 .page-bar .back { display: inline-flex; align-items: center; gap: 2px; height: var(--tap); padding: 0 8px; color: var(--signal); font-size: var(--fs-section); justify-self: start; }
 .page-bar .back .ic { width: 22px; height: 22px; }
-.bar-title { font-size: var(--fs-section); font-weight: 600; text-align: center; max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-title { font-size: var(--fs-section); font-weight: 600; text-align: center; max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 0.18s; }
+.bar-title.shown { opacity: 1; }
 
 /* root pages: a large serif title */
 .root-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 8px 0 16px; }

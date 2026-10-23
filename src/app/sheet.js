@@ -1,0 +1,25 @@
+// A sheet that slides up from the bottom (iOS style) over a dimmed screen: a pick list, the 3D tools,
+// the sources of an answer. Closes on 完成, on the dimmed area, or by its owner.
+import { esc } from '../util.js';
+
+// → { el (the sheet's body), close() }. onClose runs once, however it closed.
+export function openSheet({ title, html, onClose = () => {} }) {
+  const back = document.createElement('div');
+  back.className = 'sheet-back';
+  back.innerHTML = `<div class="sheet glass" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <header class="sheet-head"><h2 class="section-title">${esc(title)}</h2><button class="linkish" data-close>完成</button></header>
+    <div class="sheet-body">${html}</div></div>`;
+  document.body.append(back);
+  void back.offsetWidth; back.classList.add('open');
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    back.classList.remove('open');
+    setTimeout(() => back.remove(), 280);
+    onClose();
+  };
+  back.addEventListener('click', (e) => { if (e.target === back || e.target.closest('[data-close]')) close(); });
+  return { el: back.querySelector('.sheet-body'), close };
+}

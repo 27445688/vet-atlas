@@ -63,10 +63,21 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
     page.view = renderView(view, page.body, r, data, failedView(() => { page.view = null; load(page); }));
     const title = page.view.title ? page.view.title(r, data) : PAGES[r.path]?.title;
     const bar = page.el.querySelector('.bar-title');
-    if (bar) bar.textContent = title ?? '';
+    if (bar) { bar.textContent = title ?? ''; largeTitle(page, bar); }
     if (page === visible()) { document.title = pageTitle(title); syncAddress(page.url); }
     banner.hidden = !kb.offline;
     onShow(page.url, page.view, data);
+  }
+
+  // iOS large titles: a page with its own big title (h1) keeps the bar's title hidden until the big
+  // one scrolls under the bar.
+  function largeTitle(page, bar) {
+    page.titleWatch?.disconnect();
+    const big = page.body.querySelector('h1');
+    if (!big || !('IntersectionObserver' in globalThis)) { bar.classList.add('shown'); return; }
+    const under = page.el.querySelector('.page-bar').offsetHeight;
+    page.titleWatch = new IntersectionObserver(([e]) => bar.classList.toggle('shown', !e.isIntersecting), { root: page.el, rootMargin: `-${under}px 0px 0px 0px` });
+    page.titleWatch.observe(big);
   }
 
   const syncAddress = (url) => { try { history.replaceState(null, '', url); } catch { /* sandboxed */ } };
@@ -77,7 +88,7 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
     document.title = pageTitle(page.view?.title ? page.view.title(parsePath(...split(page.url)), null) : PAGES[parsePath(...split(page.url)).path]?.title);
     syncAddress(page.url);
   };
-  const destroy = (page) => { page.view?.destroy?.(); page.el.remove(); };
+  const destroy = (page) => { page.view?.destroy?.(); page.titleWatch?.disconnect(); page.el.remove(); };
   const later = (f) => (reduced() ? f() : setTimeout(f, MOVE));
   // Starts a CSS transition from the class's position: a forced layout, not a frame callback (frames
   // may not come while the web view is in the background, and the page would stay off screen).
