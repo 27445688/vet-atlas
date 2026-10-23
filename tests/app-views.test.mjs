@@ -193,8 +193,9 @@ test('数据页：分段按钮五部分（英国 · 各国 · 位次对照 · �
   const { renderData, DATA_PARTS } = await import('../src/views/data.js');
   assert.deepEqual(DATA_PARTS.map((p) => PART_LABELS[p]), ['英国', '各国', '位次对照', '口径说明', '生命体征']);
   const seg = segHTML('notes');
-  assert.deepEqual([...seg.matchAll(/data-part="([a-z]+)"/g)].map((m) => m[1]), DATA_PARTS);
-  assert.match(seg, /aria-checked="true" data-part="notes"/);
+  assert.ok(seg.startsWith('<div class="lseg data-seg"'), '液态分段控件，可拖动切换');
+  assert.deepEqual([...seg.matchAll(/data-v="([a-z]+)"/g)].map((m) => m[1]), DATA_PARTS);
+  assert.match(seg, /aria-checked="true" class="on" data-v="notes"/);
   const [epi, ref, src] = await Promise.all([get('/api/epi'), get('/api/reference'), get('/api/sources')]);
   const el = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
   renderData(el, { epi, ref, src }, { only: 'notes' });

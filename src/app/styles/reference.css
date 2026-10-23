@@ -79,7 +79,8 @@
 .kpi .lbl { font-size: var(--fs-min); color: var(--muted); }
 .kpi .val { font-family: var(--serif); font-size: 1.9rem; line-height: 1.1; letter-spacing: -0.01em; }
 .kpi .sub { font-size: var(--fs-min); color: var(--faint); line-height: 1.45; }
-.data-seg { position: sticky; top: calc(var(--safe-t) + 52px); z-index: 4; margin: 14px 0 6px; background: linear-gradient(var(--surface-2), var(--surface-2)), var(--bg); box-shadow: 0 -4px 0 var(--bg), 0 8px 16px var(--bg); }
+/* it stays under the bar while the part scrolls beneath it: the floating glass (two classes: glass.css sets controls relative) */
+.lseg.data-seg { position: sticky; top: calc(var(--safe-t) + 52px); z-index: 4; margin: 14px 0 6px; background: var(--g-float-fill); -webkit-backdrop-filter: var(--g-float-blur); backdrop-filter: var(--g-float-blur); }
 .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 22px 0 12px !important; }
 .sec-head .k { display: block; font-size: var(--fs-min); letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
 .sec-head h2 { font-family: var(--serif); font-weight: 400; font-size: var(--fs-title-2); line-height: 1.15; }

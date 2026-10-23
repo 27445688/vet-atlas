@@ -1,6 +1,10 @@
 /* 病例助手: a chat over the tabs, the box pinned to the bottom (above the keyboard). */
 .page-bar .bar-act { justify-self: end; height: var(--tap); padding: 0 8px; font-size: var(--fs-body); }
-.ask-page { min-height: calc(100vh - var(--safe-t) - 64px); display: flex; flex-direction: column; }
+/* The chat fills the screen exactly (bar, then the page to the bottom edge), so the box at its end sits
+   on the screen's bottom with no strip of page beneath it. */
+.overlay-layer .page { display: flex; flex-direction: column; }
+.overlay-layer .page-body { flex: 1 0 auto; display: flex; flex-direction: column; }
+.ask-page { flex: 1 0 auto; display: flex; flex-direction: column; }
 
 .ask-intro { display: grid; gap: 10px; padding: 4px 0 16px; }
 .ask-intro .sub { line-height: 1.65; }
@@ -25,7 +29,7 @@
 .ask-chips:empty { display: none; }
 .refs-btn { justify-self: start; display: inline-flex; align-items: center; gap: 2px; min-height: 32px; color: var(--signal); font-size: var(--fs-sub); font-weight: 600; }
 .refs-btn .ic { width: 14px; height: 14px; }
-.ask-chips .chip-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 2px; }
+.ask-chips .chip-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -4px -16px -10px; padding: 4px 16px 12px; } /* room for the chips' shadow, as .chips */
 .ask-chips .chip-row::-webkit-scrollbar { display: none; }
 .ask-norefs { display: inline-flex; align-items: flex-start; gap: 6px; color: var(--ink-2); line-height: 1.5; }
 .ask-norefs .ic { width: 15px; height: 15px; margin-top: 2px; }
@@ -69,7 +73,13 @@
 .send { background: var(--accent); color: var(--on-accent); }
 .send .ic { width: 18px; height: 18px; transform: rotate(-90deg); }
 .send.stop .ic { transform: none; }
-.composer-opts { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+/* the pills scroll edge to edge, with room above and below for their shadow (as .chips) */
+.composer-opts {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  margin: -4px calc(-1 * (var(--pad) + var(--safe-r))) -12px calc(-1 * (var(--pad) + var(--safe-l)));
+  padding: 4px calc(var(--pad) + var(--safe-r)) 12px calc(var(--pad) + var(--safe-l));
+}
+.composer-opts::-webkit-scrollbar { display: none; }
 .pill { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: var(--fs-sub); font-weight: 500; white-space: nowrap; }
 .pill .ic.down { transform: rotate(90deg); width: 12px; height: 12px; }
 .pill[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }

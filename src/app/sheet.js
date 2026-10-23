@@ -1,6 +1,6 @@
 // A sheet that slides up from the bottom (iOS style) over a dimmed screen: a pick list, the 3D tools,
 // the sources of an answer. Closes on 完成, on the dimmed area, by dragging its top down, or by its
-// owner. It moves by transform only (and has no blur, which would be redrawn on every frame).
+// owner. It moves by transform only; it is glass (glass.css), the screen behind it blurred.
 import { esc } from '../util.js';
 import { finishes, velocity, remainingMs } from './motion.js';
 

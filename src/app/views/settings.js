@@ -7,6 +7,7 @@ import { CHAT_KEY, chatStorage } from '../../ai/session.js';
 import * as keys from '../keys.js';
 import { PROVIDERS_UI, modelsForKeys, defaultModel, loadModelPref, saveModelPref, checkText, saveErrorText, keyNote } from '../settings-model.js';
 import { THEMES, loadThemePref, saveThemePref, applyTheme } from '../theme.js';
+import { lensSegHTML, lensSelect } from '../lens.js';
 import { saveRecent } from '../recent.js';
 
 /* global __APP_VERSION__ */
@@ -65,7 +66,7 @@ function settingsHTML({ status, catalog, open, storages }) {
     </section>
     <section class="set-group">
       <h2 class="group-title">外观</h2>
-      <div class="seg" role="radiogroup" aria-label="外观">${THEMES.map((t) => `<button role="radio" aria-checked="${t === theme}" data-act="theme" data-v="${t}">${APPEARANCE[t]}</button>`).join('')}</div>
+      ${lensSegHTML({ label: '外观', options: THEMES.map((t) => [t, APPEARANCE[t]]), value: theme, cls: 'theme' })}
     </section>
     <section class="set-group">
       <h2 class="group-title">数据</h2>
@@ -84,7 +85,11 @@ function settingsHTML({ status, catalog, open, storages }) {
 
 export function render(el, r, data) {
   const state = { status: data?.status ?? {}, catalog: data?.catalog ?? [], storages: data?.storages ?? new Set(), open: null };
-  const draw = () => { el.innerHTML = settingsHTML(state); };
+  // 外观 changes the theme from its own control (its lens slides; the page isn't redrawn for it).
+  const draw = () => {
+    el.innerHTML = settingsHTML(state);
+    lensSelect(el.querySelector('.lseg.theme'), { onPick: (v) => { saveThemePref(store(), v); applyTheme(v); } });
+  };
   const itemOf = (b) => b.closest('.key-item');
   const say = (item, text, tone = '') => { const m = item.querySelector('.key-msg'); m.textContent = text; m.dataset.tone = tone; };
   const refresh = async (open) => { state.status = await keys.status(); state.storages = await keys.storages(); state.open = open; draw(); };
@@ -121,7 +126,6 @@ export function render(el, r, data) {
       await keys.remove(p).catch(() => {});
       await refresh(null);
     },
-    theme(b) { saveThemePref(store(), b.dataset.v); applyTheme(b.dataset.v); draw(); },
     'clear-recent'() { if (confirm('清空最近看过？')) saveRecent(store(), []); },
     'clear-chat'() { if (confirm('清空病例助手的对话？清空后不能恢复。')) { try { chatStorage().removeItem(CHAT_KEY); } catch { /* nothing kept */ } } },
   };

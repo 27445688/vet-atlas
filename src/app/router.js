@@ -1,7 +1,7 @@
 // The iOS app's pages on screen: one layer per Dock tab with its stack of pages (each page keeps its
 // own scroll position), 病例助手 as an overlay, iOS-style push and pop, the left-edge swipe back (both
-// pages follow the finger), dragging 病例助手 down to close it, a crossfade between tabs, and the
-// loading / failed / not-found / offline states. The model lives in tabs.js, the motion's math in
+// pages follow the finger), dragging 病例助手 down to close it, instant tab switches (as on iOS), and
+// the loading / failed / not-found / offline states. The model lives in tabs.js, the motion's math in
 // motion.js. Everything moves with transform and opacity only, so the compositor can run it.
 import { createTabs, isAppPath, TABS } from './tabs.js';
 import { parsePath, PAGES, pageTitle } from '../pages.js';
@@ -9,12 +9,14 @@ import { onNavigate, onReplace } from '../nav.js';
 import { renderView, reloadForNewVersion } from '../render.js';
 import { kb, boot, ApiError } from '../kb.js';
 import { icon } from '../util.js';
-import { PAGE, coveredX, coveredOpacity, finishes, velocity, remainingMs } from './motion.js';
+import { PAGE, coveredX, coveredOpacity, finishes, velocity, remainingMs, canSwipeBack } from './motion.js';
 import { createDock } from './dock.js';
 
-// SLOW: spinner after; READY: a new page waits this long for its content before sliding in, so it
-// arrives drawn; MOVE: a push or pop and its cleanup; FADE: switching tabs; EDGE: the swipe-back zone.
-const SLOW = 150, READY = 120, MOVE = PAGE.ms + 40, FADE = 200, EDGE = 28;
+// SLOW: spinner after; MOVE: a push or pop and its cleanup; EDGE: the swipe-back zone; IDLE: when the
+// pages' code and the lists of two other tabs are fetched ahead, so switching to them is instant.
+const SLOW = 150, MOVE = PAGE.ms + 40, EDGE = 28, IDLE = 1200;
+// Controls with their own drag: a touch starting on one never begins the edge swipe.
+const OWN_DRAG = '.dock, .orb, .lseg, input[type="range"], .sheet-back, .sd-back, .drawer-head';
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const split = (url) => String(url).split(/(?=\?)/);
 const here = () => `${location.pathname}${location.search}`;
@@ -107,26 +109,10 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
     const p = makePage(tabs.stack(t)[0], { root: true });
     pages[t].push(p); layer(t).append(p.el); load(p);
   }
-  // fade: the new tab fades in over the old one, which goes away once it is covered.
-  let fadeTimer = 0;
-  function showTab(t, { fade = false } = {}) {
-    clearTimeout(fadeTimer);
-    const el = layer(t), prev = TABS.filter((x) => x !== t && !layer(x).hidden).map(layer);
-    el.hidden = false;
-    if (fade && prev.length && !reduced()) {
-      prev.forEach((x) => x.classList.remove('front'));
-      el.classList.add('front', 'tab-in'); void el.offsetWidth; el.classList.remove('tab-in');
-      fadeTimer = setTimeout(() => { prev.forEach((x) => { x.hidden = true; }); el.classList.remove('front'); }, FADE);
-    } else { prev.forEach((x) => { x.hidden = true; x.classList.remove('front'); }); el.classList.remove('front', 'tab-in'); }
+  // A tab switch is instant, as on iOS: the new tab is simply shown.
+  function showTab(t) {
+    for (const x of TABS) layer(x).hidden = x !== t;
     dock.setActive(t);
-  }
-  // A new page or 病例助手 slides in once its content is drawn (or after READY ms, with a spinner), so
-  // nothing pops in mid-slide. go() runs once, and not at all if the page was closed meanwhile.
-  function whenReady(page, go) {
-    let done = false;
-    const run = () => { if (!done) { done = true; go(); } };
-    load(page).then(run, run);
-    setTimeout(run, READY);
   }
   function closeOverlay() {
     if (!overlay) return;
@@ -136,19 +122,18 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
     o.el.classList.add('leaving');
     later(() => { destroy(o); if (!overlay) overlayLayer.hidden = true; });
   }
+  // The new page slides in at once (its code was fetched ahead and its data is usually cached, so its
+  // content is drawn within the first frames of the slide).
   function push(t, url) {
     const below = pages[t].at(-1), p = makePage(url);
     pages[t].push(p);
-    p.el.classList.add('entering', 'moving');
-    below?.el.classList.add('moving');
+    p.el.classList.add('entering');
     layer(t).append(p.el);
     hide(below);
-    whenReady(p, () => {
-      if (pages[t].at(-1) !== p) return; // closed before it arrived
-      slideIn(p.el);
-      below?.el.classList.add('covered');
-      moving(p, below);
-    });
+    load(p);
+    slideIn(p.el);
+    below?.el.classList.add('covered');
+    moving(p, below);
   }
   function popTo(t, n) { // keep the first n pages of tab t
     const gone = pages[t].splice(n);
@@ -167,10 +152,12 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
       hide(pages[tabs.active].at(-1));
       const o = makePage(url); // with a bar: 返回 closes it, and dragging the bar down
       overlay = o;
-      o.el.classList.add('entering', 'moving');
+      o.el.classList.add('entering');
       overlayLayer.hidden = false; overlayLayer.append(o.el);
       shell.classList.add('has-overlay');
-      whenReady(o, () => { if (overlay !== o) return; slideIn(o.el); moving(o); });
+      load(o);
+      slideIn(o.el);
+      moving(o);
       return;
     }
     closeOverlay();
@@ -211,7 +198,7 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
   }
   function select(t) {
     const res = tabs.select(t);
-    if (res.action === 'switch') { closeOverlay(); hide(visible()); showTab(t, { fade: true }); ensureRoot(t); reveal(pages[t].at(-1)); }
+    if (res.action === 'switch') { closeOverlay(); hide(visible()); showTab(t); ensureRoot(t); reveal(pages[t].at(-1)); }
     else apply(res, tabs.current(t));
   }
 
@@ -264,7 +251,7 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
     const at = { x0: t.clientX, y0: t.clientY, dist: 0, locked: false };
     if (overlay && e.target.closest?.('.overlay-layer .page-bar')) {
       drag = { ...at, kind: 'dismiss', top: overlay, size: shell.clientHeight, samples: [{ x: t.clientY, t: e.timeStamp }] };
-    } else if (!overlay && t.clientX <= EDGE && stack.length > 1) {
+    } else if (canSwipeBack({ x: t.clientX, edge: EDGE, depth: stack.length, overlay: !!overlay, onControl: !!e.target.closest?.(OWN_DRAG) })) {
       drag = { ...at, kind: 'back', top: stack.at(-1), below: stack.at(-2), size: shell.clientWidth, samples: [{ x: t.clientX, t: e.timeStamp }] };
     }
   }, { passive: true });
@@ -309,6 +296,12 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
   showTab('today'); ensureRoot('today');
   const start = here();
   if (start !== '/' && isAppPath(start.split('?')[0])) open(start);
+  // Once the first screen is up: every page's code, and the 疾病 and 速查 lists drawn in their hidden
+  // tabs (not 3D, which would build its model), so the first visit to them is instant too.
+  setTimeout(() => {
+    Object.values(routes).forEach((loader) => loader().catch(() => {}));
+    ['diseases', 'reference'].forEach(ensureRoot);
+  }, IDLE);
   return { open, back, select, tabs };
 }
 

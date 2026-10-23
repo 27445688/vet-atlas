@@ -15,6 +15,7 @@ import { PAGES } from '../../pages.js';
 import { replaceURL } from '../../nav.js';
 import { dentalChart } from '../../views/anatomy.js';
 import { openSheet } from '../sheet.js';
+import { lensSegHTML, lensSelect } from '../lens.js';
 import { PAGE, velocity } from '../motion.js';
 
 // ───────── the drawer ─────────
@@ -39,7 +40,9 @@ export function nextDrawerState(state, dy) {
 // visit: each render gets a number; async work from an earlier one (a frame, the 3D code) stops.
 let viewer = null, root = null, off = [], alive = false, visit = 0, noGL = false, sheet = null;
 const st = { sp: 'dog', sex: 'male', sel: null, sys: null, q: '', plate: null };
-const tools = { ex: 0, cut: 'none', cutV: 0, skin: 100, focus: true, spin: false };
+const TOOLS0 = { view: 'oblique', ex: 0, cut: 'none', cutV: 0, skin: 100, focus: true, spin: false };
+const tools = { ...TOOLS0 };
+let spSeg = null, sexSeg = null; // the stage's 犬/猫 and 公/母 controls (lens.js)
 let drawer = 'collapsed';
 const details = new Map();
 
@@ -141,10 +144,7 @@ function layout() {
 }
 function setDrawer(state) { drawer = state; layout(); }
 
-function drawSegs() {
-  root?.querySelectorAll('[data-sp]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.sp === st.sp)));
-  root?.querySelectorAll('[data-sex]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.sex === st.sex)));
-}
+function drawSegs() { spSeg?.set(st.sp); sexSeg?.set(st.sex); }
 function drawAll() { drawSegs(); drawDrawer(); redrawSheet(); }
 
 // ───────── sheets: layers and structures; tools ─────────
@@ -175,13 +175,27 @@ function structuresHTML() {
     : `<p class="sub sheet-note">没有匹配“${esc(st.q)}”的结构</p>`;
 }
 
+const pct = (input) => `${((input.value - input.min) / (input.max - input.min)) * 100}%`;
+const range = (k, min, label) => `<input type="range" class="glass-range" min="${min}" max="100" value="${tools[k]}" data-tool="${k}" aria-label="${label}" style="--p:${((tools[k] - min) / (100 - min)) * 100}%"${k === 'cutV' && tools.cut === 'none' ? ' disabled' : ''}>`;
 function toolsHTML() {
-  return `<div class="tool-views">${VIEWS.map(([k, n]) => `<button class="chip" data-view="${k}">${n}</button>`).join('')}</div>
-    <label class="tool"><span>拆解视图<b>${tools.ex}%</b></span><input type="range" min="0" max="100" value="${tools.ex}" data-tool="ex"></label>
-    <div class="tool"><span>剖切</span><div class="seg" role="radiogroup" aria-label="剖切方向">${CUTS.map(([k, n]) => `<button role="radio" aria-checked="${tools.cut === k}" data-cut="${k}">${n}</button>`).join('')}</div>
-      <input type="range" min="-100" max="100" value="${tools.cutV}" data-tool="cutV" aria-label="剖切位置"${tools.cut === 'none' ? ' disabled' : ''}></div>
-    <label class="tool"><span>皮肤轮廓<b>${tools.skin}%</b></span><input type="range" min="0" max="100" value="${tools.skin}" data-tool="skin"></label>
+  return `<div class="tool"><span>视角</span>${lensSegHTML({ label: '视角', options: VIEWS, value: tools.view, cls: 'views' })}</div>
+    <div class="tool"><span>拆解视图<b data-out="ex">${tools.ex}%</b></span>${range('ex', 0, '拆解视图')}</div>
+    <div class="tool"><span>剖切</span>${lensSegHTML({ label: '剖切方向', options: CUTS, value: tools.cut })}${range('cutV', -100, '剖切位置')}</div>
+    <div class="tool"><span>皮肤轮廓<b data-out="skin">${tools.skin}%</b></span>${range('skin', 0, '皮肤轮廓')}</div>
     <div class="tool-toggles"><button class="btn sm" data-tog="focus" aria-pressed="${tools.focus}">${icon('focus')}聚焦选中</button><button class="btn sm" data-tog="spin" aria-pressed="${tools.spin}">${icon('rotate')}自动旋转</button><button class="btn sm" data-act="reset">${icon('reset')}全部重置</button></div>`;
+}
+// The tools sheet is updated in place, never redrawn, so its lenses slide from choice to choice.
+function syncTools() {
+  const el = sheet?.el;
+  if (sheet?.kind !== 'tools' || !el) return;
+  sheet.view.set(tools.view); sheet.cut.set(tools.cut);
+  for (const k of ['ex', 'cutV', 'skin']) {
+    const input = el.querySelector(`[data-tool="${k}"]`);
+    input.value = tools[k]; input.style.setProperty('--p', pct(input));
+    const out = el.querySelector(`[data-out="${k}"]`); if (out) out.textContent = `${tools[k]}%`;
+  }
+  el.querySelector('[data-tool="cutV"]').disabled = tools.cut === 'none';
+  el.querySelectorAll('[data-tog]').forEach((b) => b.setAttribute('aria-pressed', String(tools[b.dataset.tog])));
 }
 
 function redrawSheet() {
@@ -189,7 +203,7 @@ function redrawSheet() {
   if (sheet.kind === 'layers') {
     sheet.el.querySelector('[data-systems]').innerHTML = systemsHTML();
     sheet.el.querySelector('[data-structs]').innerHTML = structuresHTML();
-  } else sheet.el.innerHTML = toolsHTML();
+  } else syncTools();
 }
 
 function openLayers() {
@@ -213,20 +227,24 @@ function openLayers() {
 
 function openTools() {
   const s = openSheet({ title: '工具', html: toolsHTML(), dim: false, onClose: () => { sheet = null; } });
-  sheet = { kind: 'tools', ...s };
+  const [viewEl, cutEl] = s.el.querySelectorAll('.lseg');
+  sheet = {
+    kind: 'tools', ...s,
+    view: lensSelect(viewEl, { onPick: (v) => { tools.view = v; viewer?.setView(v); } }),
+    cut: lensSelect(cutEl, { onPick: (v) => { tools.cut = v; viewer?.setClip(tools.cut, tools.cutV / 100); syncTools(); } }),
+  };
   s.el.addEventListener('input', (e) => {
     const k = e.target.dataset.tool; if (!k) return;
     tools[k] = Number(e.target.value);
-    const shown = e.target.closest('.tool')?.querySelector('b'); if (shown) shown.textContent = `${tools[k]}%`;
+    e.target.style.setProperty('--p', pct(e.target));
+    const out = s.el.querySelector(`[data-out="${k}"]`); if (out) out.textContent = `${tools[k]}%`;
     if (k === 'ex') viewer?.setExplode(tools.ex / 100);
     if (k === 'skin') viewer?.setSkinOpacity(tools.skin / 100);
     if (k === 'cutV') viewer?.setClip(tools.cut, tools.cutV / 100);
   });
   s.el.addEventListener('click', (e) => {
-    const v = e.target.closest('[data-view]'), c = e.target.closest('[data-cut]'), t = e.target.closest('[data-tog]');
-    if (v) viewer?.setView(v.dataset.view);
-    else if (c) { tools.cut = c.dataset.cut; viewer?.setClip(tools.cut, tools.cutV / 100); redrawSheet(); }
-    else if (t) { tools[t.dataset.tog] = !tools[t.dataset.tog]; if (t.dataset.tog === 'focus') viewer?.setFocusMode(tools.focus); else viewer?.setAutoRotate(tools.spin); redrawSheet(); }
+    const t = e.target.closest('[data-tog]');
+    if (t) { tools[t.dataset.tog] = !tools[t.dataset.tog]; if (t.dataset.tog === 'focus') viewer?.setFocusMode(tools.focus); else viewer?.setAutoRotate(tools.spin); syncTools(); }
     else if (e.target.closest('[data-act="reset"]')) reset();
   });
 }
@@ -242,7 +260,7 @@ function applyTools() {
 }
 
 function reset() {
-  Object.assign(tools, { ex: 0, cut: 'none', cutV: 0, skin: 100, focus: true, spin: false });
+  Object.assign(tools, TOOLS0);
   if (viewer) { applyTools(); viewer.setDefaultSystems(); viewer.select(null, { silent: true }); viewer.setView('oblique'); }
   st.sel = null; writeURL(); setDrawer('collapsed'); drawAll();
 }
@@ -338,11 +356,10 @@ async function start3D(el, myVisit) {
 
 // ───────── the page ─────────
 function bind(el) {
+  // 犬/猫 and 公/母: the choice shows at once (the lens), the model follows when it is built.
+  spSeg = lensSelect(el.querySelector('.stage-top .lseg.sp'), { onPick: (v) => { st.sp = v; if (kb.get(st.sel)?.only && kb.get(st.sel).only !== st.sp) st.sel = null; applyModel(); } });
+  sexSeg = lensSelect(el.querySelector('.stage-top .lseg.sex'), { onPick: (v) => { st.sex = v; if (kb.get(st.sel)?.sex && kb.get(st.sel).sex !== st.sex) st.sel = null; applyModel(); } });
   el.querySelector('.stage-top').addEventListener('click', (e) => {
-    const sp = e.target.closest('[data-sp]'), sex = e.target.closest('[data-sex]');
-    // The choice shows at once; the model follows when it is built.
-    if (sp && sp.dataset.sp !== st.sp) { st.sp = sp.dataset.sp; if (kb.get(st.sel)?.only && kb.get(st.sel).only !== st.sp) st.sel = null; drawSegs(); applyModel(); }
-    if (sex && sex.dataset.sex !== st.sex) { st.sex = sex.dataset.sex; if (kb.get(st.sel)?.sex && kb.get(st.sel).sex !== st.sex) st.sel = null; drawSegs(); applyModel(); }
     if (e.target.closest('[data-act="layers"]')) openLayers();
     if (e.target.closest('[data-act="tools"]')) openTools();
   });
@@ -405,8 +422,8 @@ export function render(el, r) {
   el.innerHTML = `<div class="atlas">
     <section class="stage" aria-label="3D 视图"><div class="viewer-host"></div><div class="stage-loading">${LOADING}</div></section>
     <div class="stage-top">
-      <div class="seg dark" role="radiogroup" aria-label="物种"><button role="radio" data-sp="dog">犬</button><button role="radio" data-sp="cat">猫</button></div>
-      <div class="seg dark" role="radiogroup" aria-label="性别"><button role="radio" data-sex="male">公 ♂</button><button role="radio" data-sex="female">母 ♀</button></div>
+      ${lensSegHTML({ label: '物种', options: [['dog', '犬'], ['cat', '猫']], value: st.sp, cls: 'sp' })}
+      ${lensSegHTML({ label: '性别', options: [['male', '公 ♂'], ['female', '母 ♀']], value: st.sex, cls: 'sex' })}
       <span class="stage-gap"></span>
       <div class="stage-btns"><button class="round stage-btn" data-act="layers" aria-label="图层与结构">${icon('layers', 'ic-layers')}</button><button class="round stage-btn" data-act="tools" aria-label="工具">${icon('sliders')}</button></div>
     </div>
@@ -443,5 +460,6 @@ export function destroy() {
   off.forEach((f) => f()); off = [];
   if (viewer) { viewer.select(null, { silent: true }); viewer.setExplode(0, { instant: true }); viewer.setClip('none'); viewer.setAutoRotate(false); viewer.unmount(); viewer = null; }
   app()?.classList.remove('atlas-full');
+  spSeg = sexSeg = null;
   root = null;
 }

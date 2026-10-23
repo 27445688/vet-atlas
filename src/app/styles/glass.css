@@ -1,68 +1,110 @@
-/* Liquid glass on every control (as on iOS 26): a tinted, see-through body, a rim lit at the top
-   left, a sheen across the top, a soft shadow; pressed, it shrinks a little and springs back.
-   Controls that float over moving content (the Dock, the 病例助手 button, the 3D stage's buttons) also
-   blur what is behind them. Controls inside a page sit on a still background, where a blur would show
-   nothing and cost a redraw on every frame of a scroll, so they carry the look without it.
-   Loaded last: it styles the controls of every screen, the website's shared markup included. */
+/* Liquid glass, the website's own recipe (src/styles.css .liquid-glass): almost clear, a light blur, a
+   1.4px rim bright at the top and bottom edges and clear along the middle, a faint highlight inside
+   the top edge, no drop shadow. Glass that floats over moving content (the Dock, the 病例助手 button,
+   sheets) is the website's nav once content scrolls under it: darker, with a 16px blur. Light mode
+   keeps the same build with a white body and a soft dark rim. Loaded last: it styles every screen's
+   controls, the website's shared markup included. */
 :root {
-  --lgb-bg: rgba(255, 255, 255, 0.085); --lgb-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
-  --lgb-rim-hi: rgba(255, 255, 255, 0.38); --lgb-rim-lo: rgba(255, 255, 255, 0.1);
-  --lgb-sheen: rgba(255, 255, 255, 0.09); --lgb-sheen-on: rgba(255, 255, 255, 0.22);
-  --seg-track: rgba(255, 255, 255, 0.07); --seg-thumb: rgba(255, 255, 255, 0.2);
-  --seg-thumb-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --g-fill: rgba(255, 255, 255, 0.03);
+  --g-blur: blur(4px);
+  --g-inset: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  --g-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.15) 20%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.15) 80%, rgba(255, 255, 255, 0.45) 100%);
+  --g-shadow: 0 0 #0000;
+  --g-float-fill: rgba(14, 14, 14, 0.72);
+  --g-float-blur: blur(16px) saturate(1.4);
+  --g-lens: rgba(255, 255, 255, 0.14);
+  --g-lens-shadow: 0 0 #0000;
 }
 :root[data-theme="light"] {
-  --lgb-bg: rgba(255, 255, 255, 0.78); --lgb-shadow: 0 4px 14px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.08);
-  --lgb-rim-hi: rgba(255, 255, 255, 1); --lgb-rim-lo: rgba(0, 0, 0, 0.09);
-  --lgb-sheen: rgba(255, 255, 255, 0.6); --lgb-sheen-on: rgba(255, 255, 255, 0.22);
-  --seg-track: rgba(0, 0, 0, 0.055); --seg-thumb: #ffffff;
-  --seg-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  --g-fill: rgba(255, 255, 255, 0.62);
+  --g-inset: inset 0 1px 1px rgba(255, 255, 255, 0.95);
+  --g-rim: linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.06) 20%, rgba(0, 0, 0, 0.025) 40%, rgba(0, 0, 0, 0.025) 60%, rgba(0, 0, 0, 0.06) 80%, rgba(0, 0, 0, 0.14) 100%);
+  --g-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.05);
+  --g-float-fill: rgba(250, 250, 248, 0.74);
+  --g-lens: #ffffff;
+  --g-lens-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.06);
 }
-/* the 3D stage is dark in both themes: its controls are dark glass, blurring the model behind them */
+/* the 3D stage is dark in both themes: its controls are the website's dark glass over the model */
 .stage-top {
-  --lgb-bg: rgba(28, 28, 30, 0.5); --seg-track: rgba(28, 28, 30, 0.5);
-  --lgb-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); --lgb-rim-hi: rgba(255, 255, 255, 0.38); --lgb-rim-lo: rgba(255, 255, 255, 0.1);
-  --lgb-sheen: rgba(255, 255, 255, 0.09);
+  --g-fill: rgba(14, 14, 14, 0.45); --g-blur: blur(12px) saturate(1.4); --g-inset: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  --g-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.15) 20%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.15) 80%, rgba(255, 255, 255, 0.45) 100%);
+  --g-shadow: 0 0 #0000; --g-lens: rgba(255, 255, 255, 0.2); --g-lens-shadow: 0 0 #0000;
+  --ink: #fff; --muted: rgba(255, 255, 255, 0.62); color: #fff;
 }
-.stage-top .round, .stage-top .seg { -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); color: #fff; }
+
+/* glass that floats over moving content */
+.lg {
+  position: absolute; isolation: isolate; background: var(--g-float-fill); box-shadow: var(--g-inset), var(--g-shadow);
+  -webkit-backdrop-filter: var(--g-float-blur); backdrop-filter: var(--g-float-blur);
+}
+
+/* sheets (图层、工具、模型…) and the search panel: the same floating glass, the page behind blurred */
+.sheet, .sd { position: relative; isolation: isolate; background: var(--g-float-fill); box-shadow: var(--g-inset), 0 -10px 30px var(--shadow); -webkit-backdrop-filter: var(--g-float-blur); backdrop-filter: var(--g-float-blur); }
 
 /* --controls-start */
-.round, .btn, .chip, .pill, .seg, .comp-btn, .send, .page-bar .back, .page-bar .bar-act, .sheet-head [data-close], .sd-close {
-  position: relative; isolation: isolate; background: var(--lgb-bg); box-shadow: var(--lgb-shadow);
+.round, .btn, .chip, .pill, .seg, .lseg, .comp-btn, .send, .page-bar .back, .page-bar .bar-act, .sheet-head [data-close], .sd-close {
+  position: relative; isolation: isolate; background: var(--g-fill); box-shadow: var(--g-inset), var(--g-shadow);
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
   transition: scale 0.3s var(--ease-bounce), background 0.2s, color 0.2s;
 }
-:is(.round, .btn, .chip, .pill, .seg, .comp-btn, .send, .page-bar .back, .page-bar .bar-act, .sheet-head [data-close], .sd-close)::before,
-:is(.round, .btn, .chip, .pill, .seg, .comp-btn, .send, .page-bar .back, .page-bar .bar-act, .sheet-head [data-close], .sd-close)::after {
-  content: ""; position: absolute; border-radius: inherit; pointer-events: none; z-index: -1;
-}
-:is(.round, .btn, .chip, .pill, .seg, .comp-btn, .send, .page-bar .back, .page-bar .bar-act, .sheet-head [data-close], .sd-close)::before {
-  inset: 0; padding: 1px; background: linear-gradient(140deg, var(--lgb-rim-hi), transparent 40%, transparent 62%, var(--lgb-rim-lo));
+/* --controls-end */
+/* the rim: a 1.4px ring, masked out of a gradient */
+:is(.lg, .sheet, .sd, .round, .btn, .chip, .pill, .seg, .lseg, .comp-btn, .page-bar .back, .page-bar .bar-act, .sheet-head [data-close], .sd-close, .lseg-lens, .dock-lens)::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.4px; pointer-events: none; z-index: -1;
+  background: var(--g-rim);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
 }
-:is(.round, .btn, .chip, .pill, .seg, .comp-btn, .send, .page-bar .back, .page-bar .bar-act, .sheet-head [data-close], .sd-close)::after {
-  inset: 1px; background: linear-gradient(180deg, var(--lgb-sheen), transparent 58%);
-}
-:is(.round, .btn, .chip, .pill, .comp-btn, .send, .page-bar .back, .page-bar .bar-act, .sheet-head [data-close], .sd-close):active { scale: 0.94; }
-/* --controls-end */
+:is(.round, .btn, .chip, .pill, .comp-btn, .send, .page-bar .back, .page-bar .bar-act, .sheet-head [data-close], .sd-close):active { scale: 0.95; }
 
-/* chosen or primary: the accent colour behind the same glass */
+/* chosen or primary: solid, as the website's primary button (white on dark, black on light) */
 .btn.primary, .btn[aria-pressed="true"], .chip.on, .pill[aria-pressed="true"], .send { background: var(--accent); color: var(--on-accent); }
-:is(.btn.primary, .btn[aria-pressed="true"], .chip.on, .pill[aria-pressed="true"], .send)::after { background: linear-gradient(180deg, var(--lgb-sheen-on), transparent 58%); }
+:is(.btn.primary, .btn[aria-pressed="true"], .chip.on, .pill[aria-pressed="true"])::before { display: none; }
+.send { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
-/* segmented controls: a recessed track and a glass thumb under the choice */
-.seg { background: var(--seg-track); box-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.12); }
-.seg button { position: relative; transition: background 0.25s var(--ease-page), color 0.2s, box-shadow 0.25s, scale 0.3s var(--ease-bounce); }
-.seg button:active { scale: 0.96; }
-.seg button[aria-checked="true"], .seg button[aria-pressed="true"], .seg button.on { background: var(--seg-thumb); color: var(--ink); box-shadow: var(--seg-thumb-shadow); }
-.seg.data-seg { background: linear-gradient(var(--seg-track), var(--seg-track)), var(--bg); }
-.seg.dark button[aria-checked="true"] { background: rgba(255, 255, 255, 0.92); color: #000; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+/* the lens: the glass under the chosen choice of the Dock and of every segmented control. It moves by
+   transform only (lens.js sets --lens-x) and springs into place. */
+.dock-lens, .lseg-lens {
+  position: absolute; z-index: 0; border-radius: 999px; pointer-events: none;
+  background: var(--g-lens); box-shadow: var(--g-inset), var(--g-lens-shadow);
+  transform: translate3d(var(--lens-x, 0%), 0, 0); will-change: transform;
+  transition: transform 0.38s var(--ease-bounce), scale 0.28s var(--ease-bounce), background 0.2s;
+}
+.dock-lens { top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 4); }
+.lseg-lens { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); }
+.dragging > .dock-lens, .dragging > .lseg-lens { transition: scale 0.28s var(--ease-bounce), background 0.2s; scale: 1.08 1.16; }
 
-/* the page bar: 返回 is a round glass button with the chevron alone; 新对话 a glass capsule */
+/* segmented controls: equal choices on a glass track */
+.lseg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 999px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.lseg > button { position: relative; z-index: 1; min-height: 34px; padding: 0 6px; border-radius: 999px; font-size: var(--fs-sub); font-weight: 500; color: var(--muted); white-space: nowrap; transition: color 0.2s; }
+.lseg > button.on, .lseg > button.hover { color: var(--ink); font-weight: 600; }
+.lseg.dragging > button.on:not(.hover) { color: var(--muted); font-weight: 500; }
+/* the website's own segmented controls (data page markup): the chosen one is a lens-coloured pill */
+.seg button[aria-checked="true"], .seg button[aria-pressed="true"], .seg button.on { background: var(--g-lens); box-shadow: var(--g-inset), var(--g-lens-shadow); color: var(--ink); }
+/* the data page's study tabs scroll sideways, and a positioned rim would scroll away with them: an
+   even ring drawn by the box (which stays put) instead */
+.st-tabs.seg::before { display: none; }
+.st-tabs.seg { box-shadow: var(--g-inset), inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), var(--g-shadow); }
+
+/* the page bar: 返回 a round glass button with the chevron alone; 新对话 and 完成 glass capsules */
 .page-bar .back { width: 40px; height: 40px; padding: 0; margin: 0; border-radius: 50%; display: grid; place-items: center; color: var(--ink); justify-self: start; }
 .page-bar .back .ic { width: 22px; height: 22px; }
 .page-bar .bar-act { height: 36px; min-height: 0; padding: 0 14px; margin: 0; border-radius: 999px; color: var(--ink); font-size: var(--fs-sub); font-weight: 600; display: inline-flex; align-items: center; }
 .sheet-head [data-close] { height: 34px; min-height: 0; padding: 0 14px; border-radius: 999px; color: var(--ink); font-size: var(--fs-sub); font-weight: 600; }
 .sd-close { color: var(--ink); }
+
+/* sliders: a glass track filled up to a white knob (--p: the value as a percentage, set by the page) */
+input[type="range"].glass-range {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 30px; background: transparent; touch-action: pan-y;
+}
+input[type="range"].glass-range::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 3px; box-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.25);
+  background: linear-gradient(90deg, var(--ink) 0 var(--p, 0%), color-mix(in srgb, var(--ink) 14%, transparent) var(--p, 0%));
+}
+input[type="range"].glass-range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; border: 0;
+  background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 1), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+}
+input[type="range"].glass-range:disabled { opacity: 0.35; }
 
 /* Icons whose drawing is not centred in its 24-unit box (measured): moved by the difference, so they
    sit in the middle of their round buttons. layers is drawn 1.5 units high, back 0.5 units left. */

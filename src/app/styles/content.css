@@ -80,7 +80,9 @@ sup.cite a { color: var(--signal); padding: 0 2px; }
 .search-box input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 16px; color: var(--ink); }
 .search-box input::placeholder { color: var(--faint); }
 .search-box input::-webkit-search-cancel-button { -webkit-appearance: none; }
-.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); }
+/* A row that scrolls sideways clips up and down too: 4px above and 12px below make room for the glass
+   chips' shadow, taken back by the negative margins so the layout doesn't move. */
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: -4px calc(-1 * var(--pad)) -12px; padding: 4px var(--pad) 12px; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: var(--fs-sub); font-weight: 500; }
 .chip .ic { width: 14px; height: 14px; }
@@ -94,6 +96,7 @@ sup.cite a { color: var(--signal); padding: 0 2px; }
 /* sheets */
 .sheet-back { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0); transition: background 0.3s ease; display: flex; align-items: flex-end; }
 .sheet-back.open { background: rgba(0, 0, 0, 0.4); }
+.sheet-back:not(.open) { pointer-events: none; } /* while it slides away, a tap reaches the page */
 .sheet {
   width: 100%; max-height: 82vh; display: flex; flex-direction: column; border-radius: 22px 22px 0 0;
   padding: 0 0 calc(var(--safe-b) + 12px); transform: translate3d(0, 100%, 0); will-change: transform;

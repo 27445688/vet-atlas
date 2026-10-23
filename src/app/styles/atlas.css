@@ -24,14 +24,8 @@
 .stage-top > * { pointer-events: auto; }
 .stage-gap { flex: 1; pointer-events: none; }
 .stage-btns { display: grid; gap: 10px; }
-.seg.dark, .stage-btn {
-  background: rgba(22, 22, 22, 0.55); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
-  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 6px 18px rgba(0, 0, 0, 0.35);
-}
-.seg.dark { border-radius: 14px; }
-.seg.dark button { color: rgba(255, 255, 255, 0.74); min-width: 44px; min-height: 36px; padding: 0 10px; }
-.seg.dark button[aria-checked="true"] { background: #fff; color: #000; }
-.stage-btn { color: #fff; }
+/* 犬/猫 and 公/母 (lens controls) and the two round buttons: dark glass in both themes (glass.css) */
+.stage-top .lseg > button { min-width: 48px; min-height: 38px; padding: 0 10px; font-size: var(--fs-body); }
 
 /* the viewer's own overlay: tip, label and its leader, the compass (bottom left, out of the controls' way) */
 .viewer-overlay { position: absolute; inset: 0; pointer-events: none; }
@@ -47,6 +41,7 @@
 .v-compass text { font: 500 10px var(--sans); fill: rgba(255, 255, 255, 0.55); text-anchor: middle; }
 .v-compass .pos text { fill: #fff; }
 .no-webgl .v-compass, .no-webgl [data-act="tools"] { display: none; }
+.tool .lseg + .glass-range { margin-top: 4px; }
 
 /* the drawer */
 .drawer {
@@ -111,12 +106,8 @@
 .sheet .fold summary .ct { margin-left: 6px; font-size: var(--fs-sub); color: var(--faint); font-weight: 400; }
 .sheet .fold .list { border-radius: 0; box-shadow: none; background: transparent; }
 .sheet .fold .row { padding-left: 32px; }
-.tool-views { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.tool-views .chip { justify-content: center; }
 .tool { display: grid; gap: 8px; margin-top: 16px; }
 .tool > span { display: flex; justify-content: space-between; font-size: var(--fs-sub); color: var(--ink-2); }
 .tool > span b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
-.tool input[type="range"] { width: 100%; accent-color: var(--signal); }
-.tool input[type="range"]:disabled { opacity: 0.4; }
 .tool-toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+

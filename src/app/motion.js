@@ -38,3 +38,7 @@ export function remainingMs(distance, size, velocity, full = PAGE.ms) {
 // over the slots.
 export const slotAt = (x, pad, slotW, n) => clamp(Math.floor((x - pad) / slotW), 0, n - 1);
 export const lensX = (x, pad, slotW, n) => clamp(x - pad - slotW / 2, 0, (n - 1) * slotW);
+
+// The left-edge swipe goes back only when there is a page to go back to, 病例助手 isn't open, and the
+// touch didn't start on a control that has its own drag (the Dock, a segmented control, a slider).
+export const canSwipeBack = ({ x, edge, depth, overlay, onControl }) => !overlay && !onControl && depth > 1 && x <= edge;
