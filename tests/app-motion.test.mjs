@@ -64,6 +64,8 @@ test('液态玻璃照网页的做法：几乎透明、4px 模糊、上下亮中�
   assert.ok(css.includes('--g-inset: inset 0 1px 1px rgba(255, 255, 255, 0.1)'));
   const controls = css.match(/--controls-start[\s\S]*?--controls-end/)?.[0] ?? '';
   for (const sel of ['.round', '.btn', '.chip', '.pill', '.seg', '.lseg', '.comp-btn', '.send', '.page-bar .back', '.page-bar .bar-act', '.sheet-head [data-close]', '.sd-close']) assert.ok(controls.includes(sel), `${sel} 没有玻璃`);
+  assert.ok(!/backdrop-filter/.test(controls), '页面里的按钮不各自模糊：背景是纯色，看不出区别，页面一动每个都要每帧重算');
+  assert.match(css, /\.stage-top :is\(\.round, \.lseg\) \{ -webkit-backdrop-filter: var\(--g-blur\); backdrop-filter: var\(--g-blur\); \}/, '3D 舞台上的按钮压在会动的模型上，保留模糊');
   assert.ok(!/140deg|::after \{[^}]*sheen/.test(css + shell), '不再用斜向受光边和上半截高光');
   assert.match(css, /\.ic-layers \{ transform: translateY\(6\.25%\); \}/);
   assert.match(css, /\.ic-back \{ transform: translateX\(2\.08%\); \}/);
@@ -134,4 +136,68 @@ test('病例助手、弹出面板正在滑走时不挡手：盖在最上面的�
   assert.match(content, /\.sheet-back:not\(\.open\) \{ pointer-events: none; \}/);
   assert.match(shell, /\.overlay-layer \{[^}]*pointer-events: none;/);
   assert.match(shell, /\.overlay-layer \.page:not\(\.leaving\) \{ pointer-events: auto; \}/);
+});
+
+test('键盘：输入栏跟键盘一起升起（升键盘高度减去底部安全区）；对话只在会被挡住时上移，最多和输入栏一样多', async () => {
+  const { keyboardLift, conversationShift } = await import('../src/app/keyboard.js');
+  assert.equal(keyboardLift(336, 34), 302);
+  assert.equal(keyboardLift(0, 34), 0);
+  assert.equal(keyboardLift(20, 34), 0);
+  assert.equal(conversationShift({ lift: 302, end: 700, barTop: 760 }), 242, '最后一条消息停在输入栏上面');
+  assert.equal(conversationShift({ lift: 302, end: 300, barTop: 760 }), 0, '内容很短：不动');
+  assert.equal(conversationShift({ lift: 302, end: 760, barTop: 760 }), 302, '内容贴着输入栏：一起上移');
+  assert.equal(conversationShift({ lift: -40, end: 760, barTop: 760 }), 0, '键盘变矮不在这里上移');
+});
+
+test('键盘动画：输入栏和对话用 transform 跟键盘同样的时长和曲线；其他页面键盘弹起时底部留出键盘的高度，内容能滚到键盘上面', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const base = await readFile('src/app/styles/base.css', 'utf8'), shell = await readFile('src/app/styles/shell.css', 'utf8');
+  // measured on iOS 27: the keyboard runs this curve over ~330 ms; the page hears of it ~45 ms late
+  assert.match(base, /--ease-kb: cubic-bezier\(0\.38, 0\.7, 0\.125, 1\); --t-kb: 290ms;/);
+  assert.match(shell, /\.page\.kb-anim \.page-body, \.page\.kb-anim \.composer \{ transition: transform var\(--t-kb\) var\(--ease-kb\); \}/);
+  assert.match(shell, /\.page-body::after \{ content: ""; display: block; height: var\(--kb, 0px\); \}/);
+  const ask = await readFile('src/app/styles/ask.css', 'utf8');
+  assert.match(ask, /\.ask-thread \{[^}]*padding-bottom: calc\(16px \+ var\(--kb-room, 0px\)\)/);
+  assert.match(ask, /\.composer::after \{[^}]*top: 100%; height: 100vh; background: var\(--bg\)/, '输入栏的底往下延伸到键盘后面：键盘先动的那一两帧不露出中间的内容');
+  assert.match(shell, /\.overlay-layer \.page-body \{ padding-bottom: 0; overflow: clip; \}/, '延伸部分被裁掉，不会多出能滚动的空白');
+});
+
+test('键盘收起：离开输入框去点按钮（发送、深度思考、返回）时输入栏立刻一起下去，不等插件的事件；换到另一个输入框不动', async () => {
+  const { watchKeyboard } = await import('../src/app/keyboard.js');
+  const on = {}, docOn = {}, props = {};
+  const bar = { isConnected: false };
+  const doc = {
+    documentElement: { style: { setProperty: (k, v) => { props[k] = v; } } },
+    createElement: () => ({ style: {}, remove() {} }), body: { append() {} },
+    querySelector: () => bar, addEventListener: (k, f) => { docOn[k] = f; },
+  };
+  globalThis.getComputedStyle = () => ({ paddingBottom: '34px' });
+  try {
+    watchKeyboard({ win: { addEventListener: (k, f) => { on[k] = f; } }, doc });
+    on.keyboardWillShow({ keyboardHeight: 336 });
+    assert.equal(props['--kb'], '302px');
+    const inBox = { closest: (s) => (s === '.composer' ? {} : null) };
+    docOn.focusout({ target: inBox, relatedTarget: { matches: () => true } });
+    assert.equal(props['--kb'], '302px', '去了另一个输入框：键盘还在');
+    docOn.focusout({ target: inBox, relatedTarget: null });
+    assert.equal(props['--kb'], '0px', '点了按钮：马上收');
+  } finally { delete globalThis.getComputedStyle; }
+});
+
+test('键盘升到一半又变高（候选栏出来）：新的一段从输入栏此刻的位置接着走，不先跳到上一段的终点', async () => {
+  const { moveBox, matrixY } = await import('../src/app/keyboard.js');
+  assert.equal(matrixY('none'), 0);
+  assert.equal(matrixY('matrix(1, 0, 0, 1, 0, -150)'), -150);
+  assert.equal(matrixY('matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -40, 0, 1)'), -40);
+  const seen = [];
+  const style = (name) => ({ set transform(v) { seen.push(`${name} ${v}`); }, setProperty() {} });
+  const page = { scrollTop: 0, offsetHeight: 0, classList: { add() {}, remove() {} } };
+  const body = { now: 'none', style: style('body') };
+  const host = { children: [], style: { setProperty() {} } };
+  const bar = { now: 'matrix(1, 0, 0, 1, 0, -150)', isConnected: true, parentElement: host, style: style('bar'), getBoundingClientRect: () => ({ top: 500 }), closest: (s) => (s === '.page' ? page : body) };
+  host.children = [bar];
+  globalThis.getComputedStyle = (el) => ({ transform: el.now });
+  try { moveBox(bar, 295, 329); } finally { delete globalThis.getComputedStyle; }
+  assert.equal(seen[1], 'bar translate3d(0,-150px,0)', '从此刻的 -150 开始，不是从上一段的终点 -295');
+  assert.equal(seen.at(-1), 'bar translate3d(0,-329px,0)');
 });

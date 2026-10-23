@@ -47,13 +47,17 @@
 .sheet, .sd { position: relative; isolation: isolate; background: var(--g-panel-fill); box-shadow: var(--g-inset), 0 -10px 30px var(--shadow); -webkit-backdrop-filter: var(--g-panel-blur); backdrop-filter: var(--g-panel-blur); }
 .drawer { isolation: isolate; background: var(--g-panel-fill); box-shadow: var(--g-inset), 0 -10px 30px var(--shadow); -webkit-backdrop-filter: var(--g-panel-blur); backdrop-filter: var(--g-panel-blur); }
 
+/* The controls in a page: the fill, the rim and the highlight. Not each its own blur: behind them is
+   the page's plain background, where a blur shows nothing, and whenever the page scrolls or slides (or
+   a sheet does) every blur is worked out again each frame — the frames that dropped. What floats over
+   moving content blurs: the bars and panels above, and the 3D stage's controls over the model. */
 /* --controls-start */
 .round, .btn, .chip, .pill, .seg, .lseg, .comp-btn, .send, .page-bar .back, .page-bar .bar-act, .sheet-head [data-close], .sd-close {
   position: relative; isolation: isolate; background: var(--g-fill); box-shadow: var(--g-inset), var(--g-shadow);
-  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
   transition: scale 0.3s var(--ease-bounce), background 0.2s, color 0.2s;
 }
 /* --controls-end */
+.stage-top :is(.round, .lseg) { -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); }
 /* the rim: a 1.4px ring, masked out of a gradient */
 :is(.lg, .sheet, .sd, .drawer, .round, .btn, .chip, .pill, .seg, .lseg, .comp-btn, .page-bar .back, .page-bar .bar-act, .sheet-head [data-close], .sd-close, .lseg-lens, .dock-lens)::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.4px; pointer-events: none; z-index: -1;
@@ -65,7 +69,6 @@
 /* chosen or primary: solid, as the website's primary button (white on dark, black on light) */
 .btn.primary, .btn[aria-pressed="true"], .chip.on, .pill[aria-pressed="true"], .send { background: var(--accent); color: var(--on-accent); }
 :is(.btn.primary, .btn[aria-pressed="true"], .chip.on, .pill[aria-pressed="true"])::before { display: none; }
-.send { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* the lens: the glass under the chosen choice of the Dock and of every segmented control. It moves by
    transform only (lens.js sets --lens-x) and springs into place. */

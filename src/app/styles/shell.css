@@ -35,7 +35,13 @@
   content: ""; position: sticky; z-index: 6; top: 0; display: block; height: var(--safe-t); margin-bottom: calc(-1 * var(--safe-t)); pointer-events: none;
   background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
 }
-.overlay-layer .page-body { padding-bottom: 0; }
+.overlay-layer .page-body { padding-bottom: 0; overflow: clip; }
+/* the keyboard (keyboard.js): room at a page's end so its last lines scroll above the keyboard
+   (病例助手 makes its own, under the box; the 3D page doesn't scroll); 病例助手's box and conversation
+   move with the keyboard */
+.page-body::after { content: ""; display: block; height: var(--kb, 0px); }
+.page-body:has(.composer)::after, .atlas-page .page-body::after { display: none; }
+.page.kb-anim .page-body, .page.kb-anim .composer { transition: transform var(--t-kb) var(--ease-kb); }
 .page.entering { transform: translate3d(100%, 0, 0); }
 .overlay-layer .page.entering { transform: translate3d(0, 100%, 0); }
 .page.covered { transform: translate3d(-30%, 0, 0); opacity: var(--covered); pointer-events: none; }

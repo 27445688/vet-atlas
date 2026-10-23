@@ -4,9 +4,12 @@
   "webDir": "dist-app",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#000000"
+    "backgroundColor": "#000000",
+    "scrollEnabled": false
   },
   "plugins": {
-    "Keyboard": { "resize": "native" }
+    "Keyboard": {
+      "resize": "none"
+    }
   }
 }

@@ -15,6 +15,7 @@
 .sd .search-field input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .sd-close { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--ink-2); }
 .sd-res { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 calc(var(--pad) - 4px) calc(var(--safe-b) + 16px); }
+.sd-res::after { content: ""; display: block; height: var(--kb, 0px); } /* the keyboard's room (keyboard.js) */
 .sd-foot { display: none; }
 .sd-grp { padding: 14px 12px 4px; font-size: var(--fs-min); letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); }
 .sd-item { display: flex; align-items: center; gap: 10px; min-height: var(--row); padding: 8px 12px; border-radius: 14px; color: var(--ink); }

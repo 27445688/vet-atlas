@@ -1,13 +1,13 @@
 // The iOS app's pages on screen: one layer per Dock tab with its stack of pages (each page keeps its
 // own scroll position), 病例助手 as an overlay, iOS-style push and pop, the left-edge swipe back (both
 // pages follow the finger), dragging 病例助手 down to close it, instant tab switches (as on iOS), and
-// the loading / failed / not-found / offline states. The model lives in tabs.js, the motion's math in
+// the loading / failed / not-found states (离线 is the phone's network: network.js). The model lives in tabs.js, the motion's math in
 // motion.js. Everything moves with transform and opacity only, so the compositor can run it.
 import { createTabs, isAppPath, TABS } from './tabs.js';
 import { parsePath, PAGES, pageTitle } from '../pages.js';
 import { onNavigate, onReplace } from '../nav.js';
 import { renderView, reloadForNewVersion } from '../render.js';
-import { kb, boot, ApiError } from '../kb.js';
+import { boot, ApiError } from '../kb.js';
 import { icon } from '../util.js';
 import { PAGE, coveredX, coveredOpacity, finishes, velocity, remainingMs, canSwipeBack } from './motion.js';
 import { createDock } from './dock.js';
@@ -40,7 +40,6 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
   const layer = (t) => shell.querySelector(`.tab-layer[data-tab="${t}"]`);
   const overlayLayer = shell.querySelector('.overlay-layer');
   const visible = () => overlay ?? pages[tabs.active].at(-1);
-  const banner = shell.querySelector('.offline-banner');
 
   function makePage(url, { root = false } = {}) {
     const el = document.createElement('section');
@@ -73,7 +72,6 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
     const bar = page.el.querySelector('.bar-title');
     if (bar) { bar.textContent = title ?? ''; largeTitle(page, bar); }
     if (page === visible()) { document.title = pageTitle(title); syncAddress(page.url); }
-    banner.hidden = !kb.offline;
     onShow(page.url, page.view, data);
   }
 

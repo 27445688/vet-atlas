@@ -14,11 +14,13 @@ import './styles/glass.css';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { applyTheme, fontScale, loadThemePref } from './theme.js';
-import { configureApi, kb, onOfflineChange } from '../kb.js';
+import { configureApi, kb } from '../kb.js';
 import { configureChatStorage } from '../ai/session.js';
 import { createCache } from './cache.js';
 import * as keys from './keys.js';
 import { buildShell } from './shell.js';
+import { watchNetwork } from './network.js';
+import { watchKeyboard } from './keyboard.js';
 import { startRouter } from './router.js';
 import { recordVisit, loadRecent, saveRecent } from './recent.js';
 import { parsePath, entryOf } from '../pages.js';
@@ -73,5 +75,6 @@ function visited(url) {
 }
 
 const shell = buildShell(document.getElementById('app'));
-onOfflineChange((off) => { shell.querySelector('.offline-banner').hidden = !off; });
+watchNetwork((off) => { shell.querySelector('.offline-banner').hidden = !off; });
+watchKeyboard();
 export const router = startRouter({ shell, routes: ROUTES, onShow: (url) => visited(url) });

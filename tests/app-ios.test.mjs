@@ -8,13 +8,14 @@ const read = (p) => readFile(p, 'utf8');
 // The value element right after <key>k</key> in a plist (enough for these flat keys).
 const plistValue = (xml, k) => xml.match(new RegExp(`<key>${k}</key>\\s*(<(?:true|false)/>|<(string|array)>[\\s\\S]*?</\\2>)`))?.[1] ?? null;
 
-test('capacitor.config.json：appId、appName、webDir；正文铺满屏幕、键盘原生调整；只用打包进 App 的页面', async () => {
+test('capacitor.config.json：appId、appName、webDir；正文铺满屏幕；键盘不让原生缩放网页（它要等键盘动画再加 0.2 s 才动），外层网页不滚；只用打包进 App 的页面', async () => {
   const c = JSON.parse(await read('capacitor.config.json'));
   assert.equal(c.appId, 'com.amoroneself.vetatlas');
   assert.equal(c.appName, '宠医图谱');
   assert.equal(c.webDir, 'dist-app');
   assert.equal(c.ios?.contentInset, 'never');
-  assert.equal(c.plugins?.Keyboard?.resize, 'native');
+  assert.equal(c.plugins?.Keyboard?.resize, 'none');
+  assert.equal(c.ios?.scrollEnabled, false, '键盘弹出时 iOS 不去滚整个网页');
   assert.equal(c.server?.url, undefined, '不从网上加载页面');
 });
 
@@ -31,6 +32,14 @@ test('Info.plist：相机和相册用途说明、只允许竖屏、只支持 iPh
   const families = [...pbx.matchAll(/TARGETED_DEVICE_FAMILY = "?([^";]+)"?;/g)].map((m) => m[1]);
   assert.ok(families.length && families.every((f) => f === '1'), `TARGETED_DEVICE_FAMILY: ${families}`);
   assert.ok(!/aps-environment/.test(pbx));
+});
+
+test('120 Hz：允许 ProMotion 屏上的动画用满帧率（滚动、页面滑动、Dock 镜片、键盘输入栏都是 Core Animation 跑的）；网页自己的帧节奏保持 WebKit 默认', async () => {
+  const plist = await read('ios/App/App/Info.plist');
+  assert.equal(plistValue(plist, 'CADisableMinimumFrameDurationOnPhone'), '<true/>');
+  // Turning off WebKit's PreferPageRenderingUpdatesNear60FPSEnabled halved requestAnimationFrame to 30 fps
+  // on the simulator (61 frames in 2 s against 121), so the page keeps WebKit's own pacing.
+  assert.ok(!(await read('ios/App/App/MainViewController.swift')).includes('PreferPageRenderingUpdatesNear60FPSEnabled'));
 });
 
 test('工程里注册了 Keychain 插件：通用密码、本 App 的服务名、首次解锁后可读', async () => {

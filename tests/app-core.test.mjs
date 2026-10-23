@@ -63,14 +63,14 @@ test('缓存：先给缓存再后台刷新', async () => {
   assert.equal(kb.offline, false);
 });
 
-test('离线且有缓存 → 返回缓存并标记 offline', async () => {
+test('有缓存时后台刷新失败（网不稳、超时）：照样给缓存，不算离线', async () => {
   const cache = createCache(memory());
   cache.put('/api/sources', { tiers: {}, sources: [{ id: 'msd' }] });
   globalThis.fetch = async () => { throw new TypeError('offline'); };
   configureApi({ cache });
   assert.equal((await api.sources()).sources[0].id, 'msd');
   await tick(); await tick();
-  assert.equal(kb.offline, true);
+  assert.equal(kb.offline, false, '一次后台刷新失败不能让整个 App 说自己离线');
 });
 
 test('离线且没有缓存时，getJSON 抛出 ApiError(0) 并标记 offline', async () => {
@@ -146,7 +146,7 @@ test('换主题后通知图表重画（va-theme 事件）；图表提示框用�
   assert.equal(tooltipBase({ tip: '', line: 'x', ink: '#fff' }).backgroundColor, 'rgba(18,18,18,0.94)', '网页没有 --tip：照旧');
 });
 
-test('后台刷新发现没网时立刻通知（离线提示不用等到下一页）；恢复后再通知一次', async () => {
+test('只有拿不到内容的请求失败才通知；后台刷新失败不通知；恢复后再通知一次', async () => {
   const cache = createCache(memory());
   cache.put('/api/sources', { tiers: {}, sources: [] });
   const seen = [];
@@ -155,9 +155,25 @@ test('后台刷新发现没网时立刻通知（离线提示不用等到下一�
     globalThis.fetch = async () => { throw new TypeError('offline'); };
     configureApi({ cache });
     await api.sources(); await tick(); await tick();
-    assert.deepEqual(seen, [true]);
-    globalThis.fetch = async () => new Response('{"dog":{},"cat":{}}');
-    await api.epi(); // the next request (api.* are memoized: a different one)
+    assert.deepEqual(seen, [], '有缓存的页面后台刷新失败：不通知');
+    await assert.rejects(api.epi());
+    assert.deepEqual(seen, [true], '没缓存、真的拿不到：通知');
+    globalThis.fetch = async () => new Response('{"tiers":{}}');
+    await api.reference(); // the next request (api.* are memoized: a different one)
     assert.deepEqual(seen, [true, false]);
   } finally { onOfflineChange(() => {}); }
+});
+
+test('“离线”提示只看手机本身有没有网（iOS 报告的 onLine），网络恢复、回到前台时重新判断', async () => {
+  const { isOffline, watchNetwork } = await import('../src/app/network.js');
+  assert.equal(isOffline({ onLine: false }), true);
+  assert.equal(isOffline({ onLine: true }), false);
+  assert.equal(isOffline(undefined), false, '不知道就不说离线');
+  const handlers = {}, nav = { onLine: true }, seen = [];
+  const win = { navigator: nav, addEventListener: (k, f) => { handlers[k] = f; }, document: { addEventListener: (k, f) => { handlers[k] = f; } } };
+  watchNetwork((off) => seen.push(off), win);
+  nav.onLine = false; handlers.offline();
+  nav.onLine = true; handlers.online();
+  nav.onLine = false; handlers.visibilitychange();
+  assert.deepEqual(seen, [false, true, false, true]);
 });
