@@ -60,14 +60,18 @@ function draw() {
   el.innerHTML = todayHTML({ chat: firstQuestion(), recent: loadRecent(store()), flags, meta: kb.meta });
 }
 
+// The search panel's code is fetched with the page, so a tap opens it at once: iOS raises the keyboard
+// only for a field focused within the tap itself.
+let search = null;
 export function render(el, r, data) {
   current = { el, flags: data?.flags ?? [] };
   draw();
+  import('../../search.js').then((m) => { search = m; });
   el.onclick = async (e) => {
     const b = e.target.closest('[data-act]');
     if (!b) return;
     if (b.dataset.act === 'clear') { saveRecent(store(), []); draw(); }
-    if (b.dataset.act === 'search') (await import('../../search.js')).openSearch();
+    if (b.dataset.act === 'search') (search ?? await import('../../search.js')).openSearch();
   };
 }
 export const show = () => { if (current?.el.isConnected) draw(); };

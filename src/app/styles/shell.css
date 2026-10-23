@@ -1,6 +1,7 @@
 /* The frame: tab layers, pages, the floating Dock and orb, page bars, states. */
-.app { position: fixed; inset: 0; overflow: hidden; background: var(--bg); }
-.tabs, .tab-layer, .overlay-layer { position: absolute; inset: 0; }
+/* clip, not hidden: scrollIntoView (a new question, a citation) must scroll the page, never the frame */
+.app { position: fixed; inset: 0; overflow: clip; background: var(--bg); }
+.tabs, .tab-layer, .overlay-layer { position: absolute; inset: 0; overflow: clip; }
 .overlay-layer { z-index: 30; }
 
 /* liquid glass (the website's recipe, with theme colours) */

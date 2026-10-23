@@ -134,7 +134,7 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
       if (overlay && overlay.url.split('?')[0] === url.split('?')[0] && overlay.view?.update) { overlay.url = url; overlay.view.update(parsePath(...split(url))); return; }
       if (overlay) destroy(overlay);
       hide(pages[tabs.active].at(-1));
-      overlay = makePage(url, { root: true });
+      overlay = makePage(url); // with a bar: 返回 closes it
       overlay.el.classList.add('entering');
       overlayLayer.hidden = false; overlayLayer.append(overlay.el);
       shell.classList.add('has-overlay');
@@ -154,6 +154,7 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
       else if (stack.length < have.length) popTo(t, stack.length);
       else reveal(have.at(-1));
     } else if (res.action === 'push') push(t, url);
+    else if (res.action === 'none') reveal(pages[t].at(-1)); // already on top (behind 病例助手, which just closed)
     else if (res.action === 'root') {
       ensureRoot(t);
       const root = pages[t][0];

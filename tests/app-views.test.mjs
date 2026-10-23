@@ -230,3 +230,55 @@ test('结构查找不分全半角、大小写和空白；中文、英文、拉�
   for (const q of ['心脏', 'heart', 'ＨＥＡＲＴ', 'Cor', ' c o r ', '']) assert.ok(structureMatches(heart, q), JSON.stringify(q));
   assert.ok(!structureMatches(heart, '肝'));
 });
+
+// ───────── 病例助手 ─────────
+const CATALOG = [{ id: 'q', label: '通义千问', provider: 'dashscope', vision: true }, { id: 'g', label: 'Gemini', provider: 'gemini', vision: true }, { id: 'd', label: 'DeepSeek', provider: 'deepseek', vision: false }];
+
+test('病例助手：没有任何 key 时不显示输入框，显示“先在设置里填写大模型的 key”和去设置；有 key 只用那几家的模型', async () => {
+  const { askHTML, appConfig } = await import('../src/app/views/ask.js');
+  const none = appConfig({ catalog: CATALOG }, new Set(), null);
+  assert.equal(none.enabled, false); assert.equal(none.noKey, true);
+  const html = askHTML(none);
+  assert.ok(!html.includes('<textarea') && html.includes('先在设置里填写大模型的 key') && html.includes('href="/settings"'));
+  const some = appConfig({ catalog: CATALOG }, new Set(['deepseek']), 'q');
+  assert.deepEqual(some.models.map((m) => m.id), ['d']);
+  assert.equal(some.default, 'd'); assert.equal(some.enabled, true);
+  assert.ok(askHTML(some).includes('<textarea'));
+  const off = appConfig({ enabled: false, error: true, models: [], default: null }, new Set(['gemini']), null);
+  assert.equal(off.noKey, false); assert.equal(off.error, true); assert.equal(off.enabled, false);
+  assert.ok(askHTML(off).includes('<textarea') && askHTML(off).includes('data-act="retry-config"'), '读不到配置：照样能问（先列本站知识），并能重试');
+});
+
+test('模型面板只列已填 key 的模型；带照片时不能看图的置灰并说明', async () => {
+  const { appConfig, modelSheetHTML } = await import('../src/app/views/ask.js');
+  const cfg = appConfig({ catalog: CATALOG }, new Set(['gemini', 'deepseek']), 'g');
+  const plain = modelSheetHTML(cfg.models, 'g', { needVision: false });
+  assert.deepEqual([...plain.matchAll(/data-model="([^"]+)"/g)].map((m) => m[1]), ['g', 'd']);
+  assert.ok(!plain.includes('disabled'));
+  assert.match(plain, /data-model="g"[^>]*aria-checked="true"/);
+  const photos = modelSheetHTML(cfg.models, 'g', { needVision: true });
+  assert.match(photos, /data-model="d"[^>]*disabled/);
+  assert.ok(photos.includes('不能看图片'));
+});
+
+test('key 无效（auth）或没带 key（401）时，回答下方有“去设置检查”；别的错误没有', async () => {
+  const { footFor } = await import('../src/app/views/ask.js');
+  const t = (errorCode, error) => ({ q: 'x', answer: '', refs: [], status: 'error', error, errorCode });
+  const auth = footFor(t('auth', 'AI 服务拒绝了访问'), true);
+  assert.ok(auth.includes('key 无效或已过期') && auth.includes('href="/settings"') && auth.includes('去设置检查') && auth.includes('data-retry'));
+  const missing = footFor(t('http_401', '请先在设置里填写大模型的 key。'), false);
+  assert.ok(missing.includes('请先在设置里填写大模型的 key。') && missing.includes('去设置检查') && !missing.includes('data-retry'));
+  assert.ok(!footFor(t('quota', '额度不足'), true).includes('去设置检查'));
+  assert.ok(footFor({ q: 'x', answer: 'ok', refs: [], status: 'done', model: 'g' }, true, () => 'Gemini').includes('Gemini'));
+});
+
+test('从搜索选“问 AI”会自动提问一次（handOver → takePending）；?q= 只填进输入框', async () => {
+  const { takeQuestion } = await import('../src/app/views/ask.js');
+  const { configureChatStorage, handOver } = await import('../src/ai/session.js');
+  const m = new Map();
+  configureChatStorage(() => ({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }));
+  handOver('3 岁公猫尿不出');
+  assert.deepEqual(takeQuestion(new URLSearchParams()), { ask: '3 岁公猫尿不出' });
+  assert.equal(takeQuestion(new URLSearchParams()), null, '只问一次');
+  assert.deepEqual(takeQuestion(new URLSearchParams('q=猫呕吐')), { fill: '猫呕吐' });
+});

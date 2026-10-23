@@ -1,0 +1,33 @@
+/* The search panel (src/search.js, the website's, unchanged): a full-height glass sheet from the bottom. */
+.sd-back { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; background: rgba(0, 0, 0, 0.4); }
+.sd {
+  width: 100%; height: calc(100% - var(--safe-t) - 10px); display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 22px 22px 0 0; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 -10px 30px var(--shadow), inset 0 0.5px 0 var(--line-2);
+  animation: sd-up 0.32s var(--spring);
+}
+@keyframes sd-up { from { transform: translateY(100%); } }
+.sd .search-field { display: flex; align-items: center; gap: 8px; margin: 14px var(--pad) 6px; padding: 0 4px 0 12px; height: 44px; border-radius: 12px; background: var(--surface-2); color: var(--muted); }
+.sd .search-field input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 16px; color: var(--ink); }
+.sd .search-field input::placeholder { color: var(--faint); }
+.sd .search-field input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.sd-close { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--ink-2); }
+.sd-res { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 calc(var(--pad) - 4px) calc(var(--safe-b) + 16px); }
+.sd-foot { display: none; }
+.sd-grp { padding: 14px 12px 4px; font-size: var(--fs-min); letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); }
+.sd-item { display: flex; align-items: center; gap: 10px; min-height: var(--row); padding: 8px 12px; border-radius: 14px; color: var(--ink); }
+.sd-item.on, .sd-item:active { background: var(--surface-2); }
+.sd-item small { margin-left: auto; padding-left: 8px; font-size: var(--fs-min); color: var(--faint); white-space: nowrap; }
+.sd-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sd-main .snip { font-size: var(--fs-sub); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-ai .spark { width: 22px; flex: none; text-align: center; color: var(--signal); }
+.sd-ai .sd-main > span:first-child { font-weight: 500; }
+.sd-empty { padding: 28px; text-align: center; color: var(--muted); font-size: var(--fs-sub); }
+.sd-note { padding: 4px 12px 8px 44px; font-size: var(--fs-sub); color: var(--muted); }
+/* the owner's two notes */
+.sd-letter { padding: 18px 8px 8px; }
+.sd-letter-title { margin: 0 0 14px; font-size: var(--fs-section); line-height: 1.7; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.sd-letter p { margin: 0 0 14px; font-size: var(--fs-body); line-height: 1.9; color: var(--ink); text-align: justify; overflow-wrap: anywhere; }
+.sd-letter[data-kind="cheer"] p + p { font-size: var(--fs-sub); color: var(--ink-2); }
+.sd-letter .sd-wait { display: flex; align-items: center; gap: 10px; color: var(--muted); }

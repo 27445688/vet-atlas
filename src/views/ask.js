@@ -6,7 +6,8 @@
 import { icon, esc, spBadge, urgencyBadge, entryHref } from '../util.js';
 import { stripMarkup } from '../kb/text.js';
 import { aiConfig } from '../ai/client.js';
-import { spOf, modelOnly, chipsHTML, answerHTML, footHTML, splitLive, doseNoteHTML } from '../ai/turn.js';
+import { spOf, modelOnly, chipsHTML, answerHTML, footHTML, doseNoteHTML } from '../ai/turn.js';
+import { paintLiveTurn } from '../ai/live.js';
 import { pickExamples } from '../ai/examples.js';
 import { modelOptions } from '../ai/models.js';
 import { MAX_PHOTOS } from '../ai/photo-rules.js';
@@ -66,26 +67,10 @@ function paint() {
   root.classList.toggle('has-turns', !!turns.length);
   if (busy) paintLive();
 }
-// While streaming (at most every 60 ms): the finished lines are rendered only when another line
-// completes, and only the line still being written is redrawn on every tick, so links already on
-// screen stay put. The unfinished line sits inside the 模型补充 box when the answer has reached it.
+// While streaming (at most every 60 ms): src/ai/live.js redraws only what changed.
 function paintLive() {
-  const i = conv.state.turns.length - 1, t = conv.state.turns[i], el = root?.querySelector(`[data-turn="${i}"]`);
-  if (!el) return;
-  const ans = el.querySelector('.ai-answer'), [done, tail] = splitLive(t.answer);
-  const key = `${done.length}|${modelOnly(t)}`;
-  if (ans.dataset.key !== key) {
-    ans.dataset.key = key;
-    ans.innerHTML = answerHTML(t, done);
-    const last = ans.lastElementChild;
-    (last?.classList.contains('ai-extra') ? last : ans).insertAdjacentHTML('beforeend', '<div class="ai-tail"></div>');
-  }
-  const tailEl = ans.querySelector('.ai-tail'), inBox = tailEl.parentElement !== ans;
-  tailEl.innerHTML = answerHTML(t, tail, { bare: inBox, inBox });
-  const dose = el.querySelector('.ask-dose'), note = doseNoteHTML(t);
-  if (dose.vaHTML !== note) { dose.vaHTML = note; dose.innerHTML = note; }
-  const foot = el.querySelector('.ask-foot'), html = footHTML(t, true, modelLabel);
-  if (foot.vaHTML !== html) { foot.vaHTML = html; foot.innerHTML = html; } // unchanged: the spinner keeps turning
+  const i = conv.state.turns.length - 1, el = root?.querySelector(`[data-turn="${i}"]`);
+  if (el) paintLiveTurn(el, conv.state.turns[i], (t) => footHTML(t, true, modelLabel));
 }
 // A different three starters each visit (and after 新对话), and a fourth as the hint inside the box.
 function shuffleExamples() {

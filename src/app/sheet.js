@@ -21,6 +21,7 @@ export function openSheet({ title, html, dim = true, onClose = () => {} }) {
     setTimeout(() => back.remove(), 280);
     onClose();
   };
-  back.addEventListener('click', (e) => { if (e.target === back || e.target.closest('[data-close]')) close(); });
+  // A link inside (a knowledge card) leaves for its page: the router opens it, the sheet goes.
+  back.addEventListener('click', (e) => { if (e.target === back || e.target.closest('[data-close], a[href]')) close(); });
   return { el: back.querySelector('.sheet-body'), close };
 }
