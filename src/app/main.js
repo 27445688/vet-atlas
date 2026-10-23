@@ -1,11 +1,16 @@
-// The iOS app: theme and text size, where the data comes from, then the shell (Task 6).
+// The iOS app: theme and text size, where the data comes from, the frame and the router.
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import './styles/base.css';
+import './styles/shell.css';
 import { applyTheme, fontScale, loadThemePref } from './theme.js';
-import { configureApi } from '../kb.js';
+import { configureApi, kb } from '../kb.js';
 import { configureChatStorage } from '../ai/session.js';
 import { createCache } from './cache.js';
+import { buildShell } from './shell.js';
+import { startRouter } from './router.js';
+import { recordVisit, loadRecent, saveRecent } from './recent.js';
+import { parsePath, entryOf } from '../pages.js';
 
 /* global __API_BASE__ */
 const store = globalThis.localStorage;
@@ -35,3 +40,22 @@ setupTextSize();
 configureApi({ base: __API_BASE__, cache: createCache(store) });
 // The conversation of 病例助手 stays across launches (the website keeps it for the tab only).
 configureChatStorage(() => store);
+
+// Screens, one per page of src/pages.js plus 设置.
+const placeholder = () => import('./views/placeholder.js');
+const ROUTES = {
+  '/': placeholder, '/settings': placeholder, '/anatomy': placeholder, '/diseases': placeholder, '/disease': placeholder,
+  '/reference': placeholder, '/data': placeholder, '/sources': placeholder, '/guides': placeholder, '/topic': placeholder, '/ask': placeholder,
+};
+
+// 最近看过: every entry page opened (a disease, a structure, a guide, a 速查 block).
+function visited(url) {
+  const r = parsePath(...url.split(/(?=\?)/));
+  const ref = entryOf(r) ?? (r.path === '/reference' && r.params.get('to') ? { type: 'reference', id: r.params.get('to') } : null);
+  const e = ref && kb.get(ref.id);
+  if (!e || e.type !== ref.type) return;
+  saveRecent(store, recordVisit(loadRecent(store), { id: e.id, type: e.type, name: e.name }));
+}
+
+const shell = buildShell(document.getElementById('app'));
+export const router = startRouter({ shell, routes: ROUTES, onShow: (url) => visited(url) });

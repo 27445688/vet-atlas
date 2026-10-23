@@ -9,7 +9,7 @@ export const TOKENS = {
     line: 'rgba(255,255,255,0.08)', 'line-2': 'rgba(255,255,255,0.16)',
     signal: '#9be7d2', critical: '#ff7a6e', 'critical-soft': 'rgba(255,122,110,0.14)', warning: '#f4c062', 'warning-soft': 'rgba(244,192,98,0.14)',
     dog: '#6aa8f5', cat: '#f59a6a',
-    glass: 'rgba(22,22,22,0.55)', 'glass-line': 'rgba(255,255,255,0.14)', stage: '#060709',
+    glass: 'rgba(22,22,22,0.55)', 'glass-line': 'rgba(255,255,255,0.14)', 'glass-hi': 'rgba(255,255,255,0.22)', shadow: 'rgba(0,0,0,0.6)', stage: '#060709',
     accent: '#ffffff', 'on-accent': '#000000',
   },
   light: {
@@ -18,7 +18,7 @@ export const TOKENS = {
     line: 'rgba(0,0,0,0.08)', 'line-2': 'rgba(0,0,0,0.14)',
     signal: '#127060', critical: '#b3261e', 'critical-soft': 'rgba(179,38,30,0.1)', warning: '#8a5a00', 'warning-soft': 'rgba(138,90,0,0.08)',
     dog: '#1f5fbf', cat: '#a8501c',
-    glass: 'rgba(255,255,255,0.62)', 'glass-line': 'rgba(0,0,0,0.08)', stage: '#060709',
+    glass: 'rgba(255,255,255,0.62)', 'glass-line': 'rgba(0,0,0,0.08)', 'glass-hi': 'rgba(255,255,255,0.9)', shadow: 'rgba(0,0,0,0.14)', stage: '#060709',
     accent: '#0b0b0c', 'on-accent': '#ffffff',
   },
 };

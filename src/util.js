@@ -38,6 +38,10 @@ const P = {
   menu: '<path d="M4 8h16M4 16h16"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
   table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+  home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
+  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  chevron: '<path d="m9 6 6 6-6 6"/>',
+  back: '<path d="M15 5 8 12l7 7"/>',
 };
 export const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 export const PAW = '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="20.5" rx="5.6" ry="4.6"/><circle cx="9.2" cy="13.6" r="2.4"/><circle cx="13.4" cy="9.6" r="2.4"/><circle cx="18.6" cy="9.6" r="2.4"/><circle cx="22.8" cy="13.6" r="2.4"/></svg>';

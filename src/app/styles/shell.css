@@ -1,0 +1,76 @@
+/* The frame: tab layers, pages, the floating Dock and orb, page bars, states. */
+.app { position: fixed; inset: 0; overflow: hidden; background: var(--bg); }
+.tabs, .tab-layer, .overlay-layer { position: absolute; inset: 0; }
+.overlay-layer { z-index: 30; }
+
+/* liquid glass (the website's recipe, with theme colours) */
+.glass, .glass-bar {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: inset 0 1px 0.5px var(--glass-hi), inset 0 0 0 0.5px var(--glass-line), 0 10px 30px var(--shadow);
+}
+.glass-bar { box-shadow: inset 0 -0.5px 0 var(--line-2); }
+
+/* pages: each scrolls on its own, so every page keeps its position */
+.page {
+  position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+  background: var(--bg); overscroll-behavior: contain;
+  transition: transform 0.32s var(--spring), opacity 0.32s var(--spring), filter 0.32s var(--spring);
+}
+.page-body { padding: 0 calc(var(--pad) + var(--safe-r)) var(--dock-room) calc(var(--pad) + var(--safe-l)); }
+.page.is-root .page-body { padding-top: calc(var(--safe-t) + 8px); }
+.overlay-layer .page-body { padding-bottom: 0; }
+.page.entering { transform: translateX(100%); }
+.overlay-layer .page.entering { transform: translateY(100%); }
+.page.covered { transform: translateX(-24%); filter: brightness(0.7); pointer-events: none; }
+.page.leaving { transform: translateX(100%); pointer-events: none; }
+.overlay-layer .page.leaving { transform: translateY(100%); }
+.page.hit, .hit { animation: hit 1.2s var(--ease); }
+@keyframes hit { 0% { background: var(--surface-2); } 100% { background: transparent; } }
+
+/* the bar on pushed pages: back and title, glass, under the status bar */
+.page-bar {
+  position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: var(--safe-t) calc(8px + var(--safe-r)) 0 calc(4px + var(--safe-l)); height: calc(var(--safe-t) + 48px); margin-bottom: 12px;
+}
+.page-bar .back { display: inline-flex; align-items: center; gap: 2px; height: var(--tap); padding: 0 8px; color: var(--signal); font-size: var(--fs-section); justify-self: start; }
+.page-bar .back .ic { width: 22px; height: 22px; }
+.bar-title { font-size: var(--fs-section); font-weight: 600; text-align: center; max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* root pages: a large serif title */
+.root-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 8px 0 16px; }
+.root-head .title { margin-top: 2px; }
+.round { width: var(--tap); height: var(--tap); border-radius: 50%; display: grid; place-items: center; color: var(--ink); flex: none; }
+.round .ic { width: 20px; height: 20px; }
+
+/* the floating Dock and the ✦ orb */
+.dock {
+  position: absolute; z-index: 20; left: calc(var(--dock-x) + var(--safe-l)); right: calc(var(--dock-x) + var(--orb) + 10px + var(--safe-r));
+  bottom: calc(var(--safe-b) + var(--dock-gap)); height: var(--dock-h); border-radius: 999px;
+  display: flex; align-items: center; justify-content: space-evenly; padding: 0 6px;
+}
+.dock button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 56px; height: 48px; padding: 0 6px; border-radius: 24px; color: var(--muted); font-size: var(--fs-min); font-weight: 500; transition: color 0.16s, background 0.16s; }
+.dock button .ic { width: 22px; height: 22px; }
+.dock button.on { color: var(--ink); background: var(--surface-2); }
+.orb {
+  position: absolute; z-index: 20; right: calc(var(--dock-x) + var(--safe-r)); bottom: calc(var(--safe-b) + var(--dock-gap));
+  width: var(--orb); height: var(--orb); border-radius: 50%; display: grid; place-items: center; color: var(--signal); font-size: 24px;
+}
+.orb:active, .dock button:active { transform: scale(0.94); }
+.app.has-overlay .dock, .app.has-overlay .orb, body:has(#search-root > *) .dock, body:has(#search-root > *) .orb { opacity: 0; pointer-events: none; transform: translateY(20px); }
+.dock, .orb { transition: opacity 0.2s, transform 0.2s var(--spring); }
+
+/* states */
+.offline-banner { position: absolute; z-index: 25; top: calc(var(--safe-t) + 4px); left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; font-size: var(--fs-sub); background: var(--warning-soft); color: var(--warning); white-space: nowrap; }
+.page-state { min-height: 50vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 24px 8px; }
+.page-state .big { font-family: var(--serif); font-size: 4rem; color: var(--faint); line-height: 1; }
+.spinner { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--ink); animation: spin 0.8s linear infinite; display: inline-block; }
+.spinner.sm { width: 14px; height: 14px; border-width: 1.5px; vertical-align: -2px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* buttons and shared bits */
+.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tap); padding: 0 20px; border-radius: 999px; font-weight: 600; background: var(--surface-2); color: var(--ink); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.sm { min-height: 36px; padding: 0 14px; font-size: var(--fs-sub); }
+.linkish { color: var(--signal); font-weight: 500; display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); }
