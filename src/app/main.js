@@ -4,10 +4,12 @@ import '@fontsource/instrument-serif/400-italic.css';
 import './styles/base.css';
 import './styles/shell.css';
 import './styles/today.css';
+import './styles/settings.css';
 import { applyTheme, fontScale, loadThemePref } from './theme.js';
 import { configureApi, kb } from '../kb.js';
 import { configureChatStorage } from '../ai/session.js';
 import { createCache } from './cache.js';
+import * as keys from './keys.js';
 import { buildShell } from './shell.js';
 import { startRouter } from './router.js';
 import { recordVisit, loadRecent, saveRecent } from './recent.js';
@@ -38,14 +40,15 @@ export function setupTextSize() {
 
 setupTheme();
 setupTextSize();
-configureApi({ base: __API_BASE__, cache: createCache(store) });
+// AI requests carry the visitor's own key for the chosen provider (设置); the app never uses the server's.
+configureApi({ base: __API_BASE__, cache: createCache(store), aiKey: keys.get });
 // The conversation of 病例助手 stays across launches (the website keeps it for the tab only).
 configureChatStorage(() => store);
 
 // Screens, one per page of src/pages.js plus 设置.
 const placeholder = () => import('./views/placeholder.js');
 const ROUTES = {
-  '/': () => import('./views/today.js'), '/settings': placeholder, '/anatomy': placeholder, '/diseases': placeholder, '/disease': placeholder,
+  '/': () => import('./views/today.js'), '/settings': () => import('./views/settings.js'), '/anatomy': placeholder, '/diseases': placeholder, '/disease': placeholder,
   '/reference': placeholder, '/data': placeholder, '/sources': placeholder, '/guides': placeholder, '/topic': placeholder, '/ask': placeholder,
 };
 

@@ -9,7 +9,14 @@ export class AiError extends Error {
 }
 
 const MAX_TOKENS = 2400;
-const codeOf = (status) => (status === 401 || status === 403 ? 'auth' : status === 402 ? 'quota' : status === 429 ? 'busy' : status === 400 ? 'bad_request' : 'upstream');
+// What a provider's failure means, however it words it. A bad key is 401/403 for most, but a 400
+// naming the API key for Gemini; 429 can mean "slow down" or "this project has no quota for the
+// model" (e.g. a paid-only model on a free key).
+export function errorCode(status, detail = '') {
+  if (status === 401 || status === 403 || (status === 400 && /api[ _-]?key/i.test(detail))) return 'auth';
+  if (status === 402 || (status === 429 && /quota|billing|insufficient|balance/i.test(detail))) return 'quota';
+  return status === 429 ? 'busy' : status === 400 ? 'bad_request' : 'upstream';
+}
 
 export async function* streamChat({ baseUrl, key, model, messages, extra = {}, fetchImpl = fetch, signal }) {
   const res = await fetchImpl(`${String(baseUrl).replace(/\/+$/, '')}/chat/completions`, {
@@ -26,9 +33,7 @@ export async function* streamChat({ baseUrl, key, model, messages, extra = {}, f
       try { const j = JSON.parse(text), e = Array.isArray(j) ? j[0] : j; detail = e?.error?.message ?? e?.message ?? text; } catch { detail = text; }
     } catch { /* no body */ }
     detail = String(detail).slice(0, 300);
-    // 429 can mean "slow down" or "this project has no quota for the model" (e.g. a paid-only model on a free key).
-    const code = res.status === 429 && /quota|billing/i.test(detail) ? 'quota' : codeOf(res.status);
-    throw new AiError(code, detail, res.status);
+    throw new AiError(errorCode(res.status, detail), detail, res.status);
   }
   // A provider that ignores stream: true (or fails with a 200) answers with one JSON body.
   if (/application\/json/i.test(res.headers.get('content-type') ?? '')) {

@@ -8,7 +8,7 @@ import { availableModels, catalogModels, PROVIDERS, providerOf, upstreamId } fro
 import { retrieve } from './retrieve.js';
 import { buildMessages } from './prompt.js';
 import { trimHistory, retrievalText } from '../../src/ai/history.js';
-import { streamChat, AiError } from './stream.js';
+import { streamChat, AiError, errorCode } from './stream.js';
 import { MAX_PHOTOS, MAX_PHOTO_BYTES, isPhoto, photoBytes } from '../../src/ai/photo-rules.js';
 import { json as jsonOf, NO_STORE, originOk, readCapped, isAppOrigin, userKey } from '../http.js';
 
@@ -50,8 +50,6 @@ export const KEY_REQUIRED = { error: 'key_required', message: '请先在设置�
 
 // POST /api/ai/check { provider } with x-ai-key: is this key usable? Asks the provider's model list
 // (no conversation, no cost); a provider without that endpoint (404) gets one 1-token completion.
-const checkCode = (status, text) => (status === 401 || status === 403 ? 'auth'
-  : status === 402 || (status === 429 && /quota|billing|insufficient|balance/i.test(text)) ? 'quota' : 'upstream');
 async function checkKey(request, env, deps) {
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   if (!originOk(request, env)) return json({ error: 'forbidden_origin' }, 403);
@@ -73,7 +71,7 @@ async function checkKey(request, env, deps) {
       });
     }
     if (res.ok) return json({ ok: true });
-    return json({ ok: false, code: checkCode(res.status, await res.text().catch(() => '')) });
+    return json({ ok: false, code: errorCode(res.status, await res.text().catch(() => '')) });
   } catch { return json({ ok: false, code: 'network' }); }
 }
 

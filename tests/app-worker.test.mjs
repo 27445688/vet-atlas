@@ -116,6 +116,17 @@ test('check：服务商没有模型列表接口（404）时，用一次 1 个 to
   assert.equal(JSON.parse(calls[1][1]).max_tokens, 1);
 });
 
+test('Gemini 用 400 说 key 无效：测试连接和提问都当作 key 无效（auth），别的 400 照旧', async () => {
+  const geminiBad = async () => new Response('[{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}]', { status: 400 });
+  const checked = await (await handleAi(new Request(`${SITE}/api/ai/check`, {
+    method: 'POST', body: JSON.stringify({ provider: 'gemini' }), headers: { 'content-type': 'application/json', origin: APP, 'x-ai-key': 'bad' },
+  }), env(), { fetchImpl: geminiBad })).json();
+  assert.deepEqual(checked, { ok: false, code: 'auth' });
+  const sse = async (fetchImpl) => { let text = ''; await silenced(async () => { text = await (await handleAi(chat(APP, 'bad', { messages: [{ role: 'user', content: '猫尿少' }], model: 'gemini/gemini-4-argon' }), env(), { fetchImpl })).text(); }); return text; };
+  assert.match(await sse(geminiBad), /event: error\ndata: \{"code":"auth"/);
+  assert.match(await sse(async () => new Response('{"error":{"message":"Invalid value at messages[0]"}}', { status: 400 })), /"code":"bad_request"/);
+});
+
 test('彩蛋接口：App 来源不带 key → 401（页面改用本地两段）；带 key 时用它调用通义千问', async () => {
   const req = (key) => new Request(`${SITE}/api/ai/cheer`, { method: 'POST', body: '{}', headers: { 'content-type': 'application/json', origin: APP, ...(key ? { 'x-ai-key': key } : {}) } });
   assert.equal((await handleCheer(req(), env({ DASHSCOPE_API_KEY: 'server-key' }))).status, 401);

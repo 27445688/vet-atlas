@@ -1,4 +1,4 @@
-// The iOS app's screens, as HTML from their data (no DOM needed).
+// The iOS app's screens, as HTML from their data (no DOM needed), and the logic behind 设置.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -51,4 +51,46 @@ test('今天：红旗征卡片带急症图标和文字；误食毒物指向 /ref
   assert.ok(html.includes('href="/reference?to=flags"'));
   assert.ok(html.includes('数据版本 v9') && html.includes('2026-10-23'));
   assert.ok(html.includes('data-act="search"') && html.includes('href="/settings"'));
+});
+
+// ───────── 设置 ─────────
+test('cleanKey 去掉首尾空白和换行；key 状态只显示末四位', async () => {
+  const { cleanKey, maskKey } = await import('../src/app/settings-model.js');
+  assert.equal(cleanKey('  sk-abc123 \n'), 'sk-abc123');
+  assert.equal(cleanKey('\n\t'), '');
+  assert.equal(maskKey('sk-abc123'), '····c123');
+  assert.equal(maskKey(null), null);
+});
+
+test('只列出已填 key 那几家的模型；默认模型不在可用列表里时取第一个', async () => {
+  const { modelsForKeys, defaultModel, PROVIDERS_UI } = await import('../src/app/settings-model.js');
+  const catalog = [{ id: 'q', provider: 'dashscope' }, { id: 'g', provider: 'gemini' }, { id: 'd', provider: 'deepseek' }];
+  assert.deepEqual(modelsForKeys(catalog, new Set(['gemini', 'deepseek'])).map((m) => m.id), ['g', 'd']);
+  assert.deepEqual(modelsForKeys(catalog, new Set()), []);
+  const models = modelsForKeys(catalog, new Set(['gemini', 'deepseek']));
+  assert.equal(defaultModel('d', models), 'd');
+  assert.equal(defaultModel('q', models), 'g');
+  assert.equal(defaultModel(null, []), null);
+  assert.deepEqual(PROVIDERS_UI.map((p) => p.id), ['dashscope', 'gemini', 'deepseek']);
+});
+
+test('keys：在浏览器里（没有原生钥匙串）只存在内存，状态只给末四位', async () => {
+  const keys = await import('../src/app/keys.js');
+  await keys.set('gemini', '  AIzaSy-test-1234 ');
+  assert.equal(await keys.get('gemini'), 'AIzaSy-test-1234');
+  assert.deepEqual(await keys.status(), { dashscope: null, gemini: '····1234', deepseek: null });
+  assert.deepEqual([...(await keys.filled())], ['gemini']);
+  await keys.remove('gemini');
+  assert.equal(await keys.get('gemini'), null);
+  assert.equal(keys.isNative(), false);
+});
+
+test('key 测试结果的文字', async () => {
+  const { checkText } = await import('../src/app/settings-model.js');
+  assert.equal(checkText({ ok: true }), '可用');
+  assert.equal(checkText({ ok: false, code: 'auth' }), 'key 无效或已过期');
+  assert.equal(checkText({ ok: false, code: 'quota' }), '额度或余额不足');
+  assert.equal(checkText({ ok: false, code: 'network' }), '网络连接失败');
+  assert.equal(checkText({ ok: false, code: 'upstream' }), '服务商暂时不可用');
+  assert.equal(checkText({ ok: false, code: 'busy' }), '服务商繁忙，稍后再试');
 });

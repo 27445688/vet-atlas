@@ -1,8 +1,8 @@
 // The iOS app's pages on screen: one layer per Dock tab with its stack of pages (each page keeps its
 // own scroll position), 病例助手 as an overlay, iOS-style push and pop, the left-edge swipe back, and
 // the loading / failed / not-found / offline states. The model lives in tabs.js.
-import { createTabs, TABS } from './tabs.js';
-import { parsePath, isPage, PAGES, pageTitle } from '../pages.js';
+import { createTabs, isAppPath, TABS } from './tabs.js';
+import { parsePath, PAGES, pageTitle } from '../pages.js';
 import { onNavigate, onReplace } from '../nav.js';
 import { renderView, reloadForNewVersion } from '../render.js';
 import { kb, boot, ApiError } from '../kb.js';
@@ -188,7 +188,7 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
     }
     if (a.target === '_blank') return;
     const u = new URL(a.href, location.href);
-    if (u.origin !== location.origin || !isPage(u.pathname)) return;
+    if (u.origin !== location.origin || !isAppPath(u.pathname)) return;
     e.preventDefault();
     open(u.pathname + u.search);
   });
@@ -224,7 +224,7 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
   // First screen: what the address names (today when it names nothing).
   showTab('today'); ensureRoot('today');
   const start = here();
-  if (start !== '/' && isPage(start.split('?')[0])) open(start);
+  if (start !== '/' && isAppPath(start.split('?')[0])) open(start);
   return { open, back, select, tabs };
 }
 

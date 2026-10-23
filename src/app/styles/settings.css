@@ -1,0 +1,36 @@
+/* 设置: grouped lists as on iOS. */
+.set-group { margin-top: 24px; }
+.set-group:first-child { margin-top: 4px; }
+.group-title { font-size: var(--fs-sub); font-weight: 500; color: var(--muted); padding: 0 16px 6px; }
+.group-note { font-size: var(--fs-sub); color: var(--muted); padding: 8px 16px 0; line-height: 1.5; }
+.group-note.warn { color: var(--warning); }
+
+.key-state { font-size: var(--fs-sub); color: var(--faint); white-space: nowrap; }
+.key-state.set { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.key-item > .row > .ic { transition: transform 0.2s var(--ease); }
+.key-item.open > .row > .ic { transform: rotate(90deg); }
+.key-item + .key-item { box-shadow: inset 0 0.5px 0 var(--line); }
+.key-edit { padding: 0 16px 14px; }
+.field {
+  width: 100%; height: var(--tap); padding: 0 12px; border: 0; border-radius: var(--r-small);
+  background: var(--surface-2); color: var(--ink); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 16px;
+}
+.field::placeholder { color: var(--faint); font-family: var(--sans); }
+.key-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.key-msg { font-size: var(--fs-sub); color: var(--muted); min-height: 1.5em; margin-top: 8px; }
+.key-msg:empty { display: none; }
+.key-msg[data-tone="ok"] { color: var(--signal); }
+.key-msg[data-tone="warn"] { color: var(--critical); }
+.btn.danger { color: var(--critical); }
+.danger-text { color: var(--critical); }
+
+.pick {
+  appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: var(--ink-2);
+  flex: 1; min-width: 0; font-size: var(--fs-sub); text-align: right; text-align-last: right; min-height: var(--tap); padding: 0; text-overflow: ellipsis;
+}
+
+/* segmented control */
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; border-radius: var(--r-small); background: var(--surface-2); }
+.seg button { min-height: 36px; border-radius: 11px; font-size: var(--fs-sub); font-weight: 500; color: var(--ink-2); }
+.seg button[aria-checked="true"] { background: var(--accent); color: var(--on-accent); }
+.row-lead { font-weight: 500; flex: none; }

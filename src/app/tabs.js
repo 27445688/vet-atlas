@@ -9,6 +9,8 @@ const TAB_OF = {
   '/reference': 'reference', '/data': 'reference', '/sources': 'reference', '/guides': 'reference', '/topic': 'reference', '/ask': 'overlay',
 };
 export const tabOf = (path) => TAB_OF[path] ?? null;
+// Addresses the app opens itself: the website's pages and 设置.
+export const isAppPath = (pathname) => tabOf(parsePath(pathname).path) !== null;
 
 const pathOf = (url) => parsePath(...String(url).split(/(?=\?)/)).path;
 // The 3D atlas is one page whose query names what it shows; other roots are their bare address.
