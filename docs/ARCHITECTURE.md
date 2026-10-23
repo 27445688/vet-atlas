@@ -151,7 +151,7 @@ content/*.yaml ──(kb/load → kb/validate)──▶ npm run check      ← �
 2. `retrievalText` + `retrieve()`：用病例的全部提问检索内存索引，取 8 条（非疾病条目最多 2 条；问题只提到一种物种时，另一物种的病权重 × 0.3），每条压成以 `[[id]]` 开头、≤ 900 字的纯文本。D1 出错时照常回答，只是没有参考条目。
 3. `buildMessages`（`prompt.js`）：系统提示词 + 【病例卡】（含照片）+ 最后一问前拼上【本站资料】。
 4. `streamChat`（`stream.js`）：三家都走 OpenAI 兼容的 `/chat/completions`，差异只在 `PROVIDERS[].body(think)`；HTTP 状态由 `errorCode(status, detail)` 映射成 `auth`、`quota`、`busy`、`bad_request`、`upstream`（`/api/ai/check` 用同一个；Gemini 用 400 + “API key not valid” 表示 key 无效，也算 `auth`），断开为 `interrupted`，只思考没回答为 `empty`；`finish_reason` 为 `length`/`content_filter` 时 `done` 带 `truncated`。
-   Claude（模型 id 以 `anthropic/` 开头）不走兼容接口，而是用 Anthropic 官方 SDK（`@anthropic-ai/sdk`，`worker/ai/claude.js`）：系统提示单独传，照片换成 base64 图片块；自适应思考，深度思考时 effort 为 high、否则 low；`max_tokens` 16000（思考也算在内）；带 `fallbacks: "default"`（安全分类器拒答时由 API 自动换备用模型接着答）和顶层 `cache_control`（追问时病例卡和照片走缓存）；SDK 的错误类映射到同一套错误码，不重试。“测试连接”查模型列表，不产生对话费用。
+   Claude（模型 id 以 `anthropic/` 开头；目前 Opus 5.5 和 Fable 5.1，后者最强但较慢较贵，排在后面）不走兼容接口，而是用 Anthropic 官方 SDK（`@anthropic-ai/sdk`，`worker/ai/claude.js`）：系统提示单独传，照片换成 base64 图片块；自适应思考，深度思考时 effort 为 high、否则 low；`max_tokens` 16000（思考也算在内）；带 `fallbacks: "default"`（安全分类器拒答时由 API 自动换备用模型接着答）和顶层 `cache_control`（追问时病例卡和照片走缓存）；SDK 的错误类映射到同一套错误码，不重试。“测试连接”查模型列表，不产生对话费用。
 5. 日志只记错误码、HTTP 状态、模型和服务商的说明（前 300 字），不记问题、回答、照片和密钥。
 6. `AI_MOCK=1`（本地 `.dev.vars`）时不调用服务商，返回固定的模拟回答；`AI_MOCK_DELAY` 控制速度。
 

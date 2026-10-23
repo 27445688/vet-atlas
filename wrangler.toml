@@ -39,5 +39,5 @@ DASHSCOPE_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 # Live test 2026-10-20: deepseek-v4-pro can't see images ("图片无法显示"); qwen3.8-max sees them but timed out
 # (HTTP 524 after 65–129 s) on 2 of 4 photo requests, so photos go to qwen3.7-plus (3 of 3, 2–24 s) first.
 # Live test 2026-10-23: claude-opus-5-5 described a test image correctly (17 s, with 深度思考).
-# claude-fable-5-1: listed from Anthropic's documentation; live-tested after its deploy (see git log).
+# Live test 2026-10-23: claude-fable-5-1 described the same image correctly (16 s, with 深度思考).
 AI_VISION = "qwen3.7-plus,qwen3.8-flash,gemini/gemini-4-argon,deepseek/deepseek-flash,anthropic/claude-opus-5-5,anthropic/claude-fable-5-1"
