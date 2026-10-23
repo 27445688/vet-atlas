@@ -256,28 +256,28 @@ function heatTable(m) {
   </tbody></table></div>`;
 }
 
-export function render(el, r, { epi, ref, src }) {
+// The page's five parts, in order (§ I–V). The iOS app shows one at a time; the website shows all.
+export const DATA_PARTS = ['uk', 'world', 'ranks', 'notes', 'vitals'];
+
+export function render(el, r, data) { renderData(el, data); }
+
+// only: one of DATA_PARTS — that part alone, with the number cards above it and the page's sources
+// below (its citations point there), without the website's heading and footer. Omitted: the whole page.
+export function renderData(el, { epi, ref, src }, { only } = {}) {
   ({ precise: DOG_PRECISE, grouped: DOG_GROUPED, meta: DOG_META } = epi.dog);
   ({ precise: CAT_PRECISE, grouped: CAT_GROUPED, meta: CAT_META } = epi.cat);
   COMPARE = epi.compare;
   VITALS = ref.blocks.find((b) => b.id === 'vitals').data.vitals;
   SOURCES = src.sources;
   SRC = pageSources(epi);
+  const show = (part) => !only || only === part;
   const anchor = epi.studies.filter((s) => s.anchor), world = epi.studies.filter((s) => !s.anchor);
   const nRegions = new Set(['英国', ...world.map((s) => s.region)]).size;
   const vitalSources = [...new Set(VITALS.map((v) => v.src).filter(Boolean))];
   const nData = SRC.filter((s) => !vitalSources.includes(s.id)).length;
   const kpis = epi.kpis ?? [];
-  el.innerHTML = `<div class="wrap">
-    <div class="page-head"><div class="eyebrow" data-reveal>数据 · 全球</div><h1 data-reveal style="--i:1">犬猫常见病 · 全球数据</h1><span class="latin" data-reveal style="--i:2">Epidemiologia in praxi</span>
-      <p data-reveal style="--i:3">不同国家、不同人群、不同口径的数据只能各自解读。英国 VetCompass 是唯一随机抽样、给出置信区间的全病种研究，犬的最新全病种数据仍是 2016 年样本；各国保险数据更新、覆盖面更广，但看不到肥胖、预防和部分牙科问题。每组数字都标明了数据年份、人群和来源。</p></div>
-    <div class="kpis">
-      ${sampleCard(0, 'dog', DOG_META)}${sampleCard(1, 'cat', CAT_META)}
-      ${kpis.map((k, i) => kpi(2 + i, k.label, k.value, { decimals: k.decimals ?? 0, unit: k.unit ?? '', sub: richText(k.sub, SRC) })).join('')}
-      ${kpi(2 + kpis.length, '覆盖国家/地区', nRegions, { sub: `${nData} 个数据来源` })}
-    </div>
-
-    <div class="sec-head" style="margin-top:28px"><div><span class="k">§ I</span><h2>英国 VetCompass · 方法学基准</h2><span class="latin">Diagnoses frequentissimae</span></div>
+  const parts = {
+    uk: `<div class="sec-head" style="margin-top:28px"><div><span class="k">§ I</span><h2>英国 VetCompass · 方法学基准</h2><span class="latin">Diagnoses frequentissimae</span></div>
       <div class="seg" id="lvl" role="group" aria-label="诊断精度"><button data-l="precise" class="${level === 'precise' ? 'on' : ''}" aria-pressed="${level === 'precise'}">精确诊断</button><button data-l="grouped" class="${level === 'grouped' ? 'on' : ''}" aria-pressed="${level === 'grouped'}">分组诊断</button></div></div>
     <div class="two-col" id="ranked"></div>
     <div class="card chart-card" data-reveal>
@@ -286,25 +286,32 @@ export function render(el, r, { epi, ref, src }) {
       <div class="chart md" id="cmp"></div>
       ${epi.compareNote ? `<div class="chart-foot"><span>${richText(epi.compareNote, SRC)}</span></div>` : ''}
     </div>
-    ${anchor.map((s) => `<article class="card region" data-reveal>${study(s)}</article>`).join('')}
-
-    <div class="sec-head" style="margin-top:56px"><div><span class="k">§ II</span><h2>各国数据</h2><span class="latin">Orbis terrarum</span></div></div>
-    <div class="regions">${regionCards(world)}</div>
-
-    <div class="sec-head" style="margin-top:56px"><div><span class="k">§ III</span><h2>跨国位次对照</h2><span class="latin">Ordines comparati</span></div>
+    ${anchor.map((s) => `<article class="card region" data-reveal>${study(s)}</article>`).join('')}`,
+    world: `<div class="sec-head" style="margin-top:56px"><div><span class="k">§ II</span><h2>各国数据</h2><span class="latin">Orbis terrarum</span></div></div>
+    <div class="regions">${regionCards(world)}</div>`,
+    ranks: `<div class="sec-head" style="margin-top:56px"><div><span class="k">§ III</span><h2>跨国位次对照</h2><span class="latin">Ordines comparati</span></div>
       <div class="seg" id="rk-sp" role="group" aria-label="物种">${Object.keys(epi.ranks).map((sp) => `<button data-sp="${sp}" class="${sp === rankSp ? 'on' : ''}" aria-pressed="${sp === rankSp}">${SP[sp]}</button>`).join('')}</div></div>
     <p class="note heat-note">只比较位次，不比较数值。数字是该类别在各来源中的最高位次，下面是原文名称；空白表示不在该来源公布的前 N 名里，<b>不代表罕见</b>。颜色越深越靠前。</p>
-    <div id="heat"></div>
-
-    <div class="sec-head" style="margin-top:56px"><div><span class="k">§ IV</span><h2>口径说明</h2><span class="latin">De comparatione</span></div></div>
-    <details class="card notes" open><summary>为什么这些数字不能直接比较</summary><ol>${epi.notes.map((n) => `<li>${richText(n, SRC)}</li>`).join('')}</ol></details>
-
-    <div class="sec-head" style="margin-top:56px"><div><span class="k">§ V</span><h2>生命体征参考范围</h2><span class="latin">Signa vitalia</span></div><a class="u" href="${referenceHref('vitals')}">更多参考值 →</a></div>
+    <div id="heat"></div>`,
+    notes: `<div class="sec-head" style="margin-top:56px"><div><span class="k">§ IV</span><h2>口径说明</h2><span class="latin">De comparatione</span></div></div>
+    <details class="card notes" open><summary>为什么这些数字不能直接比较</summary><ol>${epi.notes.map((n) => `<li>${richText(n, SRC)}</li>`).join('')}</ol></details>`,
+    vitals: `<div class="sec-head" style="margin-top:56px"><div><span class="k">§ V</span><h2>生命体征参考范围</h2><span class="latin">Signa vitalia</span></div><a class="u" href="${referenceHref('vitals')}">更多参考值 →</a></div>
     <div class="vitals-grid">${VITALS.map((v, i) => `<div class="card chart-card" data-reveal style="--i:${i}"><header><div><h3>${esc(v.name)}</h3><div class="cap">单位：${esc(v.unit)}${v.note ? ' · ' + esc(v.note) : ''}</div></div></header><div class="chart sm" data-vital="${esc(v.key)}"></div></div>`).join('')}</div>
-    <p class="note" style="margin:10px 0 40px">参考范围因测量条件、品种和个体而异；来源：${vitalSources.map((id) => SOURCES.find((s) => s.id === id)).filter(Boolean).map((s) => `${esc(s.title)}${cite(s.id)}`).join('；')}。</p>
+    <p class="note" style="margin:10px 0 40px">参考范围因测量条件、品种和个体而异；来源：${vitalSources.map((id) => SOURCES.find((s) => s.id === id)).filter(Boolean).map((s) => `${esc(s.title)}${cite(s.id)}`).join('；')}。</p>`,
+  };
+  el.innerHTML = `<div class="wrap">
+    ${only ? '' : `<div class="page-head"><div class="eyebrow" data-reveal>数据 · 全球</div><h1 data-reveal style="--i:1">犬猫常见病 · 全球数据</h1><span class="latin" data-reveal style="--i:2">Epidemiologia in praxi</span>
+      <p data-reveal style="--i:3">不同国家、不同人群、不同口径的数据只能各自解读。英国 VetCompass 是唯一随机抽样、给出置信区间的全病种研究，犬的最新全病种数据仍是 2016 年样本；各国保险数据更新、覆盖面更广，但看不到肥胖、预防和部分牙科问题。每组数字都标明了数据年份、人群和来源。</p></div>`}
+    <div class="kpis">
+      ${sampleCard(0, 'dog', DOG_META)}${sampleCard(1, 'cat', CAT_META)}
+      ${kpis.map((k, i) => kpi(2 + i, k.label, k.value, { decimals: k.decimals ?? 0, unit: k.unit ?? '', sub: richText(k.sub, SRC) })).join('')}
+      ${kpi(2 + kpis.length, '覆盖国家/地区', nRegions, { sub: `${nData} 个数据来源` })}
+    </div>
+
+    ${DATA_PARTS.filter(show).map((p) => parts[p]).join('\n')}
 
     <section class="block"><h2 style="font-size:18px;margin-bottom:10px">数据来源</h2>${sourceList(SRC)}</section>
-  </div>${footer()}`;
+  </div>${only ? '' : footer()}`;
 
   // Charts only mount while visible (ECharts needs a size), so tab panels mount on first show.
   const mountRates = (root) => root.querySelectorAll('[data-rate]:not([data-mounted])').forEach((host) => {
@@ -313,22 +320,23 @@ export function render(el, r, { epi, ref, src }) {
     host.dataset.mounted = '1';
     rateCleanups.push(mountChart(host, rateOption(st), (p) => { const row = st.series[p.seriesIndex].rows.find((x) => x[0] === p.name); if (row?.[3]) navigate(diseaseHref(row[3])); }));
   });
+  // The UK ranking and the dog/cat chart redraw when 精确/分组 switches; the vital-sign charts don't.
   const drawRanked = () => {
     cleanups.forEach((f) => f()); cleanups = [];
     el.querySelector('#ranked').innerHTML = rankCard('dog') + rankCard('cat');
     enhance(el.querySelector('#ranked'));
     mountRanked(el);
     cleanups.push(mountChart(el.querySelector('#cmp'), compareOption));
-    VITALS.forEach((v) => cleanups.push(mountChart(el.querySelector(`[data-vital="${v.key}"]`), vitalOptionFixed(v))));
   };
+  const drawVitals = () => VITALS.forEach((v) => rateCleanups.push(mountChart(el.querySelector(`[data-vital="${v.key}"]`), vitalOptionFixed(v))));
   const drawHeat = () => { el.querySelector('#heat').innerHTML = heatTable(epi.ranks[rankSp]); };
-  el.querySelector('#lvl').addEventListener('click', (e) => {
+  el.querySelector('#lvl')?.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     level = b.dataset.l;
     el.querySelectorAll('#lvl button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
     drawRanked();
   });
-  el.querySelector('#rk-sp').addEventListener('click', (e) => {
+  el.querySelector('#rk-sp')?.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     rankSp = b.dataset.sp;
     el.querySelectorAll('#rk-sp button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
@@ -362,7 +370,10 @@ export function render(el, r, { epi, ref, src }) {
       tb.innerHTML = `${icon('chart')} 查看图表`;
     }
   }));
-  drawRanked(); drawHeat(); mountRates(el);
+  if (show('uk')) drawRanked();
+  if (show('ranks')) drawHeat();
+  if (show('vitals')) drawVitals();
+  mountRates(el);
 }
 
 export function destroy() { [...cleanups, ...rateCleanups].forEach((f) => f()); cleanups = []; rateCleanups = []; }

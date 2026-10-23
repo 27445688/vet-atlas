@@ -55,3 +55,42 @@ test('会话存储可换成 localStorage', () => {
     assert.equal(hasSavedChat(), true);
   } finally { configureChatStorage(() => globalThis.sessionStorage); }
 });
+
+// ───────── Task 4: the data page by part; shared renderers in the app's light mode ─────────
+import { readFile } from 'node:fs/promises';
+import { loadContent } from '../kb/load.mjs';
+import { buildRows, toSQL } from '../kb/build.mjs';
+import { makeD1 } from './helpers/d1.mjs';
+import { handleApi } from '../worker/api.js';
+
+globalThis.window ??= globalThis;
+globalThis.matchMedia ??= () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+
+test('DATA_PARTS 的顺序就是网页 § I–V 的顺序', async () => {
+  const { DATA_PARTS } = await import('../src/views/data.js');
+  assert.deepEqual(DATA_PARTS, ['uk', 'world', 'ranks', 'notes', 'vitals']);
+});
+
+test('App 用到的共享渲染器不输出写死的白色', async () => {
+  const db = makeD1(toSQL(buildRows(await loadContent('content'), { dates: new Map(), version: 'v', builtAt: '2026-10-23T00:00:00Z' }), await readFile('kb/schema.sql', 'utf8')));
+  const get = async (p) => (await handleApi(new URL(`https://vet.test${p}`), db)).json();
+  globalThis.fetch = async (url) => new Response(JSON.stringify(await get(new URL(String(url), 'https://vet.test').pathname)));
+  configureApi(); _reset(); await boot();
+  const util = await import('../src/util.js');
+  const { renderAnswer } = await import('../src/ai/render.js');
+  const { chipsHTML, footHTML } = await import('../src/ai/turn.js');
+  const { noteHTML, matchNote } = await import('../src/extras/search-notes.js');
+  const { SECTIONS } = await import('../src/views/reference.js');
+  const { entry, sources } = await get('/api/entry/gdv');
+  const ref = await get('/api/reference');
+  const turn = { q: '猫尿少', answer: '### 先排除的急症\n- [[uo]] 梗阻\n【模型补充】美洛昔康 0.05 mg/kg', refs: [{ id: 'uo', type: 'disease', name: '公猫尿道梗阻' }], status: 'done', model: 'qwen', meta: true };
+  const outputs = [
+    util.richText(entry.summary + '[@msd][[heart]]', sources), util.sourceList(sources), util.reviewBadge(entry.review), util.reviewBadge({ status: 'reviewed', by: 'a', date: 'b' }, { changedAfterReview: true }),
+    util.urgencyBadge('emergency'), util.spBadge('dog'), util.spBadge('cat'), util.redFlagCard({ id: 'gdv', title: 't', text: 'x' }), util.sysChip('digestive'),
+    util.searchResultsHTML([{ type: 'ai', href: '/ask', name: 'q', pending: 'q' }, { id: 'gdv', type: 'disease', name: 'GDV', snippet: 's' }], 1, { note: 'n' }),
+    renderAnswer(turn.answer, new Map([['uo', { href: '/disease/uo', name: '公猫尿道梗阻' }]])), chipsHTML(turn), footHTML(turn, true), footHTML({ ...turn, status: 'error', error: 'e' }, true),
+    noteHTML(matchNote('我喜欢你')), noteHTML(matchNote('高艳茹')),
+    ...ref.blocks.map((b) => SECTIONS[b.id](b.data)),
+  ];
+  for (const html of outputs) assert.doesNotMatch(html, /#fff\b|#ffffff|rgba\(255,\s*255,\s*255/i, html.slice(0, 120));
+});
