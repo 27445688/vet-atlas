@@ -29,8 +29,4 @@
   flex: 1; min-width: 0; font-size: var(--fs-sub); text-align: right; text-align-last: right; min-height: var(--tap); padding: 0; text-overflow: ellipsis;
 }
 
-/* segmented control */
-.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; border-radius: var(--r-small); background: var(--surface-2); }
-.seg button { min-height: 36px; border-radius: 11px; font-size: var(--fs-sub); font-weight: 500; color: var(--ink-2); }
-.seg button[aria-checked="true"] { background: var(--accent); color: var(--on-accent); }
 .row-lead { font-weight: 500; flex: none; }

@@ -162,3 +162,42 @@ test('疾病详情：索引里没有的新疾病照常打开；不是疾病的 i
     assert.equal((await load(R('/disease', 'uo'))).d.id, 'uo');
   } finally { globalThis.fetch = real; _reset(); await boot(); }
 });
+
+// ───────── 速查 ─────────
+test('速查目录：10 块两列卡片，顺序同接口（按 order）；“更多”里有数据和来源，指引 0 篇时没有指引入口', async () => {
+  const { directoryHTML } = await import('../src/app/views/reference.js');
+  const { blocks } = await get('/api/reference');
+  const html = directoryHTML(blocks, { topics: 0 });
+  const ids = [...html.matchAll(/class="ref-card" href="\/reference\?to=([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(ids.length, 10);
+  assert.deepEqual(ids, blocks.map((b) => b.id));
+  assert.ok(html.includes('href="/data"') && html.includes('href="/sources"'));
+  assert.ok(!html.includes('href="/guides"'));
+  assert.ok(directoryHTML(blocks, { topics: 3 }).includes('href="/guides"'));
+});
+
+test('/reference?to=flags 只渲染红旗征一块；不认识的 to 显示目录', async () => {
+  const view = await import('../src/app/views/reference.js');
+  const data = await get('/api/reference');
+  const one = view.pageHTML({ path: '/reference', params: new URLSearchParams('to=flags') }, data, { topics: 0 });
+  assert.equal((one.match(/class="ref-sec"/g) || []).length, 1);
+  assert.ok(one.includes('id="flags"') && one.includes('class="flag"') && !one.includes('class="ref-card"'));
+  assert.equal(view.title({ params: new URLSearchParams('to=flags') }, data), '急诊红旗征');
+  const unknown = view.pageHTML({ path: '/reference', params: new URLSearchParams('to=nope') }, data, { topics: 0 });
+  assert.ok(unknown.includes('class="ref-card"') && !unknown.includes('class="ref-sec"'));
+  assert.equal(view.title({ params: new URLSearchParams('to=nope') }, data), '速查');
+});
+
+test('数据页：分段按钮五部分（英国 · 各国 · 位次对照 · 口径说明 · 生命体征），一次只渲染一个部分', async () => {
+  const { segHTML, PART_LABELS } = await import('../src/app/views/data.js');
+  const { renderData, DATA_PARTS } = await import('../src/views/data.js');
+  assert.deepEqual(DATA_PARTS.map((p) => PART_LABELS[p]), ['英国', '各国', '位次对照', '口径说明', '生命体征']);
+  const seg = segHTML('notes');
+  assert.deepEqual([...seg.matchAll(/data-part="([a-z]+)"/g)].map((m) => m[1]), DATA_PARTS);
+  assert.match(seg, /aria-checked="true" data-part="notes"/);
+  const [epi, ref, src] = await Promise.all([get('/api/epi'), get('/api/reference'), get('/api/sources')]);
+  const el = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
+  renderData(el, { epi, ref, src }, { only: 'notes' });
+  assert.ok(el.innerHTML.includes('§ IV') && !/§ (I|II|III|V)</.test(el.innerHTML));
+  assert.ok(el.innerHTML.includes('class="kpis"') && el.innerHTML.includes('数据来源'));
+});

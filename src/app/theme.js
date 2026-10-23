@@ -15,6 +15,7 @@ export function applyTheme(pref, { doc = document, systemDark = globalThis.match
   root.dataset.theme = theme;
   root.style.colorScheme = theme;
   doc.querySelector('meta[name="theme-color"]')?.setAttribute('content', TOKENS[theme].bg);
+  doc.defaultView?.dispatchEvent?.(new Event('va-theme')); // charts redraw with the new colours (src/charts.js)
   return theme;
 }
 

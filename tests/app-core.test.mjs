@@ -132,3 +132,16 @@ test('relTime：刚刚 / N 分钟前 / N 小时前 / 昨天 / N 天前 / M月D�
   assert.equal(relTime(new Date(2026, 9, 19, 9, 0).getTime(), now), '4 天前');
   assert.equal(relTime(new Date(2026, 8, 1, 9, 0).getTime(), now), '9月1日');
 });
+
+test('换主题后通知图表重画（va-theme 事件）；图表提示框用主题的底色', async () => {
+  const { applyTheme } = await import('../src/app/theme.js');
+  const { TOKENS } = await import('../src/app/tokens.js');
+  const fired = [], props = {};
+  const doc = { documentElement: { style: { setProperty: (k, v) => { props[k] = v; } }, dataset: {} }, querySelector: () => null, defaultView: { dispatchEvent: (e) => fired.push(e.type) } };
+  applyTheme('light', { doc, systemDark: true });
+  assert.deepEqual(fired, ['va-theme']);
+  assert.equal(props['--tip'], TOKENS.light.tip);
+  const { tooltipBase } = await import('../src/charts.js');
+  assert.equal(tooltipBase({ tip: '#ffffff', line: 'x', ink: '#000' }).backgroundColor, '#ffffff');
+  assert.equal(tooltipBase({ tip: '', line: 'x', ink: '#fff' }).backgroundColor, 'rgba(18,18,18,0.94)', '网页没有 --tip：照旧');
+});

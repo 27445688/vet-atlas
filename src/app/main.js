@@ -6,6 +6,7 @@ import './styles/shell.css';
 import './styles/today.css';
 import './styles/settings.css';
 import './styles/content.css';
+import './styles/reference.css';
 import { applyTheme, fontScale, loadThemePref } from './theme.js';
 import { configureApi, kb } from '../kb.js';
 import { configureChatStorage } from '../ai/session.js';
@@ -50,7 +51,8 @@ configureChatStorage(() => store);
 const placeholder = () => import('./views/placeholder.js');
 const ROUTES = {
   '/': () => import('./views/today.js'), '/settings': () => import('./views/settings.js'), '/anatomy': placeholder, '/diseases': () => import('./views/diseases.js'), '/disease': () => import('./views/disease.js'),
-  '/reference': placeholder, '/data': placeholder, '/sources': placeholder, '/guides': placeholder, '/topic': placeholder, '/ask': placeholder,
+  '/reference': () => import('./views/reference.js'), '/data': () => import('./views/data.js'),
+  '/sources': () => import('./views/pages.js').then((m) => m.sources), '/guides': () => import('./views/pages.js').then((m) => m.guides), '/topic': () => import('./views/pages.js').then((m) => m.topic), '/ask': placeholder,
 };
 
 // 最近看过: every entry page opened (a disease, a structure, a guide, a 速查 block).

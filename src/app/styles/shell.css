@@ -93,3 +93,8 @@ button.row { width: 100%; text-align: left; }
 
 .sec-row { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); margin-bottom: 4px; }
 .sec-row .linkish { font-size: var(--fs-sub); }
+
+/* segmented control, any number of parts (also the website's .seg in reused markup: .on / aria-pressed) */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border-radius: var(--r-small); background: var(--surface-2); }
+.seg button { min-height: 34px; padding: 0 6px; border-radius: 11px; font-size: var(--fs-sub); font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.seg button[aria-checked="true"], .seg button[aria-pressed="true"], .seg button.on { background: var(--accent); color: var(--on-accent); }
