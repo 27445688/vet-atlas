@@ -6,7 +6,7 @@ import { loadContent } from '../kb/load.mjs';
 import { buildRows, toSQL } from '../kb/build.mjs';
 import { makeD1 } from './helpers/d1.mjs';
 import { handleApi } from '../worker/api.js';
-import { configureApi, boot, _reset } from '../src/kb.js';
+import { configureApi, boot, _reset, kb } from '../src/kb.js';
 
 globalThis.window ??= globalThis;
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
@@ -200,4 +200,33 @@ test('数据页：分段按钮五部分（英国 · 各国 · 位次对照 · �
   renderData(el, { epi, ref, src }, { only: 'notes' });
   assert.ok(el.innerHTML.includes('§ IV') && !/§ (I|II|III|V)</.test(el.innerHTML));
   assert.ok(el.innerHTML.includes('class="kpis"') && el.innerHTML.includes('数据来源'));
+});
+
+// ───────── 3D ─────────
+test('抽屉三档：收起露出 96 pt、半高露出屏高 45%（都在 Dock 之上），全高盖住整屏和 Dock；上拖超过 60 pt 升一档、下拖降一档', async () => {
+  const { drawerHeight, nextDrawerState } = await import('../src/app/views/atlas.js');
+  const dock = 60 + 8 + 34; // the Dock, its gap and the home indicator
+  assert.equal(drawerHeight('collapsed', 852, 34), 96 + dock);
+  assert.equal(drawerHeight('half', 852, 34), Math.round(852 * 0.45) + dock);
+  assert.equal(drawerHeight('full', 852, 34), 852);
+  assert.equal(drawerHeight('collapsed', 667, 0), 96 + 68);
+  const steps = [['collapsed', -61, 'half'], ['collapsed', -59, 'collapsed'], ['half', -61, 'full'], ['full', -200, 'full'],
+    ['full', 61, 'half'], ['half', 61, 'collapsed'], ['collapsed', 200, 'collapsed'], ['half', 30, 'half'], ['half', -400, 'full']];
+  for (const [from, dy, to] of steps) assert.equal(nextDrawerState(from, dy), to, `${from} ${dy}`);
+});
+
+test('3D 地址：?s=uterus 直接用母犬模型；只有猫有的结构切到猫；s 不是结构、sys 不认识时不算', async () => {
+  const { atlasState } = await import('../src/kb/atlas.js');
+  const at = (q) => atlasState(new URLSearchParams(q), kb);
+  assert.deepEqual(at('s=uterus'), { sp: 'dog', sex: 'female', sel: 'uterus', sys: null });
+  assert.deepEqual(at('sp=dog&s=clavicle'), { sp: 'cat', sex: 'male', sel: 'clavicle', sys: null });
+  assert.deepEqual(at('sp=cat&sex=female&s=gdv&sys=nope'), { sp: 'cat', sex: 'female', sel: null, sys: null });
+  assert.deepEqual(at('sys=cardiovascular&sp=bird'), { sp: 'dog', sex: 'male', sel: null, sys: 'cardiovascular' });
+});
+
+test('结构查找不分全半角、大小写和空白；中文、英文、拉丁名都能找到', async () => {
+  const { structureMatches } = await import('../src/kb/atlas.js');
+  const heart = kb.get('heart');
+  for (const q of ['心脏', 'heart', 'ＨＥＡＲＴ', 'Cor', ' c o r ', '']) assert.ok(structureMatches(heart, q), JSON.stringify(q));
+  assert.ok(!structureMatches(heart, '肝'));
 });

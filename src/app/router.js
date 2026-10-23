@@ -205,7 +205,8 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
   });
   // Shared code (search results, a question handed to 病例助手) navigates through nav.js.
   onNavigate(() => open(here()));
-  onReplace(() => { const url = here(), p = visible(); tabs.replace(url); if (p) p.url = url; });
+  // A page that records its own state (a structure picked in 3D) is shown anew under that address.
+  onReplace(() => { const url = here(), p = visible(); tabs.replace(url); if (p) { p.url = url; onShow(url, p.view, null); } });
 
   shell.querySelector('.dock').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) select(b.dataset.tab); });
   shell.querySelector('.orb').addEventListener('click', () => open('/ask'));

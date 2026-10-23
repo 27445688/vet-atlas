@@ -5,6 +5,7 @@ import { getViewer, webglOK, nextFrame } from '../viewerHost.js';
 import { imgFade, reducedMotion } from '../motion.js';
 import { reloadForNewVersion } from '../render.js';
 import { normalize } from '../kb/normalize.js';
+import { atlasState, structureMatches } from '../kb/atlas.js';
 import { SPECIES_LABEL as SPN, SEX_LABEL as SEXN } from '../kb/labels.js';
 import { PAGES, pageTitle } from '../pages.js';
 import { replaceURL } from '../nav.js';
@@ -39,7 +40,7 @@ const DENTAL = {
   dog: { up: [110, 109, 108, 107, 106, 105, 104, 103, 102, 101], lo: [411, 410, 409, 408, 407, 406, 405, 404, 403, 402, 401] },
   cat: { up: [109, 108, 107, 106, 104, 103, 102, 101], lo: [409, 408, 407, 404, 403, 402, 401] },
 };
-function dentalChart(sp) {
+export function dentalChart(sp) {
   const d = DENTAL[sp];
   const mirror = (arr, q) => arr.slice().reverse().map((n) => q * 100 + (n % 100));
   const cell = (n) => {
@@ -130,9 +131,9 @@ function layersHTML() {
 function listHTML() {
   const ids = viewer ? viewer.ids() : kb.all('structure').filter((e) => !e.only || e.only === st.sp).map((e) => e.id);
   const sysOf = (id) => (viewer ? viewer.systemOf(id) : kb.get(id)?.system);
-  // Same text rules as site search: full/half width, case, spaces and punctuation don't matter.
+  // Same text rules as site search (src/kb/atlas.js).
   const q = normalize(st.q);
-  const hit = (s) => normalize([s.name, s.latin, s.en].join(' ')).includes(q);
+  const hit = (s) => structureMatches(s, st.q);
   const html = kb.systems.map((sy) => {
     const items = ids.filter((id) => kb.get(id) && sysOf(id) === sy.id)
       .filter((id) => !q || hit(kb.get(id)));
@@ -226,21 +227,17 @@ async function applyModel() {
   refresh();
 }
 
-// ?s= names the selected structure; anything else (a disease id, a typo) is ignored.
-const structureParam = (r) => { const id = r.params.get('s'); return id && kb.get(id)?.type === 'structure' ? id : null; };
+// ?sp&sex&s&sys → the model and selection (src/kb/atlas.js).
+const fromAddress = (r) => atlasState(r.params, kb);
 
-export const title = (r) => atlasTitle(kb.get(structureParam(r)));
+export const title = (r) => atlasTitle(kb.get(fromAddress(r).sel));
 
 export function render(el, r) {
   alive = true;
   const thisVisit = ++visit;
   root = el;
   noGL = false; st.plate = null; openGroups.clear();
-  st.sp = r.params.get('sp') === 'cat' ? 'cat' : 'dog';
-  st.sex = r.params.get('sex') === 'female' ? 'female' : 'male';
-  st.sel = structureParam(r);
-  fitModel(); // ?s=uterus without &sex: build the female model once, not the male one first
-  st.sys = kb.system(r.params.get('sys')) ? r.params.get('sys') : null;
+  Object.assign(st, fromAddress(r)); // ?s=uterus without &sex: build the female model once, not the male one first
   st.q = '';
   announced = st.sel; // arriving on a structure is not news; the page title already names it
   el.innerHTML = `<div class="atlas">
@@ -423,11 +420,8 @@ function bindUI() {
 }
 
 export function update(r) {
-  st.sel = structureParam(r);
+  Object.assign(st, fromAddress(r));
   st.plate = null;
-  st.sp = r.params.get('sp') === 'cat' ? 'cat' : 'dog';
-  st.sex = r.params.get('sex') === 'female' ? 'female' : 'male';
-  st.sys = kb.system(r.params.get('sys')) ? r.params.get('sys') : null;
   applyModel();
 }
 

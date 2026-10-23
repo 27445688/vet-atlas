@@ -94,3 +94,13 @@ test('App 用到的共享渲染器不输出写死的白色', async () => {
   ];
   for (const html of outputs) assert.doesNotMatch(html, /#fff\b|#ffffff|rgba\(255,\s*255,\s*255/i, html.slice(0, 120));
 });
+
+test('代码里用到的图标都有图形（含图层开关的 eyeOff），不会画出空白按钮', async () => {
+  const { icon } = await import('../src/util.js');
+  const { readdir } = await import('node:fs/promises');
+  const files = (await readdir('src', { recursive: true })).filter((f) => f.endsWith('.js'));
+  const names = new Set(['eye', 'eyeOff', 'layers', 'home', 'shield']);
+  for (const f of files) for (const m of (await readFile(`src/${f}`, 'utf8')).matchAll(/icon\('([a-zA-Z]+)'/g)) names.add(m[1]);
+  const empty = [...names].filter((n) => !icon(n).replace(/<svg[^>]*>|<\/svg>/g, ''));
+  assert.deepEqual(empty, []);
+});

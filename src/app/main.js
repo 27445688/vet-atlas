@@ -7,6 +7,7 @@ import './styles/today.css';
 import './styles/settings.css';
 import './styles/content.css';
 import './styles/reference.css';
+import './styles/atlas.css';
 import { applyTheme, fontScale, loadThemePref } from './theme.js';
 import { configureApi, kb } from '../kb.js';
 import { configureChatStorage } from '../ai/session.js';
@@ -50,7 +51,7 @@ configureChatStorage(() => store);
 // Screens, one per page of src/pages.js plus 设置.
 const placeholder = () => import('./views/placeholder.js');
 const ROUTES = {
-  '/': () => import('./views/today.js'), '/settings': () => import('./views/settings.js'), '/anatomy': placeholder, '/diseases': () => import('./views/diseases.js'), '/disease': () => import('./views/disease.js'),
+  '/': () => import('./views/today.js'), '/settings': () => import('./views/settings.js'), '/anatomy': () => import('./views/atlas.js'), '/diseases': () => import('./views/diseases.js'), '/disease': () => import('./views/disease.js'),
   '/reference': () => import('./views/reference.js'), '/data': () => import('./views/data.js'),
   '/sources': () => import('./views/pages.js').then((m) => m.sources), '/guides': () => import('./views/pages.js').then((m) => m.guides), '/topic': () => import('./views/pages.js').then((m) => m.topic), '/ask': placeholder,
 };
