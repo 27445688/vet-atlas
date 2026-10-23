@@ -43,6 +43,23 @@ test('Claude 是第四个平台：模型 id 以 anthropic/ 开头，密钥 ANTHR
   assert.equal(parseModels(VARS.AI_MODELS)[0].id, 'qwen3.8-max', '网站的默认模型不变');
 });
 
+test('Claude 有两个模型：Opus 5.5 在前，Fable 5.1（最强，较贵）在后，都能看图；网站开通 Claude 后两个都出现', async () => {
+  const ids = parseModels(VARS.AI_MODELS).map((m) => m.id).filter((id) => id.startsWith('anthropic/'));
+  assert.deepEqual(ids, ['anthropic/claude-opus-5-5', 'anthropic/claude-fable-5-1']);
+  assert.ok(VARS.AI_VISION.split(',').includes('anthropic/claude-fable-5-1'));
+  const env = { DB: db, AI_MODELS: VARS.AI_MODELS, AI_VISION: VARS.AI_VISION, ANTHROPIC_API_KEY: 'server-key' };
+  const cfg = await (await handleAi(new Request(`${ORIGIN}/api/ai/config`), env)).json();
+  assert.deepEqual(cfg.models.map((m) => m.id), ['anthropic/claude-opus-5-5', 'anthropic/claude-fable-5-1']);
+  let init;
+  const fetchImpl = async (u, i) => { init = i; return sse(answer('好')); };
+  await (await handleAi(post({ messages: [{ role: 'user', content: '猫' }], model: 'anthropic/claude-fable-5-1', think: true }), env, { fetchImpl })).text();
+  const body = JSON.parse(init.body);
+  assert.equal(body.model, 'claude-fable-5-1');
+  assert.deepEqual(body.thinking, { type: 'adaptive' }, 'Fable 5.1 只接受自适应思考（disabled 或 budget_tokens 会 400）');
+  assert.equal(body.output_config.effort, 'high');
+  assert.equal(body.fallbacks, 'default');
+});
+
 test('消息换成 Anthropic 的格式：系统提示单独放，照片（data URL）换成 base64 图片块', () => {
   const { system, messages } = toClaude([
     { role: 'system', content: '规则' },
@@ -97,7 +114,7 @@ test('出错时换成站内统一的错误码：401 密钥无效，429 繁忙，
 test('网站：服务器设了 ANTHROPIC_API_KEY 才出现 Claude；病例助手的问题经 Claude 回答，照片一起发', async () => {
   const env = { DB: db, AI_MODELS: VARS.AI_MODELS, AI_VISION: VARS.AI_VISION, ANTHROPIC_API_KEY: 'server-key' };
   const cfg = await (await handleAi(new Request(`${ORIGIN}/api/ai/config`), env)).json();
-  assert.deepEqual(cfg.models.map((m) => m.id), ['anthropic/claude-opus-5-5']);
+  assert.deepEqual(cfg.models.map((m) => m.id), ['anthropic/claude-opus-5-5', 'anthropic/claude-fable-5-1']);
   assert.equal(cfg.models[0].group, 'Claude · Anthropic'); assert.equal(cfg.models[0].vision, true);
   const off = await (await handleAi(new Request(`${ORIGIN}/api/ai/config`), { ...env, ANTHROPIC_API_KEY: undefined })).json();
   assert.ok(!off.models.some((m) => m.provider === 'anthropic'));

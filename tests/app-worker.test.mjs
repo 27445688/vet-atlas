@@ -84,7 +84,7 @@ test('用户 key 可以用服务器没设 key 的那家模型', async () => {
 test('config 带 catalog：AI_MODELS 里的全部模型，含 provider 和 vision，不受服务器 key 影响', async () => {
   const j = await (await handleAi(new Request(`${SITE}/api/ai/config`), env())).json();
   assert.equal(j.enabled, false);
-  assert.equal(j.catalog.length, 7);
+  assert.equal(j.catalog.length, 8);
   assert.deepEqual({ ...j.catalog[0], label: undefined }, { id: 'qwen3.8-max', label: undefined, group: '通义千问 · 阿里云', provider: 'dashscope', vision: false });
   assert.equal(j.catalog.find((m) => m.id === 'gemini/gemini-4-argon').vision, true);
   const on = await (await handleAi(new Request(`${SITE}/api/ai/config`), env({ DASHSCOPE_API_KEY: 'k' }))).json();
