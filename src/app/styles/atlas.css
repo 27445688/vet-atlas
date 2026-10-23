@@ -1,5 +1,5 @@
 /* 3D: a dark stage (in both themes: the model is lit for black) under the status bar, controls on
-   it, and a drawer below at three heights (views/atlas.js sets --drawer-min and --drawer-h). */
+   it, and a drawer below at three heights (views/atlas.js sets --drawer-y, --drawer-off and --stage-bottom). */
 :root { --artery: #e0453c; --vein: #5a7ad0; --portal: #8c6fd0; --pulm-a: #6a7ce0; --pulm-v: #e06a74; --nerve: #f0c94a; --lymph: #86b877; --lymph-duct: #e5d9a8; }
 
 .page.atlas-page { overflow: hidden; }
@@ -7,7 +7,7 @@
 .atlas-page .page-body { padding: 0; height: 100%; }
 .atlas { position: absolute; inset: 0; }
 
-.stage { position: absolute; left: 0; right: 0; top: var(--safe-t); bottom: var(--stage-bottom, 180px); background: var(--stage); overflow: hidden; transition: bottom 0.34s var(--spring); }
+.stage { position: absolute; left: 0; right: 0; top: var(--safe-t); bottom: var(--stage-bottom, 180px); background: var(--stage); overflow: hidden; }
 .viewer-host { position: absolute; inset: 0; }
 .viewer-host canvas { display: block; width: 100% !important; height: 100% !important; }
 .stage-loading { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: var(--stage); color: rgba(255, 255, 255, 0.74); font-size: var(--fs-sub); text-align: center; }
@@ -50,9 +50,10 @@
 
 /* the drawer */
 .drawer {
-  position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: var(--drawer-h, 200px); display: flex; flex-direction: column;
+  position: absolute; z-index: 4; left: 0; right: 0; top: 0; height: 100%; display: flex; flex-direction: column;
   border-radius: 22px 22px 0 0; background: var(--bg); box-shadow: 0 -10px 30px var(--shadow), inset 0 0.5px 0 var(--line-2);
-  transition: height 0.34s var(--spring), border-radius 0.2s;
+  transform: translate3d(0, var(--drawer-y, 75%), 0); will-change: transform;
+  transition: transform var(--t-page) var(--ease-page), border-radius 0.2s;
 }
 .drawer.dragging { transition: none; }
 .drawer[data-state="full"] { border-radius: 0; padding-top: var(--safe-t); }
@@ -62,7 +63,8 @@
 .drawer-title b { font-size: var(--fs-section); font-weight: 600; }
 .drawer-title .latin { font-size: var(--fs-sub); }
 .drawer-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
-.drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--pad) var(--dock-room); }
+/* its end is where the screen ends (the part below the screen is padding) */
+.drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--pad) calc(var(--drawer-off, 0px) + var(--dock-room)); }
 .drawer[data-state="collapsed"] .drawer-body { visibility: hidden; }
 .drawer[data-state="full"] .drawer-body { padding-bottom: calc(var(--safe-b) + 24px); }
 .app.atlas-full .dock, .app.atlas-full .orb { opacity: 0; pointer-events: none; transform: translateY(20px); }
@@ -73,7 +75,7 @@
 .p-sec p, .p-sec li { color: var(--ink-2); }
 .p-sec ul { padding-left: 1.1em; display: grid; gap: 6px; }
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip-row .chip { background: var(--surface-2); color: var(--ink); }
+.chip-row .chip { color: var(--ink); }
 .sp-pair { display: grid; gap: 8px; }
 .sp-card { padding: 12px 14px; border-radius: var(--r-small); background: var(--surface); box-shadow: inset 3px 0 0 var(--dog), inset 0 0 0 0.5px var(--line); font-size: var(--fs-sub); line-height: 1.7; color: var(--ink-2); }
 .sp-card.cat { box-shadow: inset 3px 0 0 var(--cat), inset 0 0 0 0.5px var(--line); }

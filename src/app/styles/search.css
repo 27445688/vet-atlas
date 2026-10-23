@@ -2,12 +2,13 @@
 .sd-back { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; background: rgba(0, 0, 0, 0.4); }
 .sd {
   width: 100%; height: calc(100% - var(--safe-t) - 10px); display: flex; flex-direction: column; overflow: hidden;
-  border-radius: 22px 22px 0 0; background: color-mix(in srgb, var(--bg) 88%, transparent);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+  border-radius: 22px 22px 0 0; background: color-mix(in srgb, var(--bg) 97%, transparent); /* no blur: it slides */
   box-shadow: 0 -10px 30px var(--shadow), inset 0 0.5px 0 var(--line-2);
-  animation: sd-up 0.32s var(--spring);
+  animation: sd-up var(--t-page) var(--ease-page); will-change: transform;
 }
-@keyframes sd-up { from { transform: translateY(100%); } }
+@keyframes sd-up { from { transform: translate3d(0, 100%, 0); } }
+.sd-back { animation: sd-dim 0.3s ease; }
+@keyframes sd-dim { from { background: rgba(0, 0, 0, 0); } }
 .sd .search-field { display: flex; align-items: center; gap: 8px; margin: 14px var(--pad) 6px; padding: 0 4px 0 12px; height: 44px; border-radius: 12px; background: var(--surface-2); color: var(--muted); }
 .sd .search-field input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 16px; color: var(--ink); }
 .sd .search-field input::placeholder { color: var(--faint); }

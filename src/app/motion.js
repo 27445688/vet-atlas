@@ -1,0 +1,40 @@
+// The math behind the app's motion, without a DOM (router.js and shell code draw it): where the
+// page beneath sits while the top one is swiped away, whether a released drag finishes, how long the
+// rest of the way takes, and where the Dock's lens goes under a finger.
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+// A pushed page covers the one beneath, which waits 30% to the left, dimmed. ms: a full push or pop.
+export const PAGE = { cover: 0.3, ms: 420 };
+
+// The page beneath while the top one is dragged dx px to the right (of width px): back from -30% to 0,
+// and from its dimmed opacity to 1.
+export const coveredX = (dx, width) => -PAGE.cover * width * (1 - clamp(dx / width, 0, 1)) + 0;
+export const coveredOpacity = (dx, width, dimmed) => Math.round((dimmed + (1 - dimmed) * clamp(dx / width, 0, 1)) * 1000) / 1000;
+
+// Does a released drag of `distance` (of `size`) finish? Past 40%, or flicked onward; never when
+// flicked back. velocity: px/ms, positive onward.
+export function finishes(distance, size, velocity) {
+  if (velocity < -0.3) return false;
+  return distance > size * 0.4 || (velocity > 0.45 && distance > 16);
+}
+
+// px/ms over the last 100 ms of samples [{ x, t }] (the finger's recent positions).
+export function velocity(samples) {
+  if (samples.length < 2) return 0;
+  const last = samples.at(-1), first = samples.find((s) => last.t - s.t <= 100) ?? samples[0];
+  return last.t > first.t ? (last.x - first.x) / (last.t - first.t) : 0;
+}
+
+// How long the rest of the way takes: the full time scaled by the distance left, faster after a
+// flick (keeping the finger's speed), never under 160 ms so it still reads as motion.
+export function remainingMs(distance, size, velocity, full = PAGE.ms) {
+  const scaled = full * clamp(distance / size, 0, 1);
+  const flung = velocity > 0.05 ? (distance / velocity) * 1.5 : Infinity;
+  return Math.round(Math.max(160, Math.min(scaled, flung)));
+}
+
+// The Dock: n equal slots of slotW px after `pad` px. Which slot is under x (px from the Dock's left),
+// and where the lens goes (px from the first slot) so that it is centred on the finger but stays
+// over the slots.
+export const slotAt = (x, pad, slotW, n) => clamp(Math.floor((x - pad) / slotW), 0, n - 1);
+export const lensX = (x, pad, slotW, n) => clamp(x - pad - slotW / 2, 0, (n - 1) * slotW);

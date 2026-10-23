@@ -1,6 +1,6 @@
 // 今天: where the app opens. The case in progress (or a way to start one), what was opened lately, the
 // emergencies not to miss, and the data's version. Short enough to take in without scrolling far.
-import { esc, icon, entryHref, diseaseHref, referenceHref, redFlagCard } from '../../util.js';
+import { esc, icon, entryHref, diseaseHref, referenceHref, redFlagCard, PAW } from '../../util.js';
 import { kb, api } from '../../kb.js';
 import { TYPE_SHORT } from '../../kb/labels.js';
 import { CHAT_KEY, chatStorage } from '../../ai/session.js';
@@ -34,11 +34,11 @@ export function todayHTML({ chat, recent, flags, meta, now = Date.now() }) {
     ? seen.map((x) => row(entryHref({ type: x.type, id: x.id }), kb.get(x.id)?.name ?? x.name, `${TYPE_SHORT[x.type] ?? ''} · ${relTime(x.at, now)}`)).join('')
     : flags.filter((f) => f.id).slice(0, STARTERS).map((f) => row(diseaseHref(f.id), kb.get(f.id)?.name ?? f.title, f.title)).join('');
   const caseCard = chat
-    ? `<a class="case-card glass" href="/ask"><span class="orb-mini" aria-hidden="true">✦</span><span class="row-main"><span class="label">继续上次的病例</span><b class="case-q">${esc(cut(chat, SNIPPET))}</b></span>${icon('chevron')}</a>`
-    : `<a class="case-card glass" href="/ask"><span class="orb-mini" aria-hidden="true">✦</span><span class="row-main"><b>描述病例，问病例助手</b><span class="sub">症状、体征、化验结果，或者拍张照片</span></span>${icon('chevron')}</a>`;
+    ? `<a class="case-card" href="/ask"><span class="orb-mini" aria-hidden="true">${PAW}</span><span class="row-main"><span class="label">继续上次的病例</span><b class="case-q">${esc(cut(chat, SNIPPET))}</b></span>${icon('chevron')}</a>`
+    : `<a class="case-card" href="/ask"><span class="orb-mini" aria-hidden="true">${PAW}</span><span class="row-main"><b>描述病例，问病例助手</b><span class="sub">症状、体征、化验结果，或者拍张照片</span></span>${icon('chevron')}</a>`;
   return `<header class="root-head">
       <div><p class="label">Vademecum</p><h1 class="title">今天</h1></div>
-      <div class="head-acts"><button class="round glass" data-act="search" aria-label="搜索">${icon('search')}</button><a class="round glass" href="/settings" aria-label="设置">${icon('sliders')}</a></div>
+      <div class="head-acts"><button class="round" data-act="search" aria-label="搜索">${icon('search')}</button><a class="round" href="/settings" aria-label="设置">${icon('sliders')}</a></div>
     </header>
     ${caseCard}
     <section class="today-sec">

@@ -92,13 +92,15 @@ sup.cite a { color: var(--signal); padding: 0 2px; }
 .more { display: grid; place-items: center; height: 64px; }
 
 /* sheets */
-.sheet-back { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0); transition: background 0.28s var(--ease); display: flex; align-items: flex-end; }
+.sheet-back { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0); transition: background 0.3s ease; display: flex; align-items: flex-end; }
 .sheet-back.open { background: rgba(0, 0, 0, 0.4); }
 .sheet {
   width: 100%; max-height: 82vh; display: flex; flex-direction: column; border-radius: 22px 22px 0 0;
-  padding: 6px 0 calc(var(--safe-b) + 12px); transform: translateY(100%); transition: transform 0.28s var(--spring);
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  padding: 0 0 calc(var(--safe-b) + 12px); transform: translate3d(0, 100%, 0); will-change: transform;
+  transition: transform var(--t-page) var(--ease-page);
+  background: color-mix(in srgb, var(--bg) 97%, var(--ink) 3%); box-shadow: 0 -10px 30px var(--shadow), inset 0 0.5px 0 var(--line-2);
 }
+.sheet-top { padding-top: 6px; touch-action: none; cursor: grab; }
 .sheet-back.open .sheet { transform: none; }
 .sheet-grab { width: 36px; height: 5px; border-radius: 3px; background: var(--line-2); margin: 0 auto 4px; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--pad); min-height: var(--tap); }

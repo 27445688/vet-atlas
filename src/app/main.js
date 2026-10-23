@@ -10,6 +10,7 @@ import './styles/reference.css';
 import './styles/atlas.css';
 import './styles/ask.css';
 import './styles/search.css';
+import './styles/glass.css';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { applyTheme, fontScale, loadThemePref } from './theme.js';

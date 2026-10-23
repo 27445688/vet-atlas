@@ -15,6 +15,7 @@ import { PAGES } from '../../pages.js';
 import { replaceURL } from '../../nav.js';
 import { dentalChart } from '../../views/anatomy.js';
 import { openSheet } from '../sheet.js';
+import { PAGE, velocity } from '../motion.js';
 
 // ───────── the drawer ─────────
 // collapsed: 96 pt above the Dock; half: 45 % of the screen above the Dock; full: the whole screen.
@@ -79,7 +80,7 @@ function emptyHTML() {
   const present = new Set(viewer ? viewer.ids().map((id) => viewer.systemOf(id)) : kb.systems.map((x) => x.id));
   return {
     head: `<b>点模型上的结构</b><span class="sub">${SPN[st.sp]} · ${SEXN[st.sex]} · 拖动旋转，双指缩放</span>`,
-    body: `<div class="p-sec"><h4>按系统浏览</h4><div class="mini-plates">${kb.systems.filter((x) => present.has(x.id)).map((x) => `<button class="mini-plate" data-only="${x.id}"><img src="${plateSrc(st.sp, x.id)}" alt="" loading="lazy" width="1200" height="720"><span>${esc(x.name)}</span></button>`).join('')}</div></div>
+    body: `<div class="p-sec"><h4>按系统浏览</h4><div class="mini-plates">${kb.systems.filter((x) => present.has(x.id)).map((x) => `<button class="mini-plate" data-only="${x.id}"><img src="${plateSrc(st.sp, x.id)}" alt="" loading="lazy" decoding="async" width="1200" height="720"><span>${esc(x.name)}</span></button>`).join('')}</div></div>
       <div class="p-sec"><h4>颜色约定</h4><div class="color-key">
         <span><i style="background:var(--artery)"></i>动脉</span><span><i style="background:var(--vein)"></i>静脉</span>
         <span><i style="background:var(--pulm-a)"></i>肺动脉</span><span><i style="background:var(--pulm-v)"></i>肺静脉</span>
@@ -118,17 +119,25 @@ function drawDrawer() {
   if (live) live.textContent = st.sel ? `已选择：${kb.get(st.sel)?.name ?? ''}` : '';
 }
 
+// The drawer is as tall as the screen and slides (transform) so that drawerHeight() of it shows; its
+// body ends where the screen does. The stage ends where the drawer begins (the full drawer covers it
+// anyway), so the camera centres a selection in the part one can see — but the canvas is resized
+// once per change, never during the slide: at once when the stage grows (the drawer still covers the
+// new part), after the slide when it shrinks.
+let stageBottom = 0, stageTimer = 0;
+const screenH = () => root?.closest('.page')?.clientHeight || innerHeight;
 function layout() {
   if (!root) return;
-  const page = root.closest('.page'), h = page?.clientHeight || innerHeight, sb = safeBottom();
-  const el = root.querySelector('.drawer');
-  root.style.setProperty('--drawer-min', `${drawerHeight('collapsed', h, sb)}px`);
-  // The stage ends where the drawer begins (the full drawer covers it anyway), so the camera centres a
-  // selection in the part one can see.
-  root.style.setProperty('--stage-bottom', `${drawerHeight(drawer === 'full' ? 'half' : drawer, h, sb) - 22}px`);
-  el.style.setProperty('--drawer-h', `${drawerHeight(drawer, h, sb)}px`);
+  const h = screenH(), sb = safeBottom(), el = root.querySelector('.drawer');
+  const off = h - drawerHeight(drawer, h, sb);
+  el.style.setProperty('--drawer-y', `${off}px`);
+  el.style.setProperty('--drawer-off', `${off}px`);
   el.dataset.state = drawer;
   app()?.classList.toggle('atlas-full', drawer === 'full' && onScreen());
+  const bottom = drawerHeight(drawer === 'full' ? 'half' : drawer, h, sb) - 22;
+  clearTimeout(stageTimer);
+  const apply = () => { stageBottom = bottom; root?.style.setProperty('--stage-bottom', `${bottom}px`); };
+  if (!stageBottom || bottom <= stageBottom) apply(); else stageTimer = setTimeout(apply, PAGE.ms);
 }
 function setDrawer(state) { drawer = state; layout(); }
 
@@ -351,22 +360,35 @@ function bind(el) {
     if (b.dataset.act === 'fly') { viewer?.focusOn(st.sel); setDrawer('collapsed'); }
     if (b.dataset.act === 'isolate' && viewer) { const id = st.sel; onlySystem(viewer.systemOf(id)); viewer.focusOn(id); }
   });
-  // The drawer's handle: drag it between the three heights, or tap it to open it further.
+  // The drawer's handle: drag it between the three heights (it follows the finger by transform; a
+  // flick counts as a step), or tap it to open it further.
   const head = el.querySelector('.drawer-head'), box = el.querySelector('.drawer');
-  let drag = null;
-  head.addEventListener('pointerdown', (e) => { drag = { y: e.clientY, h: box.getBoundingClientRect().height, moved: false }; head.setPointerCapture?.(e.pointerId); box.classList.add('dragging'); });
+  let drag = null, frame = 0;
+  const paint = () => { frame = 0; if (drag?.moved) box.style.transform = `translate3d(0,${drag.y}px,0)`; };
+  head.addEventListener('pointerdown', (e) => {
+    const h = screenH();
+    drag = { y0: e.clientY, from: h - drawerHeight(drawer, h, safeBottom()), max: h - drawerHeight('collapsed', h, safeBottom()), y: 0, dy: 0, moved: false, samples: [{ x: e.clientY, t: e.timeStamp }] };
+    drag.y = drag.from;
+    try { head.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
+  });
   head.addEventListener('pointermove', (e) => {
     if (!drag) return;
-    const dy = e.clientY - drag.y;
-    if (Math.abs(dy) > 6) drag.moved = true;
-    const h = root.closest('.page')?.clientHeight || innerHeight;
-    box.style.height = `${Math.min(h, Math.max(parseFloat(getComputedStyle(root).getPropertyValue('--drawer-min')) || 0, drag.h - dy))}px`;
+    drag.dy = e.clientY - drag.y0;
+    drag.samples.push({ x: e.clientY, t: e.timeStamp });
+    if (drag.samples.length > 8) drag.samples.shift();
+    if (!drag.moved && Math.abs(drag.dy) > 6) { drag.moved = true; box.classList.add('dragging'); }
+    drag.y = Math.min(drag.max, Math.max(0, drag.from + drag.dy));
+    if (drag.moved && !frame) frame = requestAnimationFrame(paint);
   });
-  const end = (e) => {
+  const end = () => {
     if (!drag) return;
-    const dy = e.clientY - drag.y, moved = drag.moved;
-    drag = null; box.classList.remove('dragging'); box.style.height = '';
-    setDrawer(moved ? nextDrawerState(drawer, dy) : drawer === 'collapsed' ? 'half' : drawer === 'half' ? 'full' : 'half');
+    const d = drag;
+    drag = null;
+    if (frame) { cancelAnimationFrame(frame); frame = 0; }
+    box.classList.remove('dragging'); box.style.transform = '';
+    if (!d.moved) { setDrawer(drawer === 'collapsed' ? 'half' : drawer === 'half' ? 'full' : 'half'); return; }
+    const v = velocity(d.samples), flick = Math.abs(v) > 0.5 && Math.abs(d.dy) > 10;
+    setDrawer(nextDrawerState(drawer, flick ? Math.sign(d.dy) * (DRAWER.step + 1) : d.dy));
   };
   head.addEventListener('pointerup', end);
   head.addEventListener('pointercancel', end);
@@ -378,6 +400,7 @@ export function render(el, r) {
   root = el; noGL = false; st.plate = null; st.q = '';
   Object.assign(st, atlasState(r.params, kb)); // ?s=uterus: build the female model once, not the male one first
   drawer = st.sel ? 'half' : 'collapsed';
+  stageBottom = 0; clearTimeout(stageTimer); // a new page: its stage is sized at once
   el.closest('.page')?.classList.add('atlas-page');
   el.innerHTML = `<div class="atlas">
     <section class="stage" aria-label="3D 视图"><div class="viewer-host"></div><div class="stage-loading">${LOADING}</div></section>
@@ -385,7 +408,7 @@ export function render(el, r) {
       <div class="seg dark" role="radiogroup" aria-label="物种"><button role="radio" data-sp="dog">犬</button><button role="radio" data-sp="cat">猫</button></div>
       <div class="seg dark" role="radiogroup" aria-label="性别"><button role="radio" data-sex="male">公 ♂</button><button role="radio" data-sex="female">母 ♀</button></div>
       <span class="stage-gap"></span>
-      <div class="stage-btns"><button class="round stage-btn" data-act="layers" aria-label="图层与结构">${icon('layers')}</button><button class="round stage-btn" data-act="tools" aria-label="工具">${icon('sliders')}</button></div>
+      <div class="stage-btns"><button class="round stage-btn" data-act="layers" aria-label="图层与结构">${icon('layers', 'ic-layers')}</button><button class="round stage-btn" data-act="tools" aria-label="工具">${icon('sliders')}</button></div>
     </div>
     <section class="drawer" aria-label="结构说明"><div class="drawer-head"><span class="drawer-grab" aria-hidden="true"></span><div class="drawer-title"></div></div><div class="drawer-body prose"></div></section>
     <div class="sr-only" role="status" data-live></div>

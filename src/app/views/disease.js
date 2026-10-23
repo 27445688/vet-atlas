@@ -33,7 +33,7 @@ export function diseaseHTML({ d, sources, epi }) {
       ${d.aliases?.length ? `<p class="sub">又称：${d.aliases.map(esc).join('、')}</p>` : ''}
     </header>
     <p class="lead prose">${rt(d.summary)}</p>
-    ${fig ? `<a class="fig-frame" href="${anatomyHref(fig.s, sp0)}"><img src="${dxSrc(d.id)}" alt="${esc(d.name)}受累结构示意" width="800" height="500" loading="lazy"><span class="fig-cap"><span>${esc(figSt?.name ?? '')}（${SPECIES_LABEL[sp0] ?? ''}）</span><span class="go">在 3D 中查看${icon('chevron')}</span></span></a>` : ''}
+    ${fig ? `<a class="fig-frame" href="${anatomyHref(fig.s, sp0)}"><img src="${dxSrc(d.id)}" alt="${esc(d.name)}受累结构示意" width="800" height="500" loading="lazy" decoding="async"><span class="fig-cap"><span>${esc(figSt?.name ?? '')}（${SPECIES_LABEL[sp0] ?? ''}）</span><span class="go">在 3D 中查看${icon('chevron')}</span></span></a>` : ''}
     <div class="folds prose">
       ${fold('易感因素', `<p>${rt(d.risk)}</p>`)}
       ${fold('临床症状', list(d.signs), true)}

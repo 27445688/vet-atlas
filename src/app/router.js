@@ -1,14 +1,20 @@
 // The iOS app's pages on screen: one layer per Dock tab with its stack of pages (each page keeps its
-// own scroll position), 病例助手 as an overlay, iOS-style push and pop, the left-edge swipe back, and
-// the loading / failed / not-found / offline states. The model lives in tabs.js.
+// own scroll position), 病例助手 as an overlay, iOS-style push and pop, the left-edge swipe back (both
+// pages follow the finger), dragging 病例助手 down to close it, a crossfade between tabs, and the
+// loading / failed / not-found / offline states. The model lives in tabs.js, the motion's math in
+// motion.js. Everything moves with transform and opacity only, so the compositor can run it.
 import { createTabs, isAppPath, TABS } from './tabs.js';
 import { parsePath, PAGES, pageTitle } from '../pages.js';
 import { onNavigate, onReplace } from '../nav.js';
 import { renderView, reloadForNewVersion } from '../render.js';
 import { kb, boot, ApiError } from '../kb.js';
 import { icon } from '../util.js';
+import { PAGE, coveredX, coveredOpacity, finishes, velocity, remainingMs } from './motion.js';
+import { createDock } from './dock.js';
 
-const SLOW = 150, MOVE = 300, EDGE = 24, SWIPE = 80;
+// SLOW: spinner after; READY: a new page waits this long for its content before sliding in, so it
+// arrives drawn; MOVE: a push or pop and its cleanup; FADE: switching tabs; EDGE: the swipe-back zone.
+const SLOW = 150, READY = 120, MOVE = PAGE.ms + 40, FADE = 200, EDGE = 28;
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const split = (url) => String(url).split(/(?=\?)/);
 const here = () => `${location.pathname}${location.search}`;
@@ -37,7 +43,7 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
   function makePage(url, { root = false } = {}) {
     const el = document.createElement('section');
     el.className = `page${root ? ' is-root' : ''}`;
-    el.innerHTML = `${root ? '' : `<header class="page-bar glass-bar"><button class="back" aria-label="返回">${icon('back')}<span>返回</span></button><h1 class="bar-title"></h1></header>`}<div class="page-body"></div>`;
+    el.innerHTML = `${root ? '' : `<header class="page-bar glass-bar"><button class="back" aria-label="返回">${icon('back', 'ic-back')}</button><h1 class="bar-title"></h1></header>`}<div class="page-body"></div>`;
     el.querySelector('.back')?.addEventListener('click', () => back());
     return { url, el, body: el.querySelector('.page-body'), view: null };
   }
@@ -90,6 +96,8 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
   };
   const destroy = (page) => { page.view?.destroy?.(); page.titleWatch?.disconnect(); page.el.remove(); };
   const later = (f) => (reduced() ? f() : setTimeout(f, MOVE));
+  // Pages get their own compositing layer only while they move (will-change), not for good.
+  const moving = (...ps) => { ps.forEach((p) => p?.el.classList.add('moving')); setTimeout(() => ps.forEach((p) => p?.el.classList.remove('moving')), MOVE); };
   // Starts a CSS transition from the class's position: a forced layout, not a frame callback (frames
   // may not come while the web view is in the background, and the page would stay off screen).
   const slideIn = (el, cls = 'entering') => { void el.offsetWidth; el.classList.remove(cls); };
@@ -99,30 +107,53 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
     const p = makePage(tabs.stack(t)[0], { root: true });
     pages[t].push(p); layer(t).append(p.el); load(p);
   }
-  function showTab(t) {
-    for (const x of TABS) layer(x).hidden = x !== t;
-    shell.querySelectorAll('.dock [data-tab]').forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  // fade: the new tab fades in over the old one, which goes away once it is covered.
+  let fadeTimer = 0;
+  function showTab(t, { fade = false } = {}) {
+    clearTimeout(fadeTimer);
+    const el = layer(t), prev = TABS.filter((x) => x !== t && !layer(x).hidden).map(layer);
+    el.hidden = false;
+    if (fade && prev.length && !reduced()) {
+      prev.forEach((x) => x.classList.remove('front'));
+      el.classList.add('front', 'tab-in'); void el.offsetWidth; el.classList.remove('tab-in');
+      fadeTimer = setTimeout(() => { prev.forEach((x) => { x.hidden = true; }); el.classList.remove('front'); }, FADE);
+    } else { prev.forEach((x) => { x.hidden = true; x.classList.remove('front'); }); el.classList.remove('front', 'tab-in'); }
+    dock.setActive(t);
+  }
+  // A new page or 病例助手 slides in once its content is drawn (or after READY ms, with a spinner), so
+  // nothing pops in mid-slide. go() runs once, and not at all if the page was closed meanwhile.
+  function whenReady(page, go) {
+    let done = false;
+    const run = () => { if (!done) { done = true; go(); } };
+    load(page).then(run, run);
+    setTimeout(run, READY);
   }
   function closeOverlay() {
     if (!overlay) return;
     const o = overlay; overlay = null;
     shell.classList.remove('has-overlay');
+    moving(o);
     o.el.classList.add('leaving');
-    later(() => { destroy(o); overlayLayer.hidden = true; });
+    later(() => { destroy(o); if (!overlay) overlayLayer.hidden = true; });
   }
   function push(t, url) {
     const below = pages[t].at(-1), p = makePage(url);
     pages[t].push(p);
-    p.el.classList.add('entering');
+    p.el.classList.add('entering', 'moving');
+    below?.el.classList.add('moving');
     layer(t).append(p.el);
     hide(below);
-    slideIn(p.el);
-    below?.el.classList.add('covered');
-    load(p);
+    whenReady(p, () => {
+      if (pages[t].at(-1) !== p) return; // closed before it arrived
+      slideIn(p.el);
+      below?.el.classList.add('covered');
+      moving(p, below);
+    });
   }
   function popTo(t, n) { // keep the first n pages of tab t
     const gone = pages[t].splice(n);
     const top = pages[t].at(-1);
+    moving(top, gone.at(-1));
     top.el.classList.remove('covered');
     gone.forEach((g, i) => { if (i === gone.length - 1) { g.el.classList.add('leaving'); later(() => destroy(g)); } else destroy(g); });
     reveal(top);
@@ -134,12 +165,12 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
       if (overlay && overlay.url.split('?')[0] === url.split('?')[0] && overlay.view?.update) { overlay.url = url; overlay.view.update(parsePath(...split(url))); return; }
       if (overlay) destroy(overlay);
       hide(pages[tabs.active].at(-1));
-      overlay = makePage(url); // with a bar: 返回 closes it
-      overlay.el.classList.add('entering');
-      overlayLayer.hidden = false; overlayLayer.append(overlay.el);
+      const o = makePage(url); // with a bar: 返回 closes it, and dragging the bar down
+      overlay = o;
+      o.el.classList.add('entering', 'moving');
+      overlayLayer.hidden = false; overlayLayer.append(o.el);
       shell.classList.add('has-overlay');
-      slideIn(overlay.el);
-      load(overlay);
+      whenReady(o, () => { if (overlay !== o) return; slideIn(o.el); moving(o); });
       return;
     }
     closeOverlay();
@@ -180,7 +211,7 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
   }
   function select(t) {
     const res = tabs.select(t);
-    if (res.action === 'switch') { closeOverlay(); hide(visible()); showTab(t); ensureRoot(t); reveal(pages[t].at(-1)); }
+    if (res.action === 'switch') { closeOverlay(); hide(visible()); showTab(t, { fade: true }); ensureRoot(t); reveal(pages[t].at(-1)); }
     else apply(res, tabs.current(t));
   }
 
@@ -209,30 +240,70 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
   // A page that records its own state (a structure picked in 3D) is shown anew under that address.
   onReplace(() => { const url = here(), p = visible(); tabs.replace(url); if (p) { p.url = url; onShow(url, p.view, null); } });
 
-  shell.querySelector('.dock').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) select(b.dataset.tab); });
+  const dock = createDock(shell.querySelector('.dock'), { onSelect: select });
   shell.querySelector('.orb').addEventListener('click', () => open('/ask'));
 
-  // Swipe from the left edge goes back, as everywhere on iOS.
-  let swipe = null;
+  // Swipe from the left edge goes back, as everywhere on iOS: the page follows the finger and the one
+  // beneath comes back from the left; dragging 病例助手's bar down closes it. On release the gesture
+  // finishes (far enough, or flicked) or returns, at the finger's speed.
+  let drag = null, frame = 0;
+  const paint = () => {
+    frame = 0;
+    const d = drag;
+    if (!d?.locked) return;
+    if (d.kind === 'back') {
+      d.top.el.style.transform = `translate3d(${d.dist}px,0,0)`;
+      d.below.el.style.transform = `translate3d(${coveredX(d.dist, d.size)}px,0,0)`;
+      d.below.el.style.opacity = coveredOpacity(d.dist, d.size, d.dimmed);
+    } else d.top.el.style.transform = `translate3d(0,${d.dist}px,0)`;
+  };
+  const els = (d) => (d.kind === 'back' ? [d.top.el, d.below.el] : [d.top.el]);
   shell.addEventListener('touchstart', (e) => {
-    const t = e.touches[0], p = visible();
-    if (e.touches.length !== 1 || t.clientX > EDGE || !p || (!overlay && pages[tabs.active].length < 2)) return;
-    swipe = { x: t.clientX, y: t.clientY, p, dx: 0 };
+    if (e.touches.length !== 1 || drag) return;
+    const t = e.touches[0], stack = pages[tabs.active];
+    const at = { x0: t.clientX, y0: t.clientY, dist: 0, locked: false };
+    if (overlay && e.target.closest?.('.overlay-layer .page-bar')) {
+      drag = { ...at, kind: 'dismiss', top: overlay, size: shell.clientHeight, samples: [{ x: t.clientY, t: e.timeStamp }] };
+    } else if (!overlay && t.clientX <= EDGE && stack.length > 1) {
+      drag = { ...at, kind: 'back', top: stack.at(-1), below: stack.at(-2), size: shell.clientWidth, samples: [{ x: t.clientX, t: e.timeStamp }] };
+    }
   }, { passive: true });
   shell.addEventListener('touchmove', (e) => {
-    if (!swipe) return;
-    const t = e.touches[0];
-    swipe.dx = Math.max(0, t.clientX - swipe.x);
-    if (Math.abs(t.clientY - swipe.y) > swipe.dx && swipe.dx < 10) { swipe = null; return; }
-    swipe.p.el.style.transition = 'none';
-    swipe.p.el.style.transform = `translateX(${swipe.dx}px)`;
+    const d = drag;
+    if (!d) return;
+    const t = e.touches[0], dx = t.clientX - d.x0, dy = t.clientY - d.y0;
+    const along = d.kind === 'back' ? dx : dy, across = d.kind === 'back' ? dy : dx;
+    if (!d.locked) {
+      if (Math.abs(across) > 10 && Math.abs(across) > Math.abs(along)) { drag = null; return; } // a scroll
+      if (along < 8) return;
+      d.locked = true;
+      if (d.kind === 'back') d.dimmed = parseFloat(getComputedStyle(d.below.el).opacity) || 1;
+      els(d).forEach((el) => { el.style.transition = 'none'; el.classList.add('moving'); });
+      d.top.el.style.overflowY = 'hidden'; // the page stops scrolling while it is dragged
+    }
+    d.dist = Math.max(0, along);
+    d.samples.push({ x: d.kind === 'back' ? t.clientX : t.clientY, t: e.timeStamp });
+    if (d.samples.length > 8) d.samples.shift();
+    if (!frame) frame = requestAnimationFrame(paint);
   }, { passive: true });
-  shell.addEventListener('touchend', () => {
-    if (!swipe) return;
-    const { p, dx } = swipe; swipe = null;
-    p.el.style.transition = ''; p.el.style.transform = '';
-    if (dx > SWIPE) back();
-  });
+  const release = (e) => {
+    const d = drag;
+    if (!d) return;
+    drag = null;
+    if (frame) { cancelAnimationFrame(frame); frame = 0; }
+    if (!d.locked) return;
+    const v = velocity(d.samples), done = e.type === 'touchend' && finishes(d.dist, d.size, v);
+    const ms = remainingMs(done ? d.size - d.dist : d.dist, d.size, done ? v : 0);
+    // From where the finger left them to the end (or back), in the time the rest of the way takes.
+    els(d).forEach((el) => {
+      el.style.transition = `transform ${ms}ms var(--ease-page), opacity ${ms}ms var(--ease-page)`;
+      el.style.transform = ''; el.style.opacity = ''; el.style.overflowY = '';
+    });
+    if (done) back();
+    setTimeout(() => els(d).forEach((el) => { el.style.transition = ''; el.classList.remove('moving'); }), ms + 40);
+  };
+  shell.addEventListener('touchend', release);
+  shell.addEventListener('touchcancel', release);
 
   // First screen: what the address names (today when it names nothing).
   showTab('today'); ensureRoot('today');
