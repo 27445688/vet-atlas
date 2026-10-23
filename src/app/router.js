@@ -9,7 +9,7 @@ import { onNavigate, onReplace } from '../nav.js';
 import { renderView, reloadForNewVersion } from '../render.js';
 import { boot, ApiError } from '../kb.js';
 import { icon } from '../util.js';
-import { PAGE, coveredX, coveredOpacity, finishes, velocity, remainingMs, edgeSwipe } from './motion.js';
+import { PAGE, coveredX, dimAt, finishes, velocity, remainingMs, edgeSwipe } from './motion.js';
 import { createDock } from './dock.js';
 
 // SLOW: spinner after; MOVE: a push or pop and its cleanup; EDGE: the swipe-back zone; IDLE: when the
@@ -102,6 +102,21 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
   // may not come while the web view is in the background, and the page would stay off screen).
   const slideIn = (el, cls = 'entering') => { void el.offsetWidth; el.classList.remove(cls); };
 
+  // The black layer that dims a covered page: one per tab, kept just under the top page and shown while
+  // a page is covered. Its opacity moves; the pages' never does (shell.css).
+  const dims = new Map();
+  const dimOf = (t) => {
+    if (!dims.has(t)) { const d = document.createElement('div'); d.className = 'page-dim'; d.setAttribute('aria-hidden', 'true'); dims.set(t, d); }
+    return dims.get(t);
+  };
+  // After a pop: under the new top page, already on (no fade: that page hides it), or gone at the root.
+  const placeDim = (t) => {
+    const dim = dimOf(t), top = pages[t].at(-1);
+    if (pages[t].length < 2) { dim.remove(); dim.classList.remove('on'); return; }
+    if (dim.nextElementSibling !== top.el) layer(t).insertBefore(dim, top.el);
+    dim.classList.add('on');
+  };
+
   function ensureRoot(t) {
     if (pages[t].length) return;
     const p = makePage(tabs.stack(t)[0], { root: true });
@@ -125,13 +140,16 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
   // The new page slides in at once (its code was fetched ahead and its data is usually cached, so its
   // content is drawn within the first frames of the slide).
   function push(t, url) {
-    const below = pages[t].at(-1), p = makePage(url);
+    const below = pages[t].at(-1), p = makePage(url), dim = dimOf(t);
     pages[t].push(p);
     p.el.classList.add('entering');
     layer(t).append(p.el);
+    dim.classList.remove('on');
+    layer(t).insertBefore(dim, p.el); // the dim fades in under the page that slides in
     hide(below);
     load(p);
     slideIn(p.el);
+    dim.classList.add('on');
     below?.el.classList.add('covered');
     moving(p, below);
   }
@@ -140,7 +158,8 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
     const top = pages[t].at(-1);
     moving(top, gone.at(-1));
     top.el.classList.remove('covered');
-    gone.forEach((g, i) => { if (i === gone.length - 1) { g.el.classList.add('leaving'); later(() => destroy(g)); } else destroy(g); });
+    dimOf(t).classList.remove('on'); // fades out with the slide
+    gone.forEach((g, i) => { if (i === gone.length - 1) { g.el.classList.add('leaving'); later(() => { destroy(g); placeDim(t); }); } else destroy(g); });
     reveal(top);
   }
 
@@ -242,11 +261,11 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
     if (d.kind === 'back') {
       d.top.el.style.transform = `translate3d(${d.dist}px,0,0)`;
       d.below.el.style.transform = `translate3d(${coveredX(d.dist, d.size)}px,0,0)`;
-      d.below.el.style.opacity = coveredOpacity(d.dist, d.size, d.dimmed);
+      d.dim.style.opacity = dimAt(d.dist, d.size, d.dimmed);
     } else if (d.kind === 'close') d.top.el.style.transform = `translate3d(${d.dist}px,0,0)`;
     else d.top.el.style.transform = `translate3d(0,${d.dist}px,0)`;
   };
-  const els = (d) => (d.kind === 'back' ? [d.top.el, d.below.el] : [d.top.el]);
+  const els = (d) => (d.kind === 'back' ? [d.top.el, d.below.el, d.dim] : [d.top.el]);
   shell.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1 || drag) return;
     const t = e.touches[0], stack = pages[tabs.active];
@@ -257,7 +276,7 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
     } else if (overlay && e.target.closest?.('.overlay-layer .page-bar')) {
       drag = { ...at, kind: 'dismiss', top: overlay, size: shell.clientHeight, samples: [{ x: t.clientY, t: e.timeStamp }] };
     } else if (edge === 'back') {
-      drag = { ...at, kind: 'back', top: stack.at(-1), below: stack.at(-2), size: shell.clientWidth, samples: [{ x: t.clientX, t: e.timeStamp }] };
+      drag = { ...at, kind: 'back', top: stack.at(-1), below: stack.at(-2), dim: dimOf(tabs.active), size: shell.clientWidth, samples: [{ x: t.clientX, t: e.timeStamp }] };
     }
   }, { passive: true });
   shell.addEventListener('touchmove', (e) => {
@@ -269,7 +288,7 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
       if (Math.abs(across) > 10 && Math.abs(across) > Math.abs(along)) { drag = null; return; } // a scroll
       if (along < 8) return;
       d.locked = true;
-      if (d.kind === 'back') d.dimmed = parseFloat(getComputedStyle(d.below.el).opacity) || 1;
+      if (d.kind === 'back') d.dimmed = parseFloat(getComputedStyle(d.dim).opacity) || 0;
       els(d).forEach((el) => { el.style.transition = 'none'; el.classList.add('moving'); });
       d.top.el.style.overflowY = 'hidden'; // the page stops scrolling while it is dragged
     }

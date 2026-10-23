@@ -7,9 +7,9 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 export const PAGE = { cover: 0.3, ms: 420 };
 
 // The page beneath while the top one is dragged dx px to the right (of width px): back from -30% to 0,
-// and from its dimmed opacity to 1.
+// and the black layer that dims it from its full opacity (alpha) to none.
 export const coveredX = (dx, width) => -PAGE.cover * width * (1 - clamp(dx / width, 0, 1)) + 0;
-export const coveredOpacity = (dx, width, dimmed) => Math.round((dimmed + (1 - dimmed) * clamp(dx / width, 0, 1)) * 1000) / 1000;
+export const dimAt = (dx, width, alpha) => Math.round(alpha * (1 - clamp(dx / width, 0, 1)) * 1000) / 1000;
 
 // Does a released drag of `distance` (of `size`) finish? Past 40%, or flicked onward; never when
 // flicked back. velocity: px/ms, positive onward.

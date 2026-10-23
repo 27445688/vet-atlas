@@ -5,9 +5,12 @@
 /* The layer over everything catches no touch itself, so the Dock works while 病例助手 slides away. */
 .overlay-layer { z-index: 30; pointer-events: none; }
 .overlay-layer .page:not(.leaving) { pointer-events: auto; }
-/* A page beneath a pushed one is dimmed by lowering its opacity over the layer's black: opacity
-   moves on the compositor, a filter would be redrawn every frame. */
+/* A page beneath a pushed one is dimmed by a black layer between the two (router.js places it under the
+   top page), as iOS does: only that layer's opacity moves. Lowering the page's own opacity made iOS draw
+   the whole page again, off screen, every frame of every push and pop. */
 .tab-layer { background: #000; }
+.page-dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity var(--t-page) var(--ease-page); will-change: opacity; }
+.page-dim.on { opacity: calc(1 - var(--covered)); }
 :root { --covered: 0.55; }
 :root[data-theme="light"] { --covered: 0.9; }
 
@@ -44,7 +47,7 @@
 .page.kb-anim .page-body, .page.kb-anim .composer { transition: transform var(--t-kb) var(--ease-kb); }
 .page.entering { transform: translate3d(100%, 0, 0); }
 .overlay-layer .page.entering { transform: translate3d(0, 100%, 0); }
-.page.covered { transform: translate3d(-30%, 0, 0); opacity: var(--covered); pointer-events: none; }
+.page.covered { transform: translate3d(-30%, 0, 0); pointer-events: none; }
 .page.leaving { transform: translate3d(100%, 0, 0); pointer-events: none; }
 .overlay-layer .page.leaving { transform: translate3d(0, 100%, 0); }
 .page.hit, .hit { animation: hit 1.2s var(--ease); }

@@ -7,6 +7,7 @@ import { CHAT_KEY, chatStorage } from '../../ai/session.js';
 import { savedState } from '../../ai/turn.js';
 import { loadRecent, saveRecent } from '../recent.js';
 import { relTime } from '../time.js';
+import { PAGE } from '../motion.js';
 
 const SHOWN = 5, STARTERS = 3, SNIPPET = 40;
 const store = () => globalThis.localStorage;
@@ -52,12 +53,14 @@ export function todayHTML({ chat, recent, flags, meta, now = Date.now() }) {
     <p class="today-foot">数据版本 ${esc(meta?.version ?? '—')} · 更新于 ${esc((meta?.builtAt ?? '').slice(0, 10) || '—')}</p>`;
 }
 
-// One 今天 page exists (the tab's root); show() redraws it when it comes back on screen, since the
-// conversation and the recent list change elsewhere.
-let current = null;
+// One 今天 page exists (the tab's root). The conversation and the recent list change elsewhere, so
+// show() brings it up to date when it comes back on screen: only if what it shows changed, and only
+// after the slide that brings it back (a page rebuilt while it moves drops frames).
+let current = null, pending = 0;
 function draw() {
   const { el, flags } = current;
-  el.innerHTML = todayHTML({ chat: firstQuestion(), recent: loadRecent(store()), flags, meta: kb.meta });
+  const html = todayHTML({ chat: firstQuestion(), recent: loadRecent(store()), flags, meta: kb.meta });
+  if (html !== current.html) { el.innerHTML = html; current.html = html; }
 }
 
 // The search panel's code is fetched with the page, so a tap opens it at once: iOS raises the keyboard
@@ -74,5 +77,5 @@ export function render(el, r, data) {
     if (b.dataset.act === 'search') (search ?? await import('../../search.js')).openSearch();
   };
 }
-export const show = () => { if (current?.el.isConnected) draw(); };
+export const show = () => { clearTimeout(pending); pending = setTimeout(() => { if (current?.el.isConnected) draw(); }, PAGE.ms + 60); };
 export const destroy = () => { if (current) current.el.onclick = null; current = null; };

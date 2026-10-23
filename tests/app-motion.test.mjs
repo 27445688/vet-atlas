@@ -2,18 +2,15 @@
 // the frame's markup (the paw button, the lens).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PAGE, coveredX, coveredOpacity, finishes, velocity, remainingMs, slotAt, lensX, edgeSwipe } from '../src/app/motion.js';
+import { PAGE, coveredX, finishes, velocity, remainingMs, slotAt, lensX, edgeSwipe } from '../src/app/motion.js';
 
-test('边缘右滑时下面那页跟着从 -30% 移回 0，变亮；超出范围时夹住', () => {
+test('边缘右滑时下面那页跟着从 -30% 移回 0；超出范围时夹住', () => {
   assert.equal(PAGE.cover, 0.3);
   assert.equal(coveredX(0, 400), -120);
   assert.equal(coveredX(200, 400), -60);
   assert.equal(coveredX(400, 400), 0);
   assert.equal(coveredX(-30, 400), -120);
   assert.equal(coveredX(600, 400), 0);
-  assert.equal(coveredOpacity(0, 400, 0.6), 0.6);
-  assert.equal(coveredOpacity(200, 400, 0.6), 0.8);
-  assert.equal(coveredOpacity(400, 400, 0.6), 1);
 });
 
 test('松手时：拖过四成或者快速一甩就完成，否则退回；太短的甩不算', () => {
@@ -231,4 +228,43 @@ test('页面里的玻璃按钮的受光边用内阴影画（上下亮），不�
   const controls = css.match(/--controls-start[\s\S]*?--controls-end/)?.[0] ?? '';
   assert.match(controls, /box-shadow: var\(--g-inset\), var\(--g-rim-shadow\), var\(--g-shadow\)/);
   assert.match(css, /:root \{[^}]*--g-rim-shadow: inset 0 1px 0 rgba\(255, 255, 255, 0\.4\), inset 0 -1px 0 rgba\(255, 255, 255, 0\.3\), inset 0 0 0 1px rgba\(255, 255, 255, 0\.06\)/);
+});
+
+test('翻页时下面那页的变暗用一层单独的黑色遮罩（像 iOS 那样），不再降整页的透明度：整页半透明时 iPhone 每帧都要把整页多画一遍', async () => {
+  const { dimAt } = await import('../src/app/motion.js');
+  assert.equal(dimAt(0, 400, 0.45), 0.45, '刚开始拖：和盖住时一样暗');
+  assert.equal(dimAt(200, 400, 0.45), 0.225);
+  assert.equal(dimAt(400, 400, 0.45), 0);
+  assert.equal(dimAt(-20, 400, 0.45), 0.45);
+  const { readFile } = await import('node:fs/promises');
+  const shell = await readFile('src/app/styles/shell.css', 'utf8');
+  const covered = shell.match(/\.page\.covered \{([^}]*)\}/)?.[1] ?? '';
+  assert.ok(!/opacity/.test(covered), '被盖住的页面本身不改透明度');
+  assert.match(shell, /\.page-dim \{[^}]*position: absolute; inset: 0;[^}]*background: #000;[^}]*opacity: 0;[^}]*pointer-events: none;[^}]*transition: opacity var\(--t-page\) var\(--ease-page\)/);
+  assert.match(shell, /\.page-dim\.on \{ opacity: calc\(1 - var\(--covered\)\); \}/);
+  const router = await readFile('src/app/router.js', 'utf8');
+  assert.ok(!/below\.el\.style\.opacity/.test(router), '边缘右滑时也只改遮罩，不改整页');
+});
+
+test('今天：回到这一页时，内容没变就不重画；变了也等页面滑完再画，不在滑动开始的那一刻重建整页', async () => {
+  globalThis.document ??= { getElementById: () => null }; // render() fetches the search code, which looks up its root
+  const { show, render, todayHTML } = await import('../src/app/views/today.js');
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+  let writes = 0, html = '';
+  const el = { isConnected: true, set innerHTML(v) { writes++; html = v; }, get innerHTML() { return html; } };
+  render(el, {}, { flags: [] });
+  assert.equal(writes, 1);
+  show();
+  await new Promise((r) => setTimeout(r, 520));
+  assert.equal(writes, 1, '没变：不重画');
+  // the conversation changed elsewhere (病例助手): 今天 shows its first question
+  globalThis.sessionStorage = globalThis.localStorage;
+  globalThis.localStorage.setItem('va-ai', JSON.stringify({ turns: [{ q: '犬腹胀干呕', refs: [], answer: '', status: 'done', model: 'm' }], model: 'm', think: false, photos: [] }));
+  show();
+  assert.equal(writes, 1, '页面还在滑入：先不画');
+  await new Promise((r) => setTimeout(r, 520));
+  assert.equal(writes, 2);
+  assert.ok(html.includes('犬腹胀干呕'));
+  assert.equal(typeof todayHTML, 'function');
 });
