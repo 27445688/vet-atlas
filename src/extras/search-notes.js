@@ -3,6 +3,7 @@
 // Kept apart from the knowledge base: nothing else on the site depends on this folder.
 import { QUOTES, CHEERS, formatQuote } from './quotes.js';
 import { esc } from '../kb/text.js';
+import { apiURL, aiHeaders } from '../kb.js';
 
 // “我喜欢你”: the owner's letter, word for word as given (blank lines separate paragraphs). The first
 // line is its title.
@@ -78,7 +79,10 @@ export async function fetchCheer({ fetchImpl = globalThis.fetch, timeout = 22000
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeout);
   const recent = readRecent(storage);
   try {
-    const r = await fetchImpl('/api/ai/cheer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ recent }), signal: ctl.signal });
+    // The iOS app pays with the visitor's own 百炼 key; without one the server refuses the app and the
+    // page keeps its own paragraphs.
+    const headers = { 'content-type': 'application/json', ...(await aiHeaders('dashscope')) };
+    const r = await fetchImpl(apiURL('/api/ai/cheer'), { method: 'POST', headers, body: JSON.stringify({ recent }), signal: ctl.signal });
     if (!r.ok) return null;
     const j = await r.json();
     if (typeof j?.text !== 'string' || !j.text.trim()) return null;

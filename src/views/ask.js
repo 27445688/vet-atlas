@@ -11,7 +11,7 @@ import { TRUNCATED, spOf, modelOnly, chipsHTML, answerHTML, footHTML, splitLive,
 import { pickExamples } from '../ai/examples.js';
 import { modelOptions, visionDefault } from '../ai/models.js';
 import { compressPhoto, MAX_PHOTOS } from '../ai/photo.js';
-import { CHAT_KEY, takePending } from '../ai/session.js';
+import { CHAT_KEY, takePending, chatStorage } from '../ai/session.js';
 import { TYPE_LABEL } from '../kb/labels.js';
 import { replaceURL } from '../nav.js';
 import { enhance } from '../motion.js';
@@ -21,8 +21,8 @@ export const load = () => aiConfig();
 
 const MAX_CHARS = 2000;
 const NOTE = 'AI 生成，仅供学习参考，不能代替执业兽医诊断；回答中的药物剂量仅供参考。照片和文字会发送给 AI 服务商处理，请不要拍到或输入主人的面部、姓名、电话等个人信息。';
-const read = () => { try { return JSON.parse(sessionStorage.getItem(CHAT_KEY)) ?? null; } catch { return null; } };
-const write = (s) => { try { persist(sessionStorage, CHAT_KEY, s); } catch { /* storage unavailable: memory only */ } };
+const read = () => { try { return JSON.parse(chatStorage().getItem(CHAT_KEY)) ?? null; } catch { return null; } };
+const write = (s) => { try { persist(chatStorage(), CHAT_KEY, s); } catch { /* storage unavailable: memory only */ } };
 // A question handed over by site search (src/search.js) is asked once (takePending). A link with ?q=
 // only fills the box, so no other page can make the site spend AI calls by linking or framing.
 
@@ -127,7 +127,8 @@ async function submit(q) {
   ctl = new AbortController();
   const mine = ctl;
   try {
-    await ask({ messages: toMessages(state.turns), model: state.model, think: state.think, signal: mine.signal, images: state.photos }, (event, data) => {
+    const provider = cfg.models?.find((m) => m.id === state.model)?.provider;
+    await ask({ messages: toMessages(state.turns), model: state.model, provider, think: state.think, signal: mine.signal, images: state.photos }, (event, data) => {
       if (mine !== ctl) return; // a newer conversation took over
       if (event === 'meta') { turn.refs = data.refs ?? []; turn.model = data.model; turn.meta = true; write(state); paintRefs(); return; }
       if (event === 'thinking') turn.thinking = true;

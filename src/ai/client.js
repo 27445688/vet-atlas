@@ -1,5 +1,5 @@
 // Browser side of /api/ai: the config (memoized, retried after a failure) and a streaming ask().
-import { ApiError } from '../kb.js';
+import { ApiError, apiURL, aiHeaders } from '../kb.js';
 
 // Server-sent events arrive in arbitrary chunks; `carry` holds an unfinished event between calls.
 export function parseSSE(chunk, carry = '') {
@@ -25,7 +25,7 @@ const STATUS_TEXT = { 400: '请求格式不对，请刷新页面后再试。', 4
 // page can say so and offer 重试; the failure is not memoized, so the next call asks again.
 let config = null;
 export function aiConfig() {
-  config ||= fetch('/api/ai/config', { headers: { accept: 'application/json' } })
+  config ||= fetch(apiURL('/api/ai/config'), { headers: { accept: 'application/json' } })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
     .catch(() => { config = null; return { enabled: false, error: true, models: [], default: null }; });
   return config;
@@ -34,10 +34,12 @@ export function aiConfig() {
 // onEvent(event, data) for meta / thinking / delta / done / error. Rejects with ApiError(status)
 // when the request itself fails (status 0 = network), and with an AbortError when aborted.
 // images: the case's photos (data URLs), sent on every turn; omitted when there are none.
-export async function ask({ messages, model, think, signal, images = [] }, onEvent) {
+// provider: the chosen model's provider, whose key (if the front end has one) goes with the request.
+export async function ask({ messages, model, provider, think, signal, images = [] }, onEvent) {
   let res;
   try {
-    res = await fetch('/api/ai/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages, model, think, ...(images.length ? { images } : {}) }), signal });
+    const headers = { 'content-type': 'application/json', ...(await aiHeaders(provider)) };
+    res = await fetch(apiURL('/api/ai/chat'), { method: 'POST', headers, body: JSON.stringify({ messages, model, think, ...(images.length ? { images } : {}) }), signal });
   } catch (e) {
     if (e?.name === 'AbortError') throw e;
     throw new ApiError(0, '网络连接失败');

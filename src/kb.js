@@ -4,6 +4,18 @@ export class ApiError extends Error {
   constructor(status, message) { super(message); this.status = status; } // status 0 = network failure
 }
 
+// Where the API lives and whose AI key goes with a request. The website keeps the defaults (same
+// origin, no key: the server's keys answer); the iOS app sets the site's address, the visitor's own
+// keys and a cache for offline reading.
+let cfg = { base: '', aiKey: async () => null, cache: null };
+export function configureApi({ base = '', aiKey = async () => null, cache = null } = {}) { cfg = { base, aiKey, cache }; }
+export const apiURL = (path) => `${cfg.base}${path}`;
+// The x-ai-key header for a provider's models, or none when no key is set.
+export async function aiHeaders(provider) {
+  const key = provider ? await cfg.aiKey(provider) : null;
+  return key ? { 'x-ai-key': key } : {};
+}
+
 // A request that hangs (flaky mobile network, stalled edge) counts as a network failure, so the page
 // shows “重试” instead of spinning forever.
 let timeoutMs = 15000;
@@ -11,7 +23,7 @@ async function getJSON(path) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     let res;
-    try { res = await fetch(path, { headers: { accept: 'application/json' }, signal: ctl.signal }); } catch (e) { throw new ApiError(0, '网络连接失败'); }
+    try { res = await fetch(apiURL(path), { headers: { accept: 'application/json' }, signal: ctl.signal }); } catch (e) { throw new ApiError(0, '网络连接失败'); }
     if (!res.ok) throw new ApiError(res.status, `HTTP ${res.status}`);
     try { return await res.json(); } catch (e) { throw new ApiError(0, '数据没有完整返回'); }
   } finally { clearTimeout(timer); }
