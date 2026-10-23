@@ -22,6 +22,8 @@ import { buildShell } from './shell.js';
 import { watchNetwork } from './network.js';
 import { watchKeyboard } from './keyboard.js';
 import { startRouter } from './router.js';
+import { PAGE } from './motion.js';
+import { configureCharts } from '../chart-queue.js';
 import { recordVisit, loadRecent, saveRecent } from './recent.js';
 import { parsePath, entryOf } from '../pages.js';
 
@@ -55,6 +57,8 @@ setupTheme();
 setupTextSize();
 // AI requests carry the visitor's own key for the chosen provider (设置); the app never uses the server's.
 configureApi({ base: __API_BASE__, cache: createCache(store), aiKey: keys.get });
+configureCharts({ delay: PAGE.ms + 40 }); // charts appear after the page has slid in, one per frame
+setTimeout(() => import('../charts.js').then((m) => m.warmCharts()).catch(() => {}), 2500); // ECharts' one-time set-up, while idle
 // The conversation of 病例助手 stays across launches (the website keeps it for the tab only).
 configureChatStorage(() => store);
 

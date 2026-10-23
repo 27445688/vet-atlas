@@ -1,14 +1,15 @@
 // /api/ai/config and /api/ai/chat (病例助手). No passcode and no usage limits (owner's decision); only
 // per-request bounds so one request can't run away: 256 KB of text in at most 100 messages, 2,000
 // characters per question, up to 10 photos of 400 KB each (6 MB in all) for models that can see, the case card and the last two answers (src/ai/history.js), a capped
-// answer length (stream.js, models.js). Keys live only in env (DASHSCOPE_API_KEY,
-// GEMINI_API_KEY, DEEPSEEK_API_KEY). SSE events: meta, thinking, delta, then done ({} or
+// answer length (stream.js, claude.js, models.js). Keys live only in env (DASHSCOPE_API_KEY,
+// GEMINI_API_KEY, DEEPSEEK_API_KEY, ANTHROPIC_API_KEY). SSE events: meta, thinking, delta, then done ({} or
 // { truncated: 'length' | 'content_filter' } when the answer was cut off) or error.
 import { availableModels, catalogModels, PROVIDERS, providerOf, upstreamId } from './models.js';
 import { retrieve } from './retrieve.js';
 import { buildMessages } from './prompt.js';
 import { trimHistory, retrievalText } from '../../src/ai/history.js';
 import { streamChat, AiError, errorCode } from './stream.js';
+import { streamClaude, checkClaudeKey } from './claude.js';
 import { MAX_PHOTOS, MAX_PHOTO_BYTES, isPhoto, photoBytes } from '../../src/ai/photo-rules.js';
 import { json as jsonOf, NO_STORE, originOk, readCapped, isAppOrigin, userKey } from '../http.js';
 
@@ -59,6 +60,7 @@ async function checkKey(request, env, deps) {
   try { body = JSON.parse((await readCapped(request, 4096)) ?? 'null'); } catch { /* bad body */ }
   const name = body?.provider, p = Object.hasOwn(PROVIDERS, name) ? PROVIDERS[name] : null;
   if (!p) return json({ error: 'bad_request' }, 400);
+  if (p.sdk) return json(await checkClaudeKey(key, { fetchImpl: deps.fetchImpl ?? fetch, signal: request.signal }));
   const base = String(env[p.baseVar] || p.base).replace(/\/+$/, ''), fetchImpl = deps.fetchImpl ?? fetch;
   const auth = { authorization: `Bearer ${key}` };
   try {
@@ -149,12 +151,15 @@ export async function handleAi(request, env, deps = {}) {
   const run = async () => {
     try {
       await send('meta', { model, refs: refs.map((r) => ({ id: r.id, type: r.type, name: r.name, urgency: r.urgency, species: r.species, summary: r.summary })) });
+      const messages = buildMessages(history, refs, images), fetchImpl = deps.fetchImpl ?? fetch, apiKey = key ?? env[provider.keyVar];
       const events = mock(env)
         ? mockAnswer(refs, Number(env.AI_MOCK_DELAY ?? 25), images.length)
-        : streamChat({
-          baseUrl: env[provider.baseVar] || provider.base, key: key ?? env[provider.keyVar], model: upstreamId(model),
-          messages: buildMessages(history, refs, images), extra: provider.body(!!body.think), fetchImpl: deps.fetchImpl ?? fetch, signal: request.signal,
-        });
+        : provider.sdk
+          ? streamClaude({ key: apiKey, model: upstreamId(model), messages, think: !!body.think, fetchImpl, signal: request.signal })
+          : streamChat({
+            baseUrl: env[provider.baseVar] || provider.base, key: apiKey, model: upstreamId(model),
+            messages, extra: provider.body(!!body.think), fetchImpl, signal: request.signal,
+          });
       let wrote = false;
       for await (const ev of events) {
         if (ev.type === 'delta') { wrote = true; await send('delta', { t: ev.text }); }

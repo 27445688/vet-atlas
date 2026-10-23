@@ -1,6 +1,6 @@
 {
   "name": "vet-atlas",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "宠医图谱：面向实习兽医的犬猫 3D 解剖与临床知识库",
   "scripts": {
     "dev": "node tools/dev.mjs",
@@ -22,6 +22,7 @@
   "type": "module",
   "private": true,
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.1.0",
     "@capacitor/core": "8.5.3",
     "@capacitor/ios": "8.5.3",
     "@capacitor/keyboard": "8.0.6",

@@ -2,9 +2,26 @@ import * as echarts from 'echarts/core';
 import { BarChart, CustomChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
+import { createChartQueue } from './chart-queue.js';
 
 echarts.use([BarChart, CustomChart, GridComponent, TooltipComponent, CanvasRenderer]);
 export { echarts };
+
+// Charts are created one per frame, after the delay the app set (chart-queue.js): past its page slide.
+let queue = null;
+const enqueue = (job) => (queue ??= createChartQueue()).add(job);
+
+// The first chart costs ten times the rest (ECharts sets itself up): the app draws a tiny one off screen
+// while nothing moves, so the first page with charts opens like the others.
+export function warmCharts() {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;left:-9999px;top:0;width:120px;height:80px;pointer-events:none';
+  document.body.append(el);
+  const chart = echarts.init(el, null, { renderer: 'canvas' });
+  chart.setOption({ grid: {}, tooltip: {}, xAxis: { type: 'category', data: ['a', 'b'] }, yAxis: { type: 'value' }, series: [{ type: 'bar', data: [1, 2] }] });
+  chart.dispose();
+  el.remove();
+}
 
 export function tokens() {
   const cs = getComputedStyle(document.documentElement);
@@ -15,19 +32,24 @@ export function tokens() {
   };
 }
 
-// Mount a chart that re-renders on resize and on theme change. build(tokens) -> option
+// Mount a chart that re-renders on resize and on theme change. build(tokens) -> option. The chart is
+// created when its turn in the queue comes; the cleanup works before that too.
 export function mountChart(el, build, onClick) {
-  let chart = echarts.init(el, null, { renderer: 'canvas' });
-  const apply = () => chart.setOption(build(tokens()), true);
-  apply();
-  if (onClick) chart.on('click', onClick);
-  const ro = new ResizeObserver(() => chart.resize());
-  ro.observe(el);
-  const theme = () => { chart.dispose(); chart = echarts.init(el, null, { renderer: 'canvas' }); if (onClick) chart.on('click', onClick); apply(); };
-  window.addEventListener('va-theme', theme);
+  let chart = null, ro = null;
   const mq = matchMedia('(prefers-color-scheme: dark)');
-  mq.addEventListener('change', theme);
-  return () => { ro.disconnect(); window.removeEventListener('va-theme', theme); mq.removeEventListener('change', theme); chart.dispose(); };
+  const apply = () => chart.setOption(build(tokens()), true);
+  const theme = () => { chart.dispose(); chart = echarts.init(el, null, { renderer: 'canvas' }); if (onClick) chart.on('click', onClick); apply(); };
+  const cancel = enqueue(() => {
+    if (!el.isConnected) return;
+    chart = echarts.init(el, null, { renderer: 'canvas' });
+    apply();
+    if (onClick) chart.on('click', onClick);
+    ro = new ResizeObserver(() => chart.resize());
+    ro.observe(el);
+    window.addEventListener('va-theme', theme);
+    mq.addEventListener('change', theme);
+  });
+  return () => { cancel(); ro?.disconnect(); window.removeEventListener('va-theme', theme); mq.removeEventListener('change', theme); chart?.dispose(); };
 }
 
 // The tooltip's ground: the app's theme sets --tip (light or dark); the website has none and stays dark.

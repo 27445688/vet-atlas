@@ -1,9 +1,10 @@
 // Selectable models and the providers behind them. The list lives in one place: AI_MODELS in
 // wrangler.toml ("id:label,id:label"); ids starting with "gemini/" go to Google, "deepseek/" to
-// DeepSeek, the rest to Alibaba Cloud. A model is offered only when its provider's key is set; the
+// DeepSeek, "anthropic/" to Claude, the rest to Alibaba Cloud. A model is offered only when its provider's key is set; the
 // first offered model is the default. Without AI_MODELS no model is offered (AI 暂未开通).
 
-// All use the OpenAI-compatible chat API; they differ in address, key and how thinking is set.
+// The first three use the OpenAI-compatible chat API (stream.js); they differ in address, key and how
+// thinking is set. Claude has its own API, called through Anthropic's SDK (claude.js).
 // Gemini and DeepSeek count reasoning against max_tokens, so their cap is raised: Gemini still
 // reasons at low effort (6000), and with thinking on both get 16000. DashScope has its own
 // thinking_budget and keeps the default cap (stream.js).
@@ -22,9 +23,10 @@ export const PROVIDERS = {
     // V4 models think by default; the thinking parameter switches it explicitly.
     body: (think) => (think ? { thinking: { type: 'enabled' }, reasoning_effort: 'high', max_tokens: 16000 } : { thinking: { type: 'disabled' } }),
   },
+  anthropic: { group: 'Claude · Anthropic', keyVar: 'ANTHROPIC_API_KEY', sdk: true },
 };
-export const providerOf = (id) => (id.startsWith('gemini/') ? 'gemini' : id.startsWith('deepseek/') ? 'deepseek' : 'dashscope');
-export const upstreamId = (id) => id.replace(/^(gemini|deepseek)\//, '');
+export const providerOf = (id) => (id.startsWith('gemini/') ? 'gemini' : id.startsWith('deepseek/') ? 'deepseek' : id.startsWith('anthropic/') ? 'anthropic' : 'dashscope');
+export const upstreamId = (id) => id.replace(/^(gemini|deepseek|anthropic)\//, '');
 
 export function parseModels(str) {
   return String(str ?? '').split(',').map((p) => p.trim()).filter(Boolean).map((p) => {

@@ -63,6 +63,17 @@ test('缓存：先给缓存再后台刷新', async () => {
   assert.equal(kb.offline, false);
 });
 
+test('读缓存只读一次（大的条目上万字，不先 has 再 get 读两遍）', async () => {
+  let reads = 0;
+  const store = memory(), spy = { ...store, getItem: (k) => { if (k === 'va-cache:/api/sources') reads++; return store.getItem(k); }, setItem: (k, v) => store.setItem(k, v), removeItem: (k) => store.removeItem(k) };
+  const cache = createCache(spy);
+  cache.put('/api/sources', { tiers: {}, sources: [] });
+  globalThis.fetch = () => new Promise(() => {});
+  configureApi({ cache });
+  await api.sources();
+  assert.equal(reads, 1);
+});
+
 test('有缓存时后台刷新失败（网不稳、超时）：照样给缓存，不算离线', async () => {
   const cache = createCache(memory());
   cache.put('/api/sources', { tiers: {}, sources: [{ id: 'msd' }] });

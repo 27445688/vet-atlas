@@ -4,6 +4,7 @@ export const PROVIDERS_UI = [
   { id: 'dashscope', name: '阿里云百炼（通义千问）' },
   { id: 'gemini', name: 'Google Gemini' },
   { id: 'deepseek', name: 'DeepSeek' },
+  { id: 'anthropic', name: 'Anthropic Claude' },
 ];
 
 // A pasted key often carries a space or a line break at either end.

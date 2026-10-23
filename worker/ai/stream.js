@@ -11,10 +11,10 @@ export class AiError extends Error {
 const MAX_TOKENS = 2400;
 // What a provider's failure means, however it words it. A bad key is 401/403 for most, but a 400
 // naming the API key for Gemini; 429 can mean "slow down" or "this project has no quota for the
-// model" (e.g. a paid-only model on a free key).
+// model" (e.g. a paid-only model on a free key); Anthropic answers an empty balance with a 400.
 export function errorCode(status, detail = '') {
   if (status === 401 || status === 403 || (status === 400 && /api[ _-]?key/i.test(detail))) return 'auth';
-  if (status === 402 || (status === 429 && /quota|billing|insufficient|balance/i.test(detail))) return 'quota';
+  if (status === 402 || (status === 429 && /quota|billing|insufficient|balance/i.test(detail)) || (status === 400 && /credit balance/i.test(detail))) return 'quota';
   return status === 429 ? 'busy' : status === 400 ? 'bad_request' : 'upstream';
 }
 

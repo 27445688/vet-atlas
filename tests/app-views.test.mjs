@@ -71,14 +71,14 @@ test('只列出已填 key 那几家的模型；默认模型不在可用列表里
   assert.equal(defaultModel('d', models), 'd');
   assert.equal(defaultModel('q', models), 'g');
   assert.equal(defaultModel(null, []), null);
-  assert.deepEqual(PROVIDERS_UI.map((p) => p.id), ['dashscope', 'gemini', 'deepseek']);
+  assert.deepEqual(PROVIDERS_UI.map((p) => p.id), ['dashscope', 'gemini', 'deepseek', 'anthropic']);
 });
 
 test('keys：在浏览器里（没有原生钥匙串）只存在内存，状态只给末四位', async () => {
   const keys = await import('../src/app/keys.js');
   await keys.set('gemini', '  AIzaSy-test-1234 ');
   assert.equal(await keys.get('gemini'), 'AIzaSy-test-1234');
-  assert.deepEqual(await keys.status(), { dashscope: null, gemini: '····1234', deepseek: null });
+  assert.deepEqual(await keys.status(), { dashscope: null, gemini: '····1234', deepseek: null, anthropic: null });
   assert.deepEqual([...(await keys.filled())], ['gemini']);
   await keys.remove('gemini');
   assert.equal(await keys.get('gemini'), null);

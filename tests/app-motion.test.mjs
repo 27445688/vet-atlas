@@ -129,7 +129,7 @@ test('横向滚动的一排玻璃按钮：上下留出阴影的位置（再用�
     assert.match(r, /padding: 4px [^;]* 12px/, `${sel} 上下没给阴影留位置`);
     assert.match(r, /margin: -4px [^;]* -1[02]px/, `${sel} 留的位置没有抵掉`);
   }
-  assert.match(glass, /\.st-tabs\.seg::before \{ display: none; \}/);
+  assert.match(glass, /\.st-tabs\.seg \{ box-shadow: var\(--g-inset\), inset 0 0 0 1px /, '横滑的研究标签：环画在盒子上，不随内容滚走');
 });
 
 test('病例助手、弹出面板正在滑走时不挡手：盖在最上面的那一层本身不接触摸，只有没在离开的那页接；关着的面板背板也不接', async () => {
@@ -220,4 +220,15 @@ test('删照片：连点两下叉号只删一张（第一张删掉后下一张�
   assert.equal(ok(1000), true);
   assert.equal(ok(1200), false, '0.2 s 后的第二下');
   assert.equal(ok(1450), true, '隔了 0.45 s：是新的一下');
+});
+
+test('页面里的玻璃按钮的受光边用内阴影画（上下亮），不用遮罩：遮罩让 WebKit 给每个按钮多画一层，打开新页面时多掉 30–70 ms；悬浮的 Dock、面板、镜片仍用遮罩画的渐变环', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile('src/app/styles/glass.css', 'utf8');
+  const masked = css.match(/:is\(([^)]*)\)::before \{[^}]*mask/)?.[1] ?? '';
+  for (const sel of ['.lg', '.sheet', '.sd', '.drawer', '.lseg-lens', '.dock-lens']) assert.ok(masked.includes(sel), `${sel} 仍是渐变环`);
+  for (const sel of ['.round', '.btn', '.chip', '.pill', '.lseg', '.comp-btn', '.page-bar .back']) assert.ok(!masked.split(',').map((s) => s.trim()).includes(sel), `${sel} 不再用遮罩`);
+  const controls = css.match(/--controls-start[\s\S]*?--controls-end/)?.[0] ?? '';
+  assert.match(controls, /box-shadow: var\(--g-inset\), var\(--g-rim-shadow\), var\(--g-shadow\)/);
+  assert.match(css, /:root \{[^}]*--g-rim-shadow: inset 0 1px 0 rgba\(255, 255, 255, 0\.4\), inset 0 -1px 0 rgba\(255, 255, 255, 0\.3\), inset 0 0 0 1px rgba\(255, 255, 255, 0\.06\)/);
 });

@@ -29,14 +29,12 @@ const setOffline = (v) => { if (offline !== v) { offline = v; offlineListener(v)
 const cacheable = (path) => path.startsWith('/api/') && !path.startsWith('/api/search');
 async function getJSON(path) {
   const cache = cfg.cache && cacheable(path) ? cfg.cache : null;
-  if (cache?.has(path)) {
-    const hit = cache.get(path);
-    if (hit !== undefined) {
-      // A failed refresh changes nothing: the copy on screen is still good. On a shaky connection one
-      // request can fail or time out while the phone is online.
-      fetchJSON(path).then((j) => { setOffline(false); cache.put(path, j); }, () => {});
-      return hit;
-    }
+  const hit = cache?.get(path); // one read: a cached response can be a few hundred KB
+  if (hit !== undefined) {
+    // A failed refresh changes nothing: the copy on screen is still good. On a shaky connection one
+    // request can fail or time out while the phone is online.
+    fetchJSON(path).then((j) => { setOffline(false); cache.put(path, j); }, () => {});
+    return hit;
   }
   try {
     const j = await fetchJSON(path);
