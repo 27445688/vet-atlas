@@ -6,3 +6,5 @@ media-raw
 build
 .superpowers
 .dev.vars
+dist-app
+release

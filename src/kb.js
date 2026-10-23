@@ -19,7 +19,30 @@ export async function aiHeaders(provider) {
 // A request that hangs (flaky mobile network, stalled edge) counts as a network failure, so the page
 // shows “重试” instead of spinning forever.
 let timeoutMs = 15000;
+// With a cache (the iOS app), a response read before is returned at once and refreshed in the
+// background; offline, the cached copy is all there is. Searches are never cached.
+let offline = false;
+const cacheable = (path) => path.startsWith('/api/') && !path.startsWith('/api/search');
 async function getJSON(path) {
+  const cache = cfg.cache && cacheable(path) ? cfg.cache : null;
+  if (cache?.has(path)) {
+    const hit = cache.get(path);
+    if (hit !== undefined) {
+      fetchJSON(path).then((j) => { offline = false; cache.put(path, j); }, (e) => { if (e.status === 0) offline = true; });
+      return hit;
+    }
+  }
+  try {
+    const j = await fetchJSON(path);
+    offline = false;
+    cache?.put(path, j);
+    return j;
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 0) offline = true;
+    throw e;
+  }
+}
+async function fetchJSON(path) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     let res;
@@ -34,6 +57,8 @@ const byId = new Map(), sysById = new Map(), links = new Map(), memo = new Map()
 
 export const kb = {
   get ready() { return !!index; },
+  // The last request found no network (the page may be showing cached content).
+  get offline() { return offline; },
   get meta() { return index?.meta ?? {}; },
   get systems() { return index?.systems ?? []; },
   system: (id) => sysById.get(id),
@@ -71,4 +96,4 @@ export const api = {
 };
 
 // Test hook: forget everything loaded so far.
-export function _reset({ timeout = 15000 } = {}) { timeoutMs = timeout; index = null; booting = null; byId.clear(); sysById.clear(); links.clear(); memo.clear(); }
+export function _reset({ timeout = 15000 } = {}) { timeoutMs = timeout; offline = false; index = null; booting = null; byId.clear(); sysById.clear(); links.clear(); memo.clear(); }

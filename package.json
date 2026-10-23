@@ -11,7 +11,9 @@
     "test": "node --test \"tests/**/*.test.mjs\"",
     "build:data": "node tools/build-data.mjs",
     "db:local": "npm run build:data && wrangler d1 execute vet-atlas-kb --local --file build/kb.sql",
-    "db:remote": "npm run build:data && wrangler d1 execute vet-atlas-kb --remote --file build/kb.sql --yes"
+    "db:remote": "npm run build:data && wrangler d1 execute vet-atlas-kb --remote --file build/kb.sql --yes",
+    "app:dev": "vite -c vite.app.config.js",
+    "app:build": "vite build -c vite.app.config.js"
   },
   "author": "",
   "license": "UNLICENSED",
