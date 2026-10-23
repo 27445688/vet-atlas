@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TABS, ROOT, tabOf, isAppPath, createTabs } from '../src/app/tabs.js';
+import { PAGES } from '../src/pages.js';
 
 test('tabOf：每个页面属于哪个标签', () => {
   assert.deepEqual(TABS, ['today', 'atlas', 'diseases', 'reference']);
@@ -90,4 +91,8 @@ test('不认识的地址留在当前标签（显示“页面不存在”）', ()
 test('isAppPath：App 自己的页面（含网页没有的 /settings）都在 App 里打开，其他地址不拦', () => {
   for (const p of ['/', '/settings', '/disease/gdv', '/anatomy', '/ask', '/topic/triage']) assert.equal(isAppPath(p), true, p);
   for (const p of ['/nope', '/api/index', '/img/dx/gdv.webp', '/sitemap.xml']) assert.equal(isAppPath(p), false, p);
+});
+
+test('网页的每个页面在 App 里都有所属的标签（新页面不会无处可去）', () => {
+  for (const path of Object.keys(PAGES)) assert.notEqual(tabOf(path), null, path);
 });

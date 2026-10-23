@@ -10,8 +10,10 @@ import './styles/reference.css';
 import './styles/atlas.css';
 import './styles/ask.css';
 import './styles/search.css';
+import { Capacitor } from '@capacitor/core';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import { applyTheme, fontScale, loadThemePref } from './theme.js';
-import { configureApi, kb } from '../kb.js';
+import { configureApi, kb, onOfflineChange } from '../kb.js';
 import { configureChatStorage } from '../ai/session.js';
 import { createCache } from './cache.js';
 import * as keys from './keys.js';
@@ -23,10 +25,13 @@ import { parsePath, entryOf } from '../pages.js';
 /* global __API_BASE__ */
 const store = globalThis.localStorage;
 
-// Light or dark: the visitor's choice (设置), else the system's, following it when it changes.
+// Light or dark: the visitor's choice (设置), else the system's, following it when it changes. On the
+// phone the status bar's text follows (light text on dark).
+const statusBar = (theme) => { if (Capacitor.isNativePlatform()) StatusBar.setStyle({ style: theme === 'dark' ? Style.Dark : Style.Light }).catch(() => {}); };
 export function setupTheme() {
   const apply = () => applyTheme(loadThemePref(store));
   globalThis.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', apply);
+  globalThis.addEventListener?.('va-theme', () => statusBar(document.documentElement.dataset.theme)); // applyTheme announces every change
   return apply();
 }
 
@@ -67,4 +72,5 @@ function visited(url) {
 }
 
 const shell = buildShell(document.getElementById('app'));
+onOfflineChange((off) => { shell.querySelector('.offline-banner').hidden = !off; });
 export const router = startRouter({ shell, routes: ROUTES, onShow: (url) => visited(url) });

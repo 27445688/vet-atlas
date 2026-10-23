@@ -13,7 +13,9 @@
     "db:local": "npm run build:data && wrangler d1 execute vet-atlas-kb --local --file build/kb.sql",
     "db:remote": "npm run build:data && wrangler d1 execute vet-atlas-kb --remote --file build/kb.sql --yes",
     "app:dev": "vite -c vite.app.config.js",
-    "app:build": "vite build -c vite.app.config.js"
+    "app:build": "vite build -c vite.app.config.js",
+    "app:ios": "vite build -c vite.app.config.js && cap sync ios",
+    "app:ipa": "sh tools/app-ipa.sh"
   },
   "author": "",
   "license": "UNLICENSED",
@@ -21,11 +23,15 @@
   "private": true,
   "dependencies": {
     "@capacitor/core": "8.5.3",
+    "@capacitor/ios": "8.5.3",
+    "@capacitor/keyboard": "8.0.6",
+    "@capacitor/status-bar": "8.0.4",
     "@fontsource/instrument-serif": "^5.1.0",
     "echarts": "^5.5.1",
     "three": "^0.170.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.5.3",
     "vite": "^6.0.7",
     "wrangler": "^4.151.1",
     "yaml": "^2.6.1"

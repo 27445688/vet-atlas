@@ -7,7 +7,7 @@ import { resolveTheme, fontScale } from '../src/app/theme.js';
 import { createCache } from '../src/app/cache.js';
 import { recordVisit, loadRecent, saveRecent } from '../src/app/recent.js';
 import { relTime } from '../src/app/time.js';
-import { configureApi, boot, api, kb, ApiError, _reset } from '../src/kb.js';
+import { configureApi, boot, api, kb, ApiError, _reset, onOfflineChange } from '../src/kb.js';
 
 const memory = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), get length() { return m.size; }, key: (i) => [...m.keys()][i] ?? null, m }; };
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -144,4 +144,20 @@ test('换主题后通知图表重画（va-theme 事件）；图表提示框用�
   const { tooltipBase } = await import('../src/charts.js');
   assert.equal(tooltipBase({ tip: '#ffffff', line: 'x', ink: '#000' }).backgroundColor, '#ffffff');
   assert.equal(tooltipBase({ tip: '', line: 'x', ink: '#fff' }).backgroundColor, 'rgba(18,18,18,0.94)', '网页没有 --tip：照旧');
+});
+
+test('后台刷新发现没网时立刻通知（离线提示不用等到下一页）；恢复后再通知一次', async () => {
+  const cache = createCache(memory());
+  cache.put('/api/sources', { tiers: {}, sources: [] });
+  const seen = [];
+  onOfflineChange((v) => seen.push(v));
+  try {
+    globalThis.fetch = async () => { throw new TypeError('offline'); };
+    configureApi({ cache });
+    await api.sources(); await tick(); await tick();
+    assert.deepEqual(seen, [true]);
+    globalThis.fetch = async () => new Response('{"dog":{},"cat":{}}');
+    await api.epi(); // the next request (api.* are memoized: a different one)
+    assert.deepEqual(seen, [true, false]);
+  } finally { onOfflineChange(() => {}); }
 });

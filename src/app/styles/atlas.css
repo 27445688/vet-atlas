@@ -7,7 +7,7 @@
 .atlas-page .page-body { padding: 0; height: 100%; }
 .atlas { position: absolute; inset: 0; }
 
-.stage { position: absolute; left: 0; right: 0; top: var(--safe-t); bottom: calc(var(--drawer-min, 200px) - 22px); background: var(--stage); overflow: hidden; }
+.stage { position: absolute; left: 0; right: 0; top: var(--safe-t); bottom: var(--stage-bottom, 180px); background: var(--stage); overflow: hidden; transition: bottom 0.34s var(--spring); }
 .viewer-host { position: absolute; inset: 0; }
 .viewer-host canvas { display: block; width: 100% !important; height: 100% !important; }
 .stage-loading { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: var(--stage); color: rgba(255, 255, 255, 0.74); font-size: var(--fs-sub); text-align: center; }

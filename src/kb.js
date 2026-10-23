@@ -21,24 +21,27 @@ export async function aiHeaders(provider) {
 let timeoutMs = 15000;
 // With a cache (the iOS app), a response read before is returned at once and refreshed in the
 // background; offline, the cached copy is all there is. Searches are never cached.
-let offline = false;
+let offline = false, offlineListener = () => {};
+// Told when that changes, including when a background refresh finds no network (the app's banner).
+export const onOfflineChange = (fn) => { offlineListener = fn; };
+const setOffline = (v) => { if (offline !== v) { offline = v; offlineListener(v); } };
 const cacheable = (path) => path.startsWith('/api/') && !path.startsWith('/api/search');
 async function getJSON(path) {
   const cache = cfg.cache && cacheable(path) ? cfg.cache : null;
   if (cache?.has(path)) {
     const hit = cache.get(path);
     if (hit !== undefined) {
-      fetchJSON(path).then((j) => { offline = false; cache.put(path, j); }, (e) => { if (e.status === 0) offline = true; });
+      fetchJSON(path).then((j) => { setOffline(false); cache.put(path, j); }, (e) => { if (e.status === 0) setOffline(true); });
       return hit;
     }
   }
   try {
     const j = await fetchJSON(path);
-    offline = false;
+    setOffline(false);
     cache?.put(path, j);
     return j;
   } catch (e) {
-    if (e instanceof ApiError && e.status === 0) offline = true;
+    if (e instanceof ApiError && e.status === 0) setOffline(true);
     throw e;
   }
 }

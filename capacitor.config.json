@@ -1,0 +1,12 @@
+{
+  "appId": "com.amoroneself.vetatlas",
+  "appName": "宠医图谱",
+  "webDir": "dist-app",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#000000"
+  },
+  "plugins": {
+    "Keyboard": { "resize": "native" }
+  }
+}

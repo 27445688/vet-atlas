@@ -123,6 +123,9 @@ function layout() {
   const page = root.closest('.page'), h = page?.clientHeight || innerHeight, sb = safeBottom();
   const el = root.querySelector('.drawer');
   root.style.setProperty('--drawer-min', `${drawerHeight('collapsed', h, sb)}px`);
+  // The stage ends where the drawer begins (the full drawer covers it anyway), so the camera centres a
+  // selection in the part one can see.
+  root.style.setProperty('--stage-bottom', `${drawerHeight(drawer === 'full' ? 'half' : drawer, h, sb) - 22}px`);
   el.style.setProperty('--drawer-h', `${drawerHeight(drawer, h, sb)}px`);
   el.dataset.state = drawer;
   app()?.classList.toggle('atlas-full', drawer === 'full' && onScreen());
@@ -328,8 +331,9 @@ async function start3D(el, myVisit) {
 function bind(el) {
   el.querySelector('.stage-top').addEventListener('click', (e) => {
     const sp = e.target.closest('[data-sp]'), sex = e.target.closest('[data-sex]');
-    if (sp && sp.dataset.sp !== st.sp) { st.sp = sp.dataset.sp; if (kb.get(st.sel)?.only && kb.get(st.sel).only !== st.sp) st.sel = null; applyModel(); }
-    if (sex && sex.dataset.sex !== st.sex) { st.sex = sex.dataset.sex; if (kb.get(st.sel)?.sex && kb.get(st.sel).sex !== st.sex) st.sel = null; applyModel(); }
+    // The choice shows at once; the model follows when it is built.
+    if (sp && sp.dataset.sp !== st.sp) { st.sp = sp.dataset.sp; if (kb.get(st.sel)?.only && kb.get(st.sel).only !== st.sp) st.sel = null; drawSegs(); applyModel(); }
+    if (sex && sex.dataset.sex !== st.sex) { st.sex = sex.dataset.sex; if (kb.get(st.sel)?.sex && kb.get(st.sel).sex !== st.sex) st.sel = null; drawSegs(); applyModel(); }
     if (e.target.closest('[data-act="layers"]')) openLayers();
     if (e.target.closest('[data-act="tools"]')) openTools();
   });
