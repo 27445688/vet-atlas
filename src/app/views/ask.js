@@ -10,6 +10,7 @@ import { spOf, chipsHTML, answerHTML, footHTML, doseNoteHTML } from '../../ai/tu
 import { paintLiveTurn } from '../../ai/live.js';
 import { pickExamples } from '../../ai/examples.js';
 import { MAX_PHOTOS } from '../../ai/photo-rules.js';
+import { tapGuard } from '../lens.js';
 import { createConversation, MAX_CHARS } from '../../ai/conversation.js';
 import { takePending } from '../../ai/session.js';
 import { TYPE_LABEL } from '../../kb/labels.js';
@@ -131,7 +132,7 @@ function paintPhotos() {
   if (!tray) return;
   const photos = conv.state.photos, n = photos.length;
   tray.hidden = !n;
-  tray.innerHTML = n ? `<span class="lbl">本病例的照片 ${n}/${MAX_PHOTOS}</span>${photos.map((src, i) => `<figure class="ask-photo"><img src="${src}" alt="第 ${i + 1} 张照片"><button type="button" data-del-photo="${i}" aria-label="删除第 ${i + 1} 张照片">${icon('close')}</button></figure>`).join('')}` : '';
+  tray.innerHTML = n ? `<span class="lbl">本病例的照片 ${n}/${MAX_PHOTOS}</span><div class="ask-photo-row">${photos.map((src, i) => `<figure class="ask-photo"><img src="${src}" alt="第 ${i + 1} 张照片"><button type="button" data-del-photo="${i}" aria-label="删除第 ${i + 1} 张照片">${icon('close')}</button></figure>`).join('')}</div>` : '';
   root.querySelector('[data-act="photo"]').disabled = n >= MAX_PHOTOS;
   paintOptions();
 }
@@ -200,13 +201,14 @@ export function render(el, r, config) {
     bar.lastElementChild.addEventListener('click', () => { conv.reset(); shuffleExamples(); photoNote(''); });
   }
   shuffleExamples();
+  const oneAtATime = tapGuard(400); // a quick second tap on × would remove the photo that slid into its place
   root.addEventListener('click', (e) => {
     const ex = e.target.closest('[data-example]'), refs = e.target.closest('[data-refs]'), act = e.target.closest('[data-act]');
     if (ex) { const box = root.querySelector('textarea'); if (box) { box.value = ex.dataset.example; grow(box); box.focus(); } return; }
     if (refs) { openRefs(Number(refs.dataset.refs)); return; }
     if (e.target.closest('[data-retry]')) { conv.retry(); return; }
     const del = e.target.closest('[data-del-photo]');
-    if (del) { conv.removePhoto(Number(del.dataset.delPhoto)); photoNote(''); return; }
+    if (del) { if (oneAtATime(e.timeStamp)) { conv.removePhoto(Number(del.dataset.delPhoto)); photoNote(''); } return; }
     if (!act) return;
     if (act.dataset.act === 'model') openModels();
     if (act.dataset.act === 'think') { conv.setThink(!conv.state.think); paintOptions(); }

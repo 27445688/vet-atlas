@@ -89,12 +89,21 @@
 .pill[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .ask-off { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--fs-sub); color: var(--warning); }
 .ask-off .ic { width: 16px; height: 16px; }
-.ask-photos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.ask-photos .lbl { flex-basis: 100%; font-size: var(--fs-min); color: var(--muted); }
-.ask-photo { position: relative; width: 60px; height: 60px; margin: 0; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line-2); }
-.ask-photo img { width: 100%; height: 100%; object-fit: cover; }
-.ask-photo button { position: absolute; top: 0; right: 0; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 0 0 0 10px; background: rgba(0, 0, 0, 0.55); color: #fff; }
-.ask-photo button .ic { width: 13px; height: 13px; }
+/* the case's photos above the box: one row of thumbnails that scrolls sideways, each with a small round
+   × on its top right corner, standing out past the picture (a 30 pt tap target round a 20 pt badge) */
+.ask-photos { display: grid; gap: 2px; }
+.ask-photos .lbl { font-size: var(--fs-min); color: var(--muted); }
+.ask-photo-row {
+  display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 calc(-1 * (var(--pad) + var(--safe-r))) 0 calc(-1 * (var(--pad) + var(--safe-l)));
+  padding: 9px calc(var(--pad) + var(--safe-r)) 2px calc(var(--pad) + var(--safe-l));
+}
+.ask-photo-row::-webkit-scrollbar { display: none; }
+.ask-photo { position: relative; flex: none; width: 64px; height: 64px; margin: 0; overflow: visible; }
+.ask-photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; outline: 0.5px solid var(--line-2); outline-offset: -0.5px; }
+.ask-photo button { position: absolute; top: -9px; right: -9px; width: 30px; height: 30px; padding: 0; display: grid; place-items: center; background: none; color: #fff; }
+.ask-photo button::before { content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: rgba(28, 28, 30, 0.86); box-shadow: 0 0 0 1.5px var(--bg), 0 1px 3px rgba(0, 0, 0, 0.25); }
+.ask-photo button .ic { position: relative; width: 10px; height: 10px; stroke-width: 2.6; }
 .ask-photo-note { font-size: var(--fs-sub); color: var(--ink-2); }
 
 /* 参考了本站 N 条: the knowledge cards in a sheet */

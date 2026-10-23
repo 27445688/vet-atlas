@@ -9,7 +9,7 @@ import { onNavigate, onReplace } from '../nav.js';
 import { renderView, reloadForNewVersion } from '../render.js';
 import { boot, ApiError } from '../kb.js';
 import { icon } from '../util.js';
-import { PAGE, coveredX, coveredOpacity, finishes, velocity, remainingMs, canSwipeBack } from './motion.js';
+import { PAGE, coveredX, coveredOpacity, finishes, velocity, remainingMs, edgeSwipe } from './motion.js';
 import { createDock } from './dock.js';
 
 // SLOW: spinner after; MOVE: a push or pop and its cleanup; EDGE: the swipe-back zone; IDLE: when the
@@ -115,6 +115,8 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
   function closeOverlay() {
     if (!overlay) return;
     const o = overlay; overlay = null;
+    // Closed by a swipe or a drag, nothing else takes the focus: the keyboard would stay up.
+    if (o.el.contains(document.activeElement)) document.activeElement.blur();
     shell.classList.remove('has-overlay');
     moving(o);
     o.el.classList.add('leaving');
@@ -229,8 +231,9 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
   shell.querySelector('.orb').addEventListener('click', () => open('/ask'));
 
   // Swipe from the left edge goes back, as everywhere on iOS: the page follows the finger and the one
-  // beneath comes back from the left; dragging 病例助手's bar down closes it. On release the gesture
-  // finishes (far enough, or flicked) or returns, at the finger's speed.
+  // beneath comes back from the left. 病例助手 closes the same way (it follows the finger off to the
+  // right), or by dragging its bar down. On release the gesture finishes (far enough, or flicked) or
+  // returns, at the finger's speed.
   let drag = null, frame = 0;
   const paint = () => {
     frame = 0;
@@ -240,16 +243,20 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
       d.top.el.style.transform = `translate3d(${d.dist}px,0,0)`;
       d.below.el.style.transform = `translate3d(${coveredX(d.dist, d.size)}px,0,0)`;
       d.below.el.style.opacity = coveredOpacity(d.dist, d.size, d.dimmed);
-    } else d.top.el.style.transform = `translate3d(0,${d.dist}px,0)`;
+    } else if (d.kind === 'close') d.top.el.style.transform = `translate3d(${d.dist}px,0,0)`;
+    else d.top.el.style.transform = `translate3d(0,${d.dist}px,0)`;
   };
   const els = (d) => (d.kind === 'back' ? [d.top.el, d.below.el] : [d.top.el]);
   shell.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1 || drag) return;
     const t = e.touches[0], stack = pages[tabs.active];
     const at = { x0: t.clientX, y0: t.clientY, dist: 0, locked: false };
-    if (overlay && e.target.closest?.('.overlay-layer .page-bar')) {
+    const edge = edgeSwipe({ x: t.clientX, edge: EDGE, depth: stack.length, overlay: !!overlay, onControl: !!e.target.closest?.(OWN_DRAG) });
+    if (edge === 'close') {
+      drag = { ...at, kind: 'close', top: overlay, size: shell.clientWidth, samples: [{ x: t.clientX, t: e.timeStamp }] };
+    } else if (overlay && e.target.closest?.('.overlay-layer .page-bar')) {
       drag = { ...at, kind: 'dismiss', top: overlay, size: shell.clientHeight, samples: [{ x: t.clientY, t: e.timeStamp }] };
-    } else if (canSwipeBack({ x: t.clientX, edge: EDGE, depth: stack.length, overlay: !!overlay, onControl: !!e.target.closest?.(OWN_DRAG) })) {
+    } else if (edge === 'back') {
       drag = { ...at, kind: 'back', top: stack.at(-1), below: stack.at(-2), size: shell.clientWidth, samples: [{ x: t.clientX, t: e.timeStamp }] };
     }
   }, { passive: true });
@@ -257,7 +264,7 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
     const d = drag;
     if (!d) return;
     const t = e.touches[0], dx = t.clientX - d.x0, dy = t.clientY - d.y0;
-    const along = d.kind === 'back' ? dx : dy, across = d.kind === 'back' ? dy : dx;
+    const along = d.kind === 'dismiss' ? dy : dx, across = d.kind === 'dismiss' ? dx : dy;
     if (!d.locked) {
       if (Math.abs(across) > 10 && Math.abs(across) > Math.abs(along)) { drag = null; return; } // a scroll
       if (along < 8) return;
@@ -267,7 +274,7 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
       d.top.el.style.overflowY = 'hidden'; // the page stops scrolling while it is dragged
     }
     d.dist = Math.max(0, along);
-    d.samples.push({ x: d.kind === 'back' ? t.clientX : t.clientY, t: e.timeStamp });
+    d.samples.push({ x: d.kind === 'dismiss' ? t.clientY : t.clientX, t: e.timeStamp });
     if (d.samples.length > 8) d.samples.shift();
     if (!frame) frame = requestAnimationFrame(paint);
   }, { passive: true });
@@ -284,6 +291,8 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
       el.style.transition = `transform ${ms}ms var(--ease-page), opacity ${ms}ms var(--ease-page)`;
       el.style.transform = ''; el.style.opacity = ''; el.style.overflowY = '';
     });
+    // 病例助手 swiped away carries on off to the right (closing alone would send it down).
+    if (done && d.kind === 'close') d.top.el.style.transform = 'translate3d(100%,0,0)';
     if (done) back();
     setTimeout(() => els(d).forEach((el) => { el.style.transition = ''; el.classList.remove('moving'); }), ms + 40);
   };

@@ -13,8 +13,8 @@ import { ask } from './client.js';
 import { api, ApiError } from '../kb.js';
 import { TRUNCATED, toMessages, savedState, persist } from './turn.js';
 import { visionDefault } from './models.js';
-import { compressPhoto } from './photo.js';
-import { MAX_PHOTOS } from './photo-rules.js';
+import { compressPhoto, looksLikePhoto } from './photo.js';
+import { MAX_PHOTOS, MAX_PHOTO_BYTES } from './photo-rules.js';
 import { CHAT_KEY, chatStorage } from './session.js';
 
 export const MAX_CHARS = 2000;
@@ -110,21 +110,23 @@ export function createConversation({ config, storage = chatStorage, compress = c
     save(); onChange('turns'); onChange('photos');
   }
 
-  // → { failed, over, message }: photos that couldn't be opened, photos past the limit, and what to tell the visitor.
+  // → { failed, big, over, message }: photos that couldn't be opened, that stayed too big however much
+  // they were shrunk, photos past the limit, and what to tell the visitor.
   async function addPhotos(files) {
-    const images = [...files].filter((f) => f.type?.startsWith('image/') || /\.(heic|heif)$/i.test(f.name ?? ''));
-    let failed = 0, over = 0;
+    const images = [...files].filter(looksLikePhoto);
+    let failed = 0, big = 0, over = 0;
     for (const f of images) {
       if (state.photos.length >= MAX_PHOTOS) { over++; continue; }
-      try { state.photos.push(await compress(f)); } catch { failed++; }
+      try { state.photos.push(await compress(f)); } catch (e) { if (e?.message === 'size') big++; else failed++; }
     }
     save(); onChange('photos');
     const msgs = [];
-    if (failed) msgs.push(`${failed} 张照片打不开（可能是 HEIC 格式），请换成 JPG 或截图后再试。`);
+    if (failed) msgs.push(`${failed} 张照片打不开（这里打不开这种格式，或文件已损坏），可以截图后再选，或换成 JPG。`);
+    if (big) msgs.push(`${big} 张照片太大，压缩后仍超过 ${MAX_PHOTO_BYTES / 1024} KB，没有加入。`);
     if (over) msgs.push(`每个病例最多 ${MAX_PHOTOS} 张，另外 ${over} 张没有加入。`);
-    if (msgs.length) return { failed, over, message: msgs.join('') };
+    if (msgs.length) return { failed, big, over, message: msgs.join('') };
     const v = useVisionModel();
-    return { failed, over, message: v === null ? '当前没有能看图片的模型，请先删掉照片再提问。' : v };
+    return { failed, big, over, message: v === null ? '当前没有能看图片的模型，请先删掉照片再提问。' : v };
   }
   function removePhoto(i) { state.photos.splice(i, 1); save(); onChange('photos'); }
 

@@ -2,7 +2,7 @@
 // the frame's markup (the paw button, the lens).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PAGE, coveredX, coveredOpacity, finishes, velocity, remainingMs, slotAt, lensX, canSwipeBack } from '../src/app/motion.js';
+import { PAGE, coveredX, coveredOpacity, finishes, velocity, remainingMs, slotAt, lensX, edgeSwipe } from '../src/app/motion.js';
 
 test('边缘右滑时下面那页跟着从 -30% 移回 0，变亮；超出范围时夹住', () => {
   assert.equal(PAGE.cover, 0.3);
@@ -107,13 +107,15 @@ test('松手选哪一项：拖到别处就选那项；拖回原处什么也不�
   assert.equal(releasePick(true, 0, 0, true), null, '拖回原处在 Dock 上也不算点');
 });
 
-test('左边缘右滑返回：只在有上一页、没有病例助手、而且不是从 Dock 等控件上开始时生效', () => {
+test('左边缘右滑：有上一页时返回；病例助手开着时关掉它（页面跟手往右滑走）；不是从 Dock 等控件上开始', () => {
   const at = { x: 10, edge: 28, depth: 2, overlay: false, onControl: false };
-  assert.equal(canSwipeBack(at), true);
-  assert.equal(canSwipeBack({ ...at, x: 40 }), false);
-  assert.equal(canSwipeBack({ ...at, depth: 1 }), false);
-  assert.equal(canSwipeBack({ ...at, overlay: true }), false);
-  assert.equal(canSwipeBack({ ...at, onControl: true }), false, '按住 Dock 左端往右拖是切标签，不是返回');
+  assert.equal(edgeSwipe(at), 'back');
+  assert.equal(edgeSwipe({ ...at, x: 40 }), null);
+  assert.equal(edgeSwipe({ ...at, depth: 1 }), null, '根页没有上一页');
+  assert.equal(edgeSwipe({ ...at, overlay: true }), 'close', '病例助手：左边缘右滑关掉');
+  assert.equal(edgeSwipe({ ...at, overlay: true, depth: 1 }), 'close', '下面是根页也能关');
+  assert.equal(edgeSwipe({ ...at, overlay: true, x: 40 }), null);
+  assert.equal(edgeSwipe({ ...at, onControl: true }), null, '按住 Dock 左端往右拖是切标签，不是返回');
 });
 
 test('横向滚动的一排玻璃按钮：上下留出阴影的位置（再用负外边距抵掉，排版不变）；会滚动的分段条不用会跟着滚走的受光边', async () => {
@@ -200,4 +202,22 @@ test('键盘升到一半又变高（候选栏出来）：新的一段从输入�
   try { moveBox(bar, 295, 329); } finally { delete globalThis.getComputedStyle; }
   assert.equal(seen[1], 'bar translate3d(0,-150px,0)', '从此刻的 -150 开始，不是从上一段的终点 -295');
   assert.equal(seen.at(-1), 'bar translate3d(0,-329px,0)');
+});
+
+test('病例照片的预览：输入框上方一排可横滑的缩略图，每张右上角一个小圆叉（点按范围仍够大），叉号露在图外面不被裁', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const ask = await readFile('src/app/styles/ask.css', 'utf8'), view = await readFile('src/app/views/ask.js', 'utf8');
+  assert.match(view, /<div class="ask-photo-row">/);
+  assert.match(ask, /\.ask-photo-row \{[^}]*overflow-x: auto/);
+  assert.match(ask, /\.ask-photo \{[^}]*overflow: visible/);
+  assert.match(ask, /\.ask-photo button \{[^}]*width: 30px; height: 30px/);
+  assert.match(ask, /\.ask-photo button::before \{[^}]*width: 20px; height: 20px; border-radius: 50%/);
+});
+
+test('删照片：连点两下叉号只删一张（第一张删掉后下一张滑到同一个位置，400 ms 内的第二下不算）', async () => {
+  const { tapGuard } = await import('../src/app/lens.js');
+  const ok = tapGuard(400);
+  assert.equal(ok(1000), true);
+  assert.equal(ok(1200), false, '0.2 s 后的第二下');
+  assert.equal(ok(1450), true, '隔了 0.45 s：是新的一下');
 });

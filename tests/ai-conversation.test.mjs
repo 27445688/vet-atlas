@@ -98,6 +98,16 @@ test('照片：超过 10 张的不加入并计数；打不开的计入 failed；
   assert.equal(calls.length, 0);
 });
 
+test('照片：压缩后仍太大的单独说“太大”，不说成格式问题；只有真的打不开才提 HEIC/换格式', async () => {
+  const { c } = make({ compress: async (f) => { if (f.big) throw new Error('size'); if (f.bad) throw new Error('decode'); return PHOTO; } });
+  const r = await c.addPhotos([{ type: 'image/jpeg', name: 'a.jpg', big: true }, { type: 'image/jpeg', name: 'b.jpg' }]);
+  assert.equal(c.state.photos.length, 1);
+  assert.match(r.message, /1 张照片太大/);
+  assert.doesNotMatch(r.message, /HEIC|打不开/);
+  const r2 = await c.addPhotos([{ type: 'image/heic', name: 'c.heic', bad: true }]);
+  assert.match(r2.message, /1 张照片打不开/);
+});
+
 test(`超过 ${MAX_CHARS} 字的问题不提交；回答进行中不能再提问`, async () => {
   const calls = [];
   const { c } = make({ askFn: answering([['done', {}]], calls) });

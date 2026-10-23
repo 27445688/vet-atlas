@@ -12,6 +12,12 @@ const CLICK = 600; // ms after a handled release during which the click that fol
 // What a release picks (an index, or null for nothing): the choice under the finger, unless it is the
 // current one. A drag that comes back changes nothing; a tap on the current choice counts only where
 // tapping it again means something (repeatTap: on the Dock it goes back to the tab's first page).
+// A tap that removes what is under it (a photo's ×): the next item slides into its place, so a second
+// tap right after would remove that one too. Returns ok(now): false within `ms` of the last accepted tap.
+export function tapGuard(ms) {
+  let last = -Infinity;
+  return (now) => { if (now - last < ms) return false; last = now; return true; };
+}
 export const releasePick = (moved, at, current, repeatTap = false) => (at !== current || (!moved && repeatTap) ? at : null);
 
 // options: [[value, label html]]; the label is markup (it may hold an icon), values are escaped.
