@@ -133,3 +133,18 @@ test('App 设置里多一行 Claude 的 key', async () => {
   const { PROVIDERS_UI } = await import('../src/app/settings-model.js');
   assert.deepEqual(PROVIDERS_UI.find((p) => p.id === 'anthropic'), { id: 'anthropic', name: 'Anthropic Claude' });
 });
+
+test('Claude 的 key 没绑定工作区（Anthropic 回 400 要求工作区）：说清楚是这个原因、怎么办，不说成“密钥无效”', async () => {
+  const scoped = async () => new Response(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'This API key is not scoped to a workspace, so this request must include the anthropic-workspace-id header with the ID of the workspace to use. Add the header, or use an API key that is scoped to a workspace.' } }), { status: 400, headers: { 'content-type': 'application/json' } });
+  let code = null;
+  try { await collect(streamClaude({ key: 'k', model: 'm', messages: [{ role: 'user', content: '猫' }], fetchImpl: scoped })); } catch (e) { code = e.code; }
+  assert.equal(code, 'workspace');
+  const env = { DB: db, AI_MODELS: VARS.AI_MODELS, AI_VISION: VARS.AI_VISION, ANTHROPIC_API_KEY: 'org-key' };
+  const evs = events(await (await handleAi(post({ messages: [{ role: 'user', content: '猫' }], model: 'anthropic/claude-opus-5-5' }), env, { fetchImpl: scoped })).text());
+  assert.equal(evs.at(-1).data.code, 'workspace');
+  assert.match(evs.at(-1).data.message, /工作区/);
+  const check = await (await handleAi(new Request(`${ORIGIN}/api/ai/check`, { method: 'POST', headers: { origin: ORIGIN, 'x-ai-key': 'org-key', 'content-type': 'application/json' }, body: JSON.stringify({ provider: 'anthropic' }) }), env, { fetchImpl: scoped })).json();
+  assert.deepEqual(check, { ok: false, code: 'workspace' });
+  const { checkText } = await import('../src/app/settings-model.js');
+  assert.match(checkText(check), /工作区/);
+});

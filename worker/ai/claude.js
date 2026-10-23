@@ -22,9 +22,11 @@ export function toClaude(list) {
   return { system, messages };
 }
 
-// The SDK's typed errors → the site's error codes (handler.js words them for the visitor). A 400 for
-// an empty balance has no class of its own; errorCode reads it from the message.
+// The SDK's typed errors → the site's error codes (handler.js words them for the visitor). Two 400s
+// have no class of their own and are read from the message: an empty balance (errorCode), and a key
+// made outside any workspace, which the API refuses unless told which workspace to bill.
 function codeOf(e) {
+  if (e instanceof Anthropic.BadRequestError && /scoped to a workspace|anthropic-workspace-id/i.test(e.message)) return 'workspace';
   if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return 'auth';
   if (e instanceof Anthropic.RateLimitError) return 'busy';
   if (e instanceof Anthropic.APIConnectionError) return 'upstream';

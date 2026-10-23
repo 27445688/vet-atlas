@@ -41,6 +41,7 @@ const MESSAGES = {
   upstream: 'AI 服务暂时不可用，请稍后再试。',
   interrupted: '回答中途断开了，可以重试。',
   empty: '这次没有生成回答。可以关闭“深度思考”，或换一个模型再试。',
+  workspace: 'Claude 的 key 没有绑定工作区：请在 Anthropic Console 的某个工作区里新建一个 key 再用。',
 };
 
 const json = (body, status = 200) => jsonOf(body, status, NO_STORE);

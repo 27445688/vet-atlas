@@ -21,7 +21,7 @@ export const loadModelPref = (storage) => { try { return storage.getItem(MODEL_K
 export const saveModelPref = (storage, id) => { try { storage.setItem(MODEL_KEY, id); } catch { /* memory only */ } };
 
 // POST /api/ai/check → { ok } or { ok: false, code }.
-const CHECK_TEXT = { auth: 'key 无效或已过期', quota: '额度或余额不足', network: '网络连接失败', busy: '服务商繁忙，稍后再试', upstream: '服务商暂时不可用' };
+const CHECK_TEXT = { auth: 'key 无效或已过期', quota: '额度或余额不足', network: '网络连接失败', busy: '服务商繁忙，稍后再试', upstream: '服务商暂时不可用', workspace: '这个 key 没有绑定工作区，请在 Console 的工作区里新建一个' };
 export const checkText = (res) => (res?.ok ? '可用' : CHECK_TEXT[res?.code] ?? CHECK_TEXT.upstream);
 
 // Why a key couldn't be saved. code: the Keychain's status, passed on by the native plugin.
