@@ -11,6 +11,8 @@
 - **全站搜索**：`⌘K`；中英文、缩写、症状口语（有同义词表）；“犬/狗/猫”作为物种筛选；名称完全匹配时回车直接打开。
 - **每页都有自己的地址**：如 `/disease/gdv`、`/anatomy?s=heart`、`/reference?to=flags`。Worker 给每一页注入标题、描述和 canonical，并提供 `/sitemap.xml`，搜索引擎能收录每个疾病和结构；旧的 `/#/…` 链接自动跳到新地址。
 
+**iOS App**：同一仓库里的手机专用前端（`src/app/`，Capacitor 包成 iOS 工程 `ios/`），与网页共用数据、接口和知识渲染。首页“今天”（继续上次的病例、最近看过、急诊红旗征）；底部悬浮液态玻璃 Dock（今天 · 3D · 疾病 · 速查）和单独的 ✦ 圆球（病例助手）；每个标签有自己的页面栈，左边缘右滑返回；深色、浅色两套配色（跟随系统或手动）。大模型 key 由用户在 App 的“设置”里自己填（存本机钥匙串，从不使用服务器的 key）。发布物是不签名的 IPA，任何人都可以用自己的证书重签安装。
+
 全部知识条目当前为“待执业兽医审核”状态（0 / 314 已审核）。本站用于学习，不能代替执业兽医的诊断与治疗。
 
 ## 架构
@@ -24,6 +26,7 @@ content/*.yaml（唯一原始数据）
             /api/ai/*（检索本站知识 → 服务商流式回答）
             /video/*（字节范围）
   → 浏览器单页应用：真实路径路由；启动取一次 /api/index，各页按需读取；3D 由 three.js 程序化生成
+  → iOS App（Capacitor）：同一套接口与知识渲染，手机布局；只读接口跨域开放，AI 只用用户自己的 key
 ```
 
 合并到 `main` 后由 GitHub Actions 校验、测试、导入 D1、构建、部署。
@@ -41,9 +44,17 @@ npm install
 npm run db:local   # 把 content/ 导入本地 D1（每次改完内容运行一次）
 npm run dev        # wrangler dev :8787 + Vite :5173，打开 http://localhost:5173
 npm run check      # 知识库校验
-npm test           # 单元测试（node:test + node:sqlite，35 个文件）
+npm test           # 单元测试（node:test + node:sqlite）
 npm run build      # vite build → dist/
 npm run deploy     # 校验 + 测试 + 导入远程 D1 + 构建 + 部署（需 wrangler login）
+```
+
+iOS App（需要 macOS + Xcode 27）：
+
+```bash
+npm run app:dev    # App 前端开发服务 :5180（数据和 AI 走本地 Worker :8787）
+npm run app:ios    # 构建 dist-app/ 并同步进 ios/（之后可用 Xcode 打开 ios/App/App.xcodeproj）
+npm run app:ipa    # 不签名的 release/VetAtlas-<版本>.ipa（tools/app-ipa.sh）
 ```
 
 本地调试 AI：项目根目录建 `.dev.vars`（已在 `.gitignore`），写一行 `AI_MOCK=1`，病例助手返回固定的模拟回答，不调用任何服务商；`AI_MOCK_DELAY=0` 可去掉模拟的打字间隔。
@@ -56,7 +67,7 @@ npm run deploy     # 校验 + 测试 + 导入远程 D1 + 构建 + 部署（需 w
 |---|---|
 | `content/` | 知识库：`systems.yaml`、`sources.yaml`、`structures/`、`diseases/`、`topics/`（空）、`reference/`、`epi/`（VetCompass 数据集、犬猫对比、`global.yaml` 位次对照与口径说明、`global/` 各国研究卡片） |
 | `kb/` | Node：读取（`load.mjs`）、校验（`validate.mjs`）、生成 SQL（`build.mjs`）、git 日期与版本（`git.mjs`）、`schema.sql` |
-| `tools/` | `check.mjs` 校验入口、`build-data.mjs` 生成数据、`dev.mjs` 本地开发、`render.html/.js` 图版与示意图渲染、`video.html/.js` + `encode.sh` 背景视频 |
+| `tools/` | `check.mjs` 校验入口、`build-data.mjs` 生成数据、`dev.mjs` 本地开发、`app-icon.swift` App 图标与启动图、`app-ipa.sh` 打包 IPA、`ios-prime-spm.sh` 预取 Capacitor 的二进制框架、`render.html/.js` 图版与示意图渲染、`video.html/.js` + `encode.sh` 背景视频 |
 | `worker/` | Cloudflare Worker：`index.js` 路由、`http.js` 响应与请求辅助、`kb.js` 内存知识库、`api.js` 只读接口与搜索、`pages.js` 页面元数据与 sitemap、`range.js` 视频字节范围、`ai/`（`handler.js` 接口、`models.js` 服务商与模型、`retrieve.js` 检索、`prompt.js` 提示词、`stream.js` 流式客户端）、`extras/cheer.js` 站长彩蛋 |
 | `src/main.js`、`nav.js`、`pages.js`、`search.js` | 外壳与路由、不刷新的页面跳转、页面清单与地址规则（与 Worker 共用）、全站搜索弹层 |
 | `src/kb.js`、`src/kb/` | 浏览器端数据客户端；与 Node/Worker 共用的模块：文本标记与转义、搜索规范化、BM25、同义词、剂量识别、正文字段清单、中文标签、物种识别、速查块结构 |
@@ -64,6 +75,8 @@ npm run deploy     # 校验 + 测试 + 导入远程 D1 + 构建 + 部署（需 w
 | `src/three/` | 程序化解剖模型（`animal.js`、`detail.js`、`species.js`、`geo.js`）与查看器（`viewer.js`），以及可在 Node 测试的几何/输入/动画/取景逻辑 |
 | `src/ai/` | 病例助手前端：`client.js` 流式请求、`history.js` 病例卡与 `photo-rules.js` 照片规则（都与 Worker 共用）、`render.js` 回答渲染、`turn.js` 一轮的显示、`photo.js` 照片压缩、`models.js` 模型选择、`intent.js` 像不像提问、`examples.js` 示例、`session.js` 会话存储 |
 | `src/util.js`、`render.js`、`transition.js`、`motion.js`、`images.js`、`charts.js`、`viewerHost.js` | 徽标/链接/富文本、视图渲染保护与新版本刷新、页面过渡、滚动动效、图片路径、ECharts 封装、3D 查看器单例 |
+| `src/app/` | iOS App 前端：`main.js` 入口、`router.js`/`tabs.js` 标签与页面栈、`shell.js` Dock 与圆球、`theme.js`/`tokens.js` 深浅两色、`keys.js`/`settings-model.js` 用户自己的 key、`cache.js` 离线缓存、`recent.js` 最近看过、`sheet.js` 底部面板、`views/` 各屏、`styles/` |
+| `app/`、`vite.app.config.js`、`capacitor.config.json`、`ios/` | App 的页面入口与构建配置、Capacitor 配置、Xcode 工程（含钥匙串插件 `KeychainPlugin.swift`） |
 | `src/extras/` | 站长在搜索里放置的彩蛋内容（信件、鼓励语与名句库）；知识库不依赖这个目录 |
 | `public/` | `_headers`、`robots.txt`、系统图版 `img/plates/`、疾病示意图 `img/dx/`、背景视频 `video/`、图标 |
 | `tests/` | 单元测试、`helpers/`（D1 模拟、CSS 解析、`wrangler.toml` 变量）、`fixtures/`（最小内容集、指引样例） |

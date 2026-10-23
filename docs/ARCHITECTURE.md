@@ -1,6 +1,6 @@
 # 宠医图谱 · 架构说明
 
-> 以代码为准，核对日期 2026-10-22。改了架构请同步改这里；改内容字段请改 [CONTENT.md](../CONTENT.md)；改视觉规则请改 [DESIGN.md](../DESIGN.md)。
+> 以代码为准，核对日期 2026-10-23。改了架构请同步改这里；改内容字段请改 [CONTENT.md](../CONTENT.md)；改视觉规则请改 [DESIGN.md](../DESIGN.md)。
 
 ## 1. 一张图
 
@@ -23,6 +23,7 @@ content/*.yaml ──(kb/load → kb/validate)──▶ npm run check      ← �
                         │
                         ▼
               浏览器单页应用（src/main.js）：真实路径路由；启动取一次 /api/index，各页按需取详情；3D 由 three.js 程序化生成
+              iOS App（src/app/main.js → dist-app/ → Capacitor ios/）：同一套接口和知识渲染，手机布局；跨域读取，AI 只用用户自己的 key
 ```
 
 “纯逻辑”模块同时跑在 Node（构建、校验、测试）、Worker 和浏览器里，它们都在 `src/kb/`、`src/ai/` 和 `src/pages.js`，不碰 DOM、不碰 D1。依赖方向只有一个：`worker/` 和 `kb/` 可以引用这些同构模块，反过来不行；Worker 不引用任何页面或视图文件。
@@ -37,6 +38,7 @@ content/*.yaml ──(kb/load → kb/validate)──▶ npm run check      ← �
 | `src/ai/` | 同构 + 浏览器 | 同构：`history.js` 病例卡、`photo-rules.js` 照片规则。浏览器：`client.js` 流式请求、`render.js` 回答渲染、`turn.js` 一轮的显示、`photo.js` 照片压缩、`models.js` 模型选择框、`intent.js` 像不像提问、`examples.js` 示例、`session.js` 会话存储键与“交给病例助手” |
 | `src/pages.js` | 同构 | 页面清单（路径、标题、描述、哪些页面显示一个条目）、地址解析、canonical 规则、条目的地址 |
 | `src/` 其余 | 浏览器 | `main.js` 外壳与路由；`nav.js` 不刷新的页面跳转；`search.js` 全站搜索弹层；`kb.js` 数据客户端；`util.js` 徽标/链接/富文本/来源列表；`render.js` 视图渲染保护与“新版本刷新一次”；`transition.js`、`motion.js`、`images.js`、`charts.js`、`viewerHost.js`；`views/` 各页面；`three/` 3D |
+| `src/app/` | 浏览器（iOS App） | App 的前端，见第 7 节。只引用共享模块和网页的视图模块（复用它们的加载与渲染），网页不引用它 |
 | `src/extras/` | 同构 | 站长彩蛋：`search-notes.js`（信件与鼓励语的页面部分）、`quotes.js`（名句库、书单、兜底文案）。知识库的任何部分都不依赖这个目录 |
 | `worker/` | Cloudflare Worker | `index.js` 路由；`http.js` 响应、安全头、来源检查、限长读取请求体；`kb.js` D1 行与内存搜索索引；`api.js` 只读接口；`pages.js` 页面元数据与 sitemap；`range.js` 视频；`ai/` 病例助手；`extras/cheer.js` 站长彩蛋接口 |
 | `tools/` | Node / 浏览器 | `check.mjs` 校验入口（同时构建 4 个 3D 模型取结构 id）、`build-data.mjs` 生成 `build/kb.sql`、`dev.mjs` 本地开发、`render.html/.js` 图版与示意图、`video.html/.js` + `encode.sh` 背景视频 |
@@ -91,6 +93,8 @@ content/*.yaml ──(kb/load → kb/validate)──▶ npm run check      ← �
 | 页面（GET/HEAD） | `servePage` | `max-age=0, must-revalidate` |
 | 其他 | `env.ASSETS.fetch` | 由 `_headers` 决定 |
 
+**跨域（给 iOS App）**：只读接口 `/api/*`（GET）在命中、未命中和出错时都带 `Access-Control-Allow-Origin: *`（数据本来公开；边缘缓存只按网址区分，按来源区分会把网页那份缓存原样发给 App）。AI 接口只对 `capacitor://localhost`（和本地开发的 localhost）回显来源，`OPTIONS` 预检返回 204 并允许 `content-type, x-ai-key`（`worker/http.js` 的 `aiCors`、`AI_PREFLIGHT`）。
+
 所有 Worker 响应补 `nosniff` 与 `referrer-policy`（`http.js` 的 `secure`），页面 HTML 另加 `frame-ancestors 'self'` 与 `X-Frame-Options`。内部异常统一返回 JSON `{ error: 'server_error' }`（500）。站点只在 `vet.amoroneself.com` 提供服务（`workers_dev = false`）。
 
 ### 4.2 页面与 sitemap（`worker/pages.js`）
@@ -133,8 +137,11 @@ content/*.yaml ──(kb/load → kb/validate)──▶ npm run check      ← �
 
 | 接口 | 说明 |
 |---|---|
-| `GET /api/ai/config` | `{ enabled, models: [{ id, label, group, vision }], default }`。模型清单只在 `wrangler.toml` 的 `AI_MODELS`（`id:显示名,…`），代码里没有第二份；只列出服务商密钥已设置的；`gemini/` 前缀走 Google，`deepseek/` 走 DeepSeek，其余走阿里云百炼；`vision` 由 `AI_VISION` 决定；第一个可用模型是默认 |
+| `GET /api/ai/config` | `{ enabled, models: [{ id, label, group, provider, vision }], default, catalog }`；`catalog` 是 `AI_MODELS` 的全部模型（不看服务器有没有 key），App 用它按用户填了 key 的服务商筛选。模型清单只在 `wrangler.toml` 的 `AI_MODELS`（`id:显示名,…`），代码里没有第二份；只列出服务商密钥已设置的；`gemini/` 前缀走 Google，`deepseek/` 走 DeepSeek，其余走阿里云百炼；`vision` 由 `AI_VISION` 决定；第一个可用模型是默认 |
 | `POST /api/ai/chat` | 请求 `{ messages, model, think, images? }`，响应 SSE：`meta` → `thinking` → `delta` → `done`（`{}` 或 `{ truncated }`）或 `error` |
+| `POST /api/ai/check` | `{ provider }` + 请求头 `x-ai-key` → `{ ok }` 或 `{ ok: false, code: auth \| quota \| busy \| upstream \| network }`：读服务商的模型列表（不产生对话费用），没有该接口（404）时发一次 1 个 token 的对话 |
+
+**用户自己的 key**（`worker/http.js` 的 `userKey`）：请求头 `x-ai-key` 有值时只用它（可以用服务器没设 key 的那家模型）；来源是 App 而没带 key → 401 `key_required`，**从不回落到服务器的 key**；网页照旧用服务器的 key。彩蛋接口同理（App 没带百炼的 key 时 401，页面显示内置的两段话）。
 
 **边界**（站长决定不设口令、不限次数）：`Origin` 必须是本站（本地开发时 `tools/dev.mjs` 给 Worker 设 `LOCAL_DEV=1`）；每条消息 ≤ 2,000 字；≤ 100 条消息；文字部分 ≤ 256 KB；照片规则见 `src/ai/photo-rules.js`（≤ 10 张、每张 ≤ 400 KB、JPEG/PNG/WebP data URL，页面和 Worker 共用），整个请求 ≤ 6 MB；超限直接拒绝。选了不能看图的模型而带了照片 → 400 `model_cannot_see`。
 
@@ -143,7 +150,7 @@ content/*.yaml ──(kb/load → kb/validate)──▶ npm run check      ← �
 1. `trimHistory(messages)`（`src/ai/history.js`，页面和 Worker 共用）：保留第一问、之后所有提问（总量 ≤ 6,000 字）、最近 2 轮回答（各 ≤ 4,000 字）。
 2. `retrievalText` + `retrieve()`：用病例的全部提问检索内存索引，取 8 条（非疾病条目最多 2 条；问题只提到一种物种时，另一物种的病权重 × 0.3），每条压成以 `[[id]]` 开头、≤ 900 字的纯文本。D1 出错时照常回答，只是没有参考条目。
 3. `buildMessages`（`prompt.js`）：系统提示词 + 【病例卡】（含照片）+ 最后一问前拼上【本站资料】。
-4. `streamChat`（`stream.js`）：三家都走 OpenAI 兼容的 `/chat/completions`，差异只在 `PROVIDERS[].body(think)`；HTTP 状态映射成 `auth`、`quota`、`busy`、`bad_request`、`upstream`，断开为 `interrupted`，只思考没回答为 `empty`；`finish_reason` 为 `length`/`content_filter` 时 `done` 带 `truncated`。
+4. `streamChat`（`stream.js`）：三家都走 OpenAI 兼容的 `/chat/completions`，差异只在 `PROVIDERS[].body(think)`；HTTP 状态由 `errorCode(status, detail)` 映射成 `auth`、`quota`、`busy`、`bad_request`、`upstream`（`/api/ai/check` 用同一个；Gemini 用 400 + “API key not valid” 表示 key 无效，也算 `auth`），断开为 `interrupted`，只思考没回答为 `empty`；`finish_reason` 为 `length`/`content_filter` 时 `done` 带 `truncated`。
 5. 日志只记错误码、HTTP 状态、模型和服务商的说明（前 300 字），不记问题、回答、照片和密钥。
 6. `AI_MOCK=1`（本地 `.dev.vars`）时不调用服务商，返回固定的模拟回答；`AI_MOCK_DELAY` 控制速度。
 
@@ -194,6 +201,7 @@ content/*.yaml ──(kb/load → kb/validate)──▶ npm run check      ← �
 
 ### 5.5 病例助手前端（`src/views/ask.js`、`src/ai/`）
 
+- 提问、流式、停止、重试、照片、模型和存储都在 `src/ai/conversation.js`（`createConversation`），页面只负责画；流式绘制在 `src/ai/live.js`。网页和 App 用的是同一份。
 - 对话状态属于模块：离开页面后回答继续流入，每 60 ms 存进 `sessionStorage`（键在 `src/ai/session.js`），回来时接上。存储格式不对时丢弃；存不下时先去掉照片再存，再不行就清掉。
 - 照片在浏览器里压到长边 ≤ 1024、JPEG、略低于 Worker 的单张上限；带照片时自动切到能看图的模型。
 - 流式绘制只重绘正在写的一行；`renderAnswer` 只允许 `###`、列表、`**`、`[[id]]`，其余转义；`[[id]]` 只对本次参考条目变成链接；“【模型补充】”之后进灰框；没检索到条目时整段进框；含剂量的行加“剂量仅供参考”并在顶部显示用药提示。
@@ -221,6 +229,10 @@ content/*.yaml ──(kb/load → kb/validate)──▶ npm run check      ← �
 | `src/ai/photo-rules.js` | Worker、浏览器 | 照片格式、张数、大小 |
 | `src/pages.js` | Worker、浏览器 | 页面清单、地址解析、canonical、条目地址 |
 | `src/extras/quotes.js` | Worker、浏览器 | 站长彩蛋的数据 |
+| `src/ai/conversation.js`、`live.js`、`session.js` | 网页、App | 病例助手的对话控制器、流式绘制、会话存储（网页用 sessionStorage，App 用 localStorage） |
+| `src/kb/disease-filter.js` | 网页、App | 疾病列表的筛选规则 |
+| `src/kb/atlas.js` | 网页、App | 3D 的地址规则（`?sp&sex&s&sys`，只存在于某物种/性别的结构自动换模型）与结构查找 |
+| `src/views/data.js` 的 `renderData`、`src/views/reference.js` 的 `SECTIONS`、各页面的 `load` | 网页、App | App 直接复用网页的加载与知识渲染，只换外框和排版 |
 
 ### 6.2 缓存层次
 
@@ -251,7 +263,16 @@ content/*.yaml ──(kb/load → kb/validate)──▶ npm run check      ← �
 
 全站搜索里输入特定短语时不搜索，而是显示站长放置的内容：一封信，或两段文字（第一段由通义千问现写，第二段是模型写的经典语句或书评，失败时退回内置名句库）。`POST /api/ai/cheer` 每次发两个并行请求，首个请求 7 s 未回再发一次，20 s 封顶，用 `DASHSCOPE_API_KEY`。这部分单独成目录，只共用服务商客户端（`worker/ai/models.js`、`stream.js`）和请求辅助（`worker/http.js`），知识库和病例助手都不依赖它。
 
-## 7. 开发、测试、发布
+## 7. iOS App（`src/app/`、`app/`、`ios/`）
+
+- **构建**：`vite.app.config.js` 以 `app/index.html` 为入口输出 `dist-app/`；`__API_BASE__` 在开发时是本地 Worker（`http://127.0.0.1:8787`），打包时是 `https://vet.amoroneself.com`（可用 `VA_API_BASE` 覆盖）；`public/img` 复制进包里，示意图离线可看。`npm run app:ios` 构建并 `cap sync ios`；`npm run app:ipa`（`tools/app-ipa.sh`）不签名归档成 `release/VetAtlas-<版本>.ipa`，任何人可用自己的证书重签安装。
+- **数据**：`configureApi({ base, cache, aiKey })`（`src/kb.js`）。只读接口先给缓存再后台刷新（`src/app/cache.js`，localStorage，最多 50 条，最久没用的先淘汰；搜索不缓存）；网络不通时用缓存并显示离线提示，没缓存的页面显示离线说明。
+- **导航**（`tabs.js` 模型、`router.js` 画面）：四个标签各有页面栈，地址就是网页的地址；跨标签的链接切到目标所属标签并压栈；`/ask` 是盖在标签上的覆盖层；左边缘右滑返回；页面自己记录状态（3D 选中的结构）时也记进“最近看过”。
+- **外观**（`tokens.js`、`theme.js`）：网页的变量名，深色、浅色两套，所有文字颜色对背景和卡片 ≥ 4.5:1（测试计算）；跟随系统或在设置里手动选，状态栏文字随之变化；Dynamic Type 按系统字号缩放（0.85–1.3）。3D 舞台和示意图在两种模式下都是深色。
+- **key**（`keys.js`）：每家服务商一把，存 iOS 钥匙串（`ios/App/App/KeychainPlugin.swift`：通用密码、服务名 `com.amoroneself.vetatlas`、首次解锁后可读、默认访问组，重签后照样能读）；浏览器开发时只存内存。提问时只把所选模型那一家的 key 放进 `x-ai-key`。
+- **原生工程**：Capacitor 8（Swift Package Manager）；`MainViewController` 注册钥匙串插件；只支持 iPhone、只竖屏；相机和相册用途说明；`ITSAppUsesNonExemptEncryption = false`；图标和启动图由 `tools/app-icon.swift` 画（黑底白爪）。Capacitor 本体是 GitHub 上的预编译框架；有的机器上（本地 HTTP 代理之后）Xcode 自己下载它们会卡住，后续构建都排在它的文件锁后面，所以 `app-ipa.sh` 先用 `tools/ios-prime-spm.sh` 以 curl 把它们放进 SwiftPM 的下载缓存（SwiftPM 仍会核对校验和）。
+
+## 8. 开发、测试、发布
 
 ```bash
 npm install
@@ -267,11 +288,13 @@ npm run deploy          # check → test → db:remote → build → wrangler de
 
 GitHub Actions（`.github/workflows/ci.yml`）：每次 push / PR 跑 `check`、`test`、`vite build`；push 到 `main` 且配置了 `CLOUDFLARE_API_TOKEN` 时再 `db:remote` → `vite build` → `wrangler deploy`，同一分支的发布串行。
 
-## 8. 仍需两处一起改的地方
+## 9. 仍需两处一起改的地方
 
 | 一处 | 另一处 | 校验是否覆盖 |
 |---|---|---|
 | `content/structures/*.yaml` 的 id 与 `system` | `src/three/animal.js`、`detail.js` 的 `add(id, sys, …)` | ✓ `npm run check` |
 | `src/kb/reference-blocks.js` 的块与键 | `src/views/reference.js` 的 `SECTIONS` 如何读取各键 | ✓ 块的集合由测试对照；键的读取需人工对照 |
 | `src/pages.js` 的页面 | `src/main.js` 的 `ROUTES`、`wrangler.toml` 的 `run_worker_first` | ✓ 测试 |
-| `worker/ai/handler.js` 的 SSE 事件 | `src/views/ask.js` / `src/ai/turn.js` 的处理 | 仅测试覆盖 |
+| `worker/ai/handler.js` 的 SSE 事件 | `src/ai/conversation.js` / `src/ai/turn.js` 的处理 | 仅测试覆盖 |
+| `src/pages.js` 的页面 | `src/app/tabs.js` 的 `TAB_OF`、`src/app/main.js` 的 `ROUTES` | ✓ 测试（每个页面都有标签） |
+| 已发出的 App | Worker 接口 | 只加字段、不删不改（App 可能很久不更新） |
