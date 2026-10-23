@@ -11,6 +11,8 @@
 .tab-layer { background: #000; }
 .page-dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity var(--t-page) var(--ease-page); will-change: opacity; }
 .page-dim.on { opacity: calc(1 - var(--covered)); }
+/* a page built once off screen to warm up (router.js): laid out, never painted or seen */
+.warm-host { position: fixed; left: -200vw; top: 0; width: 100vw; height: 100vh; visibility: hidden; pointer-events: none; }
 :root { --covered: 0.55; }
 :root[data-theme="light"] { --covered: 0.9; }
 

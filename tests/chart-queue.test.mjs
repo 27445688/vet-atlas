@@ -45,3 +45,30 @@ test('App 在启动时设一次延迟（页面滑入的时长），之后建的�
   assert.ok(!/from '\.\.\/charts\.js'/.test(main), 'ECharts 只在打开有图表的页面时才加载');
   assert.match(main, /import\('\.\.\/charts\.js'\)\.then\(\(m\) => m\.warmCharts\(\)\)/, '空闲时先画一个看不见的小图，第一次打开数据页不再卡');
 });
+
+test('App 里的图表不用 ECharts 自己的生长动画（主线程每帧重画约 1 秒），画好一次后整张淡入（GPU 上的透明度过渡）；网页照旧有动画', async () => {
+  const { configureCharts, chartOption, revealChart } = await import('../src/chart-queue.js');
+  const opt = { series: [{ type: 'bar' }] };
+  configureCharts({ delay: 0 });
+  assert.equal(chartOption(opt), opt, '网页：原样');
+  configureCharts({ delay: 460, fade: true });
+  assert.deepEqual(chartOption(opt), { series: [{ type: 'bar' }], animation: false });
+  const cls = new Set(), frames = [];
+  const el = { classList: { add: (c) => cls.add(c) } };
+  revealChart(el, (f) => frames.push(f));
+  assert.ok(cls.has('chart-fade') && !cls.has('shown'), '先透明');
+  frames.shift()();
+  assert.ok(cls.has('shown'), '下一帧开始淡入');
+  configureCharts({ delay: 0 });
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile('src/app/styles/reference.css', 'utf8');
+  assert.match(css, /\.chart-fade \{ opacity: 0; transition: opacity 0\.3s ease; \}/);
+  assert.match(css, /\.chart-fade\.shown \{ opacity: 1; \}/);
+});
+
+test('空闲时预热：手指最近 0.8 秒碰过屏幕就先不做，等安静下来', async () => {
+  const { quiet } = await import('../src/app/motion.js');
+  assert.equal(quiet(1000, 1900, 800), true);
+  assert.equal(quiet(1000, 1500, 800), false);
+  assert.equal(quiet(-Infinity, 10, 800), true);
+});

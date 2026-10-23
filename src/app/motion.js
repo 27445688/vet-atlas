@@ -47,3 +47,16 @@ export function edgeSwipe({ x, edge, depth, overlay, onControl }) {
   if (overlay) return 'close';
   return depth > 1 ? 'back' : null;
 }
+
+// Work done while the visitor isn't touching (warming pages up): quiet when the last touch was at least
+// `ms` before now.
+export const quiet = (lastTouch, now, ms) => now - lastTouch >= ms;
+
+// Runs f once the coming frame has been put on screen (a frame callback, then a task after it), so the
+// work in f lands after that frame. Without frames (the app in the background) it runs after 100 ms.
+export function afterFrame(f, { raf = (cb) => requestAnimationFrame(cb), later = (cb, ms) => setTimeout(cb, ms), cancel = (id) => clearTimeout(id) } = {}) {
+  let done = false;
+  const go = () => { if (!done) { done = true; f(); } };
+  const fallback = later(go, 100);
+  raf(() => later(() => { cancel(fallback); go(); }, 0));
+}

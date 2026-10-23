@@ -268,3 +268,40 @@ test('今天：回到这一页时，内容没变就不重画；变了也等页�
   assert.ok(html.includes('犬腹胀干呕'));
   assert.equal(typeof todayHTML, 'function');
 });
+
+test('第一次打开数据页和疾病页不再先停一下：启动后空闲时（手指没碰屏幕）先在屏幕外把它们各建一次再丢掉，不算“看过”', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const router = await readFile('src/app/router.js', 'utf8'), main = await readFile('src/app/main.js', 'utf8');
+  assert.match(router, /export function startRouter\(\{ shell, routes, onShow = \(\) => \{\}, warm = \(\) => \[\] \}\)/);
+  assert.match(router, /if \(!page\.warm\) onShow\(page\.url, page\.view, data\);/, '预热的页面不记进“最近看过”');
+  assert.match(router, /quiet\(lastTouch, performance\.now\(\), 800\)/);
+  assert.match(main, /const warm = \(\) => \['\/data', /);
+  assert.match(main, /onShow: \(url\) => visited\(url\), warm \}\);/);
+  const shell = await readFile('src/app/styles/shell.css', 'utf8');
+  assert.match(shell, /\.warm-host \{[^}]*position: fixed;[^}]*visibility: hidden;[^}]*pointer-events: none;/);
+});
+
+test('新页面先开始滑，下一帧再画内容（滑动由 GPU 跑，画内容不再推迟滑动的开始）；没有帧时（App 在后台）100 ms 后照样画，只画一次', async () => {
+  const { afterFrame } = await import('../src/app/motion.js');
+  const frames = [], timers = [];
+  const env = { raf: (f) => frames.push(f), later: (f, ms) => { timers.push({ f, ms }); return timers.length; }, cancel: (id) => { timers[id - 1].cancelled = true; } };
+  let runs = 0;
+  afterFrame(() => runs++, env);
+  assert.equal(runs, 0, '同一帧里不画');
+  frames.shift()();
+  const after = timers.find((t) => t.ms === 0 && !t.cancelled);
+  assert.ok(after, '那一帧提交后再画');
+  after.f();
+  assert.equal(runs, 1);
+  timers.filter((t) => t.ms === 100 && !t.cancelled).forEach((t) => t.f());
+  assert.equal(runs, 1, '只画一次');
+  let bg = 0;
+  const env2 = { raf: () => {}, later: (f, ms) => { if (ms === 100) setTimeout(f, 0); return 1; }, cancel: () => {} };
+  afterFrame(() => bg++, env2);
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(bg, 1, '没有帧时也会画');
+  const { readFile } = await import('node:fs/promises');
+  const router = await readFile('src/app/router.js', 'utf8');
+  const push = router.match(/function push\(t, url\) \{[\s\S]*?\n  \}/)?.[0] ?? '';
+  assert.ok(push.indexOf('slideIn(p.el)') < push.indexOf('afterFrame(() => load(p))') && push.includes('afterFrame(() => load(p))'), '压栈：先滑，再画');
+});

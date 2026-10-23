@@ -2,7 +2,7 @@ import * as echarts from 'echarts/core';
 import { BarChart, CustomChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
-import { createChartQueue } from './chart-queue.js';
+import { createChartQueue, chartOption, revealChart } from './chart-queue.js';
 
 echarts.use([BarChart, CustomChart, GridComponent, TooltipComponent, CanvasRenderer]);
 export { echarts };
@@ -37,12 +37,13 @@ export function tokens() {
 export function mountChart(el, build, onClick) {
   let chart = null, ro = null;
   const mq = matchMedia('(prefers-color-scheme: dark)');
-  const apply = () => chart.setOption(build(tokens()), true);
+  const apply = () => chart.setOption(chartOption(build(tokens())), true);
   const theme = () => { chart.dispose(); chart = echarts.init(el, null, { renderer: 'canvas' }); if (onClick) chart.on('click', onClick); apply(); };
   const cancel = enqueue(() => {
     if (!el.isConnected) return;
     chart = echarts.init(el, null, { renderer: 'canvas' });
     apply();
+    revealChart(el);
     if (onClick) chart.on('click', onClick);
     ro = new ResizeObserver(() => chart.resize());
     ro.observe(el);

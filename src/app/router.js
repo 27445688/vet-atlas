@@ -9,7 +9,7 @@ import { onNavigate, onReplace } from '../nav.js';
 import { renderView, reloadForNewVersion } from '../render.js';
 import { boot, ApiError } from '../kb.js';
 import { icon } from '../util.js';
-import { PAGE, coveredX, dimAt, finishes, velocity, remainingMs, edgeSwipe } from './motion.js';
+import { PAGE, coveredX, dimAt, finishes, velocity, remainingMs, edgeSwipe, quiet, afterFrame } from './motion.js';
 import { createDock } from './dock.js';
 
 // SLOW: spinner after; MOVE: a push or pop and its cleanup; EDGE: the swipe-back zone; IDLE: when the
@@ -31,8 +31,9 @@ const failedView = (retry) => ({
   },
 });
 
-// routes: { '/path': () => import(view) }. onShow(url, view, data) after a page is drawn.
-export function startRouter({ shell, routes, onShow = () => {} }) {
+// routes: { '/path': () => import(view) }. onShow(url, view, data) after a page is drawn. warm(): the
+// addresses of heavy pages to build once off screen while idle (see below).
+export function startRouter({ shell, routes, onShow = () => {}, warm = () => [] }) {
   const tabs = createTabs();
   const pages = Object.fromEntries(TABS.map((t) => [t, []])); // [{ url, el, body, view }] parallel to the stacks
   let overlay = null;
@@ -72,7 +73,7 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
     const bar = page.el.querySelector('.bar-title');
     if (bar) { bar.textContent = title ?? ''; largeTitle(page, bar); }
     if (page === visible()) { document.title = pageTitle(title); syncAddress(page.url); }
-    onShow(page.url, page.view, data);
+    if (!page.warm) onShow(page.url, page.view, data);
   }
 
   // iOS large titles: a page with its own big title (h1) keeps the bar's title hidden until the big
@@ -137,8 +138,9 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
     o.el.classList.add('leaving');
     later(() => { destroy(o); if (!overlay) overlayLayer.hidden = true; });
   }
-  // The new page slides in at once (its code was fetched ahead and its data is usually cached, so its
-  // content is drawn within the first frames of the slide).
+  // The new page slides in at once, and its content is drawn in the frame after the slide has started:
+  // the slide runs on the GPU and goes on while the page is built (50–90 ms for the long ones), where
+  // building it first held the slide back by that much.
   function push(t, url) {
     const below = pages[t].at(-1), p = makePage(url), dim = dimOf(t);
     pages[t].push(p);
@@ -147,9 +149,9 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
     dim.classList.remove('on');
     layer(t).insertBefore(dim, p.el); // the dim fades in under the page that slides in
     hide(below);
-    load(p);
     slideIn(p.el);
     dim.classList.add('on');
+    afterFrame(() => load(p));
     below?.el.classList.add('covered');
     moving(p, below);
   }
@@ -327,7 +329,27 @@ export function startRouter({ shell, routes, onShow = () => {} }) {
   setTimeout(() => {
     Object.values(routes).forEach((loader) => loader().catch(() => {}));
     ['diseases', 'reference'].forEach(ensureRoot);
+    setTimeout(warmUp, IDLE);
   }, IDLE);
+
+  // The first visit to a heavy page (数据, a disease) paid for its fonts, styles and compiled code at
+  // the moment of the tap: the slide started ~250 ms late. Each is built once beforehand, off screen
+  // and invisible, then thrown away; only while no finger is on the screen, one at a time.
+  let lastTouch = -Infinity;
+  shell.addEventListener('touchstart', () => { lastTouch = performance.now(); }, { passive: true, capture: true });
+  async function warmUp() {
+    for (const url of warm()) {
+      while (!quiet(lastTouch, performance.now(), 800)) await new Promise((r) => setTimeout(r, 500));
+      const host = document.createElement('div');
+      host.className = 'warm-host'; host.setAttribute('aria-hidden', 'true'); host.inert = true;
+      document.body.append(host);
+      const p = makePage(url);
+      p.warm = true;
+      host.append(p.el);
+      try { await load(p); void p.el.offsetHeight; } catch { /* only a warm-up */ } finally { destroy(p); host.remove(); }
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  }
   return { open, back, select, tabs };
 }
 

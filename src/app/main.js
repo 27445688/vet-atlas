@@ -57,7 +57,7 @@ setupTheme();
 setupTextSize();
 // AI requests carry the visitor's own key for the chosen provider (设置); the app never uses the server's.
 configureApi({ base: __API_BASE__, cache: createCache(store), aiKey: keys.get });
-configureCharts({ delay: PAGE.ms + 40 }); // charts appear after the page has slid in, one per frame
+configureCharts({ delay: PAGE.ms + 40, fade: true }); // charts appear after the page has slid in, one per frame, faded in
 setTimeout(() => import('../charts.js').then((m) => m.warmCharts()).catch(() => {}), 2500); // ECharts' one-time set-up, while idle
 // The conversation of 病例助手 stays across launches (the website keeps it for the tab only).
 configureChatStorage(() => store);
@@ -81,4 +81,7 @@ function visited(url) {
 const shell = buildShell(document.getElementById('app'));
 watchNetwork((off) => { shell.querySelector('.offline-banner').hidden = !off; });
 watchKeyboard();
-export const router = startRouter({ shell, routes: ROUTES, onShow: (url) => visited(url) });
+// Built once off screen while idle, so their first visit opens at once: the data page, and a disease
+// (every disease page shares one layout).
+const warm = () => ['/data', ...(kb.all('disease')[0] ? [`/disease/${kb.all('disease')[0].id}`] : [])];
+export const router = startRouter({ shell, routes: ROUTES, onShow: (url) => visited(url), warm });
