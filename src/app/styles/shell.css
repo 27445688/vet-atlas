@@ -71,6 +71,8 @@
 }
 .dock button .ic { width: 22px; height: 22px; transition: transform 0.3s var(--ease-bounce); }
 .dock button.on, .dock button.hover { color: var(--ink); }
+/* the light glass goes grey over dark content (the 3D page): its other labels a step darker so they still read */
+:root[data-theme="light"] .dock button:not(.on):not(.hover) { color: var(--ink-2); }
 .dock.dragging button.on:not(.hover) { color: var(--muted); }
 .dock button.hover .ic { transform: scale(1.12); }
 .dock button:active .ic { transform: scale(0.9); }

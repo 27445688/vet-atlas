@@ -216,6 +216,37 @@ test('抽屉三档：收起露出 96 pt、半高露出屏高 45%（都在 Dock �
   for (const [from, dy, to] of steps) assert.equal(nextDrawerState(from, dy), to, `${from} ${dy}`);
 });
 
+test('抽屉动时画布不变尺寸：镜头画面往上挪被盖住部分的一半，让模型落在露出来那块的中间；全高时按半高算；跟手拖到哪挪到哪', async () => {
+  const { drawerHeight, viewShift } = await import('../src/app/views/atlas.js');
+  const H = 852, sb = 34, top = (s) => H - drawerHeight(s, H, sb);
+  assert.equal(viewShift(top('collapsed'), H, sb), (drawerHeight('collapsed', H, sb) - 22) / 2);
+  assert.equal(viewShift(top('half'), H, sb), (drawerHeight('half', H, sb) - 22) / 2);
+  assert.equal(viewShift(0, H, sb), viewShift(top('half'), H, sb), '全高盖住整个舞台，模型停在半高时的位置');
+  const mid = (top('collapsed') + top('half')) / 2;
+  assert.equal(viewShift(mid, H, sb), (viewShift(top('collapsed'), H, sb) + viewShift(top('half'), H, sb)) / 2, '拖到一半，挪一半');
+  assert.equal(viewShift(H, H, sb), 0, '抽屉完全不在屏幕上就不挪');
+});
+
+test('挪镜头画面用相机的视图偏移（画布真实宽高），不改画布尺寸；画布还没尺寸时什么也不做', async () => {
+  const { aimView } = await import('../src/app/views/atlas.js');
+  const calls = []; let drawn = 0;
+  const viewer = { renderer: { domElement: { clientWidth: 393, clientHeight: 793 } }, camera: { setViewOffset: (...a) => calls.push(a) }, invalidate: () => drawn++ };
+  aimView(viewer, 99);
+  assert.deepEqual(calls, [[393, 793, 0, 99, 393, 793]]);
+  assert.equal(drawn, 1);
+  aimView({ ...viewer, renderer: { domElement: { clientWidth: 0, clientHeight: 0 } } }, 99);
+  aimView(null, 99);
+  assert.equal(calls.length, 1);
+});
+
+test('3D 舞台铺到底（抽屉是玻璃，透出后面的模型），方位球跟着被盖住的高度往上走', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile('src/app/styles/atlas.css', 'utf8');
+  assert.match(css, /\.stage \{[^}]*bottom: 0;/);
+  assert.ok(!css.includes('--stage-bottom'), '不再按抽屉改舞台尺寸');
+  assert.match(css, /\.v-compass \{[^}]*translate: 0 calc\(-1 \* var\(--stage-cover, 0px\)\)/);
+});
+
 test('3D 地址：?s=uterus 直接用母犬模型；只有猫有的结构切到猫；s 不是结构、sys 不认识时不算', async () => {
   const { atlasState } = await import('../src/kb/atlas.js');
   const at = (q) => atlasState(new URLSearchParams(q), kb);

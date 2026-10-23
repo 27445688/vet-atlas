@@ -35,6 +35,21 @@ export function nextDrawerState(state, dy) {
   if (dy > DRAWER.step) return STATES[Math.max(i - 1, 0)];
   return state;
 }
+// How far up (px) the camera's picture moves so the model sits in the middle of the stage the drawer
+// leaves open, the drawer's top being at y: half the part it covers (its rounded top, 22 pt, counts
+// as open). Past the half height the stage is covered anyway, so it stays where half put it.
+export function viewShift(y, screenH, safeBottom) {
+  const half = screenH - drawerHeight('half', screenH, safeBottom);
+  return Math.max(0, screenH - Math.max(y, half) - 22) / 2;
+}
+// Moves the picture up by px without touching the canvas: the camera's projection is offset, so taps,
+// the label and the orbit centre move with it. (setViewOffset also sets the aspect, hence the real size.)
+export function aimView(viewer, px) {
+  const c = viewer?.renderer?.domElement, w = c?.clientWidth, h = c?.clientHeight;
+  if (!w || !h) return;
+  viewer.camera.setViewOffset(w, h, 0, px, w, h);
+  viewer.invalidate();
+}
 
 // ───────── state ─────────
 // visit: each render gets a number; async work from an earlier one (a frame, the 3D code) stops.
@@ -118,17 +133,42 @@ function drawDrawer() {
   root.querySelector('.drawer-title').innerHTML = head;
   const b = root.querySelector('.drawer-body');
   b.innerHTML = body; b.scrollTop = 0;
+  // Its pictures (the eight system plates) are fetched and decoded now, off the main thread, so the
+  // drawer's first opening has nothing left to decode and doesn't drop a frame.
+  b.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; img.decode?.().catch(() => {}); });
   const live = root.querySelector('[data-live]');
   if (live) live.textContent = st.sel ? `已选择：${kb.get(st.sel)?.name ?? ''}` : '';
 }
 
 // The drawer is as tall as the screen and slides (transform) so that drawerHeight() of it shows; its
-// body ends where the screen does. The stage ends where the drawer begins (the full drawer covers it
-// anyway), so the camera centres a selection in the part one can see — but the canvas is resized
-// once per change, never during the slide: at once when the stage grows (the drawer still covers the
-// new part), after the slide when it shrinks.
-let stageBottom = 0, stageTimer = 0;
+// body ends where the screen does. It is glass, and the stage runs to the bottom of the screen behind
+// it. The canvas never changes size as the drawer moves (a new size reallocates the GPU buffer and the
+// model jumps): the camera's picture moves up instead (viewShift), with the finger while the drawer is
+// dragged, and frame by frame with the drawer's own slide after that. The drawer's position is read
+// from its style each frame, so the two stay together whatever the curve, even when a slide is cut short.
+let aim = 0;
 const screenH = () => root?.closest('.page')?.clientHeight || innerHeight;
+const drawerY = (el, at) => {
+  const m = getComputedStyle(el).transform;
+  try { return m && m !== 'none' ? new DOMMatrixReadOnly(m).m42 : at; } catch { return at; }
+};
+function cover(y, h, sb) {
+  const px = viewShift(y, h, sb);
+  root?.style.setProperty('--stage-cover', `${px * 2}px`);
+  aimView(viewer, px);
+}
+function follow() {
+  cancelAnimationFrame(aim);
+  const el = root?.querySelector('.drawer');
+  if (!el) return;
+  const h = screenH(), sb = safeBottom(), at = h - drawerHeight(drawer, h, sb), until = performance.now() + PAGE.ms + 80;
+  const step = () => {
+    if (!root) return;
+    cover(drawerY(el, at), h, sb);
+    if (performance.now() < until) aim = requestAnimationFrame(step);
+  };
+  step();
+}
 function layout() {
   if (!root) return;
   const h = screenH(), sb = safeBottom(), el = root.querySelector('.drawer');
@@ -137,10 +177,7 @@ function layout() {
   el.style.setProperty('--drawer-off', `${off}px`);
   el.dataset.state = drawer;
   app()?.classList.toggle('atlas-full', drawer === 'full' && onScreen());
-  const bottom = drawerHeight(drawer === 'full' ? 'half' : drawer, h, sb) - 22;
-  clearTimeout(stageTimer);
-  const apply = () => { stageBottom = bottom; root?.style.setProperty('--stage-bottom', `${bottom}px`); };
-  if (!stageBottom || bottom <= stageBottom) apply(); else stageTimer = setTimeout(apply, PAGE.ms);
+  follow();
 }
 function setDrawer(state) { drawer = state; layout(); }
 
@@ -330,6 +367,7 @@ async function start3D(el, myVisit) {
   if (!alive || myVisit !== visit || !el.isConnected) return;
   viewer = v;
   if (onScreen()) viewer.mount(el.querySelector('.viewer-host'));
+  follow();
   viewer.setInteractive(true);
   viewer.controls.enableZoom = true;
   viewer.select(null, { silent: true });
@@ -381,10 +419,16 @@ function bind(el) {
   // flick counts as a step), or tap it to open it further.
   const head = el.querySelector('.drawer-head'), box = el.querySelector('.drawer');
   let drag = null, frame = 0;
-  const paint = () => { frame = 0; if (drag?.moved) box.style.transform = `translate3d(0,${drag.y}px,0)`; };
+  const paint = () => {
+    frame = 0;
+    if (!drag?.moved) return;
+    box.style.transform = `translate3d(0,${drag.y}px,0)`;
+    cover(drag.y, drag.h, drag.sb);
+  };
   head.addEventListener('pointerdown', (e) => {
-    const h = screenH();
-    drag = { y0: e.clientY, from: h - drawerHeight(drawer, h, safeBottom()), max: h - drawerHeight('collapsed', h, safeBottom()), y: 0, dy: 0, moved: false, samples: [{ x: e.clientY, t: e.timeStamp }] };
+    const h = screenH(), sb = safeBottom();
+    cancelAnimationFrame(aim); // the finger has the drawer now
+    drag = { h, sb, y0: e.clientY, from: h - drawerHeight(drawer, h, sb), max: h - drawerHeight('collapsed', h, sb), y: 0, dy: 0, moved: false, samples: [{ x: e.clientY, t: e.timeStamp }] };
     drag.y = drag.from;
     try { head.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
   });
@@ -417,7 +461,6 @@ export function render(el, r) {
   root = el; noGL = false; st.plate = null; st.q = '';
   Object.assign(st, atlasState(r.params, kb)); // ?s=uterus: build the female model once, not the male one first
   drawer = st.sel ? 'half' : 'collapsed';
-  stageBottom = 0; clearTimeout(stageTimer); // a new page: its stage is sized at once
   el.closest('.page')?.classList.add('atlas-page');
   el.innerHTML = `<div class="atlas">
     <section class="stage" aria-label="3D 视图"><div class="viewer-host"></div><div class="stage-loading">${LOADING}</div></section>
@@ -456,6 +499,8 @@ export function show() {
 
 export function destroy() {
   alive = false;
+  cancelAnimationFrame(aim);
+  viewer?.camera.clearViewOffset();
   sheet?.close();
   off.forEach((f) => f()); off = [];
   if (viewer) { viewer.select(null, { silent: true }); viewer.setExplode(0, { instant: true }); viewer.setClip('none'); viewer.setAutoRotate(false); viewer.unmount(); viewer = null; }

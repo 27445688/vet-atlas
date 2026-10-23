@@ -62,7 +62,6 @@ test('液态玻璃照网页的做法：几乎透明、4px 模糊、上下亮中�
   assert.ok(css.includes('padding: 1.4px'));
   assert.ok(css.includes('--g-blur: blur(4px)'));
   assert.ok(css.includes('--g-inset: inset 0 1px 1px rgba(255, 255, 255, 0.1)'));
-  assert.ok(css.includes('--g-float-blur: blur(16px) saturate(1.4)'));
   const controls = css.match(/--controls-start[\s\S]*?--controls-end/)?.[0] ?? '';
   for (const sel of ['.round', '.btn', '.chip', '.pill', '.seg', '.lseg', '.comp-btn', '.send', '.page-bar .back', '.page-bar .bar-act', '.sheet-head [data-close]', '.sd-close']) assert.ok(controls.includes(sel), `${sel} 没有玻璃`);
   assert.ok(!/140deg|::after \{[^}]*sheen/.test(css + shell), '不再用斜向受光边和上半截高光');
@@ -70,6 +69,20 @@ test('液态玻璃照网页的做法：几乎透明、4px 模糊、上下亮中�
   assert.match(css, /\.ic-back \{ transform: translateX\(2\.08%\); \}/);
   const stage = css.match(/\.stage-top \{([^}]*)\}/)?.[1] ?? '';
   assert.match(stage, /--g-fill: rgba\(14, 14, 14, 0\.45\)/, '3D 舞台两种模式下都是深色玻璃');
+});
+
+test('Dock 底栏、爪子按钮的底、底部面板（弹出面板、搜索、3D 抽屉）本身都是液态玻璃：看得见后面的内容，模糊、带受光边', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile('src/app/styles/glass.css', 'utf8');
+  const alpha = (theme, name) => Number(css.match(new RegExp(`${theme}[^}]*${name}: rgba\\([^)]*, ([0-9.]+)\\)`))?.[1]);
+  assert.ok(alpha(':root \\{', '--g-bar-fill') <= 0.35, '深色 Dock 透得出后面');
+  assert.ok(alpha(':root\\[data-theme="light"\\] \\{', '--g-bar-fill') <= 0.6, '浅色 Dock 透得出后面（压在 3D 的深色内容上时仍是能看清字的中灰）');
+  assert.ok(alpha(':root \\{', '--g-panel-fill') < 0.7 && alpha(':root\\[data-theme="light"\\] \\{', '--g-panel-fill') < 0.85, '面板也透');
+  assert.match(css, /\.lg \{[^}]*background: var\(--g-bar-fill\);[^}]*backdrop-filter: var\(--g-bar-blur\)/);
+  assert.match(css, /\.drawer \{[^}]*background: var\(--g-panel-fill\);[^}]*backdrop-filter: var\(--g-panel-blur\)/);
+  assert.match(css, /\.sheet, \.sd \{[^}]*background: var\(--g-panel-fill\)/);
+  assert.match(css, /:is\(\.lg, \.sheet, \.sd, \.drawer,/, '抽屉也有受光边');
+  assert.ok(!css.includes('--g-float-'), '不再有近乎不透明的悬浮底');
 });
 
 test('液态分段控件：一排等宽选项，选中项下面一块玻璃镜片；角色与选中状态齐全', async () => {

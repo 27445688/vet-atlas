@@ -1,17 +1,20 @@
 /* Liquid glass, the website's own recipe (src/styles.css .liquid-glass): almost clear, a light blur, a
    1.4px rim bright at the top and bottom edges and clear along the middle, a faint highlight inside
-   the top edge, no drop shadow. Glass that floats over moving content (the Dock, the 病例助手 button,
-   sheets) is the website's nav once content scrolls under it: darker, with a 16px blur. Light mode
-   keeps the same build with a white body and a soft dark rim. Loaded last: it styles every screen's
-   controls, the website's shared markup included. */
+   the top edge, no drop shadow. The bars that float over the page (the Dock, the 病例助手 button) are the
+   same glass with a stronger blur, so the page shows through them but their labels still read; the
+   panels from the bottom (sheets, search, the 3D drawer) have a little more body for their text. Light
+   mode keeps the same build with a white body and a soft dark rim. Loaded last: it styles every
+   screen's controls, the website's shared markup included. */
 :root {
   --g-fill: rgba(255, 255, 255, 0.03);
   --g-blur: blur(4px);
   --g-inset: inset 0 1px 1px rgba(255, 255, 255, 0.1);
   --g-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.15) 20%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.15) 80%, rgba(255, 255, 255, 0.45) 100%);
   --g-shadow: 0 0 #0000;
-  --g-float-fill: rgba(14, 14, 14, 0.72);
-  --g-float-blur: blur(16px) saturate(1.4);
+  --g-bar-fill: rgba(40, 40, 42, 0.3);
+  --g-bar-blur: blur(14px) saturate(1.8);
+  --g-panel-fill: rgba(26, 26, 28, 0.6);
+  --g-panel-blur: blur(28px) saturate(1.8);
   --g-lens: rgba(255, 255, 255, 0.14);
   --g-lens-shadow: 0 0 #0000;
 }
@@ -20,7 +23,8 @@
   --g-inset: inset 0 1px 1px rgba(255, 255, 255, 0.95);
   --g-rim: linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.06) 20%, rgba(0, 0, 0, 0.025) 40%, rgba(0, 0, 0, 0.025) 60%, rgba(0, 0, 0, 0.06) 80%, rgba(0, 0, 0, 0.14) 100%);
   --g-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.05);
-  --g-float-fill: rgba(250, 250, 248, 0.74);
+  --g-bar-fill: rgba(255, 255, 255, 0.55); /* over dark content (the 3D page) it stays a mid grey its labels read on */
+  --g-panel-fill: rgba(250, 250, 248, 0.78);
   --g-lens: #ffffff;
   --g-lens-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.06);
 }
@@ -32,14 +36,16 @@
   --ink: #fff; --muted: rgba(255, 255, 255, 0.62); color: #fff;
 }
 
-/* glass that floats over moving content */
+/* the bars over the page: the Dock and the 病例助手 button, their whole body glass */
 .lg {
-  position: absolute; isolation: isolate; background: var(--g-float-fill); box-shadow: var(--g-inset), var(--g-shadow);
-  -webkit-backdrop-filter: var(--g-float-blur); backdrop-filter: var(--g-float-blur);
+  position: absolute; isolation: isolate; background: var(--g-bar-fill); box-shadow: var(--g-inset), var(--g-shadow);
+  -webkit-backdrop-filter: var(--g-bar-blur); backdrop-filter: var(--g-bar-blur);
 }
 
-/* sheets (图层、工具、模型…) and the search panel: the same floating glass, the page behind blurred */
-.sheet, .sd { position: relative; isolation: isolate; background: var(--g-float-fill); box-shadow: var(--g-inset), 0 -10px 30px var(--shadow); -webkit-backdrop-filter: var(--g-float-blur); backdrop-filter: var(--g-float-blur); }
+/* panels from the bottom: sheets (图层、工具、模型…), the search panel, and the 3D drawer, which the model
+   shows through */
+.sheet, .sd { position: relative; isolation: isolate; background: var(--g-panel-fill); box-shadow: var(--g-inset), 0 -10px 30px var(--shadow); -webkit-backdrop-filter: var(--g-panel-blur); backdrop-filter: var(--g-panel-blur); }
+.drawer { isolation: isolate; background: var(--g-panel-fill); box-shadow: var(--g-inset), 0 -10px 30px var(--shadow); -webkit-backdrop-filter: var(--g-panel-blur); backdrop-filter: var(--g-panel-blur); }
 
 /* --controls-start */
 .round, .btn, .chip, .pill, .seg, .lseg, .comp-btn, .send, .page-bar .back, .page-bar .bar-act, .sheet-head [data-close], .sd-close {
@@ -49,7 +55,7 @@
 }
 /* --controls-end */
 /* the rim: a 1.4px ring, masked out of a gradient */
-:is(.lg, .sheet, .sd, .round, .btn, .chip, .pill, .seg, .lseg, .comp-btn, .page-bar .back, .page-bar .bar-act, .sheet-head [data-close], .sd-close, .lseg-lens, .dock-lens)::before {
+:is(.lg, .sheet, .sd, .drawer, .round, .btn, .chip, .pill, .seg, .lseg, .comp-btn, .page-bar .back, .page-bar .bar-act, .sheet-head [data-close], .sd-close, .lseg-lens, .dock-lens)::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.4px; pointer-events: none; z-index: -1;
   background: var(--g-rim);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
