@@ -1,0 +1,31 @@
+/* 今天. */
+.head-acts { display: flex; gap: 10px; margin-bottom: 2px; }
+
+.today-sec { margin-top: 20px; }
+
+/* 继续上次的病例 */
+.case-card { display: flex; align-items: center; gap: 14px; padding: 14px 14px 14px 16px; border-radius: var(--r-card); min-height: 72px; }
+.case-card:active { transform: scale(0.985); }
+.case-card > .ic { width: 16px; height: 16px; color: var(--faint); }
+.case-q { font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal !important; }
+.orb-mini { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--surface-2); color: var(--signal); font-size: 18px; }
+
+/* the red flags: cards that slide sideways, edge to edge */
+.flag-rail {
+  display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  margin: 0 calc(-1 * (var(--pad) + var(--safe-r))) 0 calc(-1 * (var(--pad) + var(--safe-l)));
+  padding: 2px calc(var(--pad) + var(--safe-r)) 4px calc(var(--pad) + var(--safe-l));
+  scroll-padding-left: calc(var(--pad) + var(--safe-l));
+}
+.flag-rail::-webkit-scrollbar { display: none; }
+.flag {
+  position: relative; flex: 0 0 min(76%, 300px); scroll-snap-align: start; display: flex; flex-direction: column; gap: 6px;
+  padding: 14px 16px 14px 18px; border-radius: var(--r-card); background: var(--surface); box-shadow: inset 0 0 0 0.5px var(--line);
+}
+.flag::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 0 3px 3px 0; background: var(--critical); }
+.flag:active { background: var(--surface-2); }
+.flag b { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: var(--fs-body); line-height: 1.3; }
+.flag b .ic { width: 16px; height: 16px; color: var(--critical); }
+.flag span { font-size: var(--fs-sub); color: var(--muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+.today-foot { margin-top: 20px; text-align: center; font-size: var(--fs-min); color: var(--faint); }

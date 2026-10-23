@@ -3,6 +3,7 @@ import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import './styles/base.css';
 import './styles/shell.css';
+import './styles/today.css';
 import { applyTheme, fontScale, loadThemePref } from './theme.js';
 import { configureApi, kb } from '../kb.js';
 import { configureChatStorage } from '../ai/session.js';
@@ -44,7 +45,7 @@ configureChatStorage(() => store);
 // Screens, one per page of src/pages.js plus 设置.
 const placeholder = () => import('./views/placeholder.js');
 const ROUTES = {
-  '/': placeholder, '/settings': placeholder, '/anatomy': placeholder, '/diseases': placeholder, '/disease': placeholder,
+  '/': () => import('./views/today.js'), '/settings': placeholder, '/anatomy': placeholder, '/diseases': placeholder, '/disease': placeholder,
   '/reference': placeholder, '/data': placeholder, '/sources': placeholder, '/guides': placeholder, '/topic': placeholder, '/ask': placeholder,
 };
 
