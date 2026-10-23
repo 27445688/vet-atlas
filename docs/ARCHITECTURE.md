@@ -269,7 +269,7 @@ content/*.yaml ──(kb/load → kb/validate)──▶ npm run check      ← �
 - **数据**：`configureApi({ base, cache, aiKey })`（`src/kb.js`）。只读接口先给缓存再后台刷新（`src/app/cache.js`，localStorage，最多 50 条，最久没用的先淘汰；搜索不缓存）；网络不通时用缓存并显示离线提示，没缓存的页面显示离线说明。
 - **导航**（`tabs.js` 模型、`router.js` 画面）：四个标签各有页面栈，地址就是网页的地址；跨标签的链接切到目标所属标签并压栈；`/ask` 是盖在标签上的覆盖层；左边缘右滑返回；页面自己记录状态（3D 选中的结构）时也记进“最近看过”。
 - **外观**（`tokens.js`、`theme.js`）：网页的变量名，深色、浅色两套，所有文字颜色对背景和卡片 ≥ 4.5:1（测试计算）；跟随系统或在设置里手动选，状态栏文字随之变化；Dynamic Type 按系统字号缩放（0.85–1.3）。3D 舞台和示意图在两种模式下都是深色。
-- **key**（`keys.js`）：每家服务商一把，存 iOS 钥匙串（`ios/App/App/KeychainPlugin.swift`：通用密码、服务名 `com.amoroneself.vetatlas`、首次解锁后可读、默认访问组，重签后照样能读）；浏览器开发时只存内存。提问时只把所选模型那一家的 key 放进 `x-ai-key`。
+- **key**（`keys.js`）：每家服务商一把，存 iOS 钥匙串（`ios/App/App/KeychainPlugin.swift`：通用密码、服务名 `com.amoroneself.vetatlas`、首次解锁后可读、默认访问组）。IPA 不签名，重签后有没有钥匙串权限取决于签名工具：没有时钥匙串返回 -34018（errSecMissingEntitlement），插件改把 key 存进 App 容器里的文件（`Application Support/ai-keys/`，首次解锁后才能读、不进备份），每次读写都告诉页面存在哪，“设置”里的说明照实显示；其他失败把错误码显示出来。浏览器开发时只存内存。提问时只把所选模型那一家的 key 放进 `x-ai-key`。
 - **原生工程**：Capacitor 8（Swift Package Manager）；`MainViewController` 注册钥匙串插件；只支持 iPhone、只竖屏；相机和相册用途说明；`ITSAppUsesNonExemptEncryption = false`；图标和启动图由 `tools/app-icon.swift` 画（黑底白爪）。Capacitor 本体是 GitHub 上的预编译框架；有的机器上（本地 HTTP 代理之后）Xcode 自己下载它们会卡住，后续构建都排在它的文件锁后面，所以 `app-ipa.sh` 先用 `tools/ios-prime-spm.sh` 以 curl 把它们放进 SwiftPM 的下载缓存（SwiftPM 仍会核对校验和）。
 
 ## 8. 开发、测试、发布

@@ -282,3 +282,40 @@ test('从搜索选“问 AI”会自动提问一次（handOver → takePending�
   assert.equal(takeQuestion(new URLSearchParams()), null, '只问一次');
   assert.deepEqual(takeQuestion(new URLSearchParams('q=猫呕吐')), { fill: '猫呕吐' });
 });
+
+test('保存失败时说出原因和错误码（钥匙串的 -34018 是签名不带钥匙串权限）', async () => {
+  const { saveErrorText } = await import('../src/app/settings-model.js');
+  assert.equal(saveErrorText({ code: '-34018' }), '没能保存：这个安装包的签名没有钥匙串权限（错误 -34018）。');
+  assert.equal(saveErrorText({ code: '-25308' }), '没能保存：设备锁屏时不能写入，解锁后再试（错误 -25308）。');
+  assert.equal(saveErrorText({ code: '-50' }), '没能保存，再试一次（错误 -50）。');
+  assert.equal(saveErrorText(new Error('x')), '没能保存，再试一次。');
+});
+
+test('签名没有钥匙串权限时，key 存在 App 自己的受保护文件里；keys 记得每把 key 存在哪', async () => {
+  const keys = await import('../src/app/keys.js');
+  const box = new Map();
+  keys._setNative({
+    get: async ({ key }) => ({ value: box.get(key) ?? null, storage: box.has(key) ? 'file' : null }),
+    set: async ({ key, value }) => { box.set(key, value); return { storage: 'file' }; },
+    remove: async ({ key }) => { box.delete(key); },
+  });
+  try {
+    assert.equal(keys.isNative(), true);
+    assert.equal(await keys.set('deepseek', ' sk-1234 \n'), 'file');
+    assert.equal(box.get('ai-key:deepseek'), 'sk-1234');
+    assert.equal(await keys.get('deepseek'), 'sk-1234');
+    assert.deepEqual([...(await keys.storages())], ['file']);
+    await keys.remove('deepseek');
+    assert.deepEqual([...(await keys.storages())], []);
+  } finally { keys._setNative(null); }
+  assert.equal(keys.isNative(), false);
+});
+
+test('设置里的 key 说明按实际存放位置写', async () => {
+  const { keyNote } = await import('../src/app/settings-model.js');
+  assert.match(keyNote(new Set(['keychain'])), /^key 只存在本机钥匙串；/);
+  assert.match(keyNote(new Set()), /^key 只存在本机钥匙串；/);
+  const file = keyNote(new Set(['file']));
+  assert.match(file, /^key 只存在这台手机上：/);
+  assert.ok(file.includes('App 自己的受保护存储') && file.includes('不进备份') && file.includes('费用记在你自己的账户上'));
+});

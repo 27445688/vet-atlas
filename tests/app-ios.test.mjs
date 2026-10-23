@@ -57,3 +57,10 @@ test('app-ipa.sh 不签名、文件名用英文；package.json 有 app:ios 和 a
   for (const d of ['@capacitor/core', '@capacitor/ios', '@capacitor/status-bar', '@capacitor/keyboard']) assert.ok(pkg.dependencies[d], d);
   assert.ok(pkg.devDependencies['@capacitor/cli']);
 });
+
+test('钥匙串插件：签名没有钥匙串权限（-34018）时改存 App 容器里的受保护文件，不进备份；读和删两处都管', async () => {
+  const kc = await read('ios/App/App/KeychainPlugin.swift');
+  for (const s of ['errSecMissingEntitlement', 'completeFileProtectionUntilFirstUserAuthentication', 'isExcludedFromBackup = true', '"storage": "file"', '"storage": "keychain"', '.applicationSupportDirectory']) assert.ok(kc.includes(s), s);
+  const removeBody = kc.slice(kc.indexOf('func remove('));
+  assert.ok(removeBody.includes('SecItemDelete') && removeBody.includes('removeFile('), 'remove 两处都删');
+});

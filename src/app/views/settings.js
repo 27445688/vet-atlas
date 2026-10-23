@@ -5,7 +5,7 @@ import { kb, apiURL } from '../../kb.js';
 import { aiConfig } from '../../ai/client.js';
 import { CHAT_KEY, chatStorage } from '../../ai/session.js';
 import * as keys from '../keys.js';
-import { PROVIDERS_UI, modelsForKeys, defaultModel, loadModelPref, saveModelPref, checkText } from '../settings-model.js';
+import { PROVIDERS_UI, modelsForKeys, defaultModel, loadModelPref, saveModelPref, checkText, saveErrorText, keyNote } from '../settings-model.js';
 import { THEMES, loadThemePref, saveThemePref, applyTheme } from '../theme.js';
 import { saveRecent } from '../recent.js';
 
@@ -13,15 +13,14 @@ import { saveRecent } from '../recent.js';
 const VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev';
 const store = () => globalThis.localStorage;
 const APPEARANCE = { system: '跟随系统', light: '浅色', dark: '深色' };
-const KEY_NOTE = 'key 只存在本机钥匙串；提问时随请求经本站服务器转发给服务商，不保存、不记录。费用记在你自己的账户上。';
 const DEV_NOTE = '开发模式：浏览器里没有钥匙串，key 只存在这一页的内存里，刷新就没了。';
 const BOUNDARY = '仅供学习，不能代替执业兽医；知识库不提供剂量，AI 回答中的剂量仅供参考。';
 
 export const title = () => '设置';
 
 export async function load() {
-  const [status, config] = await Promise.all([keys.status(), aiConfig()]);
-  return { status, catalog: config.catalog ?? [] };
+  const [status, config, storages] = await Promise.all([keys.status(), aiConfig(), keys.storages()]);
+  return { status, catalog: config.catalog ?? [], storages };
 }
 
 // Is this key usable? The typed one if there is one, else the saved one.
@@ -52,12 +51,12 @@ function modelPicker(catalog, status) {
   return `<label class="row"><b class="row-lead">提问时先用</b><select class="pick" data-act="model">${groups.map(([p, ms]) => `<optgroup label="${esc(p.name)}">${ms.map((m) => `<option value="${esc(m.id)}"${m.id === chosen ? ' selected' : ''}>${esc(m.label)}</option>`).join('')}</optgroup>`).join('')}</select>${icon('chevron')}</label>`;
 }
 
-function settingsHTML({ status, catalog, open }) {
+function settingsHTML({ status, catalog, open, storages }) {
   const theme = loadThemePref(store()), meta = kb.meta ?? {};
   return `<section class="set-group">
       <h2 class="group-title">大模型 key</h2>
       <div class="list">${PROVIDERS_UI.map((p) => keyItem(p, status[p.id], open === p.id)).join('')}</div>
-      <p class="group-note">${KEY_NOTE}</p>
+      <p class="group-note">${keyNote(storages)}</p>
       ${keys.isNative() ? '' : `<p class="group-note warn">${DEV_NOTE}</p>`}
     </section>
     <section class="set-group">
@@ -84,11 +83,11 @@ function settingsHTML({ status, catalog, open }) {
 }
 
 export function render(el, r, data) {
-  const state = { status: data?.status ?? {}, catalog: data?.catalog ?? [], open: null };
+  const state = { status: data?.status ?? {}, catalog: data?.catalog ?? [], storages: data?.storages ?? new Set(), open: null };
   const draw = () => { el.innerHTML = settingsHTML(state); };
   const itemOf = (b) => b.closest('.key-item');
   const say = (item, text, tone = '') => { const m = item.querySelector('.key-msg'); m.textContent = text; m.dataset.tone = tone; };
-  const refresh = async (open) => { state.status = await keys.status(); state.open = open; draw(); };
+  const refresh = async (open) => { state.status = await keys.status(); state.storages = await keys.storages(); state.open = open; draw(); };
 
   const act = {
     open(b) {
@@ -113,7 +112,7 @@ export function render(el, r, data) {
     async save(b) {
       const item = itemOf(b), p = item.dataset.p, value = item.querySelector('.field').value;
       if (!value.trim()) { say(item, '先填写 key。', 'warn'); return; }
-      try { await keys.set(p, value); } catch { say(item, '没能存进钥匙串，再试一次。', 'warn'); return; }
+      try { await keys.set(p, value); } catch (e) { say(item, saveErrorText(e), 'warn'); return; }
       await refresh(null);
     },
     async delete(b) {
