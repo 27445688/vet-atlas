@@ -37,9 +37,13 @@ export function parseModels(str) {
 // can see photos: AI_VISION lists those model ids, comma-separated (set from a live test, not from
 // the providers' marketing). In local mock mode every model can.
 const visionIds = (env) => new Set(String(env.AI_VISION ?? '').split(',').map((s) => s.trim()).filter(Boolean));
-export const availableModels = (env) => {
+// Every model in AI_MODELS with its provider, whatever keys the server has (the iOS app brings its own).
+export const catalogModels = (env) => {
   const vision = visionIds(env);
-  return parseModels(env.AI_MODELS)
-    .filter((m) => env.AI_MOCK === '1' || !!env[PROVIDERS[providerOf(m.id)].keyVar])
-    .map((m) => ({ ...m, group: PROVIDERS[providerOf(m.id)].group, vision: env.AI_MOCK === '1' || vision.has(m.id) }));
+  return parseModels(env.AI_MODELS).map((m) => {
+    const provider = providerOf(m.id);
+    return { ...m, group: PROVIDERS[provider].group, provider, vision: env.AI_MOCK === '1' || vision.has(m.id) };
+  });
 };
+// The models the server can answer with its own keys (the website's list).
+export const availableModels = (env) => catalogModels(env).filter((m) => env.AI_MOCK === '1' || !!env[PROVIDERS[m.provider].keyVar]);

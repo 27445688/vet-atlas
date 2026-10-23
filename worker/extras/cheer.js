@@ -11,7 +11,7 @@
 // provider client (ai/models.js, ai/stream.js) and the request helpers (http.js).
 import { PROVIDERS } from '../ai/models.js';
 import { streamChat, AiError } from '../ai/stream.js';
-import { json as jsonOf, NO_STORE, originOk, readCapped } from '../http.js';
+import { json as jsonOf, NO_STORE, originOk, readCapped, isAppOrigin, userKey } from '../http.js';
 import { QUOTES, CHEERS, formatQuote, formatReview } from '../../src/extras/quotes.js';
 
 export const CHEER_MODEL = 'qwen3.7-plus'; // writes better than flash at a similar speed; CHEER_MODEL in env overrides it
@@ -228,11 +228,15 @@ async function recentOf(request) {
 export async function handleCheer(request, env, deps = {}) {
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   if (!originOk(request, env)) return json({ error: 'forbidden_origin' }, 403);
+  // The iOS app pays with the visitor's own 百炼 key; without one it shows its local paragraphs.
+  const key = userKey(request);
+  if (!key && isAppOrigin(request)) return json({ error: 'key_required' }, 401);
+  const keyed = key ? { ...env, DASHSCOPE_API_KEY: key } : env;
   const random = deps.random ?? Math.random;
   if (env.AI_MOCK === '1') return json({ text: `本地模拟：你认真生活的样子，本身就很动人（第 ${1 + Math.floor(random() * 99)} 句）。`, extra: formatQuote(at(QUOTES, random)) });
-  if (!env.DASHSCOPE_API_KEY) return json({ error: 'not_configured' }, 503);
+  if (!keyed.DASHSCOPE_API_KEY) return json({ error: 'not_configured' }, 503);
   try {
-    return json(await writeCheer(env, { fetchImpl: deps.fetchImpl ?? fetch, random, signal: request.signal, recent: await recentOf(request) }));
+    return json(await writeCheer(keyed, { fetchImpl: deps.fetchImpl ?? fetch, random, signal: request.signal, recent: await recentOf(request) }));
   } catch (e) {
     console.error('ai_cheer', e instanceof AiError ? e.code : e?.name ?? 'unknown', e?.status || '');
     return json({ error: e instanceof AiError ? e.code : 'upstream' }, 502);

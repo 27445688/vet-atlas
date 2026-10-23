@@ -11,6 +11,24 @@ export function secure(res) {
   for (const [k, v] of Object.entries(SECURITY)) out.headers.set(k, v);
   return out;
 }
+// The read-only API is public data, and the edge cache keys it by address alone, so every response
+// allows any origin (a copy cached for the website must also work for the iOS app).
+export const READ_CORS = { 'access-control-allow-origin': '*' };
+// The iOS app's pages (Capacitor) come from this origin.
+export const APP_ORIGINS = ['capacitor://localhost'];
+export const isAppOrigin = (request) => APP_ORIGINS.includes(request.headers.get('origin'));
+// AI endpoints answer cross-origin only to the app (and, on the local dev Worker, localhost pages).
+export function aiCors(request, env = {}) {
+  const origin = request.headers.get('origin');
+  let local = false;
+  try { local = env.LOCAL_DEV === '1' && LOCAL.includes(new URL(origin).hostname); } catch { /* no origin */ }
+  if (!origin || !(APP_ORIGINS.includes(origin) || local)) return {};
+  return { 'access-control-allow-origin': origin, vary: 'origin' };
+}
+export const AI_PREFLIGHT = { 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type, x-ai-key', 'access-control-max-age': '86400' };
+// The visitor's own AI key (the app's 设置), without the spaces or line breaks a paste may bring; null when absent.
+export const userKey = (request) => request.headers.get('x-ai-key')?.trim() || null;
+
 // HTML the Worker serves itself (pages with their own title) may not be framed by other sites either.
 export const FRAME = { 'content-security-policy': "frame-ancestors 'self'", 'x-frame-options': 'SAMEORIGIN' };
 
@@ -21,6 +39,7 @@ const LOCAL = ['localhost', '127.0.0.1'];
 export function originOk(request, env) {
   const origin = request.headers.get('origin');
   if (!origin) return false;
+  if (APP_ORIGINS.includes(origin)) return true;
   try {
     const o = new URL(origin);
     return o.host === new URL(request.url).host || (env.LOCAL_DEV === '1' && LOCAL.includes(o.hostname));

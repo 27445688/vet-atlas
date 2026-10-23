@@ -4,13 +4,13 @@
 // answer length (stream.js, models.js). Keys live only in env (DASHSCOPE_API_KEY,
 // GEMINI_API_KEY, DEEPSEEK_API_KEY). SSE events: meta, thinking, delta, then done ({} or
 // { truncated: 'length' | 'content_filter' } when the answer was cut off) or error.
-import { availableModels, PROVIDERS, providerOf, upstreamId } from './models.js';
+import { availableModels, catalogModels, PROVIDERS, providerOf, upstreamId } from './models.js';
 import { retrieve } from './retrieve.js';
 import { buildMessages } from './prompt.js';
 import { trimHistory, retrievalText } from '../../src/ai/history.js';
 import { streamChat, AiError } from './stream.js';
 import { MAX_PHOTOS, MAX_PHOTO_BYTES, isPhoto, photoBytes } from '../../src/ai/photo-rules.js';
-import { json as jsonOf, NO_STORE, originOk, readCapped } from '../http.js';
+import { json as jsonOf, NO_STORE, originOk, readCapped, isAppOrigin, userKey } from '../http.js';
 
 const MAX_CHARS = 2000, MAX_MESSAGES = 100, MAX_TEXT = 256 * 1024;
 // Photos: base64 data URLs made by the page (src/ai/photo.js), checked against the rules both sides
@@ -44,6 +44,38 @@ const MESSAGES = {
 
 const json = (body, status = 200) => jsonOf(body, status, NO_STORE);
 const mock = (env) => env.AI_MOCK === '1';
+// The iOS app always brings the visitor's own key: a request from the app without one is refused,
+// never answered with the server's keys.
+export const KEY_REQUIRED = { error: 'key_required', message: '请先在设置里填写大模型的 key。' };
+
+// POST /api/ai/check { provider } with x-ai-key: is this key usable? Asks the provider's model list
+// (no conversation, no cost); a provider without that endpoint (404) gets one 1-token completion.
+const checkCode = (status, text) => (status === 401 || status === 403 ? 'auth'
+  : status === 402 || (status === 429 && /quota|billing|insufficient|balance/i.test(text)) ? 'quota' : 'upstream');
+async function checkKey(request, env, deps) {
+  if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  if (!originOk(request, env)) return json({ error: 'forbidden_origin' }, 403);
+  const key = userKey(request);
+  if (!key) return json(KEY_REQUIRED, 401);
+  let body = null;
+  try { body = JSON.parse((await readCapped(request, 4096)) ?? 'null'); } catch { /* bad body */ }
+  const name = body?.provider, p = Object.hasOwn(PROVIDERS, name) ? PROVIDERS[name] : null;
+  if (!p) return json({ error: 'bad_request' }, 400);
+  const base = String(env[p.baseVar] || p.base).replace(/\/+$/, ''), fetchImpl = deps.fetchImpl ?? fetch;
+  const auth = { authorization: `Bearer ${key}` };
+  try {
+    let res = await fetchImpl(`${base}/models`, { headers: auth, signal: request.signal });
+    if (res.status === 404) {
+      const model = catalogModels(env).find((m) => m.provider === name)?.id;
+      res = await fetchImpl(`${base}/chat/completions`, {
+        method: 'POST', headers: { ...auth, 'content-type': 'application/json' }, signal: request.signal,
+        body: JSON.stringify({ model: model ? upstreamId(model) : '', messages: [{ role: 'user', content: '1' }], max_tokens: 1, stream: false }),
+      });
+    }
+    if (res.ok) return json({ ok: true });
+    return json({ ok: false, code: checkCode(res.status, await res.text().catch(() => '')) });
+  } catch { return json({ ok: false, code: 'network' }); }
+}
 
 // Questions must be real text; earlier answers may be long or empty (a stopped answer) and are tidied
 // rather than rejected, so one long answer never blocks every later follow-up.
@@ -77,11 +109,18 @@ async function* mockAnswer(refs, delay, photos = 0) {
 
 export async function handleAi(request, env, deps = {}) {
   const { pathname } = new URL(request.url);
-  const models = availableModels(env);
-  if (pathname === '/api/ai/config') return json({ enabled: models.length > 0, models, default: models[0]?.id ?? null });
+  if (pathname === '/api/ai/config') {
+    const models = availableModels(env);
+    return json({ enabled: models.length > 0, models, default: models[0]?.id ?? null, catalog: catalogModels(env) });
+  }
+  if (pathname === '/api/ai/check') return checkKey(request, env, deps);
   if (pathname !== '/api/ai/chat') return json({ error: 'not_found' }, 404);
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   if (!originOk(request, env)) return json({ error: 'forbidden_origin' }, 403);
+  // With the visitor's own key every model of the catalog is open, and only that key is used.
+  const key = userKey(request);
+  if (!key && isAppOrigin(request)) return json(KEY_REQUIRED, 401);
+  const models = key ? catalogModels(env) : availableModels(env);
   if (!models.length) return json({ error: 'not_configured', message: 'AI 暂未开通' }, 503);
   const tooLarge = () => json({ error: 'too_large', message: '这次对话太长了，请点“新对话”重新开始。' }, 413);
   const text = await readCapped(request, MAX_REQUEST);
@@ -115,7 +154,7 @@ export async function handleAi(request, env, deps = {}) {
       const events = mock(env)
         ? mockAnswer(refs, Number(env.AI_MOCK_DELAY ?? 25), images.length)
         : streamChat({
-          baseUrl: env[provider.baseVar] || provider.base, key: env[provider.keyVar], model: upstreamId(model),
+          baseUrl: env[provider.baseVar] || provider.base, key: key ?? env[provider.keyVar], model: upstreamId(model),
           messages: buildMessages(history, refs, images), extra: provider.body(!!body.think), fetchImpl: deps.fetchImpl ?? fetch, signal: request.signal,
         });
       let wrote = false;
