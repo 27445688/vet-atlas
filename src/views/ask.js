@@ -4,14 +4,14 @@
 // the conversation and the request belong to this module, not to the view, and coming back to
 // 病例助手 attaches to the running answer again.
 import { icon, esc, spBadge, urgencyBadge, entryHref } from '../util.js';
-import { api, ApiError } from '../kb.js';
 import { stripMarkup } from '../kb/text.js';
-import { aiConfig, ask } from '../ai/client.js';
-import { TRUNCATED, spOf, modelOnly, chipsHTML, answerHTML, footHTML, splitLive, toMessages, savedState, doseNoteHTML, persist } from '../ai/turn.js';
+import { aiConfig } from '../ai/client.js';
+import { spOf, modelOnly, chipsHTML, answerHTML, footHTML, splitLive, doseNoteHTML } from '../ai/turn.js';
 import { pickExamples } from '../ai/examples.js';
-import { modelOptions, visionDefault } from '../ai/models.js';
-import { compressPhoto, MAX_PHOTOS } from '../ai/photo.js';
-import { CHAT_KEY, takePending, chatStorage } from '../ai/session.js';
+import { modelOptions } from '../ai/models.js';
+import { MAX_PHOTOS } from '../ai/photo-rules.js';
+import { createConversation, MAX_CHARS } from '../ai/conversation.js';
+import { takePending } from '../ai/session.js';
 import { TYPE_LABEL } from '../kb/labels.js';
 import { replaceURL } from '../nav.js';
 import { enhance } from '../motion.js';
@@ -19,21 +19,19 @@ import { footer } from './footer.js';
 
 export const load = () => aiConfig();
 
-const MAX_CHARS = 2000;
 const NOTE = 'AI 生成，仅供学习参考，不能代替执业兽医诊断；回答中的药物剂量仅供参考。照片和文字会发送给 AI 服务商处理，请不要拍到或输入主人的面部、姓名、电话等个人信息。';
-const read = () => { try { return JSON.parse(chatStorage().getItem(CHAT_KEY)) ?? null; } catch { return null; } };
-const write = (s) => { try { persist(chatStorage(), CHAT_KEY, s); } catch { /* storage unavailable: memory only */ } };
 // A question handed over by site search (src/search.js) is asked once (takePending). A link with ?q=
 // only fills the box, so no other page can make the site spend AI calls by linking or framing.
 
-// state (the conversation), ctl (the running request) and the paint timer outlive the view; root and
-// host are the view on screen (null while the visitor is on another page).
-let state = null, root = null, host = null, ctl = null, cfg = null, paintTimer = 0;
+// conv (the conversation and its running request, src/ai/conversation.js) and the paint timer outlive
+// the view; root and host are the view on screen (null while the visitor is on another page).
+let conv = null, root = null, host = null, paintTimer = 0;
 
-const modelLabel = (id) => cfg?.models?.find((m) => m.id === id)?.label ?? id;
+const cfg = () => conv?.config;
+const modelLabel = (id) => conv?.modelFor(id)?.label ?? id;
 // Photos are offered only when some configured model can see them.
-const canSee = () => !!cfg?.enabled && !!cfg.models?.some((m) => m.vision);
-const streaming = () => state?.turns.at(-1)?.status === 'streaming';
+const canSee = () => !!cfg()?.enabled && !!cfg().models?.some((m) => m.vision);
+const streaming = () => !!conv?.streaming();
 
 function refCard(r, sp) {
   return `<a class="ask-ref" href="${entryHref(r, sp)}">
@@ -58,7 +56,7 @@ const refsHTML = (t) => (t?.refs?.length
 
 function paint() {
   if (!root) return;
-  const turns = state.turns, last = turns.at(-1), busy = last?.status === 'streaming';
+  const turns = conv.state.turns, last = turns.at(-1), busy = last?.status === 'streaming';
   root.querySelector('#ask-thread').innerHTML = turns.map(turnHTML).join('');
   root.querySelector('#ask-refs').innerHTML = refsHTML(last);
   root.querySelector('#ask-send').innerHTML = busy ? `${icon('close')}停止` : `提问${icon('arrow', 'go')}`;
@@ -72,7 +70,7 @@ function paint() {
 // completes, and only the line still being written is redrawn on every tick, so links already on
 // screen stay put. The unfinished line sits inside the 模型补充 box when the answer has reached it.
 function paintLive() {
-  const i = state.turns.length - 1, t = state.turns[i], el = root?.querySelector(`[data-turn="${i}"]`);
+  const i = conv.state.turns.length - 1, t = conv.state.turns[i], el = root?.querySelector(`[data-turn="${i}"]`);
   if (!el) return;
   const ans = el.querySelector('.ai-answer'), [done, tail] = splitLive(t.answer);
   const key = `${done.length}|${modelOnly(t)}`;
@@ -95,15 +93,15 @@ function shuffleExamples() {
   root.querySelector('#ask-q').placeholder = `例：${hint}（Enter 发送，Shift+Enter 换行）`;
   root.querySelector('#ask-examples').innerHTML = chips.map((x) => `<button type="button" class="chip" data-example="${esc(x)}">${esc(x)}</button>`).join('');
 }
-// Each tick saves the conversation (so it survives leaving the page) and paints, if the page is open.
-function tick() { paintTimer = 0; write(state); if (streaming()) paintLive(); else paint(); }
+// Each tick paints the streaming answer, if the page is open (the controller saves it).
+function tick() { paintTimer = 0; if (streaming()) paintLive(); else paint(); }
 const tickSoon = () => { if (!paintTimer) paintTimer = setTimeout(tick, 60); };
 // The knowledge for this answer arrives once (meta): chips and the side column, then they stay put.
 function paintRefs() {
   if (!root) return;
-  const i = state.turns.length - 1, el = root.querySelector(`[data-turn="${i}"]`);
-  if (el) el.querySelector('.ask-chips').innerHTML = chipsHTML(state.turns[i]);
-  root.querySelector('#ask-refs').innerHTML = refsHTML(state.turns[i]);
+  const turns = conv.state.turns, i = turns.length - 1, el = root.querySelector(`[data-turn="${i}"]`);
+  if (el) el.querySelector('.ask-chips').innerHTML = chipsHTML(turns[i]);
+  root.querySelector('#ask-refs').innerHTML = refsHTML(turns[i]);
 }
 // Said once by screen readers (a visually hidden status region), instead of reading the stream.
 function announce(msg) {
@@ -113,54 +111,26 @@ function announce(msg) {
   setTimeout(() => { live.textContent = msg; }, 100);
 }
 
-async function submit(q) {
-  q = q.trim();
-  if (!q || streaming()) return;
-  if ([...q].length > MAX_CHARS) { alert(`每条最多 ${MAX_CHARS} 字`); return; }
-  if (state.photos.length && !useVisionModel()) return; // no model left that can see the photos
-  const turn = { q, refs: [], answer: '', status: 'streaming', model: state.model, photos: state.photos.length };
-  state.turns.push(turn);
-  if (root) root.querySelector('#ask-q').value = '';
-  write(state); paint();
-  root?.querySelector(`[data-turn="${state.turns.length - 1}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  if (!cfg.enabled) return related(turn);
-  ctl = new AbortController();
-  const mine = ctl;
-  try {
-    const provider = cfg.models?.find((m) => m.id === state.model)?.provider;
-    await ask({ messages: toMessages(state.turns), model: state.model, provider, think: state.think, signal: mine.signal, images: state.photos }, (event, data) => {
-      if (mine !== ctl) return; // a newer conversation took over
-      if (event === 'meta') { turn.refs = data.refs ?? []; turn.model = data.model; turn.meta = true; write(state); paintRefs(); return; }
-      if (event === 'thinking') turn.thinking = true;
-      else if (event === 'delta') turn.answer += data.t;
-      else if (event === 'done') { turn.status = 'done'; if (TRUNCATED[data?.truncated]) turn.truncated = data.truncated; }
-      else if (event === 'error') { turn.status = 'error'; turn.error = data.message; }
-      tickSoon();
-    });
-    if (turn.status === 'streaming') { turn.status = 'error'; turn.error = '回答中途断开了，可以重试。'; }
-  } catch (e) {
-    if (e?.name === 'AbortError') turn.status = 'stopped';
-    else { turn.status = 'error'; turn.error = e instanceof ApiError && e.status ? e.message : '网络连接失败，请检查网络后重试。'; }
-  } finally {
-    if (mine === ctl) {
-      ctl = null; clearTimeout(paintTimer); paintTimer = 0; write(state); paint();
-      if (turn.status === 'done') announce('回答已完成'); else if (turn.status === 'error') announce(turn.error);
-    }
-  }
+// What the controller reports, drawn on the page (and said once to screen readers).
+function onChange(kind, detail) {
+  if (kind === 'submitted') {
+    if (root) root.querySelector('#ask-q').value = '';
+    paint();
+    root?.querySelector(`[data-turn="${conv.state.turns.length - 1}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  } else if (kind === 'refs') paintRefs();
+  else if (kind === 'live') tickSoon();
+  else if (kind === 'finished') {
+    clearTimeout(paintTimer); paintTimer = 0; paint();
+    if (detail?.status === 'done') announce('回答已完成'); else if (detail?.status === 'error') announce(detail.error);
+  } else if (kind === 'turns') paint();
+  else if (kind === 'photos') paintPhotos();
+  else if (kind === 'model') { paintModels(); if (detail) { photoNote(detail); announce(detail); } }
 }
 
-// Without AI the page still answers half the question: the site's own matching knowledge.
-// (offline: this text is the page's, not the model's.)
-async function related(turn) {
-  const why = cfg.error ? 'AI 配置暂时无法读取' : 'AI 暂未开通';
-  turn.offline = true;
-  try {
-    const j = await api.search(turn.q);
-    turn.refs = j.groups.flatMap((g) => g.items).slice(0, 8).map((x) => ({ ...x, summary: x.snippet }));
-    turn.answer = turn.refs.length ? `${why}。左侧是本站与这段描述最相关的知识条目。` : `${why}，本站也没有找到相关条目。换个说法，或用更具体的症状试试。`;
-    turn.status = 'done';
-  } catch { turn.status = 'error'; turn.error = '搜索暂时不可用，请稍后再试。'; }
-  write(state); paint();
+async function submit(q) {
+  const why = await conv.submit(q);
+  if (why === 'too_long') alert(`每条最多 ${MAX_CHARS} 字`);
+  else if (why === 'no_vision') photoNote('当前没有能看图片的模型，请先删掉照片再提问。');
 }
 
 // ───────── Photos of the case (sent with every question until 新对话) ─────────
@@ -169,47 +139,27 @@ function photoNote(msg) {
   if (!el) return;
   el.textContent = msg; el.hidden = !msg;
 }
-// With photos, only models that can see are selectable; switch to one (and say so) when needed.
-// Returns false when no configured model can see the photos.
-function useVisionModel() {
-  if (!state.photos.length) return true;
-  const v = visionDefault(cfg.models ?? [], state.model);
-  if (!v) { photoNote('当前没有能看图片的模型，请先删掉照片再提问。'); return false; }
-  if (v !== state.model) { state.model = v; write(state); paintModels(); photoNote(`已切换到能看图的模型：${modelLabel(v)}`); announce(`已切换到能看图的模型：${modelLabel(v)}`); }
-  return true;
-}
 function paintModels() {
   const sel = root?.querySelector('#ask-model');
-  if (sel) sel.innerHTML = modelOptions(cfg.models, state.model, { needVision: state.photos.length > 0 });
+  if (sel) sel.innerHTML = modelOptions(cfg().models, conv.state.model, { needVision: conv.state.photos.length > 0 });
 }
 function paintPhotos() {
   if (!root || !canSee()) return;
-  const n = state.photos.length, tray = root.querySelector('#ask-photos'), add = root.querySelector('#ask-add-photo');
+  const photos = conv.state.photos, n = photos.length, tray = root.querySelector('#ask-photos'), add = root.querySelector('#ask-add-photo');
   tray.hidden = !n;
-  tray.innerHTML = n ? `<span class="lbl">本病例的照片 ${n}/${MAX_PHOTOS}</span>${state.photos.map((src, i) => `<figure class="ask-photo"><img src="${src}" alt="第 ${i + 1} 张照片"><button type="button" data-del-photo="${i}" aria-label="删除第 ${i + 1} 张照片">${icon('close')}</button></figure>`).join('')}` : '';
+  tray.innerHTML = n ? `<span class="lbl">本病例的照片 ${n}/${MAX_PHOTOS}</span>${photos.map((src, i) => `<figure class="ask-photo"><img src="${src}" alt="第 ${i + 1} 张照片"><button type="button" data-del-photo="${i}" aria-label="删除第 ${i + 1} 张照片">${icon('close')}</button></figure>`).join('')}` : '';
   add.disabled = n >= MAX_PHOTOS;
   add.title = n >= MAX_PHOTOS ? `每个病例最多 ${MAX_PHOTOS} 张，可以先删掉不需要的` : '拍照或从相册选择；电脑上也可以拖入或粘贴';
   paintModels();
 }
 async function addPhotos(files) {
-  const images = [...files].filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
-  if (!images.length) return;
-  let failed = 0, over = 0;
-  for (const f of images) {
-    if (state.photos.length >= MAX_PHOTOS) { over++; continue; }
-    try { state.photos.push(await compressPhoto(f)); } catch { failed++; }
-  }
-  write(state); paintPhotos();
-  const msgs = [];
-  if (failed) msgs.push(`${failed} 张照片打不开（可能是 HEIC 格式），请换成 JPG 或截图后再试。`);
-  if (over) msgs.push(`每个病例最多 ${MAX_PHOTOS} 张，另外 ${over} 张没有加入。`);
-  photoNote(msgs.join(''));
-  if (!msgs.length) useVisionModel();
+  const r = await conv.addPhotos(files);
+  photoNote(r.message);
 }
 
 const offHTML = (again = false) => {
-  if (cfg.enabled) return '';
-  if (!cfg.error) return '<p class="ask-off">AI 暂未开通：提问后会先列出本站的相关知识。</p>';
+  if (cfg().enabled) return '';
+  if (!cfg().error) return '<p class="ask-off">AI 暂未开通：提问后会先列出本站的相关知识。</p>';
   return `<p class="ask-off" id="ask-off">${icon('alert')}<span>AI 配置暂时无法读取${again ? '，请稍后再试' : ''}。现在提问会先列出本站的相关知识。</span><button type="button" class="linkish" id="ask-cfg-retry">${icon('reset')}重试</button></p>`;
 };
 // 重试 for an unreadable config: read it again and, once it works, draw the page with AI.
@@ -226,12 +176,11 @@ async function retryConfig() {
 }
 
 export function render(el, r, config) {
-  cfg = config; host = el;
-  if (!state) { // first visit since the page loaded: the conversation saved in this tab
-    state = { turns: [], model: cfg.default, think: false, photos: [], ...savedState(read()) };
-    state.turns = state.turns.map((t) => (t.status === 'streaming' ? { ...t, status: 'stopped' } : t)); // a reload cut it off
-  }
-  if (!cfg.error && !cfg.models?.some((m) => m.id === state.model)) state.model = cfg.default; // unreadable config: keep the choice
+  host = el;
+  // First visit since the page loaded: the conversation saved in this tab; later visits keep it.
+  if (!conv) conv = createConversation({ config, onChange });
+  else conv.setConfig(config);
+  const state = conv.state;
   el.innerHTML = `<div class="wrap ask">
     <div class="page-head"><div class="eyebrow" data-reveal>病例助手 · AI</div><h1 data-reveal style="--i:1">描述病例，找到对应的知识</h1><span class="latin" data-reveal style="--i:2">Consilium clinicum</span>
       <p data-reveal style="--i:3">输入病例描述或临床问题，也可以附上照片。左侧是本站对应的知识条目，右侧是 AI 依据这些条目给出的分析和处理思路：先排除的急症、可能的诊断、建议的检查、处理建议、还要问主人的问题。问完主人后直接按编号回复，助手会更新判断。<b>剂量仅供参考。</b></p>
@@ -249,7 +198,7 @@ export function render(el, r, config) {
           <p class="ask-photo-note" id="ask-photo-note" role="status" hidden></p>
           <div class="ask-ctrl">
             ${canSee() ? `<button type="button" class="linkish" id="ask-add-photo">${icon('image')}添加照片</button><input type="file" id="ask-file" accept="image/*" multiple hidden>` : ''}
-            ${cfg.enabled ? `<label class="ask-sel">模型 <select id="ask-model">${modelOptions(cfg.models, state.model)}</select></label>
+            ${cfg().enabled ? `<label class="ask-sel">模型 <select id="ask-model">${modelOptions(cfg().models, state.model)}</select></label>
             <label class="ask-think" title="更慢，适合复杂病例"><input type="checkbox" id="ask-think"${state.think ? ' checked' : ''}> 深度思考</label>` : ''}
             <button type="button" class="linkish" id="ask-new">${icon('reset')}新对话</button>
             <button type="submit" class="btn primary sm" id="ask-send"></button>
@@ -263,7 +212,7 @@ export function render(el, r, config) {
   const qBox = root.querySelector('#ask-q');
   root.querySelector('#ask-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    if (streaming()) { ctl?.abort(); return; }
+    if (streaming()) { conv.stop(); return; }
     submit(qBox.value);
   });
   qBox.addEventListener('keydown', (e) => {
@@ -272,9 +221,9 @@ export function render(el, r, config) {
       if (!streaming()) root.querySelector('#ask-form').requestSubmit(); // only the button stops an answer
     }
   });
-  root.querySelector('#ask-model')?.addEventListener('change', (e) => { state.model = e.target.value; write(state); });
-  root.querySelector('#ask-think')?.addEventListener('change', (e) => { state.think = e.target.checked; write(state); });
-  root.querySelector('#ask-new').addEventListener('click', () => { ctl?.abort(); ctl = null; state.turns = []; state.photos = []; write(state); shuffleExamples(); paint(); paintPhotos(); photoNote(''); qBox.focus(); });
+  root.querySelector('#ask-model')?.addEventListener('change', (e) => conv.setModel(e.target.value));
+  root.querySelector('#ask-think')?.addEventListener('change', (e) => conv.setThink(e.target.checked));
+  root.querySelector('#ask-new').addEventListener('click', () => { conv.reset(); shuffleExamples(); photoNote(''); qBox.focus(); });
   if (canSee()) {
     const file = root.querySelector('#ask-file');
     root.querySelector('#ask-add-photo').addEventListener('click', () => file.click());
@@ -285,7 +234,7 @@ export function render(el, r, config) {
     qBox.addEventListener('paste', (e) => { const fs = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith('image/')); if (fs.length) { e.preventDefault(); addPhotos(fs); } });
     root.querySelector('#ask-photos').addEventListener('click', (e) => {
       const b = e.target.closest('[data-del-photo]'); if (!b) return;
-      state.photos.splice(Number(b.dataset.delPhoto), 1); write(state); paintPhotos(); photoNote('');
+      conv.removePhoto(Number(b.dataset.delPhoto)); photoNote('');
       (root.querySelector('[data-del-photo]') ?? root.querySelector('#ask-add-photo')).focus();
     });
   }
@@ -293,7 +242,7 @@ export function render(el, r, config) {
     const ex = e.target.closest('[data-example]');
     if (ex) { qBox.value = ex.dataset.example; qBox.focus(); return; }
     if (e.target.closest('#ask-cfg-retry')) { retryConfig(); return; }
-    if (e.target.closest('[data-retry]')) { ctl?.abort(); ctl = null; const t = state.turns.pop(); submit(t.q); } // offered on the last turn only
+    if (e.target.closest('[data-retry]')) conv.retry(); // offered on the last turn only
   });
   shuffleExamples();
   paintPhotos();
@@ -316,4 +265,4 @@ export function update(r) {
 
 // Leaving the page only detaches the view: a running answer keeps streaming into the conversation
 // (saved on every tick); leaving the site or closing the tab ends it.
-export function destroy() { if (state) write(state); root = null; host = null; }
+export function destroy() { root = null; host = null; }
