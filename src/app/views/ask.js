@@ -3,6 +3,9 @@
 // photos, the model (only the providers whose key is filled in), 深度思考 and send / stop. Without any
 // key there is no box, only the way to 设置. The conversation (src/ai/conversation.js) outlives the
 // page: an answer keeps streaming while the visitor reads elsewhere, and reopening attaches to it.
+// Every conversation is a case in 病例历史 (case-store.js), kept with its photos: /ask?case=<id> opens
+// one (from 病例历史, whose button sits right of 新对话), 新对话 starts a new one. An answer still
+// streaming when the visitor moves to another case finishes into its own.
 import { icon, esc, spBadge, urgencyBadge, entryHref } from '../../util.js';
 import { stripMarkup } from '../../kb/text.js';
 import { aiConfig } from '../../ai/client.js';
@@ -14,7 +17,8 @@ import { tapGuard } from '../lens.js';
 import { createConversation, MAX_CHARS } from '../../ai/conversation.js';
 import { takePending } from '../../ai/session.js';
 import { TYPE_LABEL } from '../../kb/labels.js';
-import { replaceURL } from '../../nav.js';
+import { replaceURL, navigate } from '../../nav.js';
+import { myCases } from '../my-cases.js';
 import * as keys from '../keys.js';
 import { PROVIDERS_UI, modelsForKeys, defaultModel, loadModelPref } from '../settings-model.js';
 import { openSheet } from '../sheet.js';
@@ -28,7 +32,15 @@ export function appConfig(server, filled, pref) {
   const models = modelsForKeys(server.catalog ?? [], filled);
   return { enabled: models.length > 0, error: !!server.error, noKey: filled.size === 0, models, default: defaultModel(pref, models) };
 }
-export const load = async () => appConfig(await aiConfig(), await keys.filled(), loadModelPref(globalThis.localStorage));
+// The config, and the case to show: the one ?case= names, else the one already open (at start, the
+// case open last time).
+export async function load(r) {
+  const config = appConfig(await aiConfig(), await keys.filled(), loadModelPref(globalThis.localStorage));
+  myCases().useLabels(config.models);
+  const want = r?.params?.get('case');
+  if (want || !conv) await switchTo(want ?? myCases().currentId(), config);
+  return config;
+}
 export const title = () => '病例助手';
 
 // A question handed over by search is asked once; ?q= only fills the box.
@@ -78,8 +90,35 @@ export function askHTML(c) {
 }
 
 // ───────── the page ─────────
-// conv and the paint timer outlive the page; root is the page on screen (null while it is closed).
-let conv = null, root = null, paintTimer = 0, sheet = null;
+// conv (the case on screen, convId) and the paint timer outlive the page; root is the page on screen
+// (null while it is closed); answering: conversations still answering for cases no longer on screen.
+let conv = null, convId = null, root = null, paintTimer = 0, sheet = null, watching = false;
+const answering = new Map();
+
+// Shows case `id` (null: a new conversation). The one it replaces is kept while it answers, then let go.
+async function switchTo(id, config = conv?.config) {
+  if (conv && id && id === convId) return;
+  const store = myCases();
+  if (conv) { if (conv.streaming()) answering.set(convId, conv); else store.release(convId); }
+  const a = await store.open(id ?? null);
+  let c = answering.get(a.id) ?? null;
+  if (c) { answering.delete(a.id); c.setConfig(config); }
+  else {
+    const mine = () => c;
+    c = createConversation({ config, storage: () => a, onChange: (k, d) => {
+      if (mine() === conv) onChange(k, d);
+      else if (k === 'finished' && answering.get(a.id) === mine()) { answering.delete(a.id); store.release(a.id); }
+    } });
+  }
+  conv = c; convId = a.id;
+  if (!watching) {
+    watching = true;
+    // The case on screen deleted (in 病例历史): 病例助手 starts a new conversation.
+    store.subscribe(() => { if (convId && store.lib.cases[convId]?.deletedAt) newCase(); });
+  }
+}
+function repaint() { if (root && !cfg().noKey) { paintOptions(); paintPhotos(); paint(); } }
+async function newCase() { await switchTo(null); shuffleExamples(); photoNote(''); repaint(); }
 const cfg = () => conv.config;
 const label = (id) => conv?.modelFor(id)?.label ?? id;
 const streaming = () => !!conv?.streaming();
@@ -189,16 +228,15 @@ function shuffleExamples() {
 }
 
 export function render(el, r, config) {
-  // The first time the app opens 病例助手: the conversation kept on this device; later, the same one.
-  if (!conv) conv = createConversation({ config, onChange });
-  else conv.setConfig(config);
+  conv.setConfig(config);
   el.innerHTML = `<div class="ask-page">${askHTML(config)}</div>`;
   root = el.querySelector('.ask-page');
-  // 新对话 sits in the page's bar, on the right.
+  // 新对话 and 病例历史 sit in the page's bar, on the right.
   const bar = el.closest('.page')?.querySelector('.page-bar');
   if (bar && !bar.querySelector('[data-act="new"]')) {
-    bar.insertAdjacentHTML('beforeend', '<button class="bar-act linkish" data-act="new" hidden>新对话</button>');
-    bar.lastElementChild.addEventListener('click', () => { conv.reset(); shuffleExamples(); photoNote(''); });
+    bar.insertAdjacentHTML('beforeend', `<div class="bar-acts"><button class="bar-act linkish" data-act="new" hidden>新对话</button><button class="bar-act round" data-act="history" aria-label="病例历史">${icon('clock')}</button></div>`);
+    bar.querySelector('[data-act="new"]').addEventListener('click', () => newCase());
+    bar.querySelector('[data-act="history"]').addEventListener('click', () => navigate('/cases'));
   }
   shuffleExamples();
   const oneAtATime = tapGuard(400); // a quick second tap on × would remove the photo that slid into its place
@@ -224,8 +262,15 @@ export function render(el, r, config) {
   update(r);
 }
 
-// Opened again while open (search → 问 AI), or first drawn: ask the handed-over question once.
+// Opened again while open (search → 问 AI, a case picked in 病例历史), or first drawn: show the case
+// asked for; ask the handed-over question once.
 export function update(r) {
+  const want = r.params.get('case');
+  if (want) {
+    replaceURL('/ask');
+    if (want !== convId) switchTo(want).then(() => { repaint(); root?.closest('.page')?.scrollTo({ top: 0 }); });
+    return;
+  }
   if (!root || cfg().noKey) return;
   const job = takeQuestion(r.params), box = root.querySelector('textarea');
   if (r.params.get('q')) replaceURL('/ask');
