@@ -1,0 +1,159 @@
+// 病例历史 in the iOS app: the model (titles, previews, groups, search, folders, the bin).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  TRASH_DAYS, emptyLibrary, plainAnswer, metaFrom, timeLabel, dueLabel, caseTitle, caseList, groupCases, folderList, trashList, counts,
+  searchCases, fromLabel, folderNameError, caseNameError, addFolder, renameFolder, renameCase, moveCases, deleteCases, restoreCases,
+  pinCases, pinFolder, deleteFolder, expired, dropCases,
+} from '../src/app/cases.js';
+
+const DAY = 86400e3;
+const at = (d, h = 12, m = 0) => new Date(2026, 9, d, h, m).getTime(); // October 2026, local time
+const NOW = at(26, 15, 0); // a Monday
+const label = (id) => ({ 'anthropic/claude-opus-5-5': 'Claude Opus 5.5', 'qwen-plus': '通义千问 Plus' })[id];
+const turn = (q, answer, extra = {}) => ({ q, refs: [], answer, status: 'done', model: 'anthropic/claude-opus-5-5', photos: 0, ...extra });
+const state = (...turns) => ({ turns, model: 'anthropic/claude-opus-5-5', think: false, photos: [] });
+
+// A library with cases made the way the store makes them.
+function libWith(...specs) {
+  const lib = emptyLibrary();
+  for (const [id, q, a, t, extra = {}] of specs) lib.cases[id] = { ...metaFrom(state(turn(q, a)), { id, now: t, labelOf: label }), ...extra };
+  return lib;
+}
+
+test('plainAnswer 去掉格式、条目引用和标记，只留文字', () => {
+  const text = '## 先排除\n- **尿道梗阻**[[uo|尿道梗阻]]，见[[uo]]\n1. 补液（剂量仅供参考）\n> 引用\n【模型补充】：`代码`与[链接](https://x.y)';
+  assert.equal(plainAnswer(text, (id) => (id === 'uo' ? '尿道梗阻' : undefined)), '先排除 尿道梗阻尿道梗阻，见尿道梗阻 补液 引用 代码与链接');
+  assert.equal(plainAnswer('见[[nope]]。'), '见。');
+});
+
+test('metaFrom：主标题是第一问，预览是最近回答的开头，第三行是那次回答所用模型的名字', () => {
+  const s = { ...state(turn('  3 岁公猫\n频繁蹲盆  ', '## 可能\n**尿道梗阻**'), turn('补充：膀胱很大', '先**导尿**减压')), photos: ['data:image/jpeg;base64,AA', 'data:image/jpeg;base64,BB'] };
+  const m = metaFrom(s, { id: 'c1', now: NOW, labelOf: label });
+  assert.equal(m.title, '3 岁公猫 频繁蹲盆');
+  assert.equal(m.preview, '先导尿减压');
+  assert.equal(m.model, 'Claude Opus 5.5');
+  assert.equal(m.photos, 2);
+  assert.equal(m.state, 'done');
+  assert.ok(m.text.includes('补充：膀胱很大') && m.text.includes('尿道梗阻'));
+  assert.deepEqual([m.createdAt, m.updatedAt, m.folder, m.pinned, m.deletedAt, m.name], [NOW, NOW, null, false, null, '']);
+});
+
+test('metaFrom：回答中 / 中断 / 出错各有状态；模型下架后仍显示保存时的名字；内容没变不更新时间', () => {
+  assert.equal(metaFrom(state(turn('q', '', { status: 'streaming' })), { id: 'a', now: NOW, labelOf: label }).state, 'answering');
+  assert.equal(metaFrom(state(turn('q', '', { status: 'stopped' })), { id: 'a', now: NOW, labelOf: label }).state, 'stopped');
+  assert.equal(metaFrom(state(turn('q', '', { status: 'error' })), { id: 'a', now: NOW, labelOf: label }).state, 'error');
+  const prev = metaFrom(state(turn('q', '答')), { id: 'a', now: at(20), labelOf: label });
+  const again = metaFrom(state(turn('q', '答')), { id: 'a', now: NOW, labelOf: () => undefined, prev: { ...prev, folder: 'f1', pinned: true, name: '小橘' } });
+  assert.equal(again.model, 'Claude Opus 5.5');
+  assert.deepEqual([again.updatedAt, again.createdAt, again.folder, again.pinned, again.name], [at(20), at(20), 'f1', true, '小橘']);
+  assert.equal(metaFrom(state(turn('q', '答'), turn('q2', '答2')), { id: 'a', now: NOW, labelOf: label, prev }).updatedAt, NOW);
+});
+
+test('时间：今天 14:32，昨天，一周内周几，更早月日，跨年带年份', () => {
+  assert.equal(timeLabel(at(26, 14, 32), NOW), '14:32');
+  assert.equal(timeLabel(at(26, 9, 5), NOW), '09:05');
+  assert.equal(timeLabel(at(25, 23, 59), NOW), '昨天');
+  assert.equal(timeLabel(at(20, 8), NOW), '周二');
+  assert.equal(timeLabel(at(19, 8), NOW), '10月19日');
+  assert.equal(timeLabel(new Date(2025, 11, 31).getTime(), NOW), '2025年12月31日');
+});
+
+test('病例分组：置顶 / 今天 / 昨天 / 本周 / 更早，组内新的在上；空组不出现', () => {
+  const lib = libWith(['a', 'A', '', at(26, 9)], ['b', 'B', '', at(26, 11)], ['c', 'C', '', at(25)], ['d', 'D', '', at(21)], ['e', 'E', '', at(2)], ['p', 'P', '', at(1), { pinned: true }]);
+  const groups = groupCases(caseList(lib, null), NOW);
+  assert.deepEqual(groups.map((g) => [g.label, g.items.map((m) => m.id).join('')]), [['置顶', 'p'], ['今天', 'ba'], ['昨天', 'c'], ['本周', 'd'], ['更早', 'e']]);
+});
+
+test('文件夹：置顶的在前，其余新建的在上；数量只算没删除的病例；名字 1–20 个字且不重名', () => {
+  const lib = libWith(['a', 'A', '', NOW], ['b', 'B', '', NOW]);
+  const f1 = addFolder(lib, ' 猫泌尿 ', { id: 'f1', now: at(1) });
+  addFolder(lib, '犬心脏', { id: 'f2', now: at(2) });
+  addFolder(lib, '急诊', { id: 'f3', now: at(3) });
+  assert.equal(f1.name, '猫泌尿');
+  pinFolder(lib, 'f1', true);
+  moveCases(lib, ['a', 'b'], 'f1');
+  deleteCases(lib, ['b'], NOW);
+  assert.deepEqual(folderList(lib).map((f) => [f.id, f.count]), [['f1', 1], ['f3', 0], ['f2', 0]]);
+  assert.equal(folderNameError(lib, '  '), '请输入文件夹名称');
+  assert.equal(folderNameError(lib, '一二三四五六七八九十一二三四五六七八九十一'), '文件夹名称最多 20 个字');
+  assert.equal(folderNameError(lib, '猫泌尿'), '已经有叫“猫泌尿”的文件夹了');
+  assert.equal(folderNameError(lib, '猫泌尿', 'f1'), '');
+  assert.equal(caseNameError('一'.repeat(41)), '名称最多 40 个字');
+  assert.equal(caseNameError(''), '');
+});
+
+test('改名：病例用新名字，清空回到第一问；文件夹改名可撤销', () => {
+  const lib = libWith(['a', '第一问', '', NOW]);
+  renameCase(lib, 'a', ' 小橘 ');
+  assert.equal(caseTitle(lib.cases.a), '小橘');
+  renameCase(lib, 'a', '');
+  assert.equal(caseTitle(lib.cases.a), '第一问');
+  addFolder(lib, '旧名', { id: 'f', now: NOW });
+  const undo = renameFolder(lib, 'f', '新名');
+  assert.equal(lib.folders[0].name, '新名');
+  undo();
+  assert.equal(lib.folders[0].name, '旧名');
+});
+
+test('删除进最近删除；恢复回原文件夹，文件夹已删就回“病例”，来源写“来自已删除的”', () => {
+  const lib = libWith(['a', 'A', '', NOW], ['b', 'B', '', NOW], ['c', 'C', '', NOW]);
+  addFolder(lib, '猫泌尿', { id: 'f', now: NOW });
+  moveCases(lib, ['a', 'b'], 'f');
+  deleteCases(lib, ['a'], NOW);
+  deleteCases(lib, ['c'], NOW + 1);
+  assert.deepEqual(trashList(lib).map((m) => m.id), ['c', 'a']);
+  assert.equal(fromLabel(lib, lib.cases.a), '来自‘猫泌尿’');
+  assert.equal(fromLabel(lib, lib.cases.c), '来自‘病例’');
+  const undo = deleteFolder(lib, 'f', NOW + 2);
+  assert.equal(lib.folders.length, 0);
+  assert.deepEqual(trashList(lib).map((m) => m.id), ['b', 'c', 'a']);
+  assert.equal(fromLabel(lib, lib.cases.a), '来自已删除的‘猫泌尿’');
+  restoreCases(lib, ['a']);
+  assert.deepEqual([lib.cases.a.folder, lib.cases.a.deletedAt], [null, null]);
+  undo();
+  assert.deepEqual(folderList(lib).map((f) => [f.name, f.count]), [['猫泌尿', 1]]);
+  assert.equal(lib.cases.b.folder, 'f');
+  assert.deepEqual(counts(lib), { cases: 2, folders: 1, trash: 1 });
+});
+
+test('置顶在删除再恢复后保留；每个改动的撤销只还原它改的字段', () => {
+  const lib = libWith(['a', 'A', '', NOW], ['b', 'B', '', NOW]);
+  pinCases(lib, ['a'], true);
+  const undo = deleteCases(lib, ['a', 'b'], NOW);
+  lib.cases.a.preview = '答完了'; // an answer finished meanwhile
+  undo();
+  assert.deepEqual([lib.cases.a.deletedAt, lib.cases.a.pinned, lib.cases.a.preview], [null, true, '答完了']);
+  deleteCases(lib, ['a'], NOW);
+  restoreCases(lib, ['a']);
+  assert.equal(lib.cases.a.pinned, true);
+});
+
+test('搜索：不分大小写，找第一问、全部问答、模型名、文件夹名；只找没删除的；预览给命中处附近一段', () => {
+  const long = `${'甲'.repeat(60)}建议查 SDMA 和尿比重${'乙'.repeat(60)}`;
+  const lib = libWith(['a', '老年猫多饮多尿', long, at(20)], ['b', '犬呕吐', '先排除异物', at(25)], ['c', '猫呕吐', '毛球', at(24)]);
+  addFolder(lib, '肾病', { id: 'f', now: NOW });
+  moveCases(lib, ['a'], 'f');
+  deleteCases(lib, ['c'], NOW);
+  const hit = searchCases(lib, 'sdma');
+  assert.deepEqual(hit.map((h) => h.meta.id), ['a']);
+  assert.equal(hit[0].folder, '肾病');
+  assert.ok(hit[0].at.startsWith('…') && hit[0].at.includes('SDMA') && hit[0].at.length < 70);
+  assert.deepEqual(searchCases(lib, '呕吐').map((h) => h.meta.id), ['b']);
+  assert.deepEqual(searchCases(lib, 'opus').map((h) => h.meta.id), ['b', 'a']);
+  assert.deepEqual(searchCases(lib, '肾病').map((h) => h.meta.id), ['a']);
+  assert.deepEqual(searchCases(lib, '  '), []);
+});
+
+test('最近删除：还剩 N 天，不到一天“今天到期”；满 30 天的可以彻底删除', () => {
+  assert.equal(TRASH_DAYS, 30);
+  assert.equal(dueLabel(NOW, NOW), '还剩 30 天');
+  assert.equal(dueLabel(NOW - 1.5 * DAY, NOW), '还剩 29 天');
+  assert.equal(dueLabel(NOW - 29.5 * DAY, NOW), '今天到期');
+  const lib = libWith(['a', 'A', '', NOW], ['b', 'B', '', NOW], ['c', 'C', '', NOW]);
+  deleteCases(lib, ['a'], NOW - 30 * DAY);
+  deleteCases(lib, ['b'], NOW - 30 * DAY + 1);
+  assert.deepEqual(expired(lib, NOW), ['a']);
+  dropCases(lib, ['a']);
+  assert.deepEqual(Object.keys(lib.cases).sort(), ['b', 'c']);
+});

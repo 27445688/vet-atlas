@@ -1,0 +1,179 @@
+// 病例历史 in the iOS app (no DOM, no storage): the library's index and every rule about it. A case is
+// one 病例助手 conversation; the index keeps what lists and search need (title, all its text, the
+// model's name, times, folder, pin, the bin) and the store (case-store.js) keeps the turns and photos.
+// Changes edit the library in place and return an undo, which puts back only the fields they changed,
+// so an answer that finished meanwhile stays.
+export const TRASH_DAYS = 30;
+const DAY = 86400e3;
+const TITLE_MAX = 200, PREVIEW_MAX = 160, FOLDER_MAX = 20, NAME_MAX = 40;
+const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+export const emptyLibrary = () => ({ v: 1, cases: {}, folders: [] });
+
+const oneLine = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+const len = (s) => [...s].length;
+
+// An answer as plain words for previews and search: entry links become their names, the page's own
+// marks (模型补充, 剂量仅供参考) and Markdown go.
+export function plainAnswer(text, nameOf = () => undefined) {
+  return oneLine(String(text ?? '')
+    .replace(/\[\[([A-Za-z0-9_-]+)\|([^\]\n]*)\]\]/g, '$2')
+    .replace(/\[\[([A-Za-z0-9_-]+)\]\]/g, (m, id) => nameOf(id) ?? '')
+    .replace(/\[([^\]\n]*)\]\([^)\n]*\)/g, '$1')
+    .replace(/\s*[（(](?:剂量仅供参考|模型补充)[）)]/g, '')
+    .replace(/(?:\*\*)?【模型补充】(?:\*\*)?[:：]?\s*/g, '')
+    .split('\n')
+    .map((ln) => (/^[\s|:-]*$/.test(ln) ? '' : ln.replace(/^\s*#{1,6}\s*/, '').replace(/^\s*>\s?/, '').replace(/^\s*(?:[-*•+]|\d+[.)、])\s+/, '')))
+    .join('\n')
+    .replace(/\*\*|__|~~|[`*]/g, '')
+    .replace(/\|/g, ' '));
+}
+
+// The index entry for a conversation ({ turns, model, photos }); prev: the entry it replaces, whose
+// place (folder, pin, name, bin) it keeps. The time moves only when the content changed.
+export function metaFrom(state, { id, now, labelOf = () => undefined, nameOf, prev = null, bytes = 0 }) {
+  const turns = state.turns ?? [], last = turns.at(-1);
+  const text = turns.map((t) => `${oneLine(t.q)}\n${plainAnswer(t.answer, nameOf)}`).join('\n');
+  const answer = last ? plainAnswer(last.answer, nameOf) : '';
+  const kind = !last ? 'stopped' : last.status === 'streaming' ? 'answering' : answer ? 'done' : last.status === 'error' ? 'error' : 'stopped';
+  const modelId = last?.model ?? state.model;
+  const meta = {
+    id, title: [...oneLine(turns[0]?.q ?? prev?.title ?? '')].slice(0, TITLE_MAX).join(''), name: prev?.name ?? '', text,
+    preview: [...answer].slice(0, PREVIEW_MAX).join(''), state: kind, model: labelOf(modelId) ?? prev?.model ?? modelId ?? '',
+    photos: state.photos?.length ?? 0, bytes,
+    createdAt: prev?.createdAt ?? now, updatedAt: now,
+    folder: prev?.folder ?? null, pinned: prev?.pinned ?? false, deletedAt: prev?.deletedAt ?? null, from: prev?.from ?? null,
+  };
+  if (prev && prev.text === meta.text && prev.photos === meta.photos && prev.state === meta.state) meta.updatedAt = prev.updatedAt;
+  return meta;
+}
+
+export const caseTitle = (m) => m.name || m.title || '（空白病例）';
+
+// ───────── times ─────────
+const dayStart = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const daysAgo = (t, now) => Math.round((dayStart(now) - dayStart(t)) / DAY);
+const pad = (n) => String(n).padStart(2, '0');
+// 14:32 today, 昨天, 周二 within the week, 10月20日 earlier, with the year when it isn't this one.
+export function timeLabel(t, now) {
+  const d = new Date(t), ago = daysAgo(t, now);
+  if (ago <= 0) return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if (ago === 1) return '昨天';
+  if (ago < 7) return WEEK[d.getDay()];
+  const md = `${d.getMonth() + 1}月${d.getDate()}日`;
+  return d.getFullYear() === new Date(now).getFullYear() ? md : `${d.getFullYear()}年${md}`;
+}
+export function dueLabel(deletedAt, now) {
+  const left = deletedAt + TRASH_DAYS * DAY - now;
+  return left < DAY ? '今天到期' : `还剩 ${Math.ceil(left / DAY)} 天`;
+}
+
+// ───────── lists ─────────
+const live = (lib) => Object.values(lib.cases).filter((m) => !m.deletedAt);
+const newest = (a, b) => b.updatedAt - a.updatedAt;
+const folderById = (lib, id) => lib.folders.find((f) => f.id === id) ?? null;
+
+// The cases in a folder (null: 病例, those in none), newest first.
+export const caseList = (lib, folder) => live(lib).filter((m) => m.folder === folder).sort(newest);
+// 置顶 first, then 今天 / 昨天 / 本周 (7 days) / 更早; only groups with cases.
+export function groupCases(metas, now) {
+  const groups = [['pinned', '置顶'], ['today', '今天'], ['yesterday', '昨天'], ['week', '本周'], ['older', '更早']].map(([key, label]) => ({ key, label, items: [] }));
+  const at = (m) => { if (m.pinned) return 0; const ago = daysAgo(m.updatedAt, now); return ago <= 0 ? 1 : ago === 1 ? 2 : ago < 7 ? 3 : 4; };
+  for (const m of [...metas].sort(newest)) groups[at(m)].items.push(m);
+  return groups.filter((g) => g.items.length);
+}
+// Pinned folders first, then the newest; with how many cases each holds.
+export function folderList(lib) {
+  const all = live(lib);
+  return [...lib.folders].sort((a, b) => (b.pinned - a.pinned) || (b.createdAt - a.createdAt)).map((f) => ({ ...f, count: all.filter((m) => m.folder === f.id).length }));
+}
+export const trashList = (lib) => Object.values(lib.cases).filter((m) => m.deletedAt).sort((a, b) => b.deletedAt - a.deletedAt);
+export const counts = (lib) => { const all = Object.values(lib.cases), cases = all.filter((m) => !m.deletedAt).length; return { cases, folders: lib.folders.length, trash: all.length - cases }; };
+export function fromLabel(lib, m) {
+  if (!m.from?.folder) return '来自‘病例’';
+  const f = folderById(lib, m.from.folder);
+  return f ? `来自‘${f.name}’` : `来自已删除的‘${m.from.name}’`;
+}
+
+// Every case not in the bin whose title, questions, answers, model or folder holds q (any case); `at`
+// is the passage around the first hit after the first question, else the preview.
+export function searchCases(lib, q) {
+  const needle = oneLine(q).toLowerCase();
+  if (!needle) return [];
+  const out = [];
+  for (const m of live(lib).sort(newest)) {
+    const folder = m.folder ? folderById(lib, m.folder)?.name ?? null : null;
+    const low = m.text.toLowerCase();
+    if (![caseTitle(m), m.model, folder ?? ''].some((s) => s.toLowerCase().includes(needle)) && !low.includes(needle)) continue;
+    const i = low.indexOf(needle, Math.max(0, m.text.indexOf('\n')));
+    let at = m.preview;
+    if (i >= 0) {
+      const start = Math.max(0, i - 16);
+      at = `${start ? '…' : ''}${m.text.slice(start, i + needle.length + 40).replace(/\n/g, ' ')}`;
+    }
+    out.push({ meta: m, folder, at });
+  }
+  return out;
+}
+
+// ───────── names ─────────
+export function folderNameError(lib, name, exceptId = null) {
+  const n = oneLine(name);
+  if (!n) return '请输入文件夹名称';
+  if (len(n) > FOLDER_MAX) return `文件夹名称最多 ${FOLDER_MAX} 个字`;
+  if (lib.folders.some((f) => f.name === n && f.id !== exceptId)) return `已经有叫“${n}”的文件夹了`;
+  return '';
+}
+export const caseNameError = (name) => (len(oneLine(name)) > NAME_MAX ? `名称最多 ${NAME_MAX} 个字` : '');
+
+// ───────── changes (each returns its undo) ─────────
+const FIELDS = ['folder', 'pinned', 'deletedAt', 'from', 'name'];
+function keep(lib, ids) {
+  const saved = ids.filter((id) => lib.cases[id]).map((id) => [id, Object.fromEntries(FIELDS.map((k) => [k, lib.cases[id][k]]))]);
+  return () => { for (const [id, v] of saved) if (lib.cases[id]) Object.assign(lib.cases[id], v); };
+}
+const each = (lib, ids, f) => { const undo = keep(lib, ids); ids.forEach((id) => lib.cases[id] && f(lib.cases[id])); return undo; };
+
+export function addFolder(lib, name, { id, now }) {
+  const f = { id, name: oneLine(name), createdAt: now, pinned: false };
+  lib.folders.push(f);
+  return f;
+}
+export function renameFolder(lib, id, name) {
+  const f = folderById(lib, id), was = f?.name;
+  if (f) f.name = oneLine(name);
+  return () => { if (f) f.name = was; };
+}
+export function pinFolder(lib, id, on) {
+  const f = folderById(lib, id), was = f?.pinned;
+  if (f) f.pinned = !!on;
+  return () => { if (f) f.pinned = was; };
+}
+export const renameCase = (lib, id, name) => each(lib, [id], (m) => { m.name = oneLine(name); });
+export const moveCases = (lib, ids, folder) => each(lib, ids, (m) => { if (!m.deletedAt) m.folder = folder; });
+export const pinCases = (lib, ids, on) => each(lib, ids, (m) => { m.pinned = !!on; });
+// Into the bin, remembering where from (and that folder's name, for when it is deleted too).
+export const deleteCases = (lib, ids, now) => each(lib, ids, (m) => {
+  if (m.deletedAt) return;
+  m.from = { folder: m.folder, name: m.folder ? folderById(lib, m.folder)?.name ?? null : null };
+  m.folder = null; m.deletedAt = now;
+});
+// Back where it was; to 病例 when that folder is gone.
+export const restoreCases = (lib, ids) => each(lib, ids, (m) => {
+  if (!m.deletedAt) return;
+  m.folder = m.from?.folder && folderById(lib, m.from.folder) ? m.from.folder : null;
+  m.deletedAt = null; m.from = null;
+});
+// The folder goes; its cases go to the bin.
+export function deleteFolder(lib, id, now) {
+  const i = lib.folders.findIndex((f) => f.id === id);
+  if (i < 0) return () => {};
+  const ids = live(lib).filter((m) => m.folder === id).map((m) => m.id);
+  const undoCases = deleteCases(lib, ids, now);
+  const [f] = lib.folders.splice(i, 1);
+  return () => { if (!folderById(lib, id)) lib.folders.splice(Math.min(i, lib.folders.length), 0, f); undoCases(); };
+}
+
+// In the bin for 30 days or more: deleted for good (with their files) at start and when history opens.
+export const expired = (lib, now) => Object.values(lib.cases).filter((m) => m.deletedAt && now - m.deletedAt >= TRASH_DAYS * DAY).map((m) => m.id);
+export const dropCases = (lib, ids) => { for (const id of ids) delete lib.cases[id]; };
