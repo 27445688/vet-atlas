@@ -43,6 +43,12 @@ const P = {
   chevron: '<path d="m9 6 6 6-6 6"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
   back: '<path d="M15 5 8 12l7 7"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  folder: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-10Z"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+  pin: '<path d="M12 16v6M8 3h8l-1 6 3 3.5V15H6v-2.5L9 9 8 3Z"/>',
+  more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
 };
 export const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 export const PAW = '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="20.5" rx="5.6" ry="4.6"/><circle cx="9.2" cy="13.6" r="2.4"/><circle cx="13.4" cy="9.6" r="2.4"/><circle cx="18.6" cy="9.6" r="2.4"/><circle cx="22.8" cy="13.6" r="2.4"/></svg>';

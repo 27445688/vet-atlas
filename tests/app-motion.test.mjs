@@ -305,3 +305,21 @@ test('新页面先开始滑，下一帧再画内容（滑动由 GPU 跑，画内
   const push = router.match(/function push\(t, url\) \{[\s\S]*?\n  \}/)?.[0] ?? '';
   assert.ok(push.indexOf('slideIn(p.el)') < push.indexOf('afterFrame(() => load(p))') && push.includes('afterFrame(() => load(p))'), '压栈：先滑，再画');
 });
+
+test('病例行的手势：先动 8 pt 再判断；明显横向才算左滑，偏竖直就是滚动；从左边缘开始的总是返回手势', async () => {
+  const { rowGesture, swipeOpens, rubber, EDGE_ZONE } = await import('../src/app/swipe-row.js');
+  assert.equal(rowGesture(5, 3, 100), null);
+  assert.equal(rowGesture(-20, 6, 100), 'h');
+  assert.equal(rowGesture(-12, 11, 100), 'v');
+  assert.equal(rowGesture(-30, 0, 20), null); // started at the left edge: the page's back swipe
+  assert.equal(EDGE_ZONE, 28);
+  // let go: open past half the buttons' width, or flicked left; a flick right closes
+  assert.equal(swipeOpens({ dist: 70, width: 160, v: 0 }), false);
+  assert.equal(swipeOpens({ dist: 90, width: 160, v: 0 }), true);
+  assert.equal(swipeOpens({ dist: 40, width: 160, v: -0.5 }), true);
+  assert.equal(swipeOpens({ dist: 120, width: 160, v: 0.5 }), false);
+  // past the buttons the row gives way slowly; to the right it hardly moves
+  assert.equal(rubber(-100, 160), -100);
+  assert.equal(rubber(-200, 160), -170);
+  assert.equal(rubber(40, 160), 0);
+});
