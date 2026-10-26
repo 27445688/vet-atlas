@@ -1,9 +1,10 @@
-// 设置: the visitor's own AI keys (one per provider), the model asked first, light or dark, clearing
-// what this device keeps, and what the app is. Keys are never filled in for the visitor.
+// 设置: the visitor's own AI keys (one per provider), the model asked first, light or dark, what this
+// device keeps (最近看过, 病例历史 and its size), and what the app is. Keys are never filled in for the visitor.
 import { esc, icon } from '../../util.js';
 import { kb, apiURL } from '../../kb.js';
 import { aiConfig } from '../../ai/client.js';
-import { CHAT_KEY, chatStorage } from '../../ai/session.js';
+import { myCases } from '../my-cases.js';
+import { counts } from '../cases.js';
 import * as keys from '../keys.js';
 import { PROVIDERS_UI, modelsForKeys, defaultModel, loadModelPref, saveModelPref, checkText, saveErrorText, keyNote } from '../settings-model.js';
 import { THEMES, loadThemePref, saveThemePref, applyTheme } from '../theme.js';
@@ -52,6 +53,10 @@ function modelPicker(catalog, status) {
   return `<label class="row"><b class="row-lead">提问时先用</b><select class="pick" data-act="model">${groups.map(([p, ms]) => `<optgroup label="${esc(p.name)}">${ms.map((m) => `<option value="${esc(m.id)}"${m.id === chosen ? ' selected' : ''}>${esc(m.label)}</option>`).join('')}</optgroup>`).join('')}</select>${icon('chevron')}</label>`;
 }
 
+// 病例历史's row: how many cases, and the room they (and their photos, the bin's too) take.
+export const sizeLabel = (bytes) => (bytes < 0.1 * 1048576 ? '不到 0.1 MB' : `${(bytes / 1048576).toFixed(1)} MB`);
+const historyRow = (lib, bytes) => `<a class="row" href="/cases"><span class="row-main"><b>病例历史</b><span class="sub">${counts(lib).cases} 个病例 · 占用 ${sizeLabel(bytes)}</span></span>${icon('chevron')}</a>`;
+
 function settingsHTML({ status, catalog, open, storages }) {
   const theme = loadThemePref(store()), meta = kb.meta ?? {};
   return `<section class="set-group">
@@ -70,7 +75,7 @@ function settingsHTML({ status, catalog, open, storages }) {
     </section>
     <section class="set-group">
       <h2 class="group-title">数据</h2>
-      <div class="list"><button class="row" data-act="clear-recent"><span class="row-main"><b class="danger-text">清空最近看过</b></span></button><button class="row" data-act="clear-chat"><span class="row-main"><b class="danger-text">清空病例助手对话</b></span></button></div>
+      <div class="list"><button class="row" data-act="clear-recent"><span class="row-main"><b class="danger-text">清空最近看过</b></span></button>${historyRow(myCases().lib, myCases().usage())}</div>
     </section>
     <section class="set-group">
       <h2 class="group-title">关于</h2>
@@ -127,7 +132,6 @@ export function render(el, r, data) {
       await refresh(null);
     },
     'clear-recent'() { if (confirm('清空最近看过？')) saveRecent(store(), []); },
-    'clear-chat'() { if (confirm('清空病例助手的对话？清空后不能恢复。')) { try { chatStorage().removeItem(CHAT_KEY); } catch { /* nothing kept */ } } },
   };
   draw();
   el.onclick = (e) => { const b = e.target.closest('[data-act]'); if (b && b.dataset.act !== 'model') act[b.dataset.act]?.(b); };

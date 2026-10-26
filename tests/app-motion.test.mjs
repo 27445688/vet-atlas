@@ -249,6 +249,13 @@ test('翻页时下面那页的变暗用一层单独的黑色遮罩（像 iOS 那
 test('今天：回到这一页时，内容没变就不重画；变了也等页面滑完再画，不在滑动开始的那一刻重建整页', async () => {
   globalThis.document ??= { getElementById: () => null }; // render() fetches the search code, which looks up its root
   const { show, render, todayHTML } = await import('../src/app/views/today.js');
+  const { _useCases } = await import('../src/app/my-cases.js');
+  const { createCaseStore } = await import('../src/app/case-store.js');
+  const { CHAT_KEY } = await import('../src/ai/session.js');
+  const { memoryFiles, memoryPrefs } = await import('./helpers/files.mjs');
+  const cases = createCaseStore({ files: memoryFiles(), prefs: memoryPrefs(), delay: 0 });
+  _useCases(cases);
+  await cases.ready;
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
   let writes = 0, html = '';
@@ -258,15 +265,17 @@ test('今天：回到这一页时，内容没变就不重画；变了也等页�
   show();
   await new Promise((r) => setTimeout(r, 520));
   assert.equal(writes, 1, '没变：不重画');
-  // the conversation changed elsewhere (病例助手): 今天 shows its first question
-  globalThis.sessionStorage = globalThis.localStorage;
-  globalThis.localStorage.setItem('va-ai', JSON.stringify({ turns: [{ q: '犬腹胀干呕', refs: [], answer: '', status: 'done', model: 'm' }], model: 'm', think: false, photos: [] }));
+  // a case was asked in 病例助手: 今天 shows its first question (and 病例历史)
+  const a = await cases.open(null);
+  a.putState(CHAT_KEY, { turns: [{ q: '犬腹胀干呕', refs: [], answer: '', status: 'done', model: 'm' }], model: 'm', think: false, photos: [] });
+  await cases.flush();
   show();
   assert.equal(writes, 1, '页面还在滑入：先不画');
   await new Promise((r) => setTimeout(r, 520));
   assert.equal(writes, 2);
-  assert.ok(html.includes('犬腹胀干呕'));
+  assert.ok(html.includes('犬腹胀干呕') && html.includes('1 个病例'));
   assert.equal(typeof todayHTML, 'function');
+  _useCases(null);
 });
 
 test('第一次打开数据页和疾病页不再先停一下：启动后空闲时（手指没碰屏幕）先在屏幕外把它们各建一次再丢掉，不算“看过”', async () => {

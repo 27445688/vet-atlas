@@ -1,0 +1,83 @@
+/* 病例历史 (views/cases.js): the search under the bar, folders, cases in three lines, the buttons a row
+   swipes over, choosing rows (the circle, the glass bar at the bottom), the sheets' fields, the toast. */
+.page-bar .bar-acts { justify-self: end; display: flex; align-items: center; gap: 6px; }
+.page-bar .bar-left { justify-self: start; }
+.page-bar .bar-act.round { width: 36px; height: 36px; padding: 0; }
+.cases-search {
+  position: sticky; z-index: 4; top: calc(var(--safe-t) + 48px);
+  margin: -12px calc(-1 * (var(--pad) + var(--safe-r))) 10px calc(-1 * (var(--pad) + var(--safe-l)));
+  padding: 6px calc(var(--pad) + var(--safe-r)) 10px calc(var(--pad) + var(--safe-l));
+  background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
+.cases-page.selecting .cases-search { pointer-events: none; opacity: 0.5; }
+.cases-sec { margin-bottom: 22px; }
+.cases-sec > .label, .cases-found { display: block; margin: 0 4px 8px; }
+.group-label { margin: 14px 4px 6px; font-size: var(--fs-sub); font-weight: 600; color: var(--muted); }
+.cases-sec > .label + .group-label { margin-top: 0; }
+.cases-empty, .cases-note { margin: 8px 4px 14px; }
+.cases-none { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 48px 16px; text-align: center; color: var(--muted); }
+.cases-none .ic { width: 28px; height: 28px; color: var(--faint); }
+
+/* rows: the face slides left over its buttons */
+.swipe { position: relative; overflow: hidden; }
+.list .swipe + .swipe > .swipe-face, .list .swipe + .row { box-shadow: inset 0 0.5px 0 var(--line); }
+.swipe-acts { position: absolute; inset: 0 0 0 auto; display: flex; }
+.swipe-acts button { width: 76px; color: #fff; font-size: var(--fs-sub); font-weight: 600; }
+.sa-archive, .sa-out { background: #5856d6; }
+.sa-delete, .sa-purge { background: #ff3b30; }
+.sa-restore { background: #34a853; }
+.swipe-face { position: relative; z-index: 1; background: var(--surface); touch-action: pan-y; transition: transform 0.34s var(--ease-page); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.swipe-face.row:active { background: var(--surface-2); }
+.swipe.opened .swipe-face.row:active { background: var(--surface); }
+.case-row { align-items: flex-start; padding-top: 10px; padding-bottom: 10px; }
+.case-top { display: flex; align-items: baseline; gap: 8px; }
+.case-top b { flex: 1; min-width: 0; font-weight: 600; }
+.case-time { flex: none; font-size: var(--fs-sub); color: var(--faint); }
+.case-pre, .case-meta { font-size: var(--fs-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.case-pre { color: var(--muted); }
+.case-pre i { font-style: normal; color: var(--faint); }
+.case-meta { display: flex; align-items: center; gap: 4px; color: var(--faint); }
+.case-model { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.case-meta .tag { flex: none; display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; padding: 1px 6px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
+.case-meta .ic { width: 12px; height: 12px; }
+.pin-ic { width: 13px; height: 13px; color: var(--warning); }
+.cases-page mark { background: color-mix(in srgb, var(--warning) 34%, transparent); color: inherit; border-radius: 3px; }
+.folder-ic { width: 20px; height: 20px; color: var(--muted); }
+.row > .folder-ic { width: 20px; height: 20px; color: var(--muted); }
+.count { flex: none; font-size: var(--fs-sub); color: var(--faint); }
+
+/* choosing rows */
+.pick { display: none; flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; place-items: center; box-shadow: inset 0 0 0 1.5px var(--line-2); color: transparent; }
+.pick .ic { width: 14px; height: 14px; stroke-width: 2.6; }
+.cases-page.selecting .pick { display: grid; }
+.swipe.picked .pick { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.cases-page.selecting .folder-row, .cases-page.selecting .trash-row { opacity: 0.45; }
+.select-bar {
+  position: fixed; z-index: 7; left: calc(var(--dock-x) + var(--safe-l)); right: calc(var(--dock-x) + var(--safe-r));
+  bottom: calc(var(--safe-b) + var(--dock-gap)); height: var(--dock-h); border-radius: 999px; display: flex; align-items: center; padding: 0 6px;
+  transform: translate3d(0, calc(100% + var(--safe-b) + 20px), 0); transition: transform 0.36s var(--ease-page); pointer-events: none;
+}
+.cases-page.selecting .select-bar { transform: none; pointer-events: auto; }
+.select-bar button { flex: 1 1 0; height: 48px; border-radius: 24px; font-weight: 600; color: var(--ink); }
+.select-bar button.danger-text { color: var(--critical); }
+.select-bar button:disabled { opacity: 0.35; }
+.cases-page.selecting .page-body { padding-bottom: calc(var(--dock-room) + 8px); }
+.app.selecting .dock, .app.selecting .orb { opacity: 0; pointer-events: none; transform: translate3d(0, 24px, 0); }
+
+/* sheets: a name to type, a red question */
+.name-form input { width: 100%; height: 46px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink); font-size: 16px; outline: none; }
+.name-err { min-height: 1.4em; margin: 6px 4px 10px; font-size: var(--fs-sub); color: var(--critical); }
+.name-form .btn, .confirm .btn { width: 100%; }
+.confirm { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.confirm p { margin: 0 4px 6px; }
+.btn.danger-fill { background: var(--critical); color: #fff; }
+
+/* the toast: above the Dock (or where it would be), with 撤销 */
+.toast {
+  position: fixed; z-index: 70; left: 50%; bottom: calc(var(--safe-b) + var(--dock-gap) + var(--dock-h) + 12px); max-width: calc(100vw - 32px);
+  display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 18px; border-radius: 999px; font-size: var(--fs-sub); white-space: nowrap;
+  opacity: 0; transform: translate3d(-50%, 16px, 0); transition: opacity 0.22s, transform 0.32s var(--ease-page); pointer-events: none;
+}
+.toast.shown { opacity: 1; transform: translate3d(-50%, 0, 0); pointer-events: auto; }
+.toast span { overflow: hidden; text-overflow: ellipsis; }
+.toast button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 18px; font-weight: 600; color: var(--ink); background: var(--g-fill); }

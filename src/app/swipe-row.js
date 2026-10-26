@@ -89,6 +89,8 @@ export function bindSwipeRows(root, { onTap = () => {}, onAction = () => {}, onL
   document.addEventListener('touchstart', outside, { passive: true, capture: true });
   return {
     close,
+    // A finger on a row, or a row open: the list shouldn't be redrawn under it now.
+    busy: () => !!g || !!open,
     destroy() {
       root.removeEventListener('touchstart', start); root.removeEventListener('touchmove', move); root.removeEventListener('touchend', end);
       root.removeEventListener('touchcancel', end); root.removeEventListener('click', click, true);

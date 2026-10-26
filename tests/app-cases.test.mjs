@@ -262,3 +262,69 @@ test('病例助手用每个病例自己的存储：读写走 getState / putState
   assert.ok(calls.includes('putState') && !calls.includes('setItem'));
   assert.equal(s.lib.cases[a.id].preview, '先补液');
 });
+
+// ───────── the pages, as HTML from the library ─────────
+import { casesHTML, highlight } from '../src/app/views/cases.js';
+
+const rows = (html) => [...html.matchAll(/data-case="([^"]+)"/g)].map((m) => m[1]);
+function sampleLib() {
+  const lib = libWith(['a', '猫尿闭', '先**导尿**', at(26, 14, 32)], ['b', '犬呕吐', '排除异物', at(25)], ['c', '老猫多饮', '查 SDMA', at(10)]);
+  lib.cases.a.photos = 2;
+  addFolder(lib, '肾病', { id: 'f', now: at(1) });
+  moveCases(lib, ['c'], 'f');
+  pinCases(lib, ['b'], true);
+  return lib;
+}
+
+test('病例历史页：文件夹（名字、数量）和最近删除在上；病例按置顶 / 今天…分组，每行三行字，左滑是归档和删除', () => {
+  const html = casesHTML(sampleLib(), { kind: 'all', now: NOW });
+  assert.ok(html.indexOf('文件夹') < html.indexOf('最近删除') && html.indexOf('最近删除') < html.indexOf('>病例<'));
+  assert.match(html, /data-folder="f".*<b>肾病<\/b>.*class="count">1</s);
+  assert.deepEqual(rows(html), ['b', 'a']);
+  assert.ok(html.indexOf('置顶') < html.indexOf('今天'));
+  assert.match(html, /<b>猫尿闭<\/b><span class="case-time">14:32<\/span>.*<span class="case-pre">先导尿<\/span>.*Claude Opus 5\.5 · 2 张照片/s);
+  assert.match(html, /data-swipe="archive">归档<.*data-swipe="delete">删除</s);
+});
+
+test('病例历史页没有病例时说一句；都归档了换一句', () => {
+  assert.ok(casesHTML(emptyLibrary(), { kind: 'all', now: NOW }).includes('还没有病例'));
+  const lib = sampleLib();
+  moveCases(lib, ['a', 'b'], 'f');
+  assert.ok(casesHTML(lib, { kind: 'all', now: NOW }).includes('没有未归档的病例'));
+});
+
+test('搜索结果：“找到 N 个病例”，命中的字高亮，已归档的带文件夹名；没有结果时说明', () => {
+  const html = casesHTML(sampleLib(), { kind: 'all', q: 'sdma', now: NOW });
+  assert.ok(html.includes('找到 1 个病例'));
+  assert.ok(html.includes('<mark>SDMA</mark>'));
+  assert.match(html, /class="tag">.*肾病/);
+  assert.ok(!html.includes('最近删除'));
+  assert.ok(casesHTML(sampleLib(), { kind: 'all', q: '<x>', now: NOW }).includes('没有找到包含“&lt;x&gt;”的病例'));
+  assert.equal(highlight('A<b>a', 'a'), '<mark>A</mark>&lt;b&gt;<mark>a</mark>');
+});
+
+test('文件夹页只列它的病例，左滑是移出和删除；最近删除写还剩几天和来源，左滑是恢复和永久删除；选中的行带标记', () => {
+  const lib = sampleLib();
+  const folder = casesHTML(lib, { kind: 'folder', folder: 'f', now: NOW });
+  assert.deepEqual(rows(folder), ['c']);
+  assert.match(folder, /data-swipe="out">移出<.*data-swipe="delete">删除</s);
+  assert.ok(casesHTML(lib, { kind: 'folder', folder: 'none', now: NOW }).includes('这个文件夹还是空的'));
+  deleteCases(lib, ['c'], NOW - 3 * DAY);
+  const trash = casesHTML(lib, { kind: 'trash', now: NOW, picked: new Set(['c']) });
+  assert.match(trash, /还剩 27 天.*来自‘肾病’/s);
+  assert.match(trash, /data-swipe="restore">恢复<.*data-swipe="purge">永久删除</s);
+  assert.ok(trash.includes('class="swipe picked" data-case="c"'));
+  assert.ok(casesHTML(emptyLibrary(), { kind: 'trash', now: NOW }).includes('最近删除里没有病例'));
+});
+
+test('今天：有病例时“继续上次的病例”下面一张病例历史卡片（N 个病例 · N 个文件夹）；设置里病例历史一行写数量和占用', async () => {
+  globalThis.window ??= globalThis;
+  const { todayHTML } = await import('../src/app/views/today.js');
+  const base = { chat: '猫尿闭', recent: [], flags: [], meta: {} };
+  const html = todayHTML({ ...base, history: { cases: 3, folders: 1, trash: 0 } });
+  assert.match(html, /继续上次的病例.*href="\/cases".*病例历史.*3 个病例 · 1 个文件夹/s);
+  assert.ok(todayHTML({ ...base, history: { cases: 2, folders: 0, trash: 0 } }).includes('<b>2 个病例</b>'));
+  assert.ok(!todayHTML({ ...base, history: { cases: 0, folders: 2, trash: 4 } }).includes('href="/cases"'));
+  const { sizeLabel } = await import('../src/app/views/settings.js');
+  assert.deepEqual([sizeLabel(20e3), sizeLabel(3.46 * 1048576)], ['不到 0.1 MB', '3.5 MB']);
+});

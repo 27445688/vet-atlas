@@ -9,6 +9,7 @@ import './styles/content.css';
 import './styles/reference.css';
 import './styles/atlas.css';
 import './styles/ask.css';
+import './styles/cases.css';
 import './styles/search.css';
 import './styles/glass.css';
 import { Capacitor } from '@capacitor/core';
@@ -67,6 +68,8 @@ const ROUTES = {
   '/': () => import('./views/today.js'), '/settings': () => import('./views/settings.js'), '/anatomy': () => import('./views/atlas.js'), '/diseases': () => import('./views/diseases.js'), '/disease': () => import('./views/disease.js'),
   '/reference': () => import('./views/reference.js'), '/data': () => import('./views/data.js'),
   '/sources': () => import('./views/pages.js').then((m) => m.sources), '/guides': () => import('./views/pages.js').then((m) => m.guides), '/topic': () => import('./views/pages.js').then((m) => m.topic), '/ask': () => import('./views/ask.js'),
+  // 病例历史: a new page object each time (the history can be open in 今天 and over 病例助手 at once)
+  '/cases': () => import('./views/cases.js').then((m) => m.historyView()), '/folder': () => import('./views/cases.js').then((m) => m.folderView()), '/trash': () => import('./views/cases.js').then((m) => m.trashView()),
 };
 
 // 最近看过: every entry page opened (a disease, a structure, a guide, a 速查 block).
