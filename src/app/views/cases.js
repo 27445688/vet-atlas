@@ -51,7 +51,7 @@ export function caseRowHTML(m, { lib, now, kind, q = '', at = null, folder = nul
     : `${m.pinned ? icon('pin', 'pin-ic') : ''}<span class="case-model">${highlight(m.model, q)}${photos}</span>${folder ? `<span class="tag">${icon('folder')}${highlight(folder, q)}</span>` : ''}`;
   const right = kind === 'trash' ? M.dueLabel(m.deletedAt, now) : M.timeLabel(m.updatedAt, now);
   return `<div class="swipe${picked ? ' picked' : ''}" data-case="${esc(m.id)}"><div class="swipe-acts">${ACTS[kind].map(([k, l]) => `<button type="button" class="sa-${k}" data-swipe="${k}">${l}</button>`).join('')}</div>`
-    + `<button type="button" class="row swipe-face case-row"><span class="pick" aria-hidden="true">${icon('check')}</span><span class="row-main">`
+    + `<button type="button" class="row swipe-face case-row"><span class="case-pick" aria-hidden="true">${icon('check')}</span><span class="row-main">`
     + `<span class="case-top"><b>${highlight(M.caseTitle(m), q)}</b><span class="case-time">${esc(right)}</span></span>`
     + `<span class="case-pre">${line2 || '&nbsp;'}</span><span class="case-meta">${line3}</span></span></button></div>`;
 }
@@ -73,7 +73,7 @@ export function casesHTML(lib, { kind, folder = null, q = '', now = Date.now(), 
   if (q.trim()) {
     const hits = M.searchCases(lib, q);
     return hits.length
-      ? `<p class="label cases-found">找到 ${hits.length} 个病例</p><div class="list">${hits.map((h) => row(h.meta, { q, at: h.at, folder: h.folder })).join('')}</div>`
+      ? `<h3 class="group-label">找到 ${hits.length} 个病例</h3><div class="list">${hits.map((h) => row(h.meta, { q, at: h.at, folder: h.folder })).join('')}</div>`
       : `<div class="cases-none">${icon('search')}<p>没有找到包含“${esc(q.trim())}”的病例</p><p class="sub">试试症状、检查、药名或模型名。</p></div>`;
   }
   const c = M.counts(lib), loose = M.caseList(lib, null);

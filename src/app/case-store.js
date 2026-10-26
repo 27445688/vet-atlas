@@ -126,7 +126,13 @@ export function createCaseStore({ files, prefs, now = Date.now, newId = newCaseI
     // The case open in 病例助手 (null: a new conversation with no question yet).
     currentId: () => (live(current) ? current : null),
     // The model names kept with each case (the name when it answered, even if the model goes away).
-    useLabels(models) { for (const m of models ?? []) labels.set(m.id, m.label); },
+    // A case saved before the names were known (at the upgrade) has the model's id: it gets the name.
+    useLabels(models) {
+      for (const m of models ?? []) if (m?.id && m.label) labels.set(m.id, m.label);
+      let changed = false;
+      for (const meta of Object.values(lib.cases)) if (labels.has(meta.model)) { meta.model = labels.get(meta.model); changed = true; }
+      if (changed) { indexSoon(); notify(); }
+    },
     // → the storage for case `id`, or for a new draft when id is null or not a case any more.
     async open(id) {
       await ready;

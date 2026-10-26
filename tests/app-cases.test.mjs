@@ -328,3 +328,24 @@ test('今天：有病例时“继续上次的病例”下面一张病例历史�
   const { sizeLabel } = await import('../src/app/views/settings.js');
   assert.deepEqual([sizeLabel(20e3), sizeLabel(3.46 * 1048576)], ['不到 0.1 MB', '3.5 MB']);
 });
+
+test('升级时还不知道模型的名字（只存了 id）：拿到模型列表后补上名字并写回目录', async () => {
+  const old = JSON.stringify(state(turn('犬咳嗽', '先拍片', { model: 'deepseek/deepseek-flash' })));
+  const files = memoryFiles(), s = storeOf({ files, prefs: memoryPrefs({ [CHAT_KEY]: old }) });
+  await s.ready;
+  const id = s.currentId();
+  assert.equal(s.lib.cases[id].model, 'deepseek/deepseek-flash');
+  let n = 0;
+  s.subscribe(() => n++);
+  s.useLabels([{ id: 'deepseek/deepseek-flash', label: 'DeepSeek V4.1 Flash' }]);
+  assert.equal(s.lib.cases[id].model, 'DeepSeek V4.1 Flash');
+  assert.equal(n, 1);
+  await s.flush();
+  assert.equal(JSON.parse(files.m.get('index.json')).cases[id].model, 'DeepSeek V4.1 Flash');
+});
+
+test('顶栏里的圆形图标按钮（病例历史的时钟、文件夹的 ⋯）图标居中：玻璃按钮默认是左对齐的 inline-flex', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile('src/app/styles/cases.css', 'utf8');
+  assert.match(css, /\.page-bar \.bar-act\.round \{[^}]*display: grid;[^}]*place-items: center;/);
+});

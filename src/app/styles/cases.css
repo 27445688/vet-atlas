@@ -2,7 +2,8 @@
    swipes over, choosing rows (the circle, the glass bar at the bottom), the sheets' fields, the toast. */
 .page-bar .bar-acts { justify-self: end; display: flex; align-items: center; gap: 6px; }
 .page-bar .bar-left { justify-self: start; }
-.page-bar .bar-act.round { width: 36px; height: 36px; padding: 0; }
+.page-bar .bar-act.round { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; } /* glass.css makes bar buttons a left-aligned inline-flex */
+.page-bar .bar-act.danger-text { color: var(--critical); }
 .cases-search {
   position: sticky; z-index: 4; top: calc(var(--safe-t) + 48px);
   margin: -12px calc(-1 * (var(--pad) + var(--safe-r))) 10px calc(-1 * (var(--pad) + var(--safe-l)));
@@ -11,7 +12,7 @@
 }
 .cases-page.selecting .cases-search { pointer-events: none; opacity: 0.5; }
 .cases-sec { margin-bottom: 22px; }
-.cases-sec > .label, .cases-found { display: block; margin: 0 4px 8px; }
+.cases-sec > .label { display: block; margin: 0 4px 8px; }
 .group-label { margin: 14px 4px 6px; font-size: var(--fs-sub); font-weight: 600; color: var(--muted); }
 .cases-sec > .label + .group-label { margin-top: 0; }
 .cases-empty, .cases-note { margin: 8px 4px 14px; }
@@ -21,7 +22,10 @@
 /* rows: the face slides left over its buttons */
 .swipe { position: relative; overflow: hidden; }
 .list .swipe + .swipe > .swipe-face, .list .swipe + .row { box-shadow: inset 0 0.5px 0 var(--line); }
-.swipe-acts { position: absolute; inset: 0 0 0 auto; display: flex; }
+/* the buttons are hidden while the row is closed (and once it has slid shut): at the card's rounded
+   corner a hairline of them showed past the row */
+.swipe-acts { position: absolute; inset: 0 0 0 auto; display: flex; visibility: hidden; transition: visibility 0s 0.34s; }
+.swipe.opened .swipe-acts { visibility: visible; transition: none; }
 .swipe-acts button { width: 76px; color: #fff; font-size: var(--fs-sub); font-weight: 600; }
 .sa-archive, .sa-out { background: #5856d6; }
 .sa-delete, .sa-purge { background: #ff3b30; }
@@ -47,10 +51,10 @@
 .count { flex: none; font-size: var(--fs-sub); color: var(--faint); }
 
 /* choosing rows */
-.pick { display: none; flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; place-items: center; box-shadow: inset 0 0 0 1.5px var(--line-2); color: transparent; }
-.pick .ic { width: 14px; height: 14px; stroke-width: 2.6; }
-.cases-page.selecting .pick { display: grid; }
-.swipe.picked .pick { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.case-pick { display: none; flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; place-items: center; box-shadow: inset 0 0 0 1.5px var(--line-2); color: transparent; }
+.case-pick .ic { width: 14px; height: 14px; stroke-width: 2.6; }
+.cases-page.selecting .case-pick { display: grid; }
+.swipe.picked .case-pick { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 .cases-page.selecting .folder-row, .cases-page.selecting .trash-row { opacity: 0.45; }
 .select-bar {
   position: fixed; z-index: 7; left: calc(var(--dock-x) + var(--safe-l)); right: calc(var(--dock-x) + var(--safe-r));

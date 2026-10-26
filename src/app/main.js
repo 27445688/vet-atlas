@@ -27,6 +27,8 @@ import { PAGE } from './motion.js';
 import { configureCharts } from '../chart-queue.js';
 import { recordVisit, loadRecent, saveRecent } from './recent.js';
 import { parsePath, entryOf } from '../pages.js';
+import { myCases } from './my-cases.js';
+import { aiConfig } from '../ai/client.js';
 
 /* global __API_BASE__ */
 const store = globalThis.localStorage;
@@ -60,8 +62,13 @@ setupTextSize();
 configureApi({ base: __API_BASE__, cache: createCache(store), aiKey: keys.get });
 configureCharts({ delay: PAGE.ms + 40, fade: true }); // charts appear after the page has slid in, one per frame, faded in
 setTimeout(() => import('../charts.js').then((m) => m.warmCharts()).catch(() => {}), 2500); // ECharts' one-time set-up, while idle
-// The conversation of 病例助手 stays across launches (the website keeps it for the tab only).
+// A question handed to 病例助手 (search → 问 AI) waits in localStorage; each conversation is a case of
+// 病例历史 (its own storage, case-store.js), read at start (the bin's expired cases go then) and
+// written out whenever the app goes to the background.
 configureChatStorage(() => store);
+const cases = myCases();
+document.addEventListener('visibilitychange', () => { if (document.hidden) cases.flush(); });
+aiConfig().then((c) => cases.useLabels(c.catalog)).catch(() => {}); // the models' names, for cases saved before they were known
 
 // Screens, one per page of src/pages.js plus 设置.
 const ROUTES = {
