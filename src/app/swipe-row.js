@@ -2,7 +2,10 @@
 // open. A swipe decides its direction after 8 pt: clearly sideways is the row's, otherwise the page
 // scrolls; a touch that starts at the screen's left edge is always the page's back swipe (router.js).
 // Let go past half the buttons (or flicked left) and the row stays open; touching anything else, or
-// tapping the open row, closes it. Markup: .swipe > .swipe-acts (buttons with data-swipe) + .swipe-face.
+// tapping the open row, closes it. The buttons stay put and show only the part the row has uncovered
+// (a clip that follows the row's edge, same time, same curve): closed, they are clipped away whole, so
+// nothing is left to flash at the card's corner as the row shuts.
+// Markup: .swipe > .swipe-acts (buttons with data-swipe) + .swipe-face.
 import { velocity } from './motion.js';
 
 export const EDGE_ZONE = 28, SLOP = 8, LONG_PRESS = 480;
@@ -23,10 +26,12 @@ export function bindSwipeRows(root, { onTap = () => {}, onAction = () => {}, onL
   let g = null, open = null, swallow = false;
   const face = (row) => row.querySelector('.swipe-face');
   const place = (row, x, animate) => {
-    const f = face(row);
+    const f = face(row), acts = row.querySelector('.swipe-acts');
     if (!f) return;
-    f.style.transition = animate ? '' : 'none';
+    const width = acts?.offsetWidth ?? 0;
+    for (const el of [f, acts]) if (el) el.style.transition = animate ? '' : 'none';
     f.style.transform = x ? `translate3d(${x}px,0,0)` : '';
+    if (acts) acts.style.clipPath = x ? `inset(0 0 0 ${Math.max(0, width + x)}px)` : '';
     row.classList.toggle('opened', x < 0);
   };
   const close = () => { if (open) { place(open, 0, true); open = null; } };
@@ -51,6 +56,7 @@ export function bindSwipeRows(root, { onTap = () => {}, onAction = () => {}, onL
     }
     if (g.kind !== 'h') return;
     e.preventDefault();
+    g.row.classList.add('swiping'); // not grey under the finger while it moves
     g.x = rubber(g.base + dx, g.width);
     g.samples.push({ x: t.clientX, t: e.timeStamp });
     if (g.samples.length > 8) g.samples.shift();
@@ -61,6 +67,7 @@ export function bindSwipeRows(root, { onTap = () => {}, onAction = () => {}, onL
     clearTimeout(g.timer);
     const d = g;
     g = null;
+    d.row.classList.remove('swiping');
     if (d.kind !== 'h') return;
     swallow = true;
     const opens = swipeOpens({ dist: -d.x, width: d.width, v: velocity(d.samples) });

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   TRASH_DAYS, emptyLibrary, plainAnswer, metaFrom, timeLabel, dueLabel, caseTitle, caseList, groupCases, folderList, trashList, counts,
   searchCases, fromLabel, folderNameError, caseNameError, addFolder, renameFolder, renameCase, moveCases, deleteCases, restoreCases,
-  pinCases, pinFolder, deleteFolder, expired, dropCases,
+  pinCases, pinFolder, deleteFolder, restoreFolders, binItems, expired, dropCases, dropFolders,
 } from '../src/app/cases.js';
 
 const DAY = 86400e3;
@@ -96,7 +96,7 @@ test('改名：病例用新名字，清空回到第一问；文件夹改名可�
   assert.equal(lib.folders[0].name, '旧名');
 });
 
-test('删除进最近删除；恢复回原文件夹，文件夹已删就回“病例”，来源写“来自已删除的”', () => {
+test('单独删除的病例在最近删除里是一个病例；恢复回原文件夹，文件夹已删就回“病例”，来源写“来自已删除的”', () => {
   const lib = libWith(['a', 'A', '', NOW], ['b', 'B', '', NOW], ['c', 'C', '', NOW]);
   addFolder(lib, '猫泌尿', { id: 'f', now: NOW });
   moveCases(lib, ['a', 'b'], 'f');
@@ -105,16 +105,42 @@ test('删除进最近删除；恢复回原文件夹，文件夹已删就回“�
   assert.deepEqual(trashList(lib).map((m) => m.id), ['c', 'a']);
   assert.equal(fromLabel(lib, lib.cases.a), '来自‘猫泌尿’');
   assert.equal(fromLabel(lib, lib.cases.c), '来自‘病例’');
-  const undo = deleteFolder(lib, 'f', NOW + 2);
-  assert.equal(lib.folders.length, 0);
-  assert.deepEqual(trashList(lib).map((m) => m.id), ['b', 'c', 'a']);
+  deleteFolder(lib, 'f', NOW + 2);
   assert.equal(fromLabel(lib, lib.cases.a), '来自已删除的‘猫泌尿’');
   restoreCases(lib, ['a']);
   assert.deepEqual([lib.cases.a.folder, lib.cases.a.deletedAt], [null, null]);
+});
+
+test('删除文件夹：整个文件夹（连同里面的病例）进最近删除，算一项；恢复时连同病例一起回来；撤销也一样', () => {
+  const lib = libWith(['a', 'A', '', NOW], ['b', 'B', '', NOW], ['c', 'C', '', NOW]);
+  addFolder(lib, '猫泌尿', { id: 'f', now: NOW });
+  moveCases(lib, ['a', 'b'], 'f');
+  deleteCases(lib, ['c'], NOW + 1);
+  const undo = deleteFolder(lib, 'f', NOW + 2);
+  assert.deepEqual(folderList(lib), []);
+  assert.deepEqual(binItems(lib).map((x) => [x.kind, x.kind === 'folder' ? x.folder.id : x.meta.id]), [['folder', 'f'], ['case', 'c']]);
+  assert.deepEqual(binItems(lib)[0].cases.map((m) => m.id).sort(), ['a', 'b']);
+  assert.deepEqual(trashList(lib).map((m) => m.id), ['c']);
+  assert.deepEqual(counts(lib), { cases: 0, folders: 0, trash: 2 });
+  assert.deepEqual(searchCases(lib, 'a'), []);
   undo();
-  assert.deepEqual(folderList(lib).map((f) => [f.name, f.count]), [['猫泌尿', 1]]);
-  assert.equal(lib.cases.b.folder, 'f');
+  assert.deepEqual(folderList(lib).map((f) => [f.name, f.count]), [['猫泌尿', 2]]);
+  deleteFolder(lib, 'f', NOW + 3);
+  const back = restoreFolders(lib, ['f']);
+  assert.deepEqual(caseList(lib, 'f').map((m) => m.id).sort(), ['a', 'b']);
   assert.deepEqual(counts(lib), { cases: 2, folders: 1, trash: 1 });
+  back();
+  assert.deepEqual(counts(lib), { cases: 0, folders: 0, trash: 2 });
+});
+
+test('恢复文件夹时已经有同名的文件夹：恢复的那个名字后面加“2”；删除的文件夹不占名字', () => {
+  const lib = emptyLibrary();
+  addFolder(lib, '急诊', { id: 'f1', now: NOW });
+  deleteFolder(lib, 'f1', NOW);
+  assert.equal(folderNameError(lib, '急诊'), '');
+  addFolder(lib, '急诊', { id: 'f2', now: NOW });
+  restoreFolders(lib, ['f1']);
+  assert.deepEqual(folderList(lib).map((f) => f.name).sort(), ['急诊', '急诊 2']);
 });
 
 test('置顶在删除再恢复后保留；每个改动的撤销只还原它改的字段', () => {
@@ -153,9 +179,16 @@ test('最近删除：还剩 N 天，不到一天“今天到期”；满 30 天�
   const lib = libWith(['a', 'A', '', NOW], ['b', 'B', '', NOW], ['c', 'C', '', NOW]);
   deleteCases(lib, ['a'], NOW - 30 * DAY);
   deleteCases(lib, ['b'], NOW - 30 * DAY + 1);
-  assert.deepEqual(expired(lib, NOW), ['a']);
+  assert.deepEqual(expired(lib, NOW), { cases: ['a'], folders: [] });
   dropCases(lib, ['a']);
   assert.deepEqual(Object.keys(lib.cases).sort(), ['b', 'c']);
+  // a folder 30 days in the bin goes with the cases deleted in it
+  addFolder(lib, '旧', { id: 'f', now: NOW });
+  moveCases(lib, ['c'], 'f');
+  deleteFolder(lib, 'f', NOW - 30 * DAY);
+  assert.deepEqual(expired(lib, NOW), { cases: ['c'], folders: ['f'] });
+  dropCases(lib, ['c']); dropFolders(lib, ['f']);
+  assert.deepEqual([Object.keys(lib.cases), lib.folders], [['b'], []]);
 });
 
 // ───────── the store: files on the phone ─────────
@@ -230,9 +263,10 @@ test('最近删除满 30 天的病例在启动时连同照片文件彻底删除�
   await later.ready;
   assert.deepEqual(Object.keys(later.lib.cases), [b.id]);
   assert.deepEqual([...files.m.keys()].filter((p) => p.startsWith(`c/${a.id}`)), []);
-  await later.drop([b.id]);
+  later.change((lib) => { addFolder(lib, '旧', { id: 'f', now: NOW }); moveCases(lib, [b.id], 'f'); return deleteFolder(lib, 'f', NOW); });
+  await later.drop([b.id], ['f']);
   assert.deepEqual([...files.m.keys()].filter((p) => p.startsWith('c/')), []);
-  assert.deepEqual(Object.keys(later.lib.cases), []);
+  assert.deepEqual([Object.keys(later.lib.cases), later.lib.folders], [[], []]);
 });
 
 test('改动会通知订阅者并写目录；撤销也一样；当前病例进了最近删除就不再是当前', async () => {
@@ -276,9 +310,10 @@ function sampleLib() {
   return lib;
 }
 
-test('病例历史页：文件夹（名字、数量）和最近删除在上；病例按置顶 / 今天…分组，每行三行字，左滑是归档和删除', () => {
+test('病例历史页：文件夹（名字、数量）在上，最近删除不在列表里（在顶栏）；病例按置顶 / 今天…分组，每行三行字，左滑是归档和删除', () => {
   const html = casesHTML(sampleLib(), { kind: 'all', now: NOW });
-  assert.ok(html.indexOf('文件夹') < html.indexOf('最近删除') && html.indexOf('最近删除') < html.indexOf('>病例<'));
+  assert.ok(html.indexOf('文件夹') < html.indexOf('>病例<'));
+  assert.ok(!html.includes('最近删除'));
   assert.match(html, /data-folder="f".*<b>肾病<\/b>.*class="count">1</s);
   assert.deepEqual(rows(html), ['b', 'a']);
   assert.ok(html.indexOf('置顶') < html.indexOf('今天'));
@@ -314,7 +349,7 @@ test('文件夹页只列它的病例，左滑是移出和删除；最近删除�
   assert.match(trash, /还剩 27 天.*来自‘肾病’/s);
   assert.match(trash, /data-swipe="restore">恢复<.*data-swipe="purge">永久删除</s);
   assert.ok(trash.includes('class="swipe picked" data-case="c"'));
-  assert.ok(casesHTML(emptyLibrary(), { kind: 'trash', now: NOW }).includes('最近删除里没有病例'));
+  assert.ok(casesHTML(emptyLibrary(), { kind: 'trash', now: NOW }).includes('最近删除是空的'));
 });
 
 test('今天：有病例时“继续上次的病例”下面一张病例历史卡片（N 个病例 · N 个文件夹）；设置里病例历史一行写数量和占用', async () => {
@@ -348,4 +383,41 @@ test('顶栏里的圆形图标按钮（病例历史的时钟、文件夹的 ⋯�
   const { readFile } = await import('node:fs/promises');
   const css = await readFile('src/app/styles/cases.css', 'utf8');
   assert.match(css, /\.page-bar \.bar-act\.round \{[^}]*display: grid;[^}]*place-items: center;/);
+});
+
+test('文件夹和置顶的标题右边有向下的小箭头，可以折叠；折叠后不列内容，置顶的标题旁显示数量', () => {
+  const lib = sampleLib();
+  const open = casesHTML(lib, { kind: 'all', now: NOW });
+  assert.match(open, /data-toggle="folders" aria-expanded="true">.*文件夹.*class="ic fold-ic"/s);
+  assert.match(open, /data-toggle="pinned" aria-expanded="true">置顶/);
+  const shut = casesHTML(lib, { kind: 'all', now: NOW, collapsed: { folders: true, pinned: true } });
+  assert.ok(shut.includes('data-toggle="folders" aria-expanded="false"') && !shut.includes('data-folder="f"'));
+  assert.match(shut, /data-toggle="pinned" aria-expanded="false">置顶<span class="fold-n">1<\/span>/);
+  assert.deepEqual(rows(shut), ['a']);
+  assert.ok(shut.includes('+') || shut.includes('新建'));
+});
+
+test('最近删除页：删除的文件夹是一行（名字、N 个病例、还剩几天），左滑恢复和永久删除；点开列出里面的病例；可以选', () => {
+  const lib = sampleLib();
+  moveCases(lib, ['a'], 'f');
+  deleteFolder(lib, 'f', NOW - DAY);
+  deleteCases(lib, ['b'], NOW);
+  const html = casesHTML(lib, { kind: 'trash', now: NOW });
+  assert.deepEqual(rows(html), ['b']);
+  assert.match(html, /data-folder="f"><div class="swipe-acts"><button[^>]*data-swipe="restore">恢复<.*data-swipe="purge">永久删除<.*<b>肾病<\/b>.*还剩 29 天.*2 个病例/s);
+  assert.ok(!html.includes('猫尿闭'), '收起时不列文件夹里的病例');
+  const opened = casesHTML(lib, { kind: 'trash', now: NOW, expanded: new Set(['f']), picked: new Set(['folder:f']) });
+  assert.ok(opened.includes('猫尿闭') && opened.includes('老猫多饮'));
+  assert.ok(opened.includes('class="swipe picked" data-folder="f"'));
+});
+
+test('左滑行的按钮只露出行让开的那一块（裁切跟着行的右边走，同一段时间、同一条曲线），收起时全部裁掉：右滑收回时不再闪一下', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile('src/app/styles/cases.css', 'utf8'), js = await readFile('src/app/swipe-row.js', 'utf8');
+  assert.match(css, /\.swipe-acts \{[^}]*clip-path: inset\(0 0 0 100%\);[^}]*transition: clip-path 0\.34s var\(--ease-page\);/);
+  assert.ok(!/\.swipe-acts \{[^}]*visibility/.test(css), '不再靠延迟隐藏');
+  assert.match(css, /\.swipe-face \{[^}]*transition: transform 0\.34s var\(--ease-page\);/);
+  assert.match(js, /acts\.style\.clipPath = x \? `inset\(0 0 0 \$\{Math\.max\(0, width \+ x\)\}px\)` : ''/);
+  // a row being dragged doesn't turn grey under the finger
+  assert.match(css, /\.swipe:is\(\.opened, \.swiping\) \.swipe-face\.row:active \{ background: var\(--surface\); \}/);
 });

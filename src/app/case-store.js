@@ -8,7 +8,7 @@
 // first question. Writes are batched (delay) and flushed when the app goes to the background.
 import { CHAT_KEY } from '../ai/session.js';
 import { savedState } from '../ai/turn.js';
-import { emptyLibrary, metaFrom, expired, dropCases } from './cases.js';
+import { emptyLibrary, metaFrom, expired, dropCases, dropFolders } from './cases.js';
 
 const INDEX = 'index.json', DIR = 'c', CURRENT = 'va-case';
 const caseFile = (id) => `${DIR}/${id}.json`;
@@ -112,7 +112,7 @@ export function createCaseStore({ files, prefs, now = Date.now, newId = newCaseI
     try { prefs.removeItem(CHAT_KEY); } catch { /* private mode */ }
     if (!live(current)) current = null;
     const gone = expired(lib, now());
-    if (gone.length) { await removeFiles(gone); dropCases(lib, gone); dirty = true; }
+    if (gone.cases.length || gone.folders.length) { await removeFiles(gone.cases); dropCases(lib, gone.cases); dropFolders(lib, gone.folders); dirty = true; }
     if (dirty) await writeIndex();
     notify();
   }
@@ -149,9 +149,9 @@ export function createCaseStore({ files, prefs, now = Date.now, newId = newCaseI
       remember(); indexSoon(); notify();
       return () => { undo?.(); remember(); indexSoon(); notify(); };
     },
-    // Deleted for good, with their files.
-    async drop(ids) { await removeFiles(ids); dropCases(lib, ids); await writeIndex(); notify(); },
-    async purge() { const gone = expired(lib, now()); if (gone.length) await this.drop(gone); },
+    // Deleted for good, with their files; folderIds: deleted folders that go too.
+    async drop(ids, folderIds = []) { await removeFiles(ids); dropCases(lib, ids); dropFolders(lib, folderIds); await writeIndex(); notify(); },
+    async purge() { const gone = expired(lib, now()); if (gone.cases.length || gone.folders.length) await this.drop(gone.cases, gone.folders); },
     // Everything waiting is written now (the app going to the background).
     async flush() {
       await ready;

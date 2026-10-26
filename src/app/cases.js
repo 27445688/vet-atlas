@@ -2,7 +2,8 @@
 // one 病例助手 conversation; the index keeps what lists and search need (title, all its text, the
 // model's name, times, folder, pin, the bin) and the store (case-store.js) keeps the turns and photos.
 // Changes edit the library in place and return an undo, which puts back only the fields they changed,
-// so an answer that finished meanwhile stays.
+// so an answer that finished meanwhile stays. A deleted folder goes to the bin whole: it keeps its
+// cases (each marked `via` it) and comes back with them.
 export const TRASH_DAYS = 30;
 const DAY = 86400e3;
 const TITLE_MAX = 200, PREVIEW_MAX = 160, FOLDER_MAX = 20, NAME_MAX = 40;
@@ -42,7 +43,7 @@ export function metaFrom(state, { id, now, labelOf = () => undefined, nameOf, pr
     preview: [...answer].slice(0, PREVIEW_MAX).join(''), state: kind, model: labelOf(modelId) ?? prev?.model ?? modelId ?? '',
     photos: state.photos?.length ?? 0, bytes,
     createdAt: prev?.createdAt ?? now, updatedAt: now,
-    folder: prev?.folder ?? null, pinned: prev?.pinned ?? false, deletedAt: prev?.deletedAt ?? null, from: prev?.from ?? null,
+    folder: prev?.folder ?? null, pinned: prev?.pinned ?? false, deletedAt: prev?.deletedAt ?? null, from: prev?.from ?? null, via: prev?.via ?? null,
   };
   if (prev && prev.text === meta.text && prev.photos === meta.photos && prev.state === meta.state) meta.updatedAt = prev.updatedAt;
   return meta;
@@ -72,6 +73,7 @@ export function dueLabel(deletedAt, now) {
 const live = (lib) => Object.values(lib.cases).filter((m) => !m.deletedAt);
 const newest = (a, b) => b.updatedAt - a.updatedAt;
 const folderById = (lib, id) => lib.folders.find((f) => f.id === id) ?? null;
+const liveFolder = (lib, id) => { const f = folderById(lib, id); return f && !f.deletedAt ? f : null; };
 
 // The cases in a folder (null: 病例, those in none), newest first.
 export const caseList = (lib, folder) => live(lib).filter((m) => m.folder === folder).sort(newest);
@@ -82,16 +84,25 @@ export function groupCases(metas, now) {
   for (const m of [...metas].sort(newest)) groups[at(m)].items.push(m);
   return groups.filter((g) => g.items.length);
 }
-// Pinned folders first, then the newest; with how many cases each holds.
+// Pinned folders first, then the newest; with how many cases each holds. Not those in the bin.
 export function folderList(lib) {
   const all = live(lib);
-  return [...lib.folders].sort((a, b) => (b.pinned - a.pinned) || (b.createdAt - a.createdAt)).map((f) => ({ ...f, count: all.filter((m) => m.folder === f.id).length }));
+  return lib.folders.filter((f) => !f.deletedAt).sort((a, b) => (b.pinned - a.pinned) || (b.createdAt - a.createdAt)).map((f) => ({ ...f, count: all.filter((m) => m.folder === f.id).length }));
 }
-export const trashList = (lib) => Object.values(lib.cases).filter((m) => m.deletedAt).sort((a, b) => b.deletedAt - a.deletedAt);
-export const counts = (lib) => { const all = Object.values(lib.cases), cases = all.filter((m) => !m.deletedAt).length; return { cases, folders: lib.folders.length, trash: all.length - cases }; };
+// Cases deleted one by one (not with their folder), the latest first.
+export const trashList = (lib) => Object.values(lib.cases).filter((m) => m.deletedAt && !m.via).sort((a, b) => b.deletedAt - a.deletedAt);
+// 最近删除: those cases and the deleted folders (each with its cases), the latest first.
+export function binItems(lib) {
+  const folders = lib.folders.filter((f) => f.deletedAt).map((f) => ({ kind: 'folder', folder: f, at: f.deletedAt, cases: Object.values(lib.cases).filter((m) => m.via === f.id).sort(newest) }));
+  return [...folders, ...trashList(lib).map((m) => ({ kind: 'case', meta: m, at: m.deletedAt }))].sort((a, b) => b.at - a.at);
+}
+export const counts = (lib) => {
+  const binned = lib.folders.filter((f) => f.deletedAt).length;
+  return { cases: live(lib).length, folders: lib.folders.length - binned, trash: trashList(lib).length + binned };
+};
 export function fromLabel(lib, m) {
   if (!m.from?.folder) return '来自‘病例’';
-  const f = folderById(lib, m.from.folder);
+  const f = liveFolder(lib, m.from.folder);
   return f ? `来自‘${f.name}’` : `来自已删除的‘${m.from.name}’`;
 }
 
@@ -121,13 +132,13 @@ export function folderNameError(lib, name, exceptId = null) {
   const n = oneLine(name);
   if (!n) return '请输入文件夹名称';
   if (len(n) > FOLDER_MAX) return `文件夹名称最多 ${FOLDER_MAX} 个字`;
-  if (lib.folders.some((f) => f.name === n && f.id !== exceptId)) return `已经有叫“${n}”的文件夹了`;
+  if (lib.folders.some((f) => !f.deletedAt && f.name === n && f.id !== exceptId)) return `已经有叫“${n}”的文件夹了`;
   return '';
 }
 export const caseNameError = (name) => (len(oneLine(name)) > NAME_MAX ? `名称最多 ${NAME_MAX} 个字` : '');
 
 // ───────── changes (each returns its undo) ─────────
-const FIELDS = ['folder', 'pinned', 'deletedAt', 'from', 'name'];
+const FIELDS = ['folder', 'pinned', 'deletedAt', 'from', 'name', 'via'];
 function keep(lib, ids) {
   const saved = ids.filter((id) => lib.cases[id]).map((id) => [id, Object.fromEntries(FIELDS.map((k) => [k, lib.cases[id][k]]))]);
   return () => { for (const [id, v] of saved) if (lib.cases[id]) Object.assign(lib.cases[id], v); };
@@ -156,24 +167,49 @@ export const pinCases = (lib, ids, on) => each(lib, ids, (m) => { m.pinned = !!o
 export const deleteCases = (lib, ids, now) => each(lib, ids, (m) => {
   if (m.deletedAt) return;
   m.from = { folder: m.folder, name: m.folder ? folderById(lib, m.folder)?.name ?? null : null };
-  m.folder = null; m.deletedAt = now;
+  m.folder = null; m.deletedAt = now; m.via = null;
 });
 // Back where it was; to 病例 when that folder is gone.
 export const restoreCases = (lib, ids) => each(lib, ids, (m) => {
   if (!m.deletedAt) return;
-  m.folder = m.from?.folder && folderById(lib, m.from.folder) ? m.from.folder : null;
+  m.folder = m.from?.folder && liveFolder(lib, m.from.folder) ? m.from.folder : null;
   m.deletedAt = null; m.from = null;
 });
-// The folder goes; its cases go to the bin.
+// The folder goes to the bin whole, its cases in it.
 export function deleteFolder(lib, id, now) {
-  const i = lib.folders.findIndex((f) => f.id === id);
-  if (i < 0) return () => {};
-  const ids = live(lib).filter((m) => m.folder === id).map((m) => m.id);
-  const undoCases = deleteCases(lib, ids, now);
-  const [f] = lib.folders.splice(i, 1);
-  return () => { if (!folderById(lib, id)) lib.folders.splice(Math.min(i, lib.folders.length), 0, f); undoCases(); };
+  const f = liveFolder(lib, id);
+  if (!f) return () => {};
+  const undoCases = each(lib, live(lib).filter((m) => m.folder === id).map((m) => m.id), (m) => { m.deletedAt = now; m.via = id; });
+  f.deletedAt = now;
+  return () => { f.deletedAt = null; undoCases(); };
+}
+// Back with its cases; if another folder took its name meanwhile, it becomes “name 2”.
+export function restoreFolders(lib, ids) {
+  const undos = [];
+  for (const id of ids) {
+    const f = folderById(lib, id);
+    if (!f?.deletedAt) continue;
+    const was = { deletedAt: f.deletedAt, name: f.name };
+    f.deletedAt = null;
+    f.name = freeName(lib, f.name, id);
+    undos.push(() => Object.assign(f, was), each(lib, Object.values(lib.cases).filter((m) => m.via === id).map((m) => m.id), (m) => { m.deletedAt = null; m.via = null; }));
+  }
+  return () => undos.reverse().forEach((u) => u());
+}
+function freeName(lib, name, id) {
+  for (let n = 1; ; n++) {
+    const suffix = n === 1 ? '' : ` ${n}`, candidate = `${[...name].slice(0, FOLDER_MAX - suffix.length).join('')}${suffix}`;
+    if (!folderNameError(lib, candidate, id)) return candidate;
+  }
 }
 
 // In the bin for 30 days or more: deleted for good (with their files) at start and when history opens.
-export const expired = (lib, now) => Object.values(lib.cases).filter((m) => m.deletedAt && now - m.deletedAt >= TRASH_DAYS * DAY).map((m) => m.id);
+// A case deleted with its folder goes when the folder does. → { cases, folders } (ids)
+export function expired(lib, now) {
+  const old = (t) => now - t >= TRASH_DAYS * DAY;
+  const folders = lib.folders.filter((f) => f.deletedAt && old(f.deletedAt)).map((f) => f.id);
+  const cases = Object.values(lib.cases).filter((m) => m.deletedAt && (m.via && folderById(lib, m.via) ? folders.includes(m.via) : old(m.deletedAt))).map((m) => m.id);
+  return { cases, folders };
+}
 export const dropCases = (lib, ids) => { for (const id of ids) delete lib.cases[id]; };
+export const dropFolders = (lib, ids) => { lib.folders = lib.folders.filter((f) => !ids.includes(f.id)); };

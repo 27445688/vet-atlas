@@ -1,6 +1,6 @@
 {
   "name": "vet-atlas",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "宠医图谱：面向实习兽医的犬猫 3D 解剖与临床知识库",
   "scripts": {
     "dev": "node tools/dev.mjs",
