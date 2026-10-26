@@ -1,10 +1,11 @@
-// 今天: where the app opens. The case in progress (or a way to start one), 病例历史, what was opened
-// lately, the emergencies not to miss, and the data's version. Short enough to take in without scrolling far.
+// 今天: where the app opens. The case in progress (or a way to start one), what was opened lately, the
+// emergencies not to miss, and the data's version. Short enough to take in without scrolling far.
+// (病例历史 opens from 病例助手 only.)
 import { esc, icon, entryHref, diseaseHref, referenceHref, redFlagCard, PAW } from '../../util.js';
 import { kb, api } from '../../kb.js';
 import { TYPE_SHORT } from '../../kb/labels.js';
 import { myCases } from '../my-cases.js';
-import { caseTitle, counts } from '../cases.js';
+import { caseTitle } from '../cases.js';
 import { loadRecent, saveRecent } from '../recent.js';
 import { relTime } from '../time.js';
 import { PAGE } from '../motion.js';
@@ -28,10 +29,9 @@ export async function load() {
 
 const row = (href, name, meta) => `<a class="row recent-row" href="${href}"><span class="row-main"><b>${esc(name)}</b><span class="sub">${esc(meta)}</span></span>${icon('chevron')}</a>`;
 
-// chat: the first question or null; history: 病例历史's counts ({ cases, folders }; its card shows once
-// there is a case); recent: [{ id, type, name, at }] newest first (entries no longer in the knowledge
-// base are left out); flags: the 速查 block's.
-export function todayHTML({ chat, history = null, recent, flags, meta, now = Date.now() }) {
+// chat: the first question or null; recent: [{ id, type, name, at }] newest first (entries no longer in
+// the knowledge base are left out); flags: the 速查 block's.
+export function todayHTML({ chat, recent, flags, meta, now = Date.now() }) {
   const seen = recent.filter((x) => kb.get(x.id)?.type === x.type).slice(0, SHOWN);
   const rows = seen.length
     ? seen.map((x) => row(entryHref({ type: x.type, id: x.id }), kb.get(x.id)?.name ?? x.name, `${TYPE_SHORT[x.type] ?? ''} · ${relTime(x.at, now)}`)).join('')
@@ -39,14 +39,11 @@ export function todayHTML({ chat, history = null, recent, flags, meta, now = Dat
   const caseCard = chat
     ? `<a class="case-card" href="/ask"><span class="orb-mini" aria-hidden="true">${PAW}</span><span class="row-main"><span class="label">继续上次的病例</span><b class="case-q">${esc(cut(chat, SNIPPET))}</b></span>${icon('chevron')}</a>`
     : `<a class="case-card" href="/ask"><span class="orb-mini" aria-hidden="true">${PAW}</span><span class="row-main"><b>描述病例，问病例助手</b><span class="sub">症状、体征、化验结果，或者拍张照片</span></span>${icon('chevron')}</a>`;
-  const historyCard = history?.cases
-    ? `<a class="case-card history-card" href="/cases"><span class="orb-mini" aria-hidden="true">${icon('clock')}</span><span class="row-main"><span class="label">病例历史</span><b>${history.cases} 个病例${history.folders ? ` · ${history.folders} 个文件夹` : ''}</b></span>${icon('chevron')}</a>`
-    : '';
   return `<header class="root-head">
       <div><p class="label">Vademecum</p><h1 class="title">今天</h1></div>
       <div class="head-acts"><button class="round" data-act="search" aria-label="搜索">${icon('search')}</button><a class="round" href="/settings" aria-label="设置">${icon('sliders')}</a></div>
     </header>
-    ${caseCard}${historyCard}
+    ${caseCard}
     <section class="today-sec">
       <div class="sec-row"><h2 class="section-title">${seen.length ? '最近看过' : '从这几种急症开始'}</h2>${seen.length ? '<button class="linkish" data-act="clear">清空</button>' : ''}</div>
       <div class="list">${rows}</div>
@@ -58,13 +55,13 @@ export function todayHTML({ chat, history = null, recent, flags, meta, now = Dat
     <p class="today-foot">数据版本 ${esc(meta?.version ?? '—')} · 更新于 ${esc((meta?.builtAt ?? '').slice(0, 10) || '—')}</p>`;
 }
 
-// One 今天 page exists (the tab's root). The case, 病例历史 and the recent list change elsewhere, so
+// One 今天 page exists (the tab's root). The case and the recent list change elsewhere, so
 // show() brings it up to date when it comes back on screen: only if what it shows changed, and only
 // after the slide that brings it back (a page rebuilt while it moves drops frames).
 let current = null, pending = 0, unsub = null;
 function draw() {
   const { el, flags } = current;
-  const html = todayHTML({ chat: firstQuestion(), history: counts(myCases().lib), recent: loadRecent(store()), flags, meta: kb.meta });
+  const html = todayHTML({ chat: firstQuestion(), recent: loadRecent(store()), flags, meta: kb.meta });
   if (html !== current.html) { el.innerHTML = html; current.html = html; }
 }
 

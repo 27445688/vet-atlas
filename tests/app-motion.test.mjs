@@ -179,8 +179,88 @@ test('键盘收起：离开输入框去点按钮（发送、深度思考、返�
     docOn.focusout({ target: inBox, relatedTarget: { matches: () => true } });
     assert.equal(props['--kb'], '302px', '去了另一个输入框：键盘还在');
     docOn.focusout({ target: inBox, relatedTarget: null });
+    await new Promise((r) => setTimeout(r, 0)); // once the tap is over (nothing took the focus back)
     assert.equal(props['--kb'], '0px', '点了按钮：马上收');
   } finally { delete globalThis.getComputedStyle; }
+});
+
+test('键盘开着点示例问题：输入框失焦又马上拿回焦点、键盘没收，输入栏留在键盘上面，不掉到键盘后面', async () => {
+  const { watchKeyboard } = await import('../src/app/keyboard.js');
+  const on = {}, docOn = {}, props = {};
+  const box = { closest: (s) => (s === '.composer' ? {} : null), matches: () => true };
+  const doc = {
+    activeElement: null,
+    documentElement: { style: { setProperty: (k, v) => { props[k] = v; } } },
+    createElement: () => ({ style: {}, remove() {} }), body: { append() {} },
+    querySelector: () => ({ isConnected: false }), addEventListener: (k, f) => { docOn[k] = f; },
+  };
+  globalThis.getComputedStyle = () => ({ paddingBottom: '34px' });
+  try {
+    watchKeyboard({ win: { addEventListener: (k, f) => { on[k] = f; } }, doc });
+    on.keyboardWillShow({ keyboardHeight: 336 });
+    // the tap on an example: focus leaves the box, then the example's click puts it back
+    docOn.focusout({ target: box, relatedTarget: null });
+    doc.activeElement = box;
+    docOn.focusin?.({ target: box });
+    await new Promise((r) => setTimeout(r, 0));
+    assert.equal(props['--kb'], '302px');
+    // dropped already (a slower refocus) while the keyboard is still up: back above it
+    doc.activeElement = null;
+    docOn.focusout({ target: box, relatedTarget: null });
+    await new Promise((r) => setTimeout(r, 0));
+    assert.equal(props['--kb'], '0px');
+    docOn.focusin({ target: box });
+    assert.equal(props['--kb'], '302px');
+    // the keyboard really went: focusing again waits for the plugin's keyboardWillShow
+    on.keyboardWillHide();
+    docOn.focusin({ target: box });
+    assert.equal(props['--kb'], '0px');
+  } finally { delete globalThis.getComputedStyle; }
+});
+
+test('照片菜单关上时 iOS 把键盘收下又马上弹回（输入框一直有焦点）：输入栏不跟着掉下去再上来；键盘真的收了才下去', async () => {
+  const { watchKeyboard } = await import('../src/app/keyboard.js');
+  const on = {}, docOn = {}, props = {};
+  const box = { closest: (s) => (s === '.composer' ? {} : null), matches: () => true };
+  const doc = {
+    activeElement: box,
+    documentElement: { style: { setProperty: (k, v) => { props[k] = v; } } },
+    createElement: () => ({ style: {}, remove() {} }), body: { append() {} },
+    querySelector: () => ({ isConnected: false }), addEventListener: (k, f) => { docOn[k] = f; },
+  };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  globalThis.getComputedStyle = () => ({ paddingBottom: '34px' });
+  try {
+    watchKeyboard({ win: { addEventListener: (k, f) => { on[k] = f; } }, doc });
+    on.keyboardWillShow({ keyboardHeight: 336 });
+    on.keyboardWillHide();
+    assert.equal(props['--kb'], '302px', '先不动');
+    await wait(40);
+    on.keyboardWillShow({ keyboardHeight: 336 });
+    await wait(250);
+    assert.equal(props['--kb'], '302px', '键盘回来了：一直没动');
+    on.keyboardWillHide(); // gone for good (the photo library opened), the focus still in the box
+    await wait(250);
+    assert.equal(props['--kb'], '0px');
+    on.keyboardWillShow({ keyboardHeight: 336 });
+    doc.activeElement = null; // the focus elsewhere: down at once
+    on.keyboardWillHide();
+    assert.equal(props['--kb'], '0px');
+  } finally { delete globalThis.getComputedStyle; }
+});
+
+test('照片按钮就是文件选择框本身（透明地盖在按钮上）：iOS 的“拍照 / 照片图库 / 选取文件”菜单对着按钮弹出，不盖住输入框', async () => {
+  const { askHTML } = await import('../src/app/views/ask.js');
+  const html = askHTML({ enabled: true, noKey: false, models: [{ id: 'g', label: 'G', provider: 'gemini', vision: true }] });
+  assert.match(html, /<label class="comp-btn photo-btn"[^>]*aria-label="添加照片（拍照或相册）">.*<input type="file" accept="image\/\*" multiple><\/label>/s);
+  assert.ok(!/type="file"[^>]*hidden/.test(html), '不再藏起来再用代码点开');
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile('src/app/styles/ask.css', 'utf8');
+  assert.match(css, /\.photo-btn input \{[^}]*position: absolute;[^}]*inset: 0;[^}]*opacity: 0;/);
+  // with the keyboard up, the tap mustn't take the focus from the box: the keyboard and the box stay
+  // where they are, and the menu opens from the button there
+  const js = await readFile('src/app/views/ask.js', 'utf8');
+  assert.match(js, /querySelector\('\.photo-btn'\)\?\.addEventListener\('mousedown', \(e\) => e\.preventDefault\(\)\)/);
 });
 
 test('键盘升到一半又变高（候选栏出来）：新的一段从输入栏此刻的位置接着走，不先跳到上一段的终点', async () => {
@@ -265,7 +345,7 @@ test('今天：回到这一页时，内容没变就不重画；变了也等页�
   show();
   await new Promise((r) => setTimeout(r, 520));
   assert.equal(writes, 1, '没变：不重画');
-  // a case was asked in 病例助手: 今天 shows its first question (and 病例历史)
+  // a case was asked in 病例助手: 今天 shows its first question
   const a = await cases.open(null);
   a.putState(CHAT_KEY, { turns: [{ q: '犬腹胀干呕', refs: [], answer: '', status: 'done', model: 'm' }], model: 'm', think: false, photos: [] });
   await cases.flush();
@@ -273,7 +353,7 @@ test('今天：回到这一页时，内容没变就不重画；变了也等页�
   assert.equal(writes, 1, '页面还在滑入：先不画');
   await new Promise((r) => setTimeout(r, 520));
   assert.equal(writes, 2);
-  assert.ok(html.includes('犬腹胀干呕') && html.includes('1 个病例'));
+  assert.ok(html.includes('犬腹胀干呕'));
   assert.equal(typeof todayHTML, 'function');
   _useCases(null);
 });

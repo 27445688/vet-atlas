@@ -59,10 +59,11 @@ test('时间：今天 14:32，昨天，一周内周几，更早月日，跨年�
   assert.equal(timeLabel(new Date(2025, 11, 31).getTime(), NOW), '2025年12月31日');
 });
 
-test('病例分组：置顶 / 今天 / 昨天 / 本周 / 更早，组内新的在上；空组不出现', () => {
+test('病例分组：置顶在上，其余每天一组、标题是那天的年月日，新的在上；跨年也一样', () => {
   const lib = libWith(['a', 'A', '', at(26, 9)], ['b', 'B', '', at(26, 11)], ['c', 'C', '', at(25)], ['d', 'D', '', at(21)], ['e', 'E', '', at(2)], ['p', 'P', '', at(1), { pinned: true }]);
-  const groups = groupCases(caseList(lib, null), NOW);
-  assert.deepEqual(groups.map((g) => [g.label, g.items.map((m) => m.id).join('')]), [['置顶', 'p'], ['今天', 'ba'], ['昨天', 'c'], ['本周', 'd'], ['更早', 'e']]);
+  lib.cases.y = { ...lib.cases.e, id: 'y', updatedAt: new Date(2025, 11, 31, 20).getTime() };
+  const groups = groupCases(caseList(lib, null));
+  assert.deepEqual(groups.map((g) => [g.label, g.items.map((m) => m.id).join('')]), [['置顶', 'p'], ['2026年10月26日', 'ba'], ['2026年10月25日', 'c'], ['2026年10月21日', 'd'], ['2026年10月2日', 'e'], ['2025年12月31日', 'y']]);
 });
 
 test('文件夹：置顶的在前，其余新建的在上；数量只算没删除的病例；名字 1–20 个字且不重名', () => {
@@ -316,7 +317,8 @@ test('病例历史页：文件夹（名字、数量）在上，最近删除不�
   assert.ok(!html.includes('最近删除'));
   assert.match(html, /data-folder="f".*<b>肾病<\/b>.*class="count">1</s);
   assert.deepEqual(rows(html), ['b', 'a']);
-  assert.ok(html.indexOf('置顶') < html.indexOf('今天'));
+  assert.ok(html.indexOf('置顶') < html.indexOf('2026年10月26日'));
+  assert.match(html, /<b>犬呕吐<\/b><span class="case-time">昨天<\/span>/, '置顶的写相对时间（混着好几天）');
   assert.match(html, /<b>猫尿闭<\/b><span class="case-time">14:32<\/span>.*<span class="case-pre">先导尿<\/span>.*Claude Opus 5\.5 · 2 张照片/s);
   assert.match(html, /data-swipe="archive">归档<.*data-swipe="delete">删除</s);
 });
@@ -352,14 +354,13 @@ test('文件夹页只列它的病例，左滑是移出和删除；最近删除�
   assert.ok(casesHTML(emptyLibrary(), { kind: 'trash', now: NOW }).includes('最近删除是空的'));
 });
 
-test('今天：有病例时“继续上次的病例”下面一张病例历史卡片（N 个病例 · N 个文件夹）；设置里病例历史一行写数量和占用', async () => {
+test('病例历史只从病例助手右上角进：今天没有病例历史卡片；设置里病例历史一行只写数量和占用，不是入口', async () => {
   globalThis.window ??= globalThis;
   const { todayHTML } = await import('../src/app/views/today.js');
-  const base = { chat: '猫尿闭', recent: [], flags: [], meta: {} };
-  const html = todayHTML({ ...base, history: { cases: 3, folders: 1, trash: 0 } });
-  assert.match(html, /继续上次的病例.*href="\/cases".*病例历史.*3 个病例 · 1 个文件夹/s);
-  assert.ok(todayHTML({ ...base, history: { cases: 2, folders: 0, trash: 0 } }).includes('<b>2 个病例</b>'));
-  assert.ok(!todayHTML({ ...base, history: { cases: 0, folders: 2, trash: 4 } }).includes('href="/cases"'));
+  const html = todayHTML({ chat: '猫尿闭', recent: [], flags: [], meta: {} });
+  assert.ok(html.includes('继续上次的病例') && !html.includes('/cases') && !html.includes('病例历史'));
+  const { readFile } = await import('node:fs/promises');
+  assert.ok(!(await readFile('src/app/views/settings.js', 'utf8')).includes('href="/cases"'));
   const { sizeLabel } = await import('../src/app/views/settings.js');
   assert.deepEqual([sizeLabel(20e3), sizeLabel(3.46 * 1048576)], ['不到 0.1 MB', '3.5 MB']);
 });

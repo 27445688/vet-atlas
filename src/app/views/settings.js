@@ -53,9 +53,10 @@ function modelPicker(catalog, status) {
   return `<label class="row"><b class="row-lead">提问时先用</b><select class="pick" data-act="model">${groups.map(([p, ms]) => `<optgroup label="${esc(p.name)}">${ms.map((m) => `<option value="${esc(m.id)}"${m.id === chosen ? ' selected' : ''}>${esc(m.label)}</option>`).join('')}</optgroup>`).join('')}</select>${icon('chevron')}</label>`;
 }
 
-// 病例历史's row: how many cases, and the room they (and their photos, the bin's too) take.
+// 病例历史's row: how many cases, and the room they (and their photos, the bin's too) take. Only
+// information: 病例历史 opens from 病例助手's top right.
 export const sizeLabel = (bytes) => (bytes < 0.1 * 1048576 ? '不到 0.1 MB' : `${(bytes / 1048576).toFixed(1)} MB`);
-const historyRow = (lib, bytes) => `<a class="row" href="/cases"><span class="row-main"><b>病例历史</b><span class="sub">${counts(lib).cases} 个病例 · 占用 ${sizeLabel(bytes)}</span></span>${icon('chevron')}</a>`;
+const historyRow = (lib, bytes) => `<div class="row"><span class="row-main"><b>病例历史</b><span class="sub">${counts(lib).cases} 个病例 · 占用 ${sizeLabel(bytes)} · 在病例助手右上角打开</span></span></div>`;
 
 function settingsHTML({ status, catalog, open, storages }) {
   const theme = loadThemePref(store()), meta = kb.meta ?? {};

@@ -45,13 +45,14 @@ export function highlight(text, q) {
 
 const STATUS = { answering: '回答中…', error: '回答出错了', stopped: '回答中断了' };
 // One case in three lines: title and time (in the bin: days left), the latest answer, the model.
-export function caseRowHTML(m, { lib, now, kind, q = '', at = null, folder = null, picked = false }) {
+// clock: under a day's title, only the time.
+export function caseRowHTML(m, { lib, now, kind, q = '', at = null, folder = null, picked = false, clock = false }) {
   const line2 = q && at ? highlight(at, q) : m.state !== 'done' && !m.preview ? `<i>${STATUS[m.state] ?? ''}</i>` : esc(m.preview);
   const photos = m.photos ? ` · ${m.photos} 张照片` : '';
   const line3 = kind === 'trash'
     ? `${esc(M.fromLabel(lib, m))} · ${esc(m.model)}`
     : `${m.pinned ? icon('pin', 'pin-ic') : ''}<span class="case-model">${highlight(m.model, q)}${photos}</span>${folder ? `<span class="tag">${icon('folder')}${highlight(folder, q)}</span>` : ''}`;
-  const right = kind === 'trash' ? M.dueLabel(m.deletedAt, now) : M.timeLabel(m.updatedAt, now);
+  const right = kind === 'trash' ? M.dueLabel(m.deletedAt, now) : clock ? M.clockLabel(m.updatedAt) : M.timeLabel(m.updatedAt, now);
   return `<div class="swipe${picked ? ' picked' : ''}" data-case="${esc(m.id)}"><div class="swipe-acts">${ACTS[kind].map(([k, l]) => `<button type="button" class="sa-${k}" data-swipe="${k}">${l}</button>`).join('')}</div>`
     + `<button type="button" class="row swipe-face case-row"><span class="case-pick" aria-hidden="true">${icon('check')}</span><span class="row-main">`
     + `<span class="case-top"><b>${highlight(M.caseTitle(m), q)}</b><span class="case-time">${esc(right)}</span></span>`
@@ -63,7 +64,7 @@ const folderRowHTML = (f) => `<div class="swipe" data-folder="${esc(f.id)}"><div
 const foldHTML = (key, label, shut, n = '') => `<button type="button" class="sec-toggle" data-toggle="${key}" aria-expanded="${!shut}">${label}${shut && n !== '' ? `<span class="fold-n">${n}</span>` : ''}${icon('chevron', 'fold-ic')}</button>`;
 const groupsHTML = (groups, row, collapsed = {}) => groups.map((g) => (g.key === 'pinned'
   ? `<h3 class="group-label">${foldHTML('pinned', g.label, !!collapsed.pinned, g.items.length)}</h3>${collapsed.pinned ? '' : `<div class="list">${g.items.map((m) => row(m)).join('')}</div>`}`
-  : `<h3 class="group-label">${g.label}</h3><div class="list">${g.items.map((m) => row(m)).join('')}</div>`)).join('');
+  : `<h3 class="group-label">${g.label}</h3><div class="list">${g.items.map((m) => row(m, { clock: true })).join('')}</div>`)).join('');
 // A deleted folder in the bin: one row (its name, how many cases, days left); tapped, its cases below.
 function binFolderHTML({ folder: f, cases }, { now, picked, open }) {
   const inside = open ? `<div class="bin-inside">${cases.map((m) => `<div class="row bin-case"><span class="row-main"><b>${esc(M.caseTitle(m))}</b><span class="sub">${esc(m.preview || STATUS[m.state] || '')}</span></span></div>`).join('') || '<p class="sub">文件夹是空的。</p>'}</div>` : '';
@@ -84,7 +85,7 @@ export function casesHTML(lib, { kind, folder = null, q = '', now = Date.now(), 
       : `<p class="sub cases-empty">${EMPTY.trash}</p>`;
   }
   if (kind === 'folder') {
-    const groups = M.groupCases(M.caseList(lib, folder), now);
+    const groups = M.groupCases(M.caseList(lib, folder));
     return groups.length ? groupsHTML(groups, row, collapsed) : `<p class="sub cases-empty">${EMPTY.folder}</p>`;
   }
   if (q.trim()) {
@@ -97,7 +98,7 @@ export function casesHTML(lib, { kind, folder = null, q = '', now = Date.now(), 
   const folderRows = fl.length ? `<div class="list">${fl.map(folderRowHTML).join('')}</div>` : `<p class="sub cases-empty">${EMPTY.noFolders}</p>`;
   const folders = `<section class="cases-sec"><div class="sec-row">${foldHTML('folders', '<span class="label">文件夹</span>', !!collapsed.folders)}<button type="button" class="linkish" data-act="new-folder">${icon('plus')}新建</button></div>`
     + `${collapsed.folders ? '' : folderRows}</section>`;
-  const list = loose.length ? groupsHTML(M.groupCases(loose, now), row, collapsed) : `<p class="sub cases-empty">${c.cases ? EMPTY.filed : EMPTY.none}</p>`;
+  const list = loose.length ? groupsHTML(M.groupCases(loose), row, collapsed) : `<p class="sub cases-empty">${c.cases ? EMPTY.filed : EMPTY.none}</p>`;
   return `${folders}<section class="cases-sec"><h2 class="label">病例</h2>${list}</section>`;
 }
 

@@ -73,7 +73,12 @@
 .composer-box textarea::placeholder { color: var(--faint); }
 .comp-btn, .send { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; }
 .comp-btn { color: var(--ink-2); }
-.comp-btn:disabled { opacity: 0.35; }
+.comp-btn:disabled, .comp-btn.off { opacity: 0.35; }
+/* the photo button is the file field itself, see-through over the icon: iOS opens its 拍照 / 照片图库 /
+   选取文件 menu from the button (a hidden field opened by script had no place to point to, and the menu
+   came up over the box) */
+.photo-btn { position: relative; overflow: hidden; }
+.photo-btn input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; font-size: 0; }
 .send { background: var(--accent); color: var(--on-accent); }
 .send .ic { width: 18px; height: 18px; transform: rotate(-90deg); }
 .send.stop .ic { transform: none; }

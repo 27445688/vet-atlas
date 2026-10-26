@@ -81,7 +81,7 @@ export function askHTML(c) {
       ${photos ? '<div class="ask-photos" hidden></div>' : ''}
       <p class="ask-photo-note" role="status" hidden></p>
       <div class="composer-box">
-        ${photos ? `<button type="button" class="comp-btn" data-act="photo" aria-label="添加照片（拍照或相册）">${icon('image')}</button><input type="file" accept="image/*" multiple hidden>` : ''}
+        ${photos ? `<label class="comp-btn photo-btn" aria-label="添加照片（拍照或相册）">${icon('image')}<input type="file" accept="image/*" multiple></label>` : ''}
         <textarea rows="1" maxlength="${MAX_CHARS}" placeholder="描述病例或提问" aria-label="病例描述或问题"></textarea>
         <button type="submit" class="send" aria-label="提问">${icon('arrow')}</button>
       </div>
@@ -172,7 +172,9 @@ function paintPhotos() {
   const photos = conv.state.photos, n = photos.length;
   tray.hidden = !n;
   tray.innerHTML = n ? `<span class="lbl">本病例的照片 ${n}/${MAX_PHOTOS}</span><div class="ask-photo-row">${photos.map((src, i) => `<figure class="ask-photo"><img src="${src}" alt="第 ${i + 1} 张照片"><button type="button" data-del-photo="${i}" aria-label="删除第 ${i + 1} 张照片">${icon('close')}</button></figure>`).join('')}</div>` : '';
-  root.querySelector('[data-act="photo"]').disabled = n >= MAX_PHOTOS;
+  const pick = root.querySelector('.photo-btn input');
+  pick.disabled = n >= MAX_PHOTOS;
+  pick.parentElement.classList.toggle('off', pick.disabled);
   paintOptions();
 }
 function photoNote(msg) {
@@ -250,7 +252,6 @@ export function render(el, r, config) {
     if (!act) return;
     if (act.dataset.act === 'model') openModels();
     if (act.dataset.act === 'think') { conv.setThink(!conv.state.think); paintOptions(); }
-    if (act.dataset.act === 'photo') root.querySelector('input[type="file"]').click();
     if (act.dataset.act === 'retry-config') { act.disabled = true; load().then((c) => { if (root) { render(el, { params: new URLSearchParams() }, c); } }); }
   });
   if (config.noKey) { root.classList.remove('has-turns'); return; }
@@ -258,6 +259,10 @@ export function render(el, r, config) {
   form.addEventListener('submit', (e) => { e.preventDefault(); if (streaming()) conv.stop(); else submit(box.value); });
   box.addEventListener('input', () => grow(box));
   root.querySelector('input[type="file"]')?.addEventListener('change', async (e) => { const r2 = await conv.addPhotos(e.target.files); e.target.value = ''; photoNote(r2.message); });
+  // The photo button keeps the focus in the box: with the keyboard up, it stays up and the box with it,
+  // and the photo menu opens from the button where it is (taking the focus dropped the keyboard and
+  // the box fell to the bottom, leaving the menu hanging where the button had been).
+  root.querySelector('.photo-btn')?.addEventListener('mousedown', (e) => e.preventDefault());
   paintOptions(); paintPhotos(); paint();
   update(r);
 }

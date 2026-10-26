@@ -57,6 +57,7 @@ export function moveBox(bar, from, to) {
 }
 
 const FIELD = 'input, textarea, select, [contenteditable="true"]';
+const HIDE_WAIT = 180; // ms: how long a hide may be undone by the keyboard coming straight back
 // A field the keyboard would cover (a key in 设置, a search) scrolls into the middle of the screen.
 function reveal(doc, height) {
   const el = doc.activeElement;
@@ -77,12 +78,27 @@ export function watchKeyboard({ win = globalThis, doc = win.document } = {}) {
     if (!lift) bar = null;
     if (lift) reveal(doc, height);
   };
-  win.addEventListener?.('keyboardWillShow', (e) => to(e.keyboardHeight || 0));
-  win.addEventListener?.('keyboardWillHide', () => to(0));
+  const inBox = (el) => !!el?.matches?.(FIELD) && !!el.closest?.('.composer');
+  let shown = 0, hiding = 0; // shown: the keyboard's height while the plugin says it is up
+  win.addEventListener?.('keyboardWillShow', (e) => { clearTimeout(hiding); hiding = 0; shown = e.keyboardHeight || 0; to(shown); });
+  // With the focus still in the box, a hide may be undone at once: closing the photo button's menu, iOS
+  // drops the keyboard and raises it again within ~150 ms. The box waits that long rather than falling
+  // and coming back; a keyboard that stays down (the photo library opened) takes the box down after.
+  win.addEventListener?.('keyboardWillHide', () => {
+    shown = 0;
+    clearTimeout(hiding);
+    if (inBox(doc.activeElement)) hiding = setTimeout(() => { hiding = 0; if (!shown) to(0); }, HIDE_WAIT);
+    else to(0);
+  });
   // Leaving the box for something that isn't a field (发送, a pill, 返回) closes the keyboard, which
   // starts down at once: the box goes with it then, not when the plugin's event arrives (a frame or
-  // two later, and the two would part).
+  // two later, and the two would part). Decided once the tap is over: a tap that puts the focus
+  // straight back (an example question filled in) leaves the keyboard up, and the box with it.
   doc.addEventListener?.('focusout', (e) => {
-    if (lifted && e.target?.closest?.('.composer') && !e.relatedTarget?.matches?.(FIELD)) to(0);
+    if (!lifted || !e.target?.closest?.('.composer') || e.relatedTarget?.matches?.(FIELD)) return;
+    setTimeout(() => { if (lifted && !inBox(doc.activeElement)) to(0); }, 0);
   });
+  // Back in the box while the keyboard never went down (iOS sends no keyboardWillShow then): the box
+  // goes back above it.
+  doc.addEventListener?.('focusin', (e) => { if (shown && !lifted && inBox(e.target)) to(shown); });
 }

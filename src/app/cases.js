@@ -64,6 +64,9 @@ export function timeLabel(t, now) {
   const md = `${d.getMonth() + 1}月${d.getDate()}日`;
   return d.getFullYear() === new Date(now).getFullYear() ? md : `${d.getFullYear()}年${md}`;
 }
+// The time of day (rows under a day's own title), and that day: 2026年10月26日.
+export const clockLabel = (t) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+export const dateLabel = (t) => { const d = new Date(t); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; };
 export function dueLabel(deletedAt, now) {
   const left = deletedAt + TRASH_DAYS * DAY - now;
   return left < DAY ? '今天到期' : `还剩 ${Math.ceil(left / DAY)} 天`;
@@ -77,12 +80,16 @@ const liveFolder = (lib, id) => { const f = folderById(lib, id); return f && !f.
 
 // The cases in a folder (null: 病例, those in none), newest first.
 export const caseList = (lib, folder) => live(lib).filter((m) => m.folder === folder).sort(newest);
-// 置顶 first, then 今天 / 昨天 / 本周 (7 days) / 更早; only groups with cases.
-export function groupCases(metas, now) {
-  const groups = [['pinned', '置顶'], ['today', '今天'], ['yesterday', '昨天'], ['week', '本周'], ['older', '更早']].map(([key, label]) => ({ key, label, items: [] }));
-  const at = (m) => { if (m.pinned) return 0; const ago = daysAgo(m.updatedAt, now); return ago <= 0 ? 1 : ago === 1 ? 2 : ago < 7 ? 3 : 4; };
-  for (const m of [...metas].sort(newest)) groups[at(m)].items.push(m);
-  return groups.filter((g) => g.items.length);
+// 置顶 first, then one group a day, titled with its date, the newest first; only groups with cases.
+export function groupCases(metas) {
+  const pinned = { key: 'pinned', label: '置顶', items: [] }, days = new Map();
+  for (const m of [...metas].sort(newest)) {
+    if (m.pinned) { pinned.items.push(m); continue; }
+    const day = dayStart(m.updatedAt);
+    if (!days.has(day)) days.set(day, { key: `day:${day}`, label: dateLabel(m.updatedAt), items: [] });
+    days.get(day).items.push(m);
+  }
+  return [...(pinned.items.length ? [pinned] : []), ...days.values()];
 }
 // Pinned folders first, then the newest; with how many cases each holds. Not those in the bin.
 export function folderList(lib) {
