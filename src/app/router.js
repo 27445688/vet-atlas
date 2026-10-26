@@ -1,5 +1,5 @@
 // The iOS app's pages on screen: one layer per Dock tab with its stack of pages (each page keeps its
-// own scroll position), 病例助手 as an overlay, iOS-style push and pop, the left-edge swipe back (both
+// own scroll position), 病例助手 as an overlay (with 病例历史's pages pushed onto it), iOS-style push and pop, the left-edge swipe back (both
 // pages follow the finger), dragging 病例助手 down to close it, instant tab switches (as on iOS), and
 // the loading / failed / not-found states (离线 is the phone's network: network.js). The model lives in tabs.js, the motion's math in
 // motion.js. Everything moves with transform and opacity only, so the compositor can run it.
@@ -35,12 +35,13 @@ const failedView = (retry) => ({
 // addresses of heavy pages to build once off screen while idle (see below).
 export function startRouter({ shell, routes, onShow = () => {}, warm = () => [] }) {
   const tabs = createTabs();
-  const pages = Object.fromEntries(TABS.map((t) => [t, []])); // [{ url, el, body, view }] parallel to the stacks
-  let overlay = null;
+  // [{ url, el, body, view }] parallel to the stacks; 'overlay': 病例助手 and the pages pushed onto it
+  const pages = Object.fromEntries([...TABS, 'overlay'].map((t) => [t, []]));
+  const ov = pages.overlay;
 
-  const layer = (t) => shell.querySelector(`.tab-layer[data-tab="${t}"]`);
   const overlayLayer = shell.querySelector('.overlay-layer');
-  const visible = () => overlay ?? pages[tabs.active].at(-1);
+  const layer = (t) => (t === 'overlay' ? overlayLayer : shell.querySelector(`.tab-layer[data-tab="${t}"]`));
+  const visible = () => ov.at(-1) ?? pages[tabs.active].at(-1);
 
   function makePage(url, { root = false } = {}) {
     const el = document.createElement('section');
@@ -128,15 +129,17 @@ export function startRouter({ shell, routes, onShow = () => {}, warm = () => [] 
     for (const x of TABS) layer(x).hidden = x !== t;
     dock.setActive(t);
   }
+  // 病例助手 goes down (pages pushed onto it go right), all at once.
   function closeOverlay() {
-    if (!overlay) return;
-    const o = overlay; overlay = null;
+    if (!ov.length) return;
+    const gone = ov.splice(0);
     // Closed by a swipe or a drag, nothing else takes the focus: the keyboard would stay up.
-    if (o.el.contains(document.activeElement)) document.activeElement.blur();
+    if (overlayLayer.contains(document.activeElement)) document.activeElement.blur();
     shell.classList.remove('has-overlay');
-    moving(o);
-    o.el.classList.add('leaving');
-    later(() => { destroy(o); if (!overlay) overlayLayer.hidden = true; });
+    dimOf('overlay').classList.remove('on');
+    moving(...gone);
+    gone.forEach((o) => o.el.classList.add('leaving'));
+    later(() => { gone.forEach(destroy); if (!ov.length) { dimOf('overlay').remove(); overlayLayer.hidden = true; } });
   }
   // The new page slides in at once, and its content is drawn in the frame after the slide has started:
   // the slide runs on the GPU and goes on while the page is built (50–90 ms for the long ones), where
@@ -168,12 +171,18 @@ export function startRouter({ shell, routes, onShow = () => {}, warm = () => [] 
   // Applies one result of the navigation model to the screen.
   function apply(res, url) {
     if (res.action === 'overlay') {
-      if (overlay && overlay.url.split('?')[0] === url.split('?')[0] && overlay.view?.update) { overlay.url = url; overlay.view.update(parsePath(...split(url))); return; }
-      if (overlay) destroy(overlay);
+      const root = ov[0];
+      // Already open (a case picked in 病例历史 over it): back down to it, shown anew in place.
+      if (root && root.url.split('?')[0] === url.split('?')[0] && root.view?.update) {
+        if (ov.length > 1) popTo('overlay', 1);
+        root.url = url; root.view.update(parsePath(...split(url)));
+        return;
+      }
+      ov.splice(0).forEach(destroy); dimOf('overlay').remove();
       hide(pages[tabs.active].at(-1));
       const o = makePage(url); // with a bar: 返回 closes it, and dragging the bar down
-      overlay = o;
-      o.el.classList.add('entering');
+      ov.push(o);
+      o.el.classList.add('ov-root', 'entering');
       overlayLayer.hidden = false; overlayLayer.append(o.el);
       shell.classList.add('has-overlay');
       load(o);
@@ -181,6 +190,7 @@ export function startRouter({ shell, routes, onShow = () => {}, warm = () => [] 
       moving(o);
       return;
     }
+    if (res.tab === 'overlay') { if (res.action === 'push') push('overlay', url); return; }
     closeOverlay();
     const t = res.tab;
     if (res.action === 'switch') {
@@ -270,15 +280,16 @@ export function startRouter({ shell, routes, onShow = () => {}, warm = () => [] 
   const els = (d) => (d.kind === 'back' ? [d.top.el, d.below.el, d.dim] : [d.top.el]);
   shell.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1 || drag) return;
-    const t = e.touches[0], stack = pages[tabs.active];
+    const t = e.touches[0], key = ov.length ? 'overlay' : tabs.active, stack = pages[key];
     const at = { x0: t.clientX, y0: t.clientY, dist: 0, locked: false };
-    const edge = edgeSwipe({ x: t.clientX, edge: EDGE, depth: stack.length, overlay: !!overlay, onControl: !!e.target.closest?.(OWN_DRAG) });
+    // Over 病例助手, a pushed page goes back; 病例助手 itself closes.
+    const edge = edgeSwipe({ x: t.clientX, edge: EDGE, depth: stack.length, overlay: ov.length === 1, onControl: !!e.target.closest?.(OWN_DRAG) });
     if (edge === 'close') {
-      drag = { ...at, kind: 'close', top: overlay, size: shell.clientWidth, samples: [{ x: t.clientX, t: e.timeStamp }] };
-    } else if (overlay && e.target.closest?.('.overlay-layer .page-bar')) {
-      drag = { ...at, kind: 'dismiss', top: overlay, size: shell.clientHeight, samples: [{ x: t.clientY, t: e.timeStamp }] };
+      drag = { ...at, kind: 'close', top: ov[0], size: shell.clientWidth, samples: [{ x: t.clientX, t: e.timeStamp }] };
+    } else if (ov.length === 1 && e.target.closest?.('.overlay-layer .page-bar')) {
+      drag = { ...at, kind: 'dismiss', top: ov[0], size: shell.clientHeight, samples: [{ x: t.clientY, t: e.timeStamp }] };
     } else if (edge === 'back') {
-      drag = { ...at, kind: 'back', top: stack.at(-1), below: stack.at(-2), dim: dimOf(tabs.active), size: shell.clientWidth, samples: [{ x: t.clientX, t: e.timeStamp }] };
+      drag = { ...at, kind: 'back', top: stack.at(-1), below: stack.at(-2), dim: dimOf(key), size: shell.clientWidth, samples: [{ x: t.clientX, t: e.timeStamp }] };
     }
   }, { passive: true });
   shell.addEventListener('touchmove', (e) => {

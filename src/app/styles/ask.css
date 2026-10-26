@@ -2,8 +2,8 @@
 .page-bar .bar-act { justify-self: end; height: var(--tap); padding: 0 8px; font-size: var(--fs-body); }
 /* The chat fills the screen exactly (bar, then the page to the bottom edge), so the box at its end sits
    on the screen's bottom with no strip of page beneath it. */
-.overlay-layer .page { display: flex; flex-direction: column; }
-.overlay-layer .page-body { flex: 1 0 auto; display: flex; flex-direction: column; }
+.overlay-layer .ov-root { display: flex; flex-direction: column; }
+.overlay-layer .ov-root .page-body { flex: 1 0 auto; display: flex; flex-direction: column; }
 .ask-page { flex: 1 0 auto; display: flex; flex-direction: column; }
 
 .ask-intro { display: grid; gap: 10px; padding: 4px 0 16px; }

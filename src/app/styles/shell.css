@@ -32,7 +32,8 @@
 }
 .page.moving { will-change: transform, opacity; }
 .tab-layer .page:not(.is-root) { box-shadow: -8px 0 28px rgba(0, 0, 0, 0.16); }
-.overlay-layer .page { box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18); }
+.overlay-layer .ov-root { box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18); }
+.overlay-layer .page:not(.ov-root) { box-shadow: -8px 0 28px rgba(0, 0, 0, 0.16); }
 .page-body { padding: 0 calc(var(--pad) + var(--safe-r)) var(--dock-room) calc(var(--pad) + var(--safe-l)); }
 .page.is-root .page-body { padding-top: calc(var(--safe-t) + 8px); }
 /* root pages have no bar: a strip under the status bar keeps it readable over what scrolls beneath */
@@ -40,7 +41,8 @@
   content: ""; position: sticky; z-index: 6; top: 0; display: block; height: var(--safe-t); margin-bottom: calc(-1 * var(--safe-t)); pointer-events: none;
   background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
 }
-.overlay-layer .page-body { padding-bottom: 0; overflow: clip; }
+.overlay-layer .ov-root .page-body { padding-bottom: 0; overflow: clip; }
+.overlay-layer .page:not(.ov-root) .page-body { padding-bottom: calc(var(--safe-b) + 24px); }
 /* the keyboard (keyboard.js): room at a page's end so its last lines scroll above the keyboard
    (病例助手 makes its own, under the box; the 3D page doesn't scroll); 病例助手's box and conversation
    move with the keyboard */
@@ -48,10 +50,10 @@
 .page-body:has(.composer)::after, .atlas-page .page-body::after { display: none; }
 .page.kb-anim .page-body, .page.kb-anim .composer { transition: transform var(--t-kb) var(--ease-kb); }
 .page.entering { transform: translate3d(100%, 0, 0); }
-.overlay-layer .page.entering { transform: translate3d(0, 100%, 0); }
+.overlay-layer .ov-root.entering { transform: translate3d(0, 100%, 0); }
 .page.covered { transform: translate3d(-30%, 0, 0); pointer-events: none; }
 .page.leaving { transform: translate3d(100%, 0, 0); pointer-events: none; }
-.overlay-layer .page.leaving { transform: translate3d(0, 100%, 0); }
+.overlay-layer .ov-root.leaving { transform: translate3d(0, 100%, 0); }
 .page.hit, .hit { animation: hit 1.2s var(--ease); }
 @keyframes hit { 0% { background: var(--surface-2); } 100% { background: transparent; } }
 

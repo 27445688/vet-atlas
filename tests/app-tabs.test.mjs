@@ -96,3 +96,30 @@ test('isAppPath：App 自己的页面（含网页没有的 /settings）都在 Ap
 test('网页的每个页面在 App 里都有所属的标签（新页面不会无处可去）', () => {
   for (const path of Object.keys(PAGES)) assert.notEqual(tabOf(path), null, path);
 });
+
+test('病例历史、文件夹、最近删除属于今天；病例助手开着时它们压在病例助手上，返回一层层回来', () => {
+  for (const p of ['/cases', '/folder', '/trash']) assert.equal(tabOf(p), 'today', p);
+  const t = createTabs();
+  t.open('/disease/gdv');
+  t.open('/ask');
+  assert.deepEqual(t.open('/cases'), { tab: 'overlay', action: 'push' });
+  assert.deepEqual(t.open('/folder/f1'), { tab: 'overlay', action: 'push' });
+  assert.deepEqual(t.open('/folder/f1'), { tab: 'overlay', action: 'none' });
+  assert.deepEqual(t.stack('overlay'), ['/ask', '/cases', '/folder/f1']);
+  assert.equal(t.current(), '/folder/f1');
+  assert.equal(t.overlay, '/ask');
+  assert.deepEqual(t.back(), { tab: 'overlay', url: '/cases', action: 'pop' });
+  // a case opens in 病例助手: back to it, the pages over it go
+  assert.deepEqual(t.open('/ask?case=c1'), { tab: 'diseases', action: 'overlay' });
+  assert.deepEqual(t.stack('overlay'), ['/ask?case=c1']);
+  assert.deepEqual(t.back(), { tab: 'diseases', url: '/disease/gdv', action: 'close-overlay' });
+  assert.deepEqual(t.stack('overlay'), []);
+});
+
+test('病例助手没开时，病例历史在今天标签里压栈；从那里打开病例是覆盖层，关掉回到病例历史', () => {
+  const t = createTabs();
+  assert.deepEqual(t.open('/cases'), { tab: 'today', action: 'push' });
+  assert.deepEqual(t.open('/ask?case=c1'), { tab: 'today', action: 'overlay' });
+  t.back();
+  assert.equal(t.current(), '/cases');
+});

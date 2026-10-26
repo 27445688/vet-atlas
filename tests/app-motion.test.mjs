@@ -158,7 +158,7 @@ test('键盘动画：输入栏和对话用 transform 跟键盘同样的时长和
   const ask = await readFile('src/app/styles/ask.css', 'utf8');
   assert.match(ask, /\.ask-thread \{[^}]*padding-bottom: calc\(16px \+ var\(--kb-room, 0px\)\)/);
   assert.match(ask, /\.composer::after \{[^}]*top: 100%; height: 100vh; background: var\(--bg\)/, '输入栏的底往下延伸到键盘后面：键盘先动的那一两帧不露出中间的内容');
-  assert.match(shell, /\.overlay-layer \.page-body \{ padding-bottom: 0; overflow: clip; \}/, '延伸部分被裁掉，不会多出能滚动的空白');
+  assert.match(shell, /\.overlay-layer \.ov-root \.page-body \{ padding-bottom: 0; overflow: clip; \}/, '延伸部分被裁掉，不会多出能滚动的空白');
 });
 
 test('键盘收起：离开输入框去点按钮（发送、深度思考、返回）时输入栏立刻一起下去，不等插件的事件；换到另一个输入框不动', async () => {
