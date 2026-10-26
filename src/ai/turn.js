@@ -28,8 +28,10 @@ export function savedState(v) {
 }
 
 // Saves the conversation. When storage is full (many photos), it is saved without the photos; if even
-// that fails, the saved copy is removed, so a reload never brings back an older conversation.
+// that fails, the saved copy is removed, so a reload never brings back an older conversation. A store
+// that takes the state as it is (the app's 病例历史, putState) gets it without a trip through JSON.
 export function persist(storage, key, state) {
+  if (typeof storage.putState === 'function') { storage.putState(key, state); return; }
   for (const s of [state, { ...state, photos: [] }]) {
     try { storage.setItem(key, JSON.stringify(s)); return; } catch { /* full or unavailable */ }
   }

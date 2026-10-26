@@ -22,7 +22,7 @@ const SAVE_EVERY = 60; // ms: a streaming answer is saved at most this often
 
 export function createConversation({ config, storage = chatStorage, compress = compressPhoto, askFn = ask, searchFn = (q) => api.search(q), onChange = () => {} }) {
   let cfg = config, ctl = null, saveTimer = 0;
-  const read = () => { try { return JSON.parse(storage().getItem(CHAT_KEY)) ?? null; } catch { return null; } };
+  const read = () => { try { const s = storage(); return (s.getState ? s.getState(CHAT_KEY) : JSON.parse(s.getItem(CHAT_KEY))) ?? null; } catch { return null; } };
   const save = () => { clearTimeout(saveTimer); saveTimer = 0; try { persist(storage(), CHAT_KEY, state); } catch { /* storage unavailable: memory only */ } };
   const saveSoon = () => { if (!saveTimer) saveTimer = setTimeout(save, SAVE_EVERY); };
 

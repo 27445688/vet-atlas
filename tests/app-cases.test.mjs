@@ -157,3 +157,108 @@ test('最近删除：还剩 N 天，不到一天“今天到期”；满 30 天�
   dropCases(lib, ['a']);
   assert.deepEqual(Object.keys(lib.cases).sort(), ['b', 'c']);
 });
+
+// ───────── the store: files on the phone ─────────
+import { createCaseStore } from '../src/app/case-store.js';
+import { createConversation } from '../src/ai/conversation.js';
+import { CHAT_KEY } from '../src/ai/session.js';
+import { memoryFiles, memoryPrefs } from './helpers/files.mjs';
+
+const P1 = 'data:image/jpeg;base64,AAAA', P2 = 'data:image/jpeg;base64,BBBB';
+let seq = 0;
+const storeOf = ({ files = memoryFiles(), prefs = memoryPrefs(), now = () => NOW } = {}) =>
+  createCaseStore({ files, prefs, now, newId: () => `id${++seq}`, delay: 0 });
+
+test('升级后第一次启动：手机上原来那段对话（连同照片）变成第一个病例，也是当前对话', async () => {
+  const old = JSON.stringify({ ...state(turn('老猫多饮', '查 SDMA')), photos: [P1] });
+  const files = memoryFiles(), prefs = memoryPrefs({ [CHAT_KEY]: old });
+  const s = storeOf({ files, prefs });
+  await s.ready;
+  const id = s.currentId();
+  assert.equal(s.lib.cases[id].title, '老猫多饮');
+  assert.equal(s.lib.cases[id].photos, 1);
+  assert.equal(prefs.getItem(CHAT_KEY), null);
+  const again = storeOf({ files, prefs });
+  await again.ready;
+  assert.equal(again.currentId(), id);
+  const a = await again.open(id);
+  assert.deepEqual([a.getState(CHAT_KEY).turns[0].q, a.getState(CHAT_KEY).photos], ['老猫多饮', [P1]]);
+});
+
+test('新对话是草稿：发出第一个问题才成为病例；照片只写一次，删掉的照片文件也删掉', async () => {
+  const files = memoryFiles(), s = storeOf({ files });
+  await s.ready;
+  const a = await s.open(null);
+  a.putState(CHAT_KEY, state());
+  await s.flush();
+  assert.equal(Object.keys(s.lib.cases).length, 0);
+  const st = { ...state(turn('犬呕吐', '')), photos: [P1, P2] };
+  a.putState(CHAT_KEY, st);
+  a.putState(CHAT_KEY, st);
+  await s.flush();
+  assert.equal(s.lib.cases[a.id].title, '犬呕吐');
+  assert.equal(s.currentId(), a.id);
+  assert.equal(files.ops.filter(([op]) => op === 'writePhoto').length, 2);
+  st.photos = [P2];
+  a.putState(CHAT_KEY, st);
+  await s.flush();
+  assert.deepEqual([...files.m.keys()].filter((p) => p.endsWith('.jpg')), [`c/${a.id}/2.jpg`]);
+  assert.ok(files.m.has('index.json'));
+});
+
+test('写完病例文件、还没写目录就退出：下次启动从病例文件找回它；目录里有、文件已没有的去掉', async () => {
+  const body = JSON.stringify({ v: 1, savedAt: at(20), turns: [turn('猫呼吸急促', '先吸氧')], model: 'qwen-plus', think: false, photos: [] });
+  const index = JSON.stringify({ ...emptyLibrary(), cases: { gone: metaFrom(state(turn('x', 'y')), { id: 'gone', now: NOW }) } });
+  const files = memoryFiles({ 'index.json': index, 'c/lost.json': body });
+  const s = storeOf({ files });
+  await s.ready;
+  assert.deepEqual(Object.keys(s.lib.cases), ['lost']);
+  assert.equal(s.lib.cases.lost.updatedAt, at(20));
+});
+
+test('最近删除满 30 天的病例在启动时连同照片文件彻底删除；永久删除也删文件', async () => {
+  const files = memoryFiles(), s = storeOf({ files, now: () => NOW - 31 * DAY });
+  await s.ready;
+  const a = await s.open(null);
+  a.putState(CHAT_KEY, { ...state(turn('旧病例', '答')), photos: [P1] });
+  const b = await s.open(null);
+  b.putState(CHAT_KEY, state(turn('另一个', '答')));
+  await s.flush();
+  s.change((lib) => deleteCases(lib, [a.id], NOW - 31 * DAY));
+  await s.flush();
+  const later = storeOf({ files });
+  await later.ready;
+  assert.deepEqual(Object.keys(later.lib.cases), [b.id]);
+  assert.deepEqual([...files.m.keys()].filter((p) => p.startsWith(`c/${a.id}`)), []);
+  await later.drop([b.id]);
+  assert.deepEqual([...files.m.keys()].filter((p) => p.startsWith('c/')), []);
+  assert.deepEqual(Object.keys(later.lib.cases), []);
+});
+
+test('改动会通知订阅者并写目录；撤销也一样；当前病例进了最近删除就不再是当前', async () => {
+  const s = storeOf();
+  await s.ready;
+  const a = await s.open(null);
+  a.putState(CHAT_KEY, state(turn('q', 'a')));
+  await s.flush();
+  let n = 0;
+  s.subscribe(() => n++);
+  const undo = s.change((lib) => deleteCases(lib, [a.id], NOW));
+  assert.equal(s.currentId(), null);
+  undo();
+  assert.equal(n, 2);
+  assert.equal(s.lib.cases[a.id].deletedAt, null);
+});
+
+test('病例助手用每个病例自己的存储：读写走 getState / putState，不再整份 JSON 进出', async () => {
+  const s = storeOf();
+  await s.ready;
+  const a = await s.open(null);
+  const calls = [];
+  const spy = { ...a, setItem() { calls.push('setItem'); }, putState: (k, v) => { calls.push('putState'); a.putState(k, v); } };
+  const c = createConversation({ config: { enabled: true, default: 'qwen', models: [{ id: 'qwen', label: 'Qwen', provider: 'dashscope' }] }, storage: () => spy, askFn: async (req, on) => { on('delta', { t: '先补液' }); on('done', {}); } });
+  await c.submit('犬脱水');
+  await s.flush();
+  assert.ok(calls.includes('putState') && !calls.includes('setItem'));
+  assert.equal(s.lib.cases[a.id].preview, '先补液');
+});
